@@ -20,9 +20,9 @@ export function initTextures(renderer) {
 
 /**
  * `rel` is a path under assets/ (the .jpg name). `flipY` is the orientation the image would have had as a plain image (true,
- * three's default, for BoxGeometry-style UVs; false for glTF-style UVs). Options: srgb, wrap (repeat), anisotropy, channel, onLoad.
+ * three's default, for BoxGeometry-style UVs; false for glTF-style UVs). Options: srgb, wrap (repeat), anisotropy, channel, onLoad, onError (called when the file fails to load).
  */
-export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, anisotropy = 8, channel = 0, onLoad } = {}) {
+export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, anisotropy = 8, channel = 0, onLoad, onError } = {}) {
   const entry = manifest?.textures?.[rel];
   const file = entry && ktx2 ? (flipY ? entry.flip : entry.plain) : null;
   const apply = (t) => {
@@ -32,7 +32,7 @@ export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, ani
     t.channel = channel;
   };
   if (!file) {
-    const t = images.load(ASSETS + rel, (loaded) => onLoad?.(loaded));
+    const t = images.load(ASSETS + rel, (loaded) => onLoad?.(loaded), undefined, (e) => { console.warn(`${rel} failed to load`, e); onError?.(e); });
     t.flipY = flipY;
     apply(t);
     return t;
@@ -44,7 +44,7 @@ export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, ani
     apply(t);
     t.needsUpdate = true;
     onLoad?.(t);
-  }, undefined, (e) => console.warn(`${file} failed to load`, e));
+  }, undefined, (e) => { console.warn(`${file} failed to load`, e); onError?.(e); });
   return t;
 }
 

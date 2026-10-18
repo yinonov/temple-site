@@ -218,7 +218,7 @@ export function createAudio() {
     const gain = ctx.createGain();
     gain.gain.value = 0;
     gain.connect(p).connect(amb);
-    c = { e, panner: p, gain, def, acc: Math.random(), bedGain: null, positioned: false };
+    c = { e, panner: p, gain, def, acc: {}, bedGain: null, positioned: false };
     if (def.bed) {
       const src = noise(), am = ctx.createGain();
       let n = src;
@@ -369,8 +369,8 @@ export function createAudio() {
         const events = c.def.events ?? (c.def.drip ? [c.def.drip] : null);
         if (!events || !(c.level > 0.02) || !c.e.at) continue;
         for (const [id, rate] of events) {
-          c.acc += dt * rate * (0.5 + c.level) * (0.7 + 0.6 * Math.random());
-          if (c.acc >= 1) { c.acc = Math.random() * 0.3; const g = ctx.createGain(); g.gain.value = Math.min(1, c.level) * (c.def.drip ? 0.5 : 1); g.connect(c.panner); into(g, id); }
+          c.acc[id] = (c.acc[id] ?? Math.random()) + dt * rate * (0.5 + c.level) * (0.7 + 0.6 * Math.random());
+          if (c.acc[id] >= 1) { c.acc[id] = Math.random() * 0.3; const g = ctx.createGain(); g.gain.value = Math.min(1, c.level) * (c.def.drip ? 0.5 : 1); g.connect(c.panner); into(g, id); }
         }
       }
       for (const s of beds.steps) {

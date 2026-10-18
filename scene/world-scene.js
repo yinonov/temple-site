@@ -209,7 +209,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
   // Skinned, animated people (figures.js) for the nearest priests, Levites and officers; the rest stay placeholders. The
   // pool is as large as the tier allows and appears once its files have loaded; `?rigs=0` keeps the placeholders.
-  let lastList = [];
+  let lastList = () => [];
   let rigs = null, family = null, far = null, farState = flag("far", true) ? "idle" : "off"; // the far level loads when a crowd first needs it
   const showPeople = flag("people", true); // `?people=0` (tests): an empty courtyard, so the scene's own motion can be told from the people's
   const forceLod = new URLSearchParams(location.search).get("lod"); // tests only: draw every rig at one level of detail
@@ -421,7 +421,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
         for (const c of candidates) { c.fade = 1 - (drawnRigs.get(c.id) ?? 0); c.walkT = drawnRigs.has(c.id) ? rigs.walkTOf(c.id) : undefined; }
         farDrawn = far.place(candidates, { seconds: world.t / 1000, dt: Math.min(dt, 0.1), meta: family.meta, cap: Math.max(0, tier.settings.maxCrowd - drawnRigs.size) });
       }
-      lastList = candidates.map((c) => ({ id: c.id, d: +c.d.toFixed(2), rig: +(drawnRigs.get(c.id) ?? 0).toFixed(2), far: farDrawn.has(c.id) }));
+      const shown = candidates, rigDrawn = drawnRigs, farSeen = farDrawn; // kept by reference: only the test hook reads them, and it does the rounding
+      lastList = () => shown.map((c) => ({ id: c.id, d: +c.d.toFixed(2), rig: +(rigDrawn.get(c.id) ?? 0).toFixed(2), far: farSeen.has(c.id) }));
       for (const c of candidates) {
         const f = c.f, appear = drawnRigs.get(c.id) ?? 0;
         // With the far level on, everyone it could draw is hidden as a placeholder: those past the tier's crowd cap are simply not drawn.
@@ -475,7 +476,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     /** How many people are drawn by skinned rigs, and at which level of detail. */
     figureProbe: () => (rigs ? rigs.probe() : []),
     /** Every person who could be a figure, nearest first, with how fully a rig draws them and whether the far level does (tests). */
-    figureList: () => lastList,
+    figureList: () => lastList(),
     figures: () => ({ ...(rigs ? rigs.info() : { size: 0, drawn: 0, near: 0, mid: 0 }), far: far ? far.info().drawn : 0, farState }),
     renderer,
     /** A goat sneezes `s` seconds into the flight. */

@@ -230,7 +230,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       lv.root.updateMatrixWorld(true);
       if (!inStance) { pins[side] = null; continue; }
       foot.getWorldPosition(Fw);
-      pins[side] ??= Fw.clone();
+      if (!pins[side] || Math.hypot(pins[side].x - Fw.x, pins[side].z - Fw.z) > 1.5) pins[side] = Fw.clone(); // a pin left from before a hide or a hand-over is stale
       const w = loco * smooth(0, 0.06, s) * (1 - smooth(0.38, 0.5, s));
       if (w < 0.01) { if (s < 0.1) pins[side] = Fw.clone(); continue; }
       T.set(pins[side].x, Fw.y, pins[side].z).lerp(Fw, 1 - w);
@@ -277,13 +277,15 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
           rig = free.pop();
           if (!rig) continue;
           rig.id = c.id; byId.set(c.id, rig);
-          rig.seed = figureSeed(c.dayKey, c.id, c.look);
+          rig.seed = figureSeed(c.dayKey, c.id, c.look); rig.dayKey = c.dayKey;
           tint(rig, rig.seed);
+          rig.near.pins = rig.mid.pins = null;
           rig.group.rotation.y = c.actor.heading ?? 0;
           rig.last = null; rig.speed = 0; rig.k = c.d > lod.near ? 1 : 0; rig.appear = 0; rig.leaving = false;
           rig.walkT = Number.isFinite(c.walkT) ? c.walkT : rig.seed.motionVariant.phase * 2; // the far figure's own walk phase, so the legs do not jump
           for (const k of Object.keys(rig.weights)) rig.weights[k] = k === clipFor(c.actor) ? 1 : 0;
         }
+        if (rig.dayKey !== c.dayKey) { rig.seed = figureSeed(c.dayKey, c.id, c.look); rig.dayKey = c.dayKey; tint(rig, rig.seed); } // the solar day turned while they were in view
         rig.appear += clamp((rig.leaving ? 0 : 1) - rig.appear, -dt / FADE_RIG, dt / FADE_RIG);
         if (dt === 0) rig.appear = rig.leaving ? 0 : 1; // a still frame is drawn complete
         // Level of detail: near inside lod.near, mid beyond, with half a metre of hysteresis; a switch is a short dithered fade

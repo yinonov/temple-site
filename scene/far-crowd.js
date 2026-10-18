@@ -118,8 +118,10 @@ export function createFarCrowd(scene, far, { capacity = 160, shadows = false } =
         const want = clipFor(c.actor);
         if (!p) {
           const seed = figureSeed(c.dayKey, c.id, c.look);
-          p = { seed, st: newFarState(want, Number.isFinite(c.walkT) ? c.walkT : seed.motionVariant.phase * 2), yaw: c.actor.heading ?? 0, rgb: tints(seed) };
+          p = { seed, dayKey: c.dayKey, st: newFarState(want, Number.isFinite(c.walkT) ? c.walkT : seed.motionVariant.phase * 2), yaw: c.actor.heading ?? 0, rgb: tints(seed) };
           people.set(c.id, p);
+        } else if (p.dayKey !== c.dayKey) { // the solar day turned while they were in view
+          p.seed = figureSeed(c.dayKey, c.id, c.look); p.dayKey = c.dayKey; p.rgb = tints(p.seed);
         }
         if (Number.isFinite(c.walkT)) p.st.walkT = c.walkT; // a rig has them: its walk phase leads
         stepFar(p.st, { want, moving: c.actor.moving, build: p.seed.body.build, meta, dt });

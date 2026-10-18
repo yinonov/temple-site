@@ -34,7 +34,7 @@ export function buildTemple(layout, places, { fine = false } = {}) {
     if (/zone|interior|space|ezrat|altar|kevesh|ulam|heichal|kodesh/.test(b.id)) continue;
     if (b.id === "geo-fifteen-steps") {
       for (let i = 0; i < 15; i += 1) block(b.sx * (1 - i / 15), b.sy / 15, b.sz, wall, b.x - (b.sx * i) / 30, b.y - b.sy / 2 + (i + 0.5) * (b.sy / 15), b.z);
-    } else if (FLOOR_AO.has(b.id) && floors.court && flag("ao2", true)) {
+    } else if (FLOOR_AO.has(b.id) && fine && flag("ao2", true)) {
       courtAo ??= gradeStone(Object.assign(floors.court.clone(), { aoMap: bakedMap("courtyard/courtyard-ground-ao.jpg"), aoMapIntensity: 1 }), { contact: 0.55 });
       const floor = block(b.sx, b.sy, b.sz, courtAo, b.x, b.y, b.z);
       const pos = floor.geometry.attributes.position, uv1 = new Float32Array(pos.count * 2), { x0, x1, z0, z1 } = GROUND_AO;
@@ -301,7 +301,8 @@ function mergeStatic(root, dynamic) {
   }
   for (const [material, geos] of groups) {
     const merged = new THREE.BufferGeometry();
-    for (const name of ["position", "normal", "uv"]) {
+    const names = ["position", "normal", "uv", ...(geos.every((g) => g.attributes.uv1) ? ["uv1"] : [])]; // uv1 carries the baked court occlusion
+    for (const name of names) {
       const size = geos[0].attributes[name].itemSize;
       const out = new Float32Array(geos.reduce((n, g) => n + g.attributes[name].count * size, 0));
       let at = 0;

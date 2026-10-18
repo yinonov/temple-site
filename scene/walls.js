@@ -12,7 +12,7 @@ const BAY = 8, BODY = 7.57, VARIANTS = 4; // bay length, height of the body up t
 export async function loadWalls() {
   const loader = meshLoader();
   // Colour and occlusion arrive as KTX2 where the manifest lists them; `flipY: false` is the glTF-style UV convention.
-  const load = (name, srgb, channel = 0) => new Promise((done) => { loadTexture(tierName(`walls/${name}`), { srgb, flipY: false, anisotropy: 8, channel, onLoad: done }); });
+  const load = (name, srgb, channel = 0) => new Promise((done, fail) => { loadTexture(tierName(`walls/${name}`), { srgb, flipY: false, anisotropy: 8, channel, onLoad: done, onError: fail }); });
   const [map, normalMap, roughnessMap] = await Promise.all([load("stone-color.jpg", true), load("stone-normal.jpg", false), load("stone-rough.jpg", false)]);
   const bays = await Promise.all(Array.from({ length: VARIANTS }, async (_, i) => {
     const [gltf, aoMap] = await Promise.all([loader.loadAsync(`${BASE}wall_bay_${i + 1}.glb`), load(`wall-ao-${i + 1}.jpg`, false, 1)]);
