@@ -1,0 +1,125 @@
+{
+  "note": "The hero shots the look is judged by (specs/004-realtime-realism/contracts/hero-shot.md). Each is a pinned instant and viewpoint, captured clean (no page chrome) at three viewports by app/scripts/heroshots.js. References are looked at only and never settle a dimension. `status: ready` once its references are gathered (done 2026-10-26, licences read from the Commons API). The first three are the judged set; `later` shots come after the Sanctuary front has geometry.",
+  "viewports": [
+    "mobile-375x812",
+    "tablet-768x1024",
+    "desktop-1440x900"
+  ],
+  "shots": [
+    {
+      "id": "court-dawn",
+      "title": "The court at dawn, looking at the altar and the Sanctuary",
+      "status": "ready",
+      "instant": "2026-10-14T02:51:49Z",
+      "viewpoint": {
+        "x": 2.5,
+        "z": -27.5,
+        "yaw": 0.482,
+        "pitch": 0
+      },
+      "intent": "A vast, newly dressed white and gold place waking up: the Sanctuary front catching the first light, the altar's fire the one warm point, the court still cool and deep in shade.",
+      "references": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Walls_of_Jerusalem_at_Dawn_(6971711724).jpg",
+          "author": "zeevveez",
+          "licence": "CC BY 2.0 (looked at only)",
+          "whatItSettles": "The light of Jerusalem stone at dawn: cool shade, a warm edge, a pale sky; no figure and no dimension."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Jerusalem_Old_City_Western_Wall_(Wailing_Wall,_Kotel,_or_Buraq_Wall)_(29306005118).jpg",
+          "author": "Gary Todd",
+          "licence": "CC0",
+          "whatItSettles": "Herodian masonry at scale: course height, drafted margins, the tone shifting block to block. Also usable as a rectified texture source (T016)."
+        },
+        {
+          "url": "https://en.wikisource.org/wiki/The_War_of_the_Jews/Book_V",
+          "author": "Josephus, trans. Whiston (War 5.5.6)",
+          "licence": "public domain (text)",
+          "whatItSettles": "The look target in words: the Sanctuary's front white and gold, new, not a weathered ruin. Commentary, outside the declared authority; it settles mood, never a dimension."
+        }
+      ],
+      "captures": [],
+      "judgements": []
+    },
+    {
+      "id": "colonnade-low-sun",
+      "title": "The south colonnade at low morning sun",
+      "status": "ready",
+      "instant": "2026-10-14T03:30:00Z",
+      "viewpoint": {
+        "x": 2.5,
+        "z": -20.5,
+        "yaw": 1.5708,
+        "pitch": 0.05
+      },
+      "intent": "Rhythm and depth: a long row of columns with their capitals, long shadows across the paving, warm stone against a pale sky, one figure for scale.",
+      "references": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Jerash_-_colonnaded_street.JPG",
+          "author": "Jim Greenhill, U.S. Army",
+          "licence": "public domain",
+          "whatItSettles": "The rhythm of a long colonnade, its depth, and long shadows on paving. A Roman-period street, not the Temple's colonnade."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:South_colonnade_of_Jerash_Forum.jpg",
+          "author": "Daniel Case",
+          "licence": "CC BY-SA 3.0 (looked at only)",
+          "whatItSettles": "Capitals and shafts against sky at a raking angle; how a capital reads at ten metres."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Hebron-machpela.jpg",
+          "author": "Mboesch",
+          "licence": "CC BY-SA 4.0 (looked at only)",
+          "whatItSettles": "The one intact Herodian enclosure wall: plain courses with pilasters, no crenellation (the reason the merlons go)."
+        }
+      ],
+      "captures": [],
+      "judgements": []
+    },
+    {
+      "id": "altar-night",
+      "title": "The altar and its fire at night",
+      "status": "ready",
+      "instant": "2026-10-13T23:30:00Z",
+      "viewpoint": {
+        "x": -5,
+        "z": -40,
+        "yaw": 0.444,
+        "pitch": 0.08
+      },
+      "intent": "The fire lights the altar's whitewashed courses and the ramp from within; the court falls away into blue dark; legible, warm, quiet.",
+      "references": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Western_Wall_at_night_(20063).jpg",
+          "author": "Rhododendrites",
+          "licence": "CC BY-SA 4.0 (looked at only)",
+          "whatItSettles": "Lit Herodian stone at night: warm light on drafted courses, the dark falling away around it. Floodlit, not firelit: no firelit reference was found."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Western_Wall_at_Night.jpg",
+          "author": "Chadica",
+          "licence": "CC BY 2.0 (looked at only)",
+          "whatItSettles": "The same, wider: how the stone's value structure holds at night."
+        }
+      ],
+      "captures": [],
+      "judgements": []
+    },
+    {
+      "id": "sanctuary-golden-hour",
+      "title": "The Sanctuary front at golden hour",
+      "status": "later",
+      "instant": "2026-10-14T14:30:00Z",
+      "viewpoint": {
+        "x": -20,
+        "z": -58.5,
+        "yaw": 1.5708,
+        "pitch": 0.2
+      },
+      "intent": "White stone and gold panels glowing under low light, with courses, a cornice and reveals. Added once the front has geometry (T020).",
+      "references": [],
+      "captures": [],
+      "judgements": []
+    }
+  ]
+}

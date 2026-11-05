@@ -1,0 +1,563 @@
+{
+  "note": "The decisions register (specs/006-input-research-slice/contracts/decisions-register.md). One entry per contested temple detail. The world follows the Herodian Temple; the Temple Institute's published reading decides where it speaks (owner, 2026-10-28), the Mishnah where it is silent. Institute figures are recorded with URL and date, never copied; an Institute-only claim is a decision here, not a fact. Alternatives are kept. Seeded 2026-10-28 from docs/qa/006/research/institute-positions.md and sources.md; page quotes must be confirmed against the live pages before a decision is marked confirmed.",
+  "decisions": [
+    {
+      "id": "period",
+      "question": "Which period's Temple does the world show?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "The Second Temple as rebuilt by Herod",
+        "value": "herodian"
+      },
+      "because": "The most impressive and best-known version; the Institute's models are labelled Second Temple.",
+      "alternatives": [
+        {
+          "reading": "Solomon's or the Third Temple",
+          "source": "not modelled"
+        }
+      ],
+      "facts": [],
+      "decidedBy": "owner",
+      "decidedOn": "2026-10-28",
+      "drives": []
+    },
+    {
+      "id": "altar-footprint-height",
+      "question": "How large is the outer altar at its base, and how high?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "32 x 32 cubits at the base, 10 cubits high",
+        "value": {
+          "baseCubits": 32,
+          "heightCubits": 10
+        }
+      },
+      "because": "The Institute and Mishnah Middot 3:1 agree.",
+      "alternatives": [
+        {
+          "reading": "50 x 50 x 15 cubits",
+          "source": "Josephus, War 5.5.6",
+          "value": {
+            "baseCubits": 50,
+            "heightCubits": 15
+          }
+        }
+      ],
+      "facts": [
+        "middot-3-1-altar",
+        "middot-3-4-beit-keram"
+      ],
+      "source": {
+        "url": "https://www.templeinstitute.org",
+        "page": "altar pages (E1, E5), wiki H1; confirm the live page",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "altar"
+      ]
+    },
+    {
+      "id": "altar-tiers",
+      "question": "What are the altar's stepped widths?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "32 base, 30 (yesod), 28 (sovev), 26 (horns), 24 (hearth)",
+        "value": {
+          "tiersCubits": [
+            32,
+            30,
+            28,
+            26,
+            24
+          ]
+        }
+      },
+      "because": "Middot 3:1 (vendored Vilna text) gives the full sequence; the Institute lists 32 / 30 / 28 / 26 walkway, which is the same sequence without its last step, and sources.md had dropped the 30. No conflict.",
+      "alternatives": [
+        {
+          "reading": "R. Yose: 28 at the start, hearth 20",
+          "source": "Mishnah Middot 3:1 (first temple state)",
+          "value": {
+            "tiersCubits": [
+              28,
+              20
+            ]
+          }
+        }
+      ],
+      "facts": [
+        "middot-3-1-altar"
+      ],
+      "decidedBy": "arbiter rule (Institute agrees)",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "altar"
+      ]
+    },
+    {
+      "id": "sanctuary-entrance",
+      "question": "How large are the Sanctuary's doorway and the porch gate?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Sanctuary doorway 20 high by 10 wide; porch gate 40 high by 20 wide, cubits",
+        "value": {
+          "doorwayCubits": {
+            "height": 20,
+            "width": 10
+          },
+          "porchGateCubits": {
+            "height": 40,
+            "width": 20
+          }
+        }
+      },
+      "because": "The Institute and Mishnah agree.",
+      "alternatives": [
+        {
+          "reading": "Josephus: 70 x 25 (entrance), gold-plated doors",
+          "source": "Josephus, War 5.5.4",
+          "value": {
+            "entranceCubits": [
+              70,
+              25
+            ]
+          }
+        }
+      ],
+      "facts": [
+        "middot-3-7-porch-gate",
+        "middot-4-1-doors",
+        "middot-3-7-lintel-tiers"
+      ],
+      "source": {
+        "url": "https://www.templeinstitute.org",
+        "page": "Sanctuary pages (E2), wiki H1; confirm the live page",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-front"
+      ]
+    },
+    {
+      "id": "sanctuary-height",
+      "question": "How high is the Sanctuary?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "100 cubits",
+        "value": {
+          "heightCubits": 100
+        }
+      },
+      "because": "The Institute and the Mishnah agree.",
+      "alternatives": [],
+      "facts": [],
+      "source": {
+        "url": "https://www.templeinstitute.org",
+        "page": "Sanctuary pages (E2), wiki H1; confirm the live page",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-front"
+      ]
+    },
+    {
+      "id": "sanctuary-gold",
+      "question": "Is the Sanctuary's front gold plates or gold plaster?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Gold plates, joins an imagined detail",
+        "value": {
+          "cladding": "gold-plates"
+        }
+      },
+      "because": "The Institute reports both readings and Josephus's glare; plates read best and are compatible with the plaster reading.",
+      "alternatives": [
+        {
+          "reading": "Gold plaster (tavah)",
+          "source": "Mishnah Middot 4:1",
+          "value": {
+            "cladding": "gold-plaster"
+          }
+        }
+      ],
+      "facts": [
+        "middot-4-1-gold"
+      ],
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-front"
+      ]
+    },
+    {
+      "id": "block-size-bound",
+      "question": "How large can a single wall block be?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Up to about 13.6 m (the largest known Herodian block)",
+        "value": {
+          "maxMetres": 13.6
+        }
+      },
+      "because": "The Institute cites the archaeological bound; dressing and course heights stay imagined.",
+      "alternatives": [
+        {
+          "reading": "45-cubit blocks",
+          "source": "Josephus, War 5.5.6 (implausible)",
+          "value": {
+            "maxCubits": 45
+          }
+        }
+      ],
+      "facts": [],
+      "imagined": true,
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "masonry"
+      ]
+    },
+    {
+      "id": "court-layout",
+      "question": "How many Mount gates, and how big are the courts?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "because": "Owner: go with the Institute. Its pages have small internal errors (E3 Women's Court 135 'square', E4 Cheil '50 cm'); those figures are not used. Applying it to the world layout is a separate step (see tasks). Checked 2026-10-28 against app/content/layout.json: the Azarah box is 112.2 x 81 m, which is 187 x 135 cubits at 0.6 m, the same as the Institute's figures, so the court needs no change; the Mount gate count and the Women's Court (135 cubits) are not yet compared.",
+      "alternatives": [
+        {
+          "reading": "Spec 003's current layout (app/content/layout.json)",
+          "source": "repo"
+        },
+        {
+          "reading": "Josephus: nine gold-and-silver gates, one of Corinthian bronze",
+          "source": "Josephus, War 5.5.3"
+        }
+      ],
+      "facts": [],
+      "drives": [
+        "court"
+      ],
+      "chosen": {
+        "reading": "Five Mount gates (20 x 10); courts 135 x 322 cubits with twelve half-cubit steps",
+        "value": {
+          "mountGates": 5,
+          "gateCubits": [
+            20,
+            10
+          ],
+          "courtCubits": [
+            135,
+            322
+          ],
+          "steps": 12
+        }
+      },
+      "decidedBy": "owner (arbiter rule)",
+      "decidedOn": "2026-10-28",
+      "imagined": false,
+      "source": {
+        "url": "https://wiki.temple.org.il",
+        "page": "wiki H1, E3, E4; confirm the live pages",
+        "dateRead": "2026-10-28"
+      }
+    },
+    {
+      "id": "sanctuary-exterior-colour",
+      "question": "What colour is the Sanctuary's exterior apart from its gold?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "because": "The Institute's text says bluish marble (Gemara), but its own paintings and models, which are the target look, show white and gold; the owner chose the look. The text reading is kept as an alternative.",
+      "alternatives": [
+        {
+          "reading": "Bluish marble facing (Herod's work, following the Gemara)",
+          "source": "Temple Institute wiki H1, the Institute's reading"
+        },
+        {
+          "reading": "Bright white marble, like a snow-covered mountain",
+          "source": "Josephus (mood only, owner 2026-10-27); Board 1 imagery"
+        }
+      ],
+      "facts": [],
+      "drives": [
+        "sanctuary-front"
+      ],
+      "chosen": {
+        "reading": "White with gold, as in the Institute's own paintings and models",
+        "value": {
+          "exterior": "white",
+          "accent": "gold"
+        }
+      },
+      "decidedBy": "owner",
+      "decidedOn": "2026-10-28",
+      "imagined": true
+    },
+    {
+      "id": "stoa-roofs",
+      "question": "What colour are the stoa roofs?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "South roof red and pitched; west, north and east flat and white",
+        "value": {
+          "south": "red-pitched",
+          "others": "white-flat"
+        }
+      },
+      "because": "The Institute's reading (E4, H1); no conflicting source found.",
+      "alternatives": [],
+      "facts": [],
+      "imagined": true,
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "court"
+      ]
+    },
+    {
+      "id": "sanctuary-front-massing",
+      "question": "Is the Sanctuary front one flat 100-cubit-wide, 100-high block, or a 70-wide heichal tower rising behind a lower 100-wide porch with 15-cubit wings?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "because": "Owner revised the choice to B on 2026-10-28 after the hero view: the stepped silhouette reads as the famous Temple and fits Middot 4:6-7 (porch 100 wide and 11 deep, Sanctuary body 70 wide, 15-cubit wings). The flat front A (the Institute's paintings) is kept as an alternative.",
+      "recommended": "B",
+      "alternatives": [
+        {
+          "reading": "Josephus: front 90 high, 60 behind, with shoulders (memory, not verified; mood only per owner 2026-10-27)",
+          "source": "Josephus, War 5.5.4"
+        },
+        {
+          "reading": "Flat front: porch 100 wide and as tall as the Sanctuary, one tall plane with a deep entrance reveal and two columns",
+          "source": "Institute paintings (owner's first choice, 2026-10-28)",
+          "value": {
+            "front": "flat",
+            "widthCubits": 100,
+            "heightCubits": 100
+          }
+        }
+      ],
+      "facts": [],
+      "imagined": true,
+      "drives": [
+        "sanctuary-massing"
+      ],
+      "decidedBy": "owner (revised after seeing the hero view)",
+      "decidedOn": "2026-10-28",
+      "chosen": {
+        "reading": "A 70-cubit-wide heichal tower rising behind a lower 100-wide porch with 15-cubit wings (the Holyland model's stepped form)",
+        "value": {
+          "front": "tower-over-porch",
+          "heichalWidthCubits": 70,
+          "porchWidthCubits": 100,
+          "wingCubits": 15,
+          "heightCubits": 100
+        }
+      }
+    },
+    {
+      "id": "sanctuary-porch-columns",
+      "question": "Does the porch front have columns, and how many?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Two free-standing columns flanking the porch entrance, fluted, with gold capitals",
+        "value": {
+          "columns": 2,
+          "capitals": "gold"
+        }
+      },
+      "because": "The Institute's text names two pillars either side of the entrance (E2, after Kings I 7) and its paintings and the Holyland model show them; Middot is silent, so shaft height, fluting and capital style are imagined.",
+      "alternatives": [
+        {
+          "reading": "No columns, flat front with pilasters only",
+          "source": "Middot (silent)"
+        },
+        {
+          "reading": "Corner pilasters in addition to the two columns",
+          "source": "Holyland model, Institute painting (kept as an imagined addition)"
+        }
+      ],
+      "facts": [],
+      "imagined": true,
+      "source": {
+        "url": "https://templeinstitute.org/illustrated-tour-the-mikdash-sanctuary/",
+        "page": "Sanctuary tour (E2), read 2026-10-28 through a summarising reader; confirm the live page",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "owner (arbiter rule)",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-massing"
+      ]
+    },
+    {
+      "id": "sanctuary-wings",
+      "question": "What are the low parts either side of the porch?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "The porch is 15 cubits wider than the Sanctuary on each side (the house of the knives), a low wing with a row of small windows",
+        "value": {
+          "wingCubits": 15,
+          "windows": "row"
+        }
+      },
+      "because": "Middot 4:7 gives the 15 cubits and the name; the Institute's page adds storage windows for the knives (count per priestly watch, unconfirmed so not set here); wing height and window size are imagined.",
+      "alternatives": [
+        {
+          "reading": "No separate wing: the porch is one 100-wide plane",
+          "source": "Temple Institute paintings (see sanctuary-front-massing option A)"
+        }
+      ],
+      "facts": [],
+      "imagined": true,
+      "source": {
+        "url": "https://www.sefaria.org/Mishnah_Middot.4.7?lang=he",
+        "page": "Middot 4:7; Institute E2 for the windows",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-massing"
+      ]
+    },
+    {
+      "id": "sanctuary-upper-parts",
+      "question": "What crowns the Sanctuary: parapet height and the spikes?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "Parapet 3 cubits, then a cubit of gold spikes (kaleh orev); the 100 cubits are 6 + 40 + 5 + 40 + 5 + 3 + 1",
+        "value": {
+          "parapetCubits": 3,
+          "spikesCubits": 1
+        }
+      },
+      "because": "Middot 4:6 states the sum; the Institute gives the spikes as one cubit (E2). Rabbi Yehuda's four-cubit parapet with uncounted spikes is kept as the alternative.",
+      "alternatives": [
+        {
+          "reading": "Parapet 4 cubits, spikes outside the measure",
+          "source": "Rabbi Yehuda, Mishnah Middot 4:6",
+          "value": {
+            "parapetCubits": 4,
+            "spikesCubits": 0
+          }
+        },
+        {
+          "reading": "Spikes over the whole roof, not only the parapet",
+          "source": "Temple Institute E2 (another opinion, after Rambam)"
+        }
+      ],
+      "facts": [],
+      "imagined": false,
+      "source": {
+        "url": "https://www.sefaria.org/Mishnah_Middot.4.6?lang=he",
+        "page": "Middot 4:6",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-massing"
+      ]
+    },
+    {
+      "id": "porch-steps",
+      "question": "How high are the steps to the porch?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Twelve steps, each half a cubit high (6 cubits, 3.6 m in all), with landings; plan shape is imagined",
+        "value": {
+          "steps": 12,
+          "riseCubits": 0.5
+        }
+      },
+      "because": "Middot 3:6 and the Institute (E2) agree on twelve steps of half a cubit; the Holyland model's semicircular plan is the model-maker's, not the text's.",
+      "alternatives": [
+        {
+          "reading": "Semicircular flight",
+          "source": "Holyland model (imagined)"
+        },
+        {
+          "reading": "Straight flights with landings of 3, 3 and 4 (Rabbi Yehuda: 5) cubits",
+          "source": "Middot 3:6"
+        }
+      ],
+      "facts": [],
+      "imagined": false,
+      "source": {
+        "url": "https://templeinstitute.org/illustrated-tour-the-mikdash-sanctuary/",
+        "page": "Sanctuary tour (E2), read 2026-10-28 through a summarising reader; confirm the live page",
+        "dateRead": "2026-10-28"
+      },
+      "decidedBy": "arbiter rule",
+      "decidedOn": "2026-10-28",
+      "drives": [
+        "sanctuary-massing"
+      ]
+    },
+    {
+      "id": "no-banners",
+      "question": "Do banners, flags or streamers fly on the Temple's gates, walls or tower?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "None: no banners, flags or streamers are shown",
+        "value": {
+          "banners": false
+        }
+      },
+      "because": "Nothing places them there. Josephus (War 5.207, Antiquities 15.391) has embroidered veils in blue, linen, scarlet and purple hung inside the Sanctuary's doorways, not banners on poles or walls; the only Jewish standards are the tribal degalim of Numbers 2, in the wilderness camp. The five-second viewer test (2026-11-02) drew questions about the red and blue ones. Searched: vendored Josephus and Mishnah, one web search; the Talmud's discussions, Hebrew Middot for cloth, archaeology and Institute material not checked. Reopen only with a source.",
+      "alternatives": [
+        {
+          "reading": "Red and blue banners on the Nicanor chambers and streamers on the gatehouse and tower",
+          "source": "imagined staging, round 3 (removed 2026-11-02)"
+        },
+        {
+          "reading": "The embroidered veil in the Sanctuary doorway (kept)",
+          "source": "Josephus, War 5.207"
+        }
+      ],
+      "facts": [],
+      "source": {
+        "url": "research/texts/josephus-bj.en.whiston.json",
+        "page": "War 5.207; Antiquities 15.391",
+        "dateRead": "2026-11-02"
+      },
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-02",
+      "drives": []
+    }
+  ]
+}

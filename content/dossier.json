@@ -1,0 +1,593 @@
+{
+  "note": "The input set for the slice (specs/006-input-research-slice/contracts/input-dossier.md). A field that names a decision carries exactly the register's chosen value (app/scripts/decisions-check.js); a field marked imagined is ours. Evidence tags (dossier only, never shown to the visitor): sourced, texted, imagined. Shapes and behaviours matter as much as numbers: the masonry test (docs/qa/006/research/tests/tests.md) showed profile, roughness, varied courses and base ageing move the picture, and numbers alone did not. Imagined numbers are starting points for render-and-correct rounds.",
+  "units": "cubit 0.6 m",
+  "neverShown": "No Holy of Holies, no slaughter, no divine name.",
+  "entries": [
+    {
+      "id": "masonry-enclosure-wall",
+      "what": "A stretch of dressed-stone enclosure wall seen from the court in daylight",
+      "tag": "imagined",
+      "fields": {
+        "blockMaxMetres": {
+          "decision": "block-size-bound",
+          "value": {
+            "maxMetres": 13.6
+          }
+        },
+        "stretchMetres": {
+          "value": 7.0,
+          "imagined": true,
+          "why": "a framing choice"
+        },
+        "courses": {
+          "value": 8,
+          "imagined": true
+        },
+        "courseHeightMetres": {
+          "value": {
+            "min": 0.75,
+            "max": 1.15,
+            "varyPerCourse": true
+          },
+          "imagined": true,
+          "why": "Herodian courses vary; web summaries only, confirm against Ritmeyer or Mazar"
+        },
+        "stoneLengthMetres": {
+          "value": {
+            "min": 1.0,
+            "max": 3.0,
+            "mostly": [
+              1.5,
+              2.0
+            ]
+          },
+          "imagined": true
+        },
+        "edgeProfile": {
+          "value": {
+            "margin": "flat band, dressed smooth, 0.08-0.12 m wide, constant on a stone",
+            "boss": "proud 0.02-0.04 m, differing per stone, rough pecked surface",
+            "step": "a crisp step between margin and boss, not a chamfer"
+          },
+          "imagined": true,
+          "why": "the masonry test: the flat band stepping to a rough boss is what moved the picture"
+        },
+        "joints": {
+          "value": {
+            "gapMetres": [
+              0.003,
+              0.008
+            ],
+            "reading": "hairline, near dry-laid"
+          },
+          "imagined": true
+        },
+        "setbackPerCourseMetres": {
+          "value": [
+            0.02,
+            0.03
+          ],
+          "imagined": true
+        },
+        "surface": {
+          "value": {
+            "source": "real CC0 limestone (ambientCG or Poly Haven), not tile",
+            "roughness": {
+              "margin": 0.75,
+              "boss": 0.88,
+              "worn": 0.9
+            }
+          },
+          "imagined": true,
+          "why": "Tiles144 still read as polished tile"
+        },
+        "colour": {
+          "value": {
+            "albedoSrgb": [
+              185,
+              205
+            ],
+            "hue": "warm off-white, slightly yellow, no orange",
+            "bossVsMargin": "boss about 5% lighter"
+          },
+          "imagined": true,
+          "why": "round 2 of the test overshot to orange; the check must include hue"
+        },
+        "ageing": {
+          "value": {
+            "baseCourses": "bottom two darker and greyer (damp, salts)",
+            "topCourses": "top two paler, rain-washed",
+            "streaks": "below joints and ledges, large scale",
+            "cornerChips": "on about 15% of stones"
+          },
+          "imagined": true
+        },
+        "variation": {
+          "value": {
+            "seeded": "from entry id and course and stone index; never unseeded random",
+            "tiltDegreesMax": 0.3
+          },
+          "imagined": true
+        }
+      },
+      "checks": [
+        "measured margin width and boss height inside the ranges",
+        "hue stays inside warm off-white (no orange)",
+        "triangle count inside the wall-bay budget",
+        "raking-light view: margin reads as a dark line on the shadow side and a bright line on the lit side"
+      ]
+    },
+    {
+      "id": "altar",
+      "what": "The outer altar, whitewashed stone, with its stepped tiers and ramp",
+      "tag": "texted",
+      "fields": {
+        "footprintAndHeight": {
+          "decision": "altar-footprint-height",
+          "value": {
+            "baseCubits": 32,
+            "heightCubits": 10
+          }
+        },
+        "tiers": {
+          "decision": "altar-tiers",
+          "value": {
+            "tiersCubits": [
+              32,
+              30,
+              28,
+              26,
+              24
+            ]
+          }
+        },
+        "stones": {
+          "value": "whole unhewn stones, no iron touched them",
+          "fact": "middot-3-4-beit-keram"
+        },
+        "finish": {
+          "value": "lime-washed white, replastered twice a year; a red line girds the middle",
+          "fact": "middot-3-4-stones, middot-3-1-altar"
+        },
+        "surface": {
+          "value": {
+            "white": "warm lime white, slightly uneven, hand-applied wash, stone texture visible through it",
+            "roughness": 0.9
+          },
+          "imagined": true,
+          "why": "the vendored Middot says lime-washed; the look of the wash is ours"
+        },
+        "fire": {
+          "value": {
+            "role": "the one warm point of the court at dawn; light cast from within",
+            "smoke": "thin, upright in still air"
+          },
+          "imagined": true
+        }
+      },
+      "checks": [
+        "tier widths 32, 30, 28, 26, 24 cubits in the build match the register",
+        "a red line at mid-height",
+        "the fire never shows anything of a sacrifice"
+      ]
+    },
+    {
+      "id": "sanctuary-front",
+      "what": "The Sanctuary front seen from the court: white stone with gold, the porch, the doorway, the lintel tiers and the golden vine",
+      "tag": "texted",
+      "fields": {
+        "entrance": {
+          "decision": "sanctuary-entrance",
+          "value": {
+            "doorwayCubits": {
+              "height": 20,
+              "width": 10
+            },
+            "porchGateCubits": {
+              "height": 40,
+              "width": 20
+            }
+          }
+        },
+        "height": {
+          "decision": "sanctuary-height",
+          "value": {
+            "heightCubits": 100
+          }
+        },
+        "cladding": {
+          "decision": "sanctuary-gold",
+          "value": {
+            "cladding": "gold-plates"
+          }
+        },
+        "exterior": {
+          "decision": "sanctuary-exterior-colour",
+          "value": {
+            "exterior": "white",
+            "accent": "gold"
+          }
+        },
+        "lintels": {
+          "value": {
+            "tiers": 5,
+            "eachProjectsCubits": 1,
+            "topWidthCubits": 30,
+            "stoneCourseBetween": true
+          },
+          "fact": "middot-3-7-lintel-tiers"
+        },
+        "goldenVine": {
+          "value": "a golden vine trained over poles at the doorway, with hung leaves and clusters",
+          "fact": "middot-3-8-golden-vine"
+        },
+        "goldPlates": {
+          "value": {
+            "joins": "visible thin seams, panels about 1 m",
+            "finish": "bright but not mirror: soft highlights, warm in low sun, tiny hammered variation",
+            "edges": "darker where plates meet stone"
+          },
+          "imagined": true,
+          "why": "the plate detail is ours"
+        },
+        "white": {
+          "value": {
+            "stone": "white marble-like limestone, crisp edges, faint warm bias in sun and cool in shade",
+            "clean": "new, almost no weathering except rain streaks under the cornice"
+          },
+          "imagined": true
+        },
+        "light": {
+          "value": "catches the first and the last sun; the front is the brightest thing in the court",
+          "imagined": true
+        }
+      },
+      "checks": [
+        "gold reads as metal with panel seams, not yellow paint",
+        "white is crisp but keeps value structure in greyscale",
+        "nothing of the Holy of Holies shown or implied behind the doorway: the doorway shows the curtain or dark only"
+      ]
+    },
+    {
+      "id": "court-paving-and-walls",
+      "what": "The court's floor and the stoa roofs and walls at the edge",
+      "tag": "imagined",
+      "fields": {
+        "layout": {
+          "decision": "court-layout",
+          "value": {
+            "mountGates": 5,
+            "gateCubits": [
+              20,
+              10
+            ],
+            "courtCubits": [
+              135,
+              322
+            ],
+            "steps": 12
+          }
+        },
+        "stoaRoofs": {
+          "decision": "stoa-roofs",
+          "value": {
+            "south": "red-pitched",
+            "others": "white-flat"
+          }
+        },
+        "paving": {
+          "value": {
+            "material": "large pale stone slabs, tight joints, slight wear paths toward the altar",
+            "roughness": 0.7
+          },
+          "imagined": true
+        },
+        "weathering": {
+          "value": "light dust at the walls, darker damp near drains; none of the grime of a ruin",
+          "imagined": true
+        }
+      }
+    },
+    {
+      "id": "figures",
+      "what": "A few people in the court for scale, running the existing routines",
+      "tag": "imagined",
+      "fields": {
+        "count": {
+          "value": {
+            "min": 3,
+            "max": 8
+          },
+          "imagined": true
+        },
+        "source": {
+          "value": "existing routines in app/world/routines and the priest garments with their fact ids (app/world/garments.js); no new facts",
+          "fact": "existing"
+        },
+        "bearing": {
+          "value": "calm, unhurried; small against the architecture; seen from behind or at distance, faces not resolved",
+          "imagined": true
+        }
+      },
+      "never": "no slaughter, no sacrifice in progress, nothing at the Holy of Holies"
+    },
+    {
+      "id": "light-and-sky",
+      "what": "The daylit instant and sky for the slice",
+      "tag": "imagined",
+      "fields": {
+        "instant": {
+          "value": "2026-10-14T06:30Z (about 32 degrees sun altitude), the daylit shot to freeze in T004",
+          "imagined": true,
+          "why": "raking enough for margins and shadows, high enough for gold to glow"
+        },
+        "sky": {
+          "value": {
+            "clear": true,
+            "haze": "light, warm near the horizon, depth layers fading blue"
+          },
+          "imagined": true
+        },
+        "exposureNote": {
+          "value": "the sun-to-shade ratio and tone map from take A (spec 005) are the starting point",
+          "imagined": true
+        }
+      }
+    },
+    {
+      "id": "sanctuary-massing",
+      "what": "The Sanctuary front as massing: porch, wings, plinth, storeys, belts, reveal, columns, cornice, parapet and spikes, as seen from the court (tower over porch with wings, decided by the owner 2026-10-28)",
+      "tag": "texted",
+      "fields": {
+        "massingReading": {
+          "decision": "sanctuary-front-massing",
+          "value": {
+            "front": "tower-over-porch",
+            "heichalWidthCubits": 70,
+            "porchWidthCubits": 100,
+            "wingCubits": 15,
+            "heightCubits": 100
+          }
+        },
+        "footprintCubits": {
+          "value": {
+            "frontWidth": 100,
+            "heichalWidth": 70,
+            "overallDepth": 100
+          },
+          "fact": "middot-4-7-porch"
+        },
+        "porch": {
+          "value": {
+            "widthCubits": 100,
+            "depthCubits": 11,
+            "frontWallCubits": 5,
+            "rearWallCubits": 6
+          },
+          "fact": "middot-4-7-porch"
+        },
+        "wings": {
+          "decision": "sanctuary-wings",
+          "value": {
+            "wingCubits": 15,
+            "windows": "row"
+          }
+        },
+        "wingHeight": {
+          "value": {
+            "cubits": "about 20 to 25, below the porch belt",
+            "windows": "row of small square windows with lintels"
+          },
+          "imagined": true,
+          "why": "height is ours; Holyland model shows a low window row"
+        },
+        "steps": {
+          "decision": "porch-steps",
+          "value": {
+            "steps": 12,
+            "riseCubits": 0.5
+          }
+        },
+        "plinth": {
+          "value": {
+            "cubits": 6
+          },
+          "fact": "middot-4-6-height-parts"
+        },
+        "storeys": {
+          "value": {
+            "lowerBodyCubits": 40,
+            "beltCubits": 5,
+            "upperChamberCubits": 40,
+            "beltAboveCubits": 5
+          },
+          "fact": "middot-4-6-height-parts"
+        },
+        "belts": {
+          "value": {
+            "profile": "projecting band with a shadow gap (1 cubit band, 2 cubit recess, 1 cubit slab, 1 cubit overhang)",
+            "readingOf": "kior, bet delfa, taqra, ma'azivah"
+          },
+          "imagined": true,
+          "why": "Middot names the five cubits; the profile is ours"
+        },
+        "upperParts": {
+          "decision": "sanctuary-upper-parts",
+          "value": {
+            "parapetCubits": 3,
+            "spikesCubits": 1
+          }
+        },
+        "entranceReveal": {
+          "value": {
+            "openingCubits": {
+              "height": 40,
+              "width": 20
+            },
+            "wallDepthCubits": 5,
+            "lintelTiers": 5,
+            "tierWidthsCubits": [
+              22,
+              24,
+              26,
+              28,
+              30
+            ]
+          },
+          "fact": "middot-3-7-lintel-tiers"
+        },
+        "columns": {
+          "decision": "sanctuary-porch-columns",
+          "value": {
+            "columns": 2,
+            "capitals": "gold"
+          }
+        },
+        "columnSize": {
+          "value": {
+            "heightCubits": "about 40 to the capitals",
+            "diameterCubits": "about 3",
+            "flutes": 24,
+            "capital": "Corinthian after Herodian-period work, gold",
+            "shaft": "veined marble, rose-pink as in the Holyland model"
+          },
+          "imagined": true,
+          "why": "Middot is silent; the Institute names pillars only"
+        },
+        "cornice": {
+          "value": {
+            "entablature": "architrave, gold scroll frieze, projecting cornice (about 2.5 cubits in all) under the parapet",
+            "corbelsOrDentils": "yes, small, repeating"
+          },
+          "imagined": true,
+          "why": "no vendored text; Holyland model and Institute paintings agree"
+        },
+        "doorFrameAndDoors": {
+          "value": {
+            "heichalDoorwayCubits": {
+              "height": 20,
+              "width": 10
+            },
+            "wallThicknessCubits": 6,
+            "doors": 4
+          },
+          "fact": "middot-4-1-doors"
+        },
+        "doorStyle": {
+          "value": {
+            "leaves": "gold, panelled in diamonds or squares",
+            "outerPairFoldsIntoThickness": true
+          },
+          "imagined": true,
+          "why": "panel pattern is the Institute's and Holyland's; not sourced"
+        },
+        "neverShown": {
+          "value": "The doorway shows the curtain or dark only; nothing of the interior of the house is modelled.",
+          "imagined": true
+        },
+        "porchHeight": {
+          "value": {
+            "metres": 38,
+            "cubits": 63,
+            "wingMetres": 15
+          },
+          "imagined": true,
+          "why": "no vendored text gives the porch's own height; the Institute states the Sanctuary's only; 38 m lets the five lintel tiers (to 32 m) stand under the porch's entablature"
+        },
+        "upperChamber": {
+          "value": {
+            "stringCourse": "gold band at 47 m",
+            "panels": "five frames across, two rows, that catch the shadow",
+            "cornerPilasters": "two, with gold capitals",
+            "roofParapets": "1.5 m with coping and gold spikes on the porch and the wings"
+          },
+          "imagined": true,
+          "why": "no reading gives the upper chamber a decorated front; staging within the decided tower-over-porch form"
+        }
+      },
+      "checks": [
+        "silhouette reads as layered (plinth, porch, tower, parapet) at 1440x900 from the court, not as one flat box",
+        "entrance reveal shows five lintel tiers and 3 m of wall depth in shadow",
+        "height sums to 100 cubits (60 m): 6+40+5+40+5+3+1",
+        "nothing of the Holy of Holies shown or implied"
+      ]
+    },
+    {
+      "id": "surroundings",
+      "what": "The city, hills and planting around the Mount as seen from above, and the visitors in the court and on the platforms (spec 006 richness pass)",
+      "tag": "imagined",
+      "fields": {
+        "city": {
+          "value": {
+            "districts": [
+              "upper city west, near and tall",
+              "hillside behind it",
+              "lower city south",
+              "thin north with gardens"
+            ],
+            "lots": "a lane grid 14 to 18 m turned a few degrees off north",
+            "kinds": [
+              "house with roof terrace and stair hut",
+              "courtyard compound of four wings round a yard",
+              "garden with cypress and olive"
+            ],
+            "heightsMetres": "3.6 to 12, taller toward the old city",
+            "colour": "warm limestone, seven tones, lighter flat roofs, small dark windows and a door",
+            "draw": "five instanced meshes"
+          },
+          "imagined": true,
+          "why": "no source describes the buildings; the Mishnah gives nothing here; nothing is a map"
+        },
+        "trees": {
+          "value": {
+            "cypress": "7 to 13 m, narrow, dark green",
+            "olive": "3 to 5.5 m, grey-green crowns",
+            "where": "gardens, courtyards and the valley edge"
+          },
+          "imagined": true
+        },
+        "visitors": {
+          "value": {
+            "count": 160,
+            "look": "villager garments from figure-seed.js",
+            "where": "court of Israel, the court's sides and colonnades, the women's court, the platforms north and south",
+            "hours": "sunrise plus 70 minutes to sunset plus 30",
+            "staging": "app/world/routines/day-crowd.js"
+          },
+          "imagined": true,
+          "why": "the sources give no census of an ordinary day; no slaughter, nothing at the Holy of Holies, outside the exclusion zones"
+        },
+        "atmosphere": {
+          "value": "a little more haze by day so the city and hills fade by distance; smoke from the altar a column that leans in a light wind",
+          "imagined": true
+        },
+        "plaza": {
+          "value": {
+            "paving": "panels of 18 m in four quiet tones, bands 1 m wide every 36 m, a border 2.4 m wide under the parapet",
+            "planters": "stone rings with olive trees along the border and the bands",
+            "benches": "timber slabs in pairs along the bands",
+            "basins": "four round basins 4.6 m across with water",
+            "where": "the Mount's platform outside the hel"
+          },
+          "imagined": true,
+          "why": "the sources give the Mount as a 500-cubit square and nothing of its open platform; staging only (app/scene/plaza.js)"
+        },
+        "stoaRoofs": {
+          "decision": "stoa-roofs",
+          "value": {
+            "south": "red-pitched",
+            "others": "white-flat"
+          }
+        },
+        "cityVariety": {
+          "value": "some roofs of clay tile, plastered terraces, whiter and ochre walls",
+          "imagined": true
+        }
+      },
+      "checks": [
+        "the hero view reads as a place with people and a city, not a model on an empty plane",
+        "no figure inside an exclusion zone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+ "_note": "One entry per prop GLB. Checked by app/scripts/props-check.js (check:app). The flow is in .agents/skills/temple-3d-assets/SKILL.md; records are in docs/assets/.",
+ "props": [
+  {
+   "id": "lamp-a",
+   "file": "assets/props/lamp-a/lamp-a.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_lamp.py",
+   "references": [
+    {
+     "url": "https://commons.wikimedia.org/",
+     "author": "Gary Todd",
+     "licence": "CC0 (three Commons photographs, looked at only; exact file names not recorded)"
+    }
+   ],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "jar",
+   "file": "assets/props/jar/jar.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_jar.py",
+   "references": [
+    {
+     "url": "https://www.metmuseum.org/",
+     "author": "Metropolitan Museum of Art",
+     "licence": "Open Access (a Qumran-type jar, 62 x 27.9 cm; measurements only; object page not recorded)"
+    }
+   ],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "stone-cup",
+   "file": "assets/props/stone-cup/stone-cup.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_stone_cup.py",
+   "references": [
+    {
+     "url": "https://www.loc.gov/",
+     "author": "ibiblio / Library of Congress, mug KhQ 1036",
+     "licence": "measurements only (7.5 x 8 cm); no image copied; item page not recorded"
+    }
+   ],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "bowl",
+   "file": "assets/props/bowl/bowl.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_bowl.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "torch",
+   "file": "assets/props/torch/torch.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_torch.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "wood-stack",
+   "file": "assets/props/dressing/wood-stack/wood-stack.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "ash-pan",
+   "file": "assets/props/dressing/ash-pan/ash-pan.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "basket",
+   "file": "assets/props/dressing/basket/basket.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "bench",
+   "file": "assets/props/dressing/bench/bench.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "lamp-stand",
+   "file": "assets/props/dressing/lamp-stand/lamp-stand.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "water-vessel",
+   "file": "assets/props/dressing/water-vessel/water-vessel.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_dressing.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "banner",
+   "file": "assets/props/dressing/banner/banner.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_banner.py",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "predates the asset convention of 2026-10-25; backfilled from credits.md, not re-accepted",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "menorah",
+   "file": "assets/props/menorah/menorah.glb",
+   "route": "bake-off",
+   "script": null,
+   "record": "docs/assets/menorah.md",
+   "references": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/Category:Arch_of_Titus_(Rome)_-_Jerusalem_treasure_relief",
+     "author": "various",
+     "licence": "form reference only, looked at; the specific files were not recorded (see the record)"
+    }
+   ],
+   "facts": [
+    "bavli-menachot-28b-13",
+    "bavli-menachot-28b-15",
+    "tamid-3-9-menorah"
+   ],
+   "waiver": {
+    "reason": "adopted from the 2026-10-24 bake-off; the AI model's build script was not kept and the reference photographs were not named. Rebuild by script or have the owner accept it as it is.",
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "laver",
+   "file": "assets/props/laver/laver.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_laver.py",
+   "record": "docs/assets/laver.md",
+   "references": [
+    {
+     "url": "https://www.metmuseum.org/art/collection/search/244515",
+     "author": "The Metropolitan Museum of Art (Cesnola Collection)",
+     "licence": "Met Open Access (public domain)"
+    },
+    {
+     "url": "https://www.metmuseum.org/art/collection/search/244512",
+     "author": "The Metropolitan Museum of Art (Cesnola Collection)",
+     "licence": "Met Open Access (public domain)"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Ramelli_windlass_well.jpg",
+     "author": "Agostino Ramelli, 1588",
+     "licence": "public domain"
+    }
+   ],
+   "facts": [
+    "middot-3-6-laver",
+    "yoma-3-10-laver-spigots",
+    "tamid-1-4-wheel"
+   ],
+   "concept": {
+    "model": "gemini-nano-banana-2.1",
+    "date": "2026-10-25"
+   },
+   "accepted": {
+    "date": "2026-10-25"
+   }
+  },
+  {
+   "id": "altar",
+   "accepted": { "date": "2026-11-05" },
+   "file": "assets/props/altar/altar.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_altar.py",
+   "record": "docs/assets/altar.md",
+   "references": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Sandstone_Sacrificial_Altar,_Tel_Beersheba,_8th_C._BC_(29343946728).jpg",
+     "author": "Gary Todd",
+     "licence": "CC0 (looked at only)"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Limestone_Incense_Altar,_Megiddo,_8th_Century_BC_(42500035834).jpg",
+     "author": "Gary Todd",
+     "licence": "CC0 (looked at only)"
+    }
+   ],
+   "facts": [
+    "middot-3-1-altar",
+    "middot-3-3-ramp",
+    "middot-3-4-stones"
+   ],
+   "concept": {
+    "model": "gemini-nano-banana-2.1",
+    "date": "2026-10-26"
+   },
+   "cubitSize": {
+    "w": 32,
+    "d": 32,
+    "h": 58
+   },
+   "place": "altarTop"
+  },
+  {
+   "id": "capital",
+   "accepted": { "date": "2026-11-05" },
+   "file": "assets/props/capital/capital.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_capital.py",
+   "record": "docs/assets/capital.md",
+   "references": [
+    {
+     "url": "https://www.metmuseum.org/art/collection/search/252548",
+     "author": "The Metropolitan Museum of Art (Fletcher Fund 1926)",
+     "licence": "Met Open Access (public domain), looked at only"
+    },
+    {
+     "url": "https://www.metmuseum.org/art/collection/search/250646",
+     "author": "The Metropolitan Museum of Art (Rogers Fund 1917)",
+     "licence": "Met Open Access (public domain), looked at only"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Corinthian_capital,_Jerusalem,_4th-6th_century_CE.jpg",
+     "author": "Talmoryair",
+     "licence": "CC BY 3.0 (looked at only)"
+    }
+   ],
+   "imagined": true,
+   "facts": [],
+   "concept": {
+    "model": "gemini-nano-banana-2.1",
+    "date": "2026-10-26"
+   },
+   "place": "colonnades",
+   "instances": 42,
+   "note": "The Mishnah describes no capital, so nothing about it is stated in cubits."
+  }
+ ]
+}
