@@ -9,15 +9,20 @@ import { outsideBy, SOUTH_STREET } from "../world/mount.js";
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
 
-export const JERICHO = [1000, 40];
-export const GOATS = [1350, -262];
-export const RIDGE = { x: 400, top: 74 };
+// The Mount of Anointing's crest stands about 700 m east of the Mount's east wall on the modern map (the Golden Gate to
+// et-Tur), some 70 m above the platform, with the Kidron's bed about 130 m out from the wall and 70 m below it; scaled
+// by 300/262.5 like the Mount (docs/decisions-log.md, "The Mount of Olives at its distance"). Until 2026-12-11 the crest
+// stood 250 m from the wall and rose at over thirty degrees. Jericho and the goats' hill moved east with it.
+export const JERICHO = [1600, 40];
+export const GOATS = [1950, -262];
+export const RIDGE = { x: 950, top: 74 };
 
 export function groundY(x, z) {
-  const drop = sstep(520, 940, x);
-  // Kidron, east of the wall (the wall is near x 150). Narrow, so it does not eat the wall's footing.
-  const kidron = -34 * Math.exp(-(((x - 235) / 22) ** 2));
-  const ridge = 76 * Math.exp(-(((x - RIDGE.x) / 100) ** 2));
+  const drop = sstep(1120, 1540, x);
+  // Kidron, east of the wall (the wall is near x 150), its bed about 150 m out. Narrow enough not to eat the wall's footing.
+  const kidron = -46 * Math.exp(-(((x - 300) / 50) ** 2));
+  // The ridge rises gently from the valley to its crest, as the Mount of Olives does seen from the Temple Mount.
+  const ridge = 76 * Math.exp(-(((x - RIDGE.x) / (x < RIDGE.x ? 340 : 250)) ** 2)); // steeper down the far side, so the plain is flat by Jericho
   const flat = Math.max(bump(x, z, JERICHO[0], JERICHO[1], 170), bump(x, z, GOATS[0], GOATS[1], 60));
   const rough = (14 * Math.sin(x * 0.013 + z * 0.021) * Math.cos(z * 0.011 - x * 0.004) + 7 * Math.sin(x * 0.041 + 1.3) * Math.sin(z * 0.037))
     * sstep(0, 180, outsideBy(x, z)) * (1 - flat) * (0.45 + 0.55 * drop);

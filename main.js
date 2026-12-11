@@ -263,12 +263,12 @@ const bubbles = new Map();
 function showSpeech(w) {
   const seen = new Set();
   if (flight || above) { for (const b of bubbles.values()) b.remove(); bubbles.clear(); return; } // only what is said where the visitor stands
+  const rings = scene.rings();
   for (const p of Object.values(w.people)) {
     if (!p.say || !p.visible) continue;
     const d = Math.hypot(p.pos[0] - walker.me.x, p.pos[2] - walker.me.z);
     // A line is read and, when a clip exists, decoded out to 40 m, and never past the draw distance. The barkai call is
     // heard from across the court, so the near ring (a rig's full detail) is not what decides whether it is voiced.
-    const rings = scene.rings();
     if (d > Math.min(40, rings.seen)) continue;
     const s = scene.project([p.pos[0], p.pos[1] + 2.6, p.pos[2]], innerWidth, innerHeight);
     if (!s || s.x < -100 || s.x > innerWidth + 100 || s.y < -50 || s.y > innerHeight) continue;
@@ -289,9 +289,11 @@ function showSpeech(w) {
       b.spoken = true;
       audio.speak(`./content/${voiceLines[p.say.he]}`, { pos: [p.pos[0], p.pos[1] + 1.6, p.pos[2]], level: Math.max(0.2, 1 - d / 45), rate: 0.94 + 0.12 * idHash(p.id) });
     }
-    b.firstChild.textContent = p.say.he;
-    b.lastChild.textContent = p.say.gloss[lang];
-    b.lastChild.dir = lang === "he" ? "rtl" : "ltr";
+    // Written only when they change: setting the same text each frame still costs the page a relayout.
+    const gloss = p.say.gloss[lang], dir = lang === "he" ? "rtl" : "ltr";
+    if (b.firstChild.textContent !== p.say.he) b.firstChild.textContent = p.say.he;
+    if (b.lastChild.textContent !== gloss) b.lastChild.textContent = gloss;
+    if (b.lastChild.dir !== dir) b.lastChild.dir = dir;
     const scale = Math.max(0.55, Math.min(1, 14 / Math.max(d, 1)));
     b.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -100%) scale(${scale.toFixed(3)})`;
     seen.add(p.id);
@@ -471,7 +473,9 @@ resize();
 
 const LOOK = 600; // ms: notes are scheduled this far ahead so their rhythm is not ragged
 let last = performance.now(), lastT = now(), musicT = lastT + LOOK, callT = lastT, frames = 0, world = null, heard = null, lostFade = false;
+const cost = { n: 0, all: 0, world: 0, scene: 0, rest: 0 }; // ms per frame, summed: profile.js reads where the frame's own time goes
 function frame(ms) {
+  const began = performance.now();
   if (!entered) {
     const p = scene.progress();
     $("load-bar").style.width = `${Math.round(p * 100)}%`;
@@ -532,7 +536,9 @@ function frame(ms) {
   if (entered && !flight && !above && !arriving) walker.step(step, { forward: walkF, right: walkR }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
   frame.prev = ms;
   const t = now();
+  const w0 = performance.now();
   world = worldAt(t);
+  cost.world += performance.now() - w0;
   // After a hidden tab or a stall, what fell due meanwhile is not all played at once.
   for (const s of t - lastT < 10000 ? soundsBetween(lastT, t) : []) {
     if (s.id === "song") continue; // the song is the music's now (it comes from the same windows, in phrases)
@@ -554,7 +560,9 @@ function frame(ms) {
   const view = flight ? stepFlight() : above ? stepAbove() : glide;
   const eye = view ? walker.me : feel.step(dt, walker.me);
   if (feelLog && !view) feelLog.push([ms, eye.x, eye.y, eye.z, eye.yaw, eye.pitch, walker.me.x, walker.me.z, walker.me.yaw]);
+  const s0 = performance.now();
   scene.update(world, eye, dt, frozen ? (t / 1000) % 1000 : ms / 1000, view);
+  cost.scene += performance.now() - s0;
   bench?.afterRender();
   aliveProbe?.afterRender(ms);
   // What is heard: the beds a few times a second, the calls of the Mount as they fall due, footfalls every frame.
@@ -577,6 +585,7 @@ function frame(ms) {
   showSpeech(world);
   showNote(world);
   frames += 1;
+  cost.n += 1; cost.all += performance.now() - began;
   if (stats) stats.tick(performance.now());
   requestAnimationFrame(frame);
 }
@@ -627,9 +636,11 @@ window.__temple = {
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,
     flight: flight ? Number(flight.s.toFixed(1)) : null, above: above?.phase ?? null, aboveTook: above?.took ?? null, darkest: above?.darkest ?? 0, rise: above ? { scheduled: OVERVIEW.rise * 1000, cut: above.cut ?? null, phase: above.phase, frames: above.frames ?? 0, late: above.late ?? 0, darkest: above.darkest ?? 0, took: above.took ?? null } : null, fade: Number($("fade").style.opacity || 0), clock: now(), offered: offered !== null, camera: scene.camera.position.toArray().map((v) => Number(v.toFixed(2))), shabbat: world?.calendar.shabbat, audio: audio.state, muted: audio.muted, spoken: audio.spoken, walking: target !== null, pinned: pinned?.note.id ?? null, loudness: Number(audio.level.toFixed(4)), sound: heard?.scape.summary ?? null,
-    draws: scene.info().calls, inView: inView(), figures: scene.figures(), lost: scene.lost(), emitters: audio.emitterReport(), life: scene.life ? { ...scene.life.amounts(), shown: scene.life.shown() } : null, reducedMotion,
+    draws: scene.info().calls, triangles: scene.info().triangles, inView: inView(), figures: scene.figures(), lost: scene.lost(), emitters: audio.emitterReport(), life: scene.life ? { ...scene.life.amounts(), shown: scene.life.shown() } : null, reducedMotion,
   }),
   tier: () => scene.tier().name,
+  /** The tier and what the governor has stepped down so far (measurements). */
+  governor: () => ({ name: scene.tier().name, steps: scene.tier().steps.map((s) => { const v = (x) => (typeof x === "number" ? +x.toFixed(3) : typeof x === "object" ? JSON.stringify(x) : x); return `${s.what} ${v(s.from)}→${v(s.to)}`; }) }),
   /** The reconstruction view: whether it is on, and what it would tint (tests). */
   reconstruction: () => ({ on: reconstruct.on(), elements: reconstruct.elements() }),
   setReconstruction: (v) => { reconstruct.set(Boolean(v)); paintReconstruction(); return reconstruct.on(); },
@@ -640,6 +651,8 @@ window.__temple = {
   lodLog: () => scene.lodLog(),
   /** False until the place is compiled and its people are in: the arrival screen's button waits on it. */
   ready: () => scene.ready(),
+  cost: () => { const k = Math.max(1, cost.n), r = { frames: cost.n, all: cost.all / k, world: cost.world / k, scene: cost.scene / k, render: scene.renderMs() / k }; Object.assign(cost, { n: 0, all: 0, world: 0, scene: 0 }); return r; }, // profile.js: ms per frame since the last call
+  draw: (on) => scene.setDrawing(on), // profile.js only: false skips the drawing to time the rest of the frame
   figureList: () => scene.figureList(),
   census: () => scene.census(),
   place: (x, z, yaw) => { walker.place(x, z, yaw); feel.snap(walker.me); },

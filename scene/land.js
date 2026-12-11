@@ -1,11 +1,11 @@
 // The land east of the Mount: hills, Jericho among its palms, the goats' hill, the travelling sounds and the
 // drifting scent. All of it is imagined staging for beat 7.
 import * as THREE from "three";
-import { C, sstep, lerp, mat, glow, put, box, halo, goat } from "./kit.js";
+import { C, sstep, lerp, mat, glow, put, box, halo, goat, foldStill } from "./kit.js";
 import { groundY, JERICHO, GOATS, RIDGE } from "../story/ground.js";
 import { buildCity as buildCityNew } from "./city.js";
 import { GRID, cornerY } from "./land-grid.js";
-import { buildSurroundings } from "./surroundings.js";
+import { buildSurroundings, groveAt } from "./surroundings.js";
 import { outsideBy, onMount } from "../world/mount.js";
 
 const RIPPLE_COLORS = ["#ffd27a", "#ff9e6b", "#d9b27b", "#ff8fb0", "#8fe0c0", "#fff2a0", "#a9ccff", "#ffb347"];
@@ -21,6 +21,25 @@ const vnoise = (x, z) => {
 const scree = (x, z) => { const d = outsideBy(x, z); return d < 0 ? 0 : 1 - sstep(0, 40, d); };
 const patch = (x, z) => vnoise(x / 70, z / 70) * 0.5 + vnoise(x / 19, z / 19) * 0.3 + vnoise(x / 5.5, z / 5.5) * 0.2;
 
+// The ground's grain, under the colours above: grit, pebbles and soft blotches on a 9 m tile. Up close (on the walls, the
+// arch, the slopes below the east wall) the hillside was one smooth sheet of colour; from the air the tile averages out.
+// Its mean is a little under white, so the land keeps its tones. Seeded, no chance.
+function gravelTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  let seed = 4021;
+  const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  g.fillStyle = "#f2f2f2"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 60; i += 1) { g.fillStyle = `rgba(${r() < 0.5 ? "120,100,75" : "255,250,240"},${0.05 + r() * 0.06})`; g.beginPath(); g.arc(r() * 256, r() * 256, 8 + r() * 30, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 2200; i += 1) { const s = 1 + r() * 2.2; g.fillStyle = r() < 0.6 ? `rgba(85,70,52,${0.18 + r() * 0.25})` : `rgba(255,252,244,${0.3 + r() * 0.3})`; g.fillRect(r() * 256, r() * 256, s, s); }
+  for (let i = 0; i < 90; i += 1) { const x = r() * 256, y = r() * 256, s = 3 + r() * 4; g.fillStyle = "rgba(90,74,55,.35)"; g.fillRect(x + 1, y + 1, s, s * 0.8); g.fillStyle = "rgba(236,228,212,.9)"; g.fillRect(x, y, s, s * 0.8); } // a stone and its shade
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.repeat.set(GRID.w / 9, GRID.d / 9);
+  return t;
+}
+
 export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) {
   const g = new THREE.Group();
   const geo = new THREE.PlaneGeometry(GRID.w, GRID.d, GRID.nx, GRID.nz);
@@ -28,38 +47,26 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   geo.translate(GRID.cx, 0, GRID.cz);
   const p = geo.attributes.position, colors = [];
   // Dry limestone country in autumn: pale warm stone and dust, scrub, grey olive groves; green only at the oasis.
-  const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0"), soil = C("#6e624c");
+  const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0"), soil = C("#6e624c"), tilth = C("#8f6a4a");
   for (let i = 0; i < p.count; i += 1) {
     const x = p.getX(i), z = p.getZ(i), y = groundY(x, z);
     p.setY(i, cornerY(x, z)); // the ground's height, kept under the Mount's paving (scene/land-grid.js)
     const oasis = Math.exp(-((x - JERICHO[0]) ** 2 + (z - JERICHO[1]) ** 2) / 130 ** 2);
-    const grove = Math.exp(-(((x - RIDGE.x) / 150) ** 2));
+    const grove = Math.exp(-(((x - RIDGE.x + 120) / 330) ** 2)); // the ridge's west face, toward the Mount
     const hill = Math.exp(-((x - GOATS[0]) ** 2 + (z - GOATS[1]) ** 2) / 120 ** 2);
     const kidron = Math.exp(-(((x - 235) / 40) ** 2));
     const westValley = Math.exp(-(((x + 270) / 32) ** 2)); // the Tyropoeon's channel (story/ground.js)
     const n = patch(x, z), terrace = Math.abs(Math.sin(y * 0.55)) > 0.9 ? 0.12 : 0; // terrace edges show as faint pale lines on the slopes
-    colors.push(...sand.clone().lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.75).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).lerp(soil, Math.min(1, (kidron + westValley) * 0.9)).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray());
+    colors.push(...sand.clone().lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.75).lerp(tilth, groveAt(x, z) * 0.5).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).lerp(soil, Math.min(1, (kidron + westValley) * 0.9)).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray());
   }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const ground = put(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0, g);
+  const ground = put(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: gravelTexture() }), 0, 0, 0, g);
   ground.receiveShadow = true;
   // No water east of the Mount: the Dead Sea lies about 25 km away, below the Mount of Olives' far side, and is not
   // seen from the courts (docs/decisions-log.md, "No lake behind the Mount of Olives").
 
-  // Trees on the ridge.
-  const m4 = new THREE.Matrix4(), trees = [];
-  for (let i = 0; i < 160; i += 1) {
-    const x = RIDGE.x - 150 + ((i * 97) % 300), z = -520 + ((i * 211) % 1000), s = 5 + (i % 4) * 1.5;
-    trees.push([x, groundY(x, z) + s * 0.2, z, s]);
-  }
-  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat("#ffffff"), trees.length); // olive grey-green, a tone each
-  const crownTone = [C("#5f6c40"), C("#6b7647"), C("#555f3a"), C("#74784d")];
-  trees.forEach(([x, y, z, s], i) => {
-    crowns.setMatrixAt(i, m4.makeScale(s * 0.85, s * 0.7, s * 0.85).setPosition(x, y, z));
-    crowns.setColorAt(i, crownTone[i % 4]);
-  });
-  g.add(crowns);
+  // The olives on the ridge are in scene/surroundings.js, in groves.
 
   // Jericho: domed houses and palms.
   const [jx, jz] = JERICHO;
@@ -88,6 +95,9 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
     }
   }
   for (const m of solids) { m.castShadow = true; m.receiveShadow = true; }
+  // Jericho's houses and palms never move: one draw for each material, not 282 (seen from the courts at dawn, where they
+  // stand in the view behind the ridge, they were most of the frame's draws; app/scripts/profile.js, 2026-12-11).
+  foldStill(solids, g);
 
   // The sounds: bright arcs that travel from the Temple and ring out over the town.
   const arcGeo = new THREE.TorusGeometry(1, 0.035, 5, 36, Math.PI);
@@ -106,12 +116,15 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
 
   // The goats' hill: rocks, shrubs, three goats and a kid.
   const [gx, gz] = GOATS, gy = groundY(gx, gz);
-  const shrub = mat("#7d9a55"), stoneMat = mat("#a89478");
+  const shrub = mat("#7d9a55"), stoneMat = mat("#a89478"), hillStones = [];
   for (let i = 0; i < 14; i += 1) {
     const x = gx - 7 + ((i * 5.3) % 14), z = gz - 6 + ((i * 3.7) % 11), s = 0.32 + (i % 3) * 0.2;
     if (Math.hypot(x - gx, z - gz) < 2.6 || (x - gx) - (z - gz) < -2.5) continue; // keep the camera's side clear
-    put(new THREE.IcosahedronGeometry(s, 0), i % 3 ? shrub : stoneMat, x, groundY(x, z) + s * 0.5, z, g).castShadow = true;
+    const bush = put(new THREE.IcosahedronGeometry(s, 0), i % 3 ? shrub : stoneMat, x, groundY(x, z) + s * 0.5, z, g);
+    bush.castShadow = true;
+    hillStones.push(bush);
   }
+  foldStill(hillStones, g);
   const goats = [["#f4efe6", 0.2, -0.4, 3.7, 1.25], ["#6a5240", 2.1, 0.9, 4.4, 1.2], ["#d2ae84", -1.7, 1.2, 3.3, 1.15], ["#f1e4d0", 0.4, 1.7, 4.1, 0.72]].map(([color, dx, dz, turn, scale]) => {
     const one = goat(color, scale);
     one.g.position.set(gx + dx, groundY(gx + dx, gz + dz), gz + dz);

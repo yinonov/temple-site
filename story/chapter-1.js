@@ -42,10 +42,11 @@ for (const [from, to, p0, p1, l0, l1] of shots) {
 }
 // Beat 7 is one long flight ("flow" keys are joined by a smooth curve), with two places to rest.
 const jerichoCam = [JX - 72, JY + 2.8, JZ + 55], goatsCam = [GX - 6.6, GY + 2, GZ + 6.4];
-camera.pos.push([130, [25, 58, AZ]], [133, [150, 58, -40], "flow"], [136, [390, 98, -18], "flow"], [139, [690, 30, 25], "flow"], [142, jerichoCam, "flow"],
-  [168.5, [JX - 68, JY + 3, JZ + 57]], [172, [1080, -40, -40], "flow"], [175.5, [1250, -20, -190], "flow"], [178.5, goatsCam, "flow"], [196, [GX - 6, GY + 1.8, GZ + 5.8]]);
-camera.look.push([130, [300, 40, -40]], [133, [520, 60, -30], "flow"], [136, [800, -30, 10], "flow"], [139, [980, -80, 40], "flow"], [142, [JX, JY + 6, JZ], "flow"],
-  [168.5, [JX, JY + 6, JZ]], [172, [1300, -30, -230], "flow"], [175.5, [GX, GY + 1, GZ], "flow"], [178.5, [GX + 0.3, GY + 0.85, GZ + 0.4], "flow"], [196, [GX + 0.3, GY + 0.85, GZ + 0.4]]);
+// Since 2026-12-11 the ridge stands at its distance (story/ground.js), so the flight crosses 600 m more of it.
+camera.pos.push([130, [25, 58, AZ]], [133, [330, 60, -40], "flow"], [136, [960, 128, -18], "flow"], [139, [1290, 40, 25], "flow"], [142, jerichoCam, "flow"],
+  [168.5, [JX - 68, JY + 3, JZ + 57]], [172, [1680, -40, -40], "flow"], [175.5, [1850, -20, -190], "flow"], [178.5, goatsCam, "flow"], [196, [GX - 6, GY + 1.8, GZ + 5.8]]);
+camera.look.push([130, [600, 60, -40]], [133, [1000, 80, -30], "flow"], [136, [1400, -30, 10], "flow"], [139, [1580, -80, 40], "flow"], [142, [JX, JY + 6, JZ], "flow"],
+  [168.5, [JX, JY + 6, JZ]], [172, [1900, -30, -230], "flow"], [175.5, [GX, GY + 1, GZ], "flow"], [178.5, [GX + 0.3, GY + 0.85, GZ + 0.4], "flow"], [196, [GX + 0.3, GY + 0.85, GZ + 0.4]]);
 
 // The sounds the Mishnah lists as heard from Jericho, in its order. `t` is when each one arrives over the town.
 const ripples = [

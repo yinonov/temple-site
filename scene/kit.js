@@ -8,6 +8,45 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
+/** A part of the scene that never moves: its matrices are worked out once, and the frame's matrix update skips it
+ * (a slow phone spent a twelfth of its frame recomputing the matrices of stone that never moves; profile.js, 2026-12-11).
+ * Call it once the root is in its place under a parent that does not move either. */
+export function keepStill(root) {
+  if (!root) return root;
+  root.updateMatrixWorld(true);
+  root.traverse((o) => { o.matrixAutoUpdate = false; });
+  root.matrixWorldAutoUpdate = false;
+  return root;
+}
+/** Many meshes that never move folded into one mesh per material, under `parent` (which must not move either): each was a
+ * draw of its own. Each mesh's geometry needs position, normal and uv; the meshes leave their parents. */
+export function foldStill(meshes, parent) {
+  parent.updateMatrixWorld(true);
+  const inverse = new THREE.Matrix4().copy(parent.matrixWorld).invert(), groups = new Map();
+  for (const o of meshes) {
+    o.updateMatrixWorld(true);
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse, o.matrixWorld));
+    for (const name of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(name)) geo.deleteAttribute(name);
+    if (!groups.has(o.material)) groups.set(o.material, { geos: [], shadow: o.castShadow, receive: o.receiveShadow });
+    groups.get(o.material).geos.push(geo);
+    o.parent?.remove(o);
+  }
+  const out = [];
+  for (const [material, { geos, shadow, receive }] of groups) {
+    const merged = new THREE.BufferGeometry();
+    for (const name of ["position", "normal", "uv"]) {
+      const size = geos[0].attributes[name].itemSize, arr = new Float32Array(geos.reduce((n, g) => n + g.attributes[name].count * size, 0));
+      let at = 0;
+      for (const g of geos) { arr.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+      merged.setAttribute(name, new THREE.BufferAttribute(arr, size));
+    }
+    merged.computeBoundingSphere();
+    const mesh = new THREE.Mesh(merged, material);
+    mesh.castShadow = shadow; mesh.receiveShadow = receive;
+    parent.add(mesh); out.push(mesh);
+  }
+  return out;
+}
 export const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0, ...extra });
 export const glow = (color, opacity = 1, extra = {}) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, fog: false, ...extra });
 export const flame = (color, opacity = 0.9) => glow(color, opacity, { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });

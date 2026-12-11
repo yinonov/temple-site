@@ -7,7 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { C, lerp, clamp, sstep, mat, glow, flame, put, box, halo, figure, poseFigure, goat, flag, setLowTextures, GRADE, sunBlobs, laySunBlobs } from "./kit.js";
+import { C, lerp, clamp, sstep, mat, glow, flame, put, box, halo, figure, poseFigure, goat, flag, setLowTextures, GRADE, sunBlobs, laySunBlobs, keepStill } from "./kit.js";
 import { atmosphereAt } from "./atmosphere.js";
 import { installHaze } from "./haze.js";
 import { createSkyMaterial, setSkySun } from "./sky-dome.js";
@@ -261,6 +261,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const land = buildLand(RIPPLES.length, { cityDetail: tier.name === "low" ? 0.35 : tier.name === "medium" ? 0.6 : 1, shadows: tier.settings.shadowMap > 0 }); // the city is thinned on the weaker tiers
   const rippleTimes = RIPPLES.map((r) => r.t);
   scene.add(temple.g, land.g);
+  for (const c of land.g.children) if (c.name === "city" || c.name === "surroundings") keepStill(c); // the houses and the olives never move
   // The fire in the Chamber of the Hearth (imagined, like its place under the dome): a short warm light inside the hall on
   // the high and medium tiers. The low tier gets no light at all, so a phone pays nothing for it; the coals and the glows
   // carry the fire there. 9 m of reach holds it to the hall and the passage before its door.
@@ -269,21 +270,21 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   if (flag("inlay", false)) scene.add(buildFloorInlay({ detail: tier.name === "low" ? 0.3 : 1 })); // the coloured-stone inlay in the two courts, imagined staging the Holyland photographs do not show: off since 2026-12-10 (board review row 14); `?inlay=1` for comparison
   const plazaDetail = tier.name === "low" ? 0.3 : tier.name === "medium" ? 0.6 : 1;
   setPlazaDetail(plazaDetail); // the walking model reads the same platform the scene draws (since 2026-12-10, nothing on it but columns)
-  if (flag("plaza", true)) scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })); // the platform's even paving (Josephus, War 5.190–192); the imagined planters, benches, basins and pools went on 2026-12-10
+  if (flag("plaza", true)) keepStill(scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })).children.at(-1)); // the platform's even paving (Josephus, War 5.190–192); the imagined planters, benches, basins and pools went on 2026-12-10
   if (flag("enclosure", true)) { // the retaining wall under the parapet on all four sides (imagined dressing; inferred in the view)
     const enclosure = buildEnclosure({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0 });
-    scene.add(enclosure);
+    scene.add(enclosure); keepStill(enclosure);
     reconstruction.register("mount-parapet", enclosure);
   }
   if (flag("stoa", true)) { // the Royal Stoa along the Mount's south edge (imagined; inferred in the view, with the colonnades)
     const stoa = buildRoyalStoa({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(stoa);
+    scene.add(stoa); keepStill(stoa);
     reconstruction.register("colonnades", stoa);
     for (const f of stoa.userData.feet) blobFeet.push([f[0], f[1] + 0.05, f[2], 9.9]);
   }
   if (flag("porticoes", true)) { // the porticoes on the Mount's east, north and west (Josephus, War 5.190–192; evidenced in the view, with the colonnades)
     const porticoes = buildPorticoes({ shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(porticoes);
+    scene.add(porticoes); keepStill(porticoes);
     reconstruction.register("colonnades", porticoes);
     for (const f of porticoes.userData.feet) blobFeet.push([f[0], f[1], f[2], 15]);
   }
@@ -291,22 +292,22 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   scene.add(shadowBlobs);
   if (flag("arch", true)) { // Robinson's Arch and its stair at the west wall's south end (imagined; inferred in the view, with the colonnades)
     const arch = buildRobinsonsArch({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(arch);
+    scene.add(arch); keepStill(arch);
     reconstruction.register("colonnades", arch);
   }
   if (flag("huldah", true)) { // the two Huldah gates in the south wall and the street below them (Middot 1:3; inferred, with the wall)
     const huldah = buildHuldahGates({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(huldah);
+    scene.add(huldah); keepStill(huldah);
     reconstruction.register("mount-parapet", huldah);
   }
   if (flag("gates", true)) { // the east gate, Kiponus and Taddi in the other three walls, with their landings and stairs (Middot 1:3; inferred, with the wall)
     const gates = buildMountGates({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(gates);
+    scene.add(gates); keepStill(gates);
     reconstruction.register("mount-parapet", gates);
   }
   if (flag("antonia", true)) { // the fortress at the north-west corner, to the heights Josephus gives (War 5.238); its plan inferred
     const antonia = buildAntonia({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
-    scene.add(antonia);
+    scene.add(antonia); keepStill(antonia);
     reconstruction.register("mount-parapet", antonia);
   }
   const lab = new URLSearchParams(location.search).get("lab"); // `?lab=lamp`: a single object on a plinth, in the real light
@@ -391,7 +392,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
   // Finishing: ambient occlusion in the corners and under the figures, a soft bloom on flame and gold, and tone mapping
   // last. The medium and low tiers skip it and draw straight to the screen.
-  let composer = null, bloom = null, shafts = null;
+  let composer = null, bloom = null, shafts = null, drawing = true, renderMs = 0;
   if (tier.settings.post !== "none" && !software) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) }));
     composer.addPass(new RenderPass(scene, camera));
@@ -408,7 +409,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (new URLSearchParams(location.search).get("ao") === "1") composer.addPass(ao); // opt-in: it roughly halves the frame rate on an integrated GPU (see docs/fidelity-spike.md)
     if (flag("shafts", true)) { shafts = createSunShafts(); composer.addPass(shafts.pass); } // sun shafts: rays past the silhouettes when the sun is low and in view
     bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.4, 0.92);
-    composer.addPass(bloom);
+    if (flag("bloom", true)) composer.addPass(bloom); // `?bloom=0` to compare the look without it
     composer.addPass(new OutputPass());
   }
 
@@ -568,7 +569,13 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     const sunUp = clamp(sunDir.y * 3), low = sstep(0.75, 0.12, sunDir.y) * sstep(0, 0.06, sunDir.y); // 1 with the sun just above the horizon
     temple.glints.forEach((p, k) => { p.material.opacity = sunUp * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(time * (1.7 + k * 0.6) + k * 2.1), 3)) * lerp(0.45, 1, low); });
     if (shafts) shafts.update(camera, sunDir, 1);
-    if (bloom) bloom.strength = lerp(0.28, 0.3, low); // the threshold stays: a lower one blooms the whole limestone front and washes the frame out
+    // The bloom takes only what is brighter than white stone in the light of the hour: flame, the gold's highlights, the sun.
+    // A fixed threshold (0.92) bloomed every sunlit wall at noon, a white veil over the frame on a real GPU (views, 2026-12-11).
+    const lightLum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    if (bloom) {
+      bloom.threshold = Math.max(0.92, 1.1 * (lightLum(sun.color) * sun.intensity + lightLum(hemi.color) * hemi.intensity));
+      bloom.strength = lerp(0.32, 0.4, low);
+    }
     // Fire, embers, smoke and torches.
     const flick = 0.84 + 0.1 * Math.sin(time * 11) + 0.07 * Math.sin(time * 23.7);
     altarLight.intensity = temple.fire.update(lifeClock(world.t), { day, embers, calm });
@@ -615,8 +622,12 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       const p = world.people[id];
       if (!p) { unmountFigure(f); counts.hidden += 1; continue; }
       const d = Math.hypot(p.pos[0] - from.x, p.pos[2] - from.z);
-      const occluded = !above && d < radii.seen && sightBlocked({ x: eye.x, z: eye.z }, { x: p.pos[0], z: p.pos[2] });
       if (f.slot === undefined) f.slot = slot;
+      // The line of sight through the walls is tested for each person every fourth frame, in turn, and near ones every
+      // frame: it was the costliest of the people's checks on a slow phone (app/scripts/profile.js, 2026-12-11).
+      if (above || d >= radii.seen) f.occ = false;
+      else if (f.occ === undefined || d < radii.near * 1.5 || (frameCount + f.slot) % 4 === 0) f.occ = sightBlocked({ x: eye.x, z: eye.z }, { x: p.pos[0], z: p.pos[2] });
+      const occluded = f.occ;
       slot += 1;
       f.since = (f.since ?? 0) + 1;
       const decision = chooseRing({ d, near: radii.near, mid: radii.mid, seen: radii.seen, occluded, ring: f.ring, since: f.since, frame: frameCount, slot: f.slot });
@@ -683,7 +694,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     }
     land.update(flight?.s ?? -1000, time, flight?.smell ?? 0, rippleTimes);
     life?.update(world, eye, sunDir, radii);
-    if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera);
+    if (!drawing) { /* profile.js: the frame's own work without the drawing, to tell the CPU's share from the GPU's */ }
+    else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera); renderMs += performance.now() - r0; }
     if (pendingRead) {
       const job = pendingRead;
       pendingRead = null;
@@ -761,11 +773,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       return [camera.position.x + dir.x * k, camera.position.z + dir.z * k];
     },
     info: () => renderer.info.render,
+    setDrawing: (on) => { drawing = Boolean(on); },
+    renderMs: () => { const v = renderMs; renderMs = 0; return v; }, // the drawing's own CPU time since the last call (profile.js)
     /** The courtyard's life effects (flame, smoke, cloth, dust, birds), or null with `?life=0`. */
     life,
     /** The tier in force ("high", "medium", "low") and the settings the governor has left it with. */
     /** For measuring: how many objects the scene holds, and how many a matrix update walks. */
-    census: () => { let all = 0, walked = 0; const walk = (o, on) => { all += 1; if (on) walked += 1; for (const c of o.children) walk(c, on && o.matrixWorldAutoUpdate); }; walk(scene, true); const parts = scene.children.map((c) => { let n = 0; c.traverse(() => { n += 1; }); return `${c.type}${c.name ? `:${c.name}` : ""}=${n}`; }).filter((x) => !/=1$/.test(x)); return { all, walked, parts }; },
+    census: () => { let all = 0, walked = 0; const walk = (o, on) => { all += 1; if (on) walked += 1; for (const c of o.children) walk(c, on && o.matrixWorldAutoUpdate); }; walk(scene, true); const parts = scene.children.map((c) => { let n = 0; c.traverse(() => { n += 1; }); return `${c.type}${c.name ? `:${c.name}` : ""}=${n}`; }).filter((x) => !/=1$/.test(x));
+      // What can be drawn: shown meshes, points and sprites in each top-level part, and inside the temple each child (profile.js)
+      const shownIn = (root) => { let n = 0; const walk = (o) => { if (!o.visible) return; if (o.isMesh || o.isPoints || o.isSprite || o.isLine) n += 1; for (const c of o.children) walk(c); }; walk(root); return n; };
+      const drawable = scene.children.map((c, i) => [`${c.name || c.type}#${i}`, shownIn(c)]).filter(([, n]) => n > 2).map(([k, n]) => `${k}=${n}`);
+      const inTemple = temple.g.children.map((c, i) => [`${c.name || c.type}#${i}`, shownIn(c)]).filter(([, n]) => n > 4).map(([k, n]) => `${k}=${n}`);
+      return { all, walked, parts, drawable, inTemple }; },
     tier: () => ({ name: tier.name, settings: tier.settings, steps: tier.steps }),
     /** How many people are drawn by skinned rigs, and at which level of detail. */
     figureProbe: () => (rigs ? rigs.probe() : []),

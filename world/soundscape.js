@@ -19,7 +19,7 @@ const dist = (a, me) => Math.hypot(a[0] - me.x, a[2] - me.z);
 const PENS = [[-40, 2, -301], [35, 2, -297]]; // by the north wall of Herod's oblong (world/mount.js)
 const DOVES = [[-60, 12, 199], [60, 12, 199], [113, 12, -40], [-153, 12, 40]]; // the Royal Stoa's north row, the east and west porticoes
 const ROOF = [[-50, 46, -40], [-36, 50, -54], [-46, 44, -58]]; // over the Sanctuary, never over the Holy of Holies
-const OLIVES = [[520, 60, -120], [480, 50, 90]];
+const OLIVES = [[640, 40, -120], [610, 36, 90]]; // the ridge's near slope (story/ground.js)
 export const CITY = [-420, 20, 160];
 export const SITES = [...PENS, ...DOVES, ...ROOF, ...OLIVES, CITY];
 

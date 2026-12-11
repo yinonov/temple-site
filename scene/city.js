@@ -8,6 +8,7 @@ import { landY } from "./land-grid.js";
 import { onMount } from "../world/mount.js";
 import { outsideOldWall, reservedForMonuments } from "../world/city-plan.js";
 import { buildCityWalls } from "./city-walls.js";
+import { oliveGeometry } from "./surroundings.js";
 
 const STONE = ["#e9dcc0", "#e0d1b2", "#efe3c9", "#d8c8a6", "#e6d3ad", "#dccbb0", "#d2bf9c", "#f4eee0", "#f6f0e4", "#d9b98c", "#cfae82"];
 // Plastered terraces only. Until 2026-12-10 one house in six had a red roof of clay tile; the pinned Holyland photographs show
@@ -15,7 +16,7 @@ const STONE = ["#e9dcc0", "#e0d1b2", "#efe3c9", "#d8c8a6", "#e6d3ad", "#dccbb0",
 // later tones stand where the reds stood, so every house keeps its place and its draw from the seed.
 const ROOF = ["#f0e6cf", "#e6dabe", "#f3ebd8", "#e9dfc6", "#ddd0b2", "#efe4cc"];
 const LANE = 2.6; // the lane between lots, in metres: wide enough for a laden donkey, as the excavated streets of the Upper City are
-const CYPRESS = ["#3d5236", "#46603d", "#35482f"], OLIVE = ["#6c7a4c", "#7b8656", "#5e6c43", "#858a5f"];
+const CYPRESS = ["#3d5236", "#46603d", "#35482f"], OLIVE_TINT = [0.95, 1.08, 0.86, 1.15];
 
 function facadeTexture() {
   const c = document.createElement("canvas");
@@ -34,6 +35,7 @@ function facadeTexture() {
 /** The city group: walls, roofs, stair huts, cypress, olive. */
 export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 to 1) thins the lots on weaker tiers; the layout of the lots that remain is unchanged
   const city = new THREE.Group();
+  city.name = "city";
   let seed = 9173, thin = 77;
   const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const keep = () => ((thin = (thin * 1103515245 + 12345) >>> 0) / 4294967296) < detail * detail; // its own stream, so thinning never moves a lot; squared, since a thinned lot still stands as one block
@@ -119,7 +121,8 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   instanced(box, new THREE.MeshStandardMaterial({ roughness: 0.92 }), huts, (o) => standing(o, seat(o.on) + o.y), (o) => c.set(STONE[o.stone]));
   const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
   instanced(cone, new THREE.MeshStandardMaterial({ roughness: 0.9 }), cypress, (o) => { m.compose(new THREE.Vector3(o.x, landY(o.x, o.z) - 0.2, o.z), q.identity(), new THREE.Vector3(o.s * 0.16, o.s, o.s * 0.16)); }, (o) => c.set(CYPRESS[o.tone % 3]));
-  const crown = new THREE.IcosahedronGeometry(1, 1); crown.translate(0, 0.9, 0);
-  instanced(crown, new THREE.MeshStandardMaterial({ roughness: 0.95 }), olives, (o) => { m.compose(new THREE.Vector3(o.x, landY(o.x, o.z), o.z), q.identity(), new THREE.Vector3(o.s * 0.9, o.s * 0.75, o.s * 0.9)); }, (o) => c.set(OLIVE[o.tone]));
+  // The city's olives are the ridge's olive (scene/surroundings.js), a leaning trunk under a lumpy crown, a little larger in
+  // the yards; the round balls that stood for them read as green spheres floating over the houses (GPU stills, 2026-12-11).
+  instanced(oliveGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), olives, (o) => { q.setFromAxisAngle(up, o.x * 1.7 + o.z); m.compose(new THREE.Vector3(o.x, landY(o.x, o.z) - 0.15, o.z), q, new THREE.Vector3(o.s / 3, o.s / 3.2, o.s / 3)); }, (o) => c.setScalar(OLIVE_TINT[o.tone]));
   return city;
 }
