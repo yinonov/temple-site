@@ -38,6 +38,8 @@ export const onMount = (x, z, margin = 0) => outsideBy(x, z) < -margin;
  * here, its width and its stone edge are ours. `y` is the paving, `z0`/`z1` its north and south edges, `x0`/`x1` its ends.
  */
 export const SOUTH_STREET = { y: -16, z0: FACE.south, z1: FACE.south + 14, x0: FACE.west, x1: FACE.east };
+/** The street along the west wall's foot, the valley's floor there: Robinson's Arch rose some 17 m over it. Width ours. */
+export const WEST_STREET = { y: -21, x0: FACE.west - 10, x1: FACE.west, z0: MOUNT.north, z1: MOUNT.south };
 /**
  * The bridge to the west portico (Ant 15.410). Its first arch survives as Wilson's Arch, 130 m north of Robinson's along
  * the wall, spanning 13 m; both scaled with the Mount. Width, piers, tiers, parapets and the doorway (10 by 20 cubits,
@@ -53,7 +55,7 @@ export const XYSTUS = { x0: -352, x1: -302, z0: 78, z1: 122, floor: -3 };
 /** The Hasmoneans' house, on the slope over the Xystus to the west (War 2.344). Its size and form are ours. */
 export const HASMONEAN = { x0: -394, x1: -359, z0: 80, z1: 115 };
 /** The council house, on the old wall's line (War 5.144): the Herodian hall dug up by Wilson's Arch. Size ours. */
-export const COUNCIL = { x0: -224, x1: -200, z0: 74, z1: 96 };
+export const COUNCIL = { x0: -226, x1: -202, z0: 74, z1: 96 };
 /** Whether (x, z) is in the Xystus's cut, `pad` metres past its edges. */
 export const inXystus = (x, z, pad = 0) => x > XYSTUS.x0 - pad && x < XYSTUS.x1 + pad && z > XYSTUS.z0 - pad && z < XYSTUS.z1 + pad;
 /** The Double Gate and the Triple Gate: their middles on the south wall (scaled with the Mount) and their doorways. */

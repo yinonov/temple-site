@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { FIRST_WALL, WALL_EAST, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
-import { XYSTUS, HASMONEAN, COUNCIL } from "../world/mount.js";
+import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET } from "../world/mount.js";
 
 const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
 
@@ -42,7 +42,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   const g = new THREE.Group();
   g.name = "city-walls";
   const fine = detail >= 0.5;
-  const parts = { stone: [], dark: [], tile: [], lawn: [], water: [], cypress: [], olive: [] };
+  const parts = { stone: [], dark: [], tile: [], lawn: [], water: [], cypress: [], olive: [], street: [] };
   // An axis-aligned box from (x0, y0, z0) to (x1, y1, z1).
   const box = (list, x0, x1, y0, y1, z0, z1) => {
     const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
@@ -78,7 +78,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       const len = b - a, mid = (a + b) / 2, cx = s.ax + s.dx * mid, cz = s.az + s.dz * mid;
       const ends = [[s.ax + s.dx * a, s.az + s.dz * a], [s.ax + s.dx * b, s.az + s.dz * b], [cx, cz]];
       const foot = [...ends, ...ends.map(([x, z]) => [x + s.nx * T / 2, z + s.nz * T / 2]), ...ends.map(([x, z]) => [x - s.nx * T / 2, z - s.nz * T / 2])];
-      const ground = lowest(foot) - 2, crest = highest(ends);
+      const ground = s.i >= 200 ? WEST_STREET.y + 6.5 : lowest(foot) - 2, crest = highest(ends); // over the street, a gate
       let h = herodStretch(s) ? WALL.hTowers : WALL.h;
       if (palaceSide(cx, cz)) h = Math.max(h, PALACE.wall);
       // A tiny step per piece keeps neighbouring tops off one plane, where they would overlap at the corners.
@@ -400,7 +400,11 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     if (fine) box(parts.dark, C.x0 + 9, C.x1 - 9, f, f + 5, z0 - 0.04, z0 + 0.04);
   }
 
+  // --- The street along the west wall (WEST_STREET): paved, a curb on its west edge.
+  { const S = WEST_STREET, t = S.y + 0.15; box(parts.street, S.x0, S.x1, S.y - 1.5, t, S.z0, S.z1); box(parts.stone, S.x0 - 0.5, S.x0, t - 0.2, t + 0.25, S.z0, S.z1); }
+
   const looks = {
+    street: gradeStone(mat("#d8c9a8", { roughness: 0.92 }), { slabs: 1.0, macro: 0.05 }),
     stone: gradeStone(mat("#e6d7b6", { roughness: 0.9 }), { blocks: [2.4, 1.2, 2.4], macro: 0.05, limestone: true }),
     dark: mat("#3b2f25", { roughness: 1 }),
     tile: mat("#a5573c", { roughness: 0.85 }),

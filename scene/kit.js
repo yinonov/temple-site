@@ -194,7 +194,7 @@ export const stoneKit = () => stoneSets ?? (stoneSets = {
  * too coarse to draw.
  */
 export const GRADE = { shade: { value: new THREE.Color(1, 1, 1) }, light: { value: new THREE.Color(1, 1, 1) }, amount: { value: 0 } };
-export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false, minRough = 0, blocks = null, floors = null, limestone = false } = {}) {
+export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false, minRough = 0, blocks = null, floors = null, limestone = false, slabs = 0 } = {}) {
   // Optional world-space terms, all deterministic (a hash of the position, never a random draw): `macro` breaks the repeat of a
   // tiling map with large soft patches of tone; `ageY` is one floor's height, from which damp darkens the base of a wall;
   // `floors` is the same darkening against each terrace that wall actually stands on; `streaks` runs faint rain-streaks down a
@@ -202,7 +202,7 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
   // list of [x0, z0, x1, z1, halfWidth] paths over a floor, where feet have polished the stone a little darker and smoother.
   // `minRough` keeps a face matte. `limestone` pulls a dark floor toward warm limestone: the hour's shade grade is a cool
   // sky colour, and on a shadowed paving that read as blue-grey. The grime, the streaks and the per-block tint are imagination.
-  const world = macro > 0 || ageY !== null || streaks > 0 || wear || blocks || floors?.length;
+  const world = macro > 0 || ageY !== null || streaks > 0 || wear || blocks || floors?.length || slabs > 0;
   const wearGlsl = wear ? wear.map(([x0, z0, x1, z1, w]) => `wearW = max( wearW, 1.0 - smoothstep( ${(w * 0.4).toFixed(2)}, ${w.toFixed(2)}, segDist( vWp.xz, vec2( ${x0}, ${z0} ), vec2( ${x1}, ${z1} ) ) ) );`).join("\n") : "";
   const bSize = blocks ? blocks.map((n) => Number(n).toFixed(2)).join(", ") : "";
   // Each ashlar a little lighter or darker, and a little rougher or smoother. The hash is the cell, so a course does not crawl.
@@ -212,6 +212,11 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
   const nosingGlsl = blocks ? `{ vec3 cell = fract( vWp / vec3( ${bSize} ) ); float edge = 1.0 - smoothstep( 0.02, 0.16, min( min( cell.x, 1.0 - cell.x ), min( cell.z, 1.0 - cell.z ) ) ); wearW = max( wearW, edge * smoothstep( 0.72, 0.95, vWn.y ) * 0.85 ); }` : "";
   const floorGlsl = floors?.length ? `float grime = 0.0; ${floors.map((y) => { const h = Number(y).toFixed(2); return `grime = max( grime, step( 0.0, vWp.y - ${h} ) * ( 1.0 - smoothstep( 0.0, 2.6, vWp.y - ${h} ) ) );`; }).join(" ")} diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.74, 0.69, 0.60 ), grime * 0.62 );` : "";
   const streakGlsl = streaks > 0 ? `float band = fract( vWp.y / 8.0 ); float line = smoothstep( 0.72, 0.94, h21( vec2( floor( ( vWp.x + vWp.z ) * 2.1 ), 2.0 ) ) ); diffuseColor.rgb *= 1.0 - ${Number(streaks).toFixed(3)} * line * ( 0.35 + 0.65 * smoothstep( 0.2, 0.95, band ) );` : "";
+  // `slabs`: a floor of slabs in rows that wide (m) along x, each row its own length, set off and tone; a thin joint
+  // and a fine grain near the eye, faded out where a pixel covers more than a few centimetres.
+  const slabGlsl = slabs > 0 ? `{ float sw = ${Number(slabs).toFixed(2)}, r = floor( vWp.z / sw ), L = 0.9 + 0.9 * h21( vec2( r, 3.0 ) ), sx = vWp.x / L + h21( vec2( r, 7.0 ) );
+    vec2 f = vec2( fract( sx ) * L, fract( vWp.z / sw ) * sw ); float d = min( min( f.x, L - f.x ), min( f.y, sw - f.y ) ), fw = max( fwidth( vWp.x ), fwidth( vWp.z ) ), nr = 1.0 - smoothstep( 0.03, 0.12, fw );
+    diffuseColor.rgb *= ( 0.9 + 0.16 * h21( vec2( floor( sx ), r ) + 11.0 ) ) * ( 1.0 - nr * ( 0.38 * ( 1.0 - smoothstep( 0.006, 0.006 + 1.5 * fw, d ) ) + 0.06 * ( vn( vWp.xz * 7.0 ) - 0.5 ) ) ); }` : "";
   const floorRough = minRough > 0 ? `\n          roughnessFactor = max( roughnessFactor, ${Number(minRough).toFixed(3)} );` : "";
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { gradeShade: GRADE.shade, gradeLight: GRADE.light, gradeAmount: GRADE.amount });
@@ -243,6 +248,7 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
             ${ageY !== null ? `float lowA = 1.0 - smoothstep( ${ageY.toFixed(2)}, ${(ageY + 3.2).toFixed(2)}, vWp.y ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.88, 0.875, 0.85 ), lowA * 0.9 );` : ""}
             ${streakGlsl}
             ${blockGlsl}
+            ${slabGlsl}
             ${floorGlsl}
             ${wearGlsl}
             ${nosingGlsl}
@@ -276,7 +282,7 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
         outgoingLight = mix( outgoingLight, lime * ( keep / max( dot( lime, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) ), 0.88 ) * ( 1.0 + 1.3 * gradeAmount * ( 1.0 - smoothstep( 0.04, 0.5, keep ) ) );` : ""}
         #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => `stone-grade-${contact > 0 && material.aoMap ? contact : "n"}-${macro}-${ageY}-${streaks}-${boss}-${minRough}-${limestone ? "lime4" : "hue"}-${wear ? JSON.stringify(wear) : "w0"}-${blocks ? blocks.join("x") : "b0"}-${floors ? floors.join("y") : "f0"}`;
+  material.customProgramCacheKey = () => `stone-grade-${contact > 0 && material.aoMap ? contact : "n"}-${macro}-${ageY}-${streaks}-${boss}-${minRough}-${limestone ? "lime4" : "hue"}-${wear ? JSON.stringify(wear) : "w0"}-${blocks ? blocks.join("x") : "b0"}-${floors ? floors.join("y") : "f0"}-s${slabs}`;
   return material;
 }
 /**

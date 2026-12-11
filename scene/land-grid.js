@@ -2,7 +2,7 @@
 // The ground's own shape (story/ground.js) is smooth; the mesh that draws it has a corner every 17.5 m and is flat
 // between them, so on a steep slope the two differ by metres. What stands on the land stands on the mesh.
 import { groundY } from "../story/ground.js";
-import { outsideBy, underSouthStreet, SOUTH_STREET } from "../world/mount.js";
+import { MOUNT, outsideBy, underSouthStreet, SOUTH_STREET, WEST_STREET } from "../world/mount.js";
 
 export const GRID = { w: 4200, d: 2600, nx: 240, nz: 148, cx: 900, cz: -60 };
 /** The height of a corner of the mesh. Under the Mount's platform the land stays below the paving: at the north-east
@@ -12,6 +12,8 @@ export const cornerY = (x, z) => {
   // Along the south wall the mesh's corners under the platform and under the street stay below the street's paving, so the
   // land does not ramp up the wall over the Huldah gates (a corner every 17.5 m would otherwise rise from the street to -1).
   if (underSouthStreet(x, z)) return Math.min(y, SOUTH_STREET.y - 1);
+  // So too along the west wall: the corners under the platform's west edge stay at the street's level.
+  if (x > MOUNT.west - 3 && x < MOUNT.west + 18 && z > MOUNT.north && z < MOUNT.south) return Math.min(y, WEST_STREET.y);
   return outsideBy(x, z) < 3 ? Math.min(y, -1) : y;
 };
 /** The height of the drawn land at (x, z): the triangle of the mesh over that point (THREE.PlaneGeometry's split). */

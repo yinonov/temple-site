@@ -4,7 +4,7 @@
 // 15.410) and does not survey them: the depths, and how far the distances are squeezed, are staging.
 // The long drop to the plain, Jericho, and the goats' hill are a stage for the flight in beat 7.
 
-import { outsideBy, SOUTH_STREET, XYSTUS, inXystus } from "../world/mount.js";
+import { MOUNT, outsideBy, SOUTH_STREET, WEST_STREET, XYSTUS, inXystus } from "../world/mount.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
@@ -39,7 +39,10 @@ export function groundY(x, z) {
   // The Mount stands on a platform whose retaining wall shows on every side (scene/enclosure.js): outside the edge the ground falls
   // 14 m within 6 m (a cliff face under the wall), then climbs back to the city's level by about 200 m. Imagined staging; the sources give heights nobody can keep here.
   const moat = -14 * sstep(0, 6, dEdge) * (1 - sstep(30, 200, dEdge));
-  const y = (-1 + kidron + corner + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
+  const y0 = (-1 + kidron + corner + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
+  // West of the Mount the valley floor is no deeper than the street along the wall (WEST_STREET).
+  const W = x < MOUNT.west + 5 ? sstep(MOUNT.north - 40, MOUNT.north, z) * (1 - sstep(MOUNT.south, MOUNT.south + 40, z)) : 0;
+  const y = y0 + W * (x > MOUNT.west - 20 ? WEST_STREET.y - y0 : Math.max(0, WEST_STREET.y - y0));
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
   const S = SOUTH_STREET;
   if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
