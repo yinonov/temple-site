@@ -1578,6 +1578,17 @@
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Built as one tower over each of the seven gates other than Nicanor, forty cubits above the court's floor. His thirty-cubit rooms and thirty-cubit doors are not built: the gates stand fourteen metres apart, and the openings keep the Mishnah's ten by twenty (Middot 2:3). The two pillars are not built."
   },
   {
+   "id": "josephus-bj-4-582-trumpet",
+   "claim": "Josephus says that a priest, by custom, stood on a height of the Temple above the priests' chambers and with a trumpet gave the people notice at dusk as each seventh day came in, and again in the evening when it ended, telling them when to stop work and when to take it up again. In the war the zealots raised one of four great towers there.",
+   "locator": "Josephus, War 4.582 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "4.577",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.4.9.12",
+   "note": "Paraphrased from the vendored Whiston text (chunk 4.577-584). No sentence of that file is reproduced. Josephus does not say which corner; the world places the spot at the Mount's south-west corner (docs/decisions-log.md, 'The place of trumpeting')."
+  },
+  {
    "id": "josephus-bj-5-142-old-wall",
    "claim": "Josephus says the oldest of the city's three walls, on its north side, ran from the tower Hippicus to the Xystus and the council house and ended at the Temple's west portico; and from Hippicus the other way it ran west past Bethso to the gate of the Essenes, turned south, bent above the spring of Siloam and again eastward at Solomon's pool, and reached the place called Ophlas, where it joined the Temple's east portico. Of the third wall he says it was ten cubits wide and was raised to twenty cubits, with battlements above.",
    "locator": "Josephus, War 5.142-155 (Whiston)",
@@ -1722,14 +1733,14 @@
   },
   {
    "id": "josephus-bj-5-238-antonia",
-   "claim": "Josephus places the Antonia at the corner where the west and north cloisters of the Temple meet, on a rock fifty cubits high, with the tower itself built to forty cubits. Herod built it. The rock was faced in smooth stone.",
+   "claim": "Josephus places the Antonia at the corner where the west and north cloisters of the Temple meet, on a rock fifty cubits high faced in smooth stone, behind a low wall of three cubits, and built up to forty cubits. Herod built it. Inside it was laid out like a palace, with courts and baths, and it had a tower at each corner: three of fifty cubits and the south-east one of seventy, from which the whole Temple could be seen. Where it met the cloisters, passages led down into both.",
    "locator": "Josephus, War 5.238–247 (Whiston)",
    "textId": "josephus-bj.en.whiston",
    "segment": "5.238",
    "quotes": [],
    "paraphrase": true,
    "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.8",
-   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The fortress was already built on the north-west corner. He also describes its interior courts and the troops quartered there; those rooms are not shown."
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The heights drawn are his. The footprint, the one open court standing for its courts, the windows and the crenellations are inferred; the rooms, the baths, the troops and the passages down to the cloisters are not shown."
   },
   {
    "id": "josephus-bj-5-222-white",

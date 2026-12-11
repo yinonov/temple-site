@@ -304,7 +304,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     scene.add(gates);
     reconstruction.register("mount-parapet", gates);
   }
-  if (flag("antonia", true)) { // the fortress at the north-west corner (imagined; inferred in the view)
+  if (flag("antonia", true)) { // the fortress at the north-west corner, to the heights Josephus gives (War 5.238); its plan inferred
     const antonia = buildAntonia({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(antonia);
     reconstruction.register("mount-parapet", antonia);

@@ -14,6 +14,7 @@ const STONE = ["#e9dcc0", "#e0d1b2", "#efe3c9", "#d8c8a6", "#e6d3ad", "#dccbb0",
 // the quarters flat-roofed and pale, with red tile on a few grand buildings only (board review of 2026-12-10, row 24). The three
 // later tones stand where the reds stood, so every house keeps its place and its draw from the seed.
 const ROOF = ["#f0e6cf", "#e6dabe", "#f3ebd8", "#e9dfc6", "#ddd0b2", "#efe4cc"];
+const LANE = 2.6; // the lane between lots, in metres: wide enough for a laden donkey, as the excavated streets of the Upper City are
 const CYPRESS = ["#3d5236", "#46603d", "#35482f"], OLIVE = ["#6c7a4c", "#7b8656", "#5e6c43", "#858a5f"];
 
 function facadeTexture() {
@@ -35,13 +36,13 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   const city = new THREE.Group();
   let seed = 9173, thin = 77;
   const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const keep = () => ((thin = (thin * 1103515245 + 12345) >>> 0) / 4294967296) < detail; // its own stream, so thinning never moves a lot
+  const keep = () => ((thin = (thin * 1103515245 + 12345) >>> 0) / 4294967296) < detail * detail; // its own stream, so thinning never moves a lot; squared, since a thinned lot still stands as one block
   const walls = [], roofs = [], huts = [], cypress = [], olives = [];
   const rot = (x, z, a) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
   const house = (x, z, w, d, h, yaw, stone) => {
     walls.push({ x, z, w, d, h, yaw, stone });
     roofs.push({ x, z, w: w + 0.5, d: d + 0.5, h: 0.45, y: h, yaw, tone: rand() < 0.16 ? 3 + Math.floor(rand() * 3) : Math.floor(rand() * 3) });
-    if (rand() < 0.35) huts.push({ x: x + (rand() - 0.5) * w * 0.4, z: z + (rand() - 0.5) * d * 0.4, w: 2 + rand() * 1.5, d: 2 + rand() * 1.5, h: 2.4, y: h + 0.45, yaw, stone, on: { x, z, w, d } }); // `on`: the house whose roof it stands on
+    if (rand() < 0.2) huts.push({ x: x + (rand() - 0.5) * w * 0.4, z: z + (rand() - 0.5) * d * 0.4, w: 2 + rand() * 1.5, d: 2 + rand() * 1.5, h: 2.4, y: h + 0.45, yaw, stone, on: { x, z, w, d } }); // `on`: the house whose roof it stands on
   };
   const tree = (x, z, kind) => { (kind === 0 ? cypress : olives).push({ x, z, s: kind === 0 ? 7 + rand() * 6 : 3.2 + rand() * 2.2, tone: Math.floor(rand() * 4) }); };
   // A district: lots of `lot` metres on a lane grid turned by `yaw`, inside a rectangle (x0..x1, z0..z1), `fill` of them built on;
@@ -54,29 +55,41 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
       if (onMount(x, z, -28)) continue; // the Mount's own platform and the street that rings its wall (the ground falls away steeply there)
       if (outsideOldWall(x, z) || reservedForMonuments(x, z, lot * 0.45)) continue; // beyond the old wall, or on its line, its towers or the palace
       const r = rand(), kept = keep();
-      if (r > fill || !kept) continue;
-      if (r < garden) { for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k += 1) tree(x + (rand() - 0.5) * lot * 0.8, z + (rand() - 0.5) * lot * 0.8, rand() < 0.35 ? 0 : 1); continue; }
+      if (r > fill) continue;
+      if (r < garden) { if (kept) for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k += 1) tree(x + (rand() - 0.5) * lot * 0.8, z + (rand() - 0.5) * lot * 0.8, rand() < 0.35 ? 0 : 1); continue; }
       const stone = Math.floor(rand() * STONE.length);
       const kind = rand();
       const hh = 3.6 + rand() * 4.5 + (rand() < 0.2 ? 3.5 : 0) + tall * rand();
-      if (kind < 0.22) { // a compound: four wings round a yard, with a tree in it
-        const wlen = lot * 0.42, t = 3.4;
-        for (const [ox, oz, w, d] of [[0, -(lot * 0.32), wlen * 2, t], [0, lot * 0.32, wlen * 2, t], [-(lot * 0.32), 0, t, lot * 0.64], [lot * 0.32, 0, t, lot * 0.64]]) {
-          const [qx, qz] = rot(ox, oz, yaw);
-          house(x + qx, z + qz, w, d, hh * (0.7 + rand() * 0.3), yaw, stone);
+      // Since 2026-12-11 a lot is built out to its lane, as the quarters are in the Holyland Model and in the excavated
+      // Upper City houses (rooms round a yard, wall against wall): each lot keeps a lane of LANE metres on its far sides,
+      // and its houses share walls. Until then each lot held one free-standing house, so from above the city read as boxes
+      // scattered on bare ground.
+      const inner = lot - LANE, part = (ox, oz, w, d, h) => { const [qx, qz] = rot(ox, oz, yaw); house(x + qx, z + qz, w, d, h, yaw, stone); };
+      // On a weaker tier a lot thinned out is not left empty, which scattered the city: it stands as one block filling the
+      // lot, so the quarters stay packed with a quarter of the pieces.
+      if (!kept) { part(0, 0, inner, inner, hh * 0.85); continue; }
+      if (kind < 0.4) { // a courtyard house: four wings round a yard, one of them a storey higher, sometimes a tree in the yard
+        const t = inner * (0.26 + rand() * 0.08), high = Math.floor(rand() * 4);
+        [[0, -(inner - t) / 2, inner, t], [0, (inner - t) / 2, inner, t], [-(inner - t) / 2, 0, t, inner - 2 * t], [(inner - t) / 2, 0, t, inner - 2 * t]]
+          .forEach(([ox, oz, w, d], k) => part(ox, oz, w, d, hh * (k === high ? 1 : 0.62 + rand() * 0.2)));
+        if (rand() < 0.4) tree(x, z, 1);
+      } else { // a row of two or three houses across the lot, each its own height
+        const n = 2 + Math.floor(rand() * 2), across = rand() < 0.5, w = inner / n;
+        for (let k = 0; k < n; k += 1) {
+          const o = -inner / 2 + w * (k + 0.5), h = hh * (0.7 + rand() * 0.5);
+          if (across) part(o, 0, w, inner, h); else part(0, o, inner, w, h);
         }
-        if (rand() < 0.6) tree(x, z, 1);
-      } else house(x, z, lot * (0.5 + rand() * 0.3), lot * (0.45 + rand() * 0.3), hh, yaw + (rand() - 0.5) * 0.12, stone);
+      }
     }
   };
-  district({ x0: -340, x1: -190, z0: -360, z1: 380, lot: 15, yaw: 0.18, fill: 0.9, tall: 5, garden: 0.1 });   // the upper city, across the valley to the west, near and tall
-  district({ x0: -740, x1: -340, z0: -440, z1: 560, lot: 17, yaw: 0.22, fill: 0.78, tall: 8, garden: 0.14 }); // climbing the hill behind it
-  district({ x0: -200, x1: 150, z0: 226, z1: 600, lot: 14, yaw: -0.15, fill: 0.82, tall: 1, garden: 0.14 }); // the lower city, south and down the slope
+  district({ x0: -340, x1: -190, z0: -360, z1: 380, lot: 15, yaw: 0.18, fill: 0.96, tall: 5, garden: 0.05 });   // the upper city, across the valley to the west, near and tall
+  district({ x0: -740, x1: -340, z0: -440, z1: 560, lot: 17, yaw: 0.22, fill: 0.9, tall: 8, garden: 0.08 }); // climbing the hill behind it
+  district({ x0: -200, x1: 150, z0: 226, z1: 600, lot: 14, yaw: -0.15, fill: 0.92, tall: 1, garden: 0.08 }); // the lower city, south and down the slope
   // Since 2026-12-11 the old wall closes the city (scene/city-walls.js): the hill fills out to the wall on the west, and the
   // quarters run south to it over Mount Zion and down the lower city.
-  district({ x0: -955, x1: -740, z0: -60, z1: 560, lot: 17, yaw: 0.2, fill: 0.72, tall: 6, garden: 0.16 }); // the hill's top, up to the towers and round the palace
-  district({ x0: -955, x1: -200, z0: 560, z1: 925, lot: 16, yaw: 0.16, fill: 0.74, tall: 3, garden: 0.16 }); // Mount Zion and the slope down to the lower valley
-  district({ x0: -200, x1: 120, z0: 600, z1: 870, lot: 14, yaw: -0.15, fill: 0.78, tall: 0, garden: 0.18 }); // the lower city down to Siloam
+  district({ x0: -955, x1: -740, z0: -60, z1: 560, lot: 17, yaw: 0.2, fill: 0.86, tall: 6, garden: 0.1 }); // the hill's top, up to the towers and round the palace
+  district({ x0: -955, x1: -200, z0: 560, z1: 925, lot: 16, yaw: 0.16, fill: 0.86, tall: 3, garden: 0.1 }); // Mount Zion and the slope down to the lower valley
+  district({ x0: -200, x1: 120, z0: 600, z1: 870, lot: 14, yaw: -0.15, fill: 0.88, tall: 0, garden: 0.1 }); // the lower city down to Siloam
   district({ x0: -190, x1: 130, z0: -520, z1: -301, lot: 18, yaw: 0.1, fill: 0.55, tall: 0, garden: 0.2 }); // a thinner north, with gardens
   // Olive and cypress along the valley's edge, and a grove on the slope.
   for (let i = 0; i < 140; i += 1) { const x = -190 - rand() * 40, z = -360 + rand() * 700; tree(x, z, rand() < 0.4 ? 0 : 1); }

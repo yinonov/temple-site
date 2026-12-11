@@ -292,7 +292,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   };
 
   // The inner court's walls and the gatehouse on the east (the gate Yonatan's father keeps).
-  const W = 10, [x0, x1, z0, z1] = [-103.2, 9, -99, -18];
+  // Twenty-five cubits high within (Josephus, War 5.196, paraphrased): both courts' walls.
+  const W = cubits(25), [x0, x1, z0, z1] = [-103.2, 9, -99, -18];
   const gateFrame = (id, face, out, y0) => {
     const mesh = new THREE.Mesh(gateFrameGeometry({ face, out, z0: -61.5, z1: -55.5, y0, y1: y0 + cubits(20) }), wall);
     mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); tag(id, mesh);
@@ -356,11 +357,11 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   tag("womens-court-walls", [
     // The north and south walls run from the inner court's east end through both eastern corners; the east wall stands
     // between them, so no two share a face.
-    run(10, 91, -99, -99, WF, 8.75),
-    run(10, 91, -18, -18, WF, 8.75),
-    run(90, 90, -98, -61.5, WF, 8.75),
-    run(90, 90, -55.5, -19, WF, 8.75),
-    span(88.25, 91.75, WF + 8.74, WF + cubits(20), -63.25, -53.75, wall), // the gate's head, a centimetre into the wall's top
+    run(10, 91, -99, -99, WF, W),
+    run(10, 91, -18, -18, WF, W),
+    run(90, 90, -98, -61.5, WF, W),
+    run(90, 90, -55.5, -19, WF, W),
+    span(88.25, 91.75, WF + cubits(20) + 0.01, WF + W, -61.51, -55.49, wall), // the wall over the gate's twenty cubits, a centimetre clear of the frame's soffit
     ...buildBalcony({ span, wall, floor: WF }),
   ]);
   // Its gate to the hel is a gate like the others: ten cubits wide and twenty high (Middot 2:3).
@@ -1043,7 +1044,7 @@ function buildFestive(places, gold, cedar) {
 
   // Chanukah: small flames along the tops of the court walls, one batch of points.
   const pts = [];
-  for (let x = -100; x <= 87.5; x += 7.5) for (const z of [-99, -18]) if (x < 8.75 || x > 11.25) pts.push(x, (x < 9.25 ? F + 10.25 : WOMEN + 9), z);
+  for (let x = -100; x <= 87.5; x += 7.5) for (const z of [-99, -18]) if (x < 8.75 || x > 11.25) pts.push(x, (x < 9.25 ? F : WOMEN) + cubits(25) + 0.25, z); // just over the walls (twenty-five cubits)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   const chanukah = new THREE.Points(geo, new THREE.PointsMaterial({ color: "#ffd27a", size: 5.5, map: haloTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));

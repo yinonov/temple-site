@@ -27,30 +27,57 @@ export async function loadWalls() {
   return bays;
 }
 
+/** How a wall of height h is stood from bays: one bay, or, where one would stretch its courses by half again or more, two
+ * stacked, the lower without its merlons so that its cornice runs on as a string course. Each tier's [y offset, height]. */
+export function wallTiers(h) {
+  const n = Math.max(1, Math.round(h / BODY));
+  return Array.from({ length: n }, (_, i) => [(h * i) / n, h / n]);
+}
+
+/** A bay's geometry without the merlons above its cornice: the lower tier of a stacked wall. */
+export function withoutMerlons(geometry) {
+  const p = geometry.attributes.position, src = geometry.index ? geometry.index.array : Array.from({ length: p.count }, (_, i) => i), keep = [];
+  for (let i = 0; i < src.length; i += 3) {
+    const tri = [src[i], src[i + 1], src[i + 2]];
+    if (tri.every((v) => p.getY(v) <= BODY + 0.02)) keep.push(...tri);
+  }
+  const out = geometry.clone();
+  out.setIndex(keep);
+  out.computeBoundingSphere();
+  return out;
+}
+
 /** Stand bays along each run ({ x0, x1, z0, z1, y0, h }), the way temple.js laid its plain walls. */
 export function wallInstances(bays, runs, { shadows = true } = {}) {
-  const placements = bays.map(() => []);
+  const placements = bays.map(() => ({ top: [], lower: [] }));
   runs.forEach((r, k) => {
     const alongX = Math.abs(r.x1 - r.x0) > Math.abs(r.z1 - r.z0);
     const len = alongX ? Math.abs(r.x1 - r.x0) : Math.abs(r.z1 - r.z0);
-    const n = Math.max(1, Math.round(len / BAY)), sx = len / (n * BAY), sy = r.h / BODY;
+    const n = Math.max(1, Math.round(len / BAY)), sx = len / (n * BAY), tiers = wallTiers(r.h);
     for (let i = 0; i < n; i += 1) {
       const t = (i + 0.5) / n;
       const x = r.x0 + (r.x1 - r.x0) * t, z = r.z0 + (r.z1 - r.z0) * t;
-      const v = (k * 7 + i * 3 + (i >> 1)) % bays.length; // fixed pattern: the same world for everyone
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(x, r.y0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), alongX ? 0 : Math.PI / 2), new THREE.Vector3(sx, sy, 1));
-      placements[v].push(m);
+      tiers.forEach(([dy, th], j) => {
+        const v = (k * 7 + i * 3 + (i >> 1) + j * 2) % bays.length; // fixed pattern: the same world for everyone
+        const m = new THREE.Matrix4().compose(new THREE.Vector3(x, r.y0 + dy, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), alongX ? 0 : Math.PI / 2), new THREE.Vector3(sx, th / BODY, 1));
+        placements[v][j === tiers.length - 1 ? "top" : "lower"].push(m);
+      });
     }
   });
   const group = new THREE.Group();
   bays.forEach((bay, v) => {
-    const mesh = new THREE.InstancedMesh(bay.geometry, bay.material, Math.max(1, placements[v].length));
-    placements[v].forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.count = placements[v].length;
-    mesh.castShadow = shadows;
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    group.add(mesh);
+    for (const tier of ["top", "lower"]) {
+      const list = placements[v][tier];
+      if (tier === "lower" && !list.length) continue;
+      const geometry = tier === "top" ? bay.geometry : (bay.lower ??= withoutMerlons(bay.geometry));
+      const mesh = new THREE.InstancedMesh(geometry, bay.material, Math.max(1, list.length));
+      list.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.count = list.length;
+      mesh.castShadow = shadows;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      group.add(mesh);
+    }
   });
   return group;
 }

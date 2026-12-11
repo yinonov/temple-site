@@ -44,10 +44,8 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   geo.computeVertexNormals();
   const ground = put(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0, g);
   ground.receiveShadow = true;
-  // A far sliver of water south-east of the plain.
-  const sea = put(new THREE.CircleGeometry(520, 40), glow("#7fb6d6", 0.9), 1500, -96.4, 620, g);
-  sea.rotation.x = -Math.PI / 2;
-  sea.scale.set(1, 1.6, 1);
+  // No water east of the Mount: the Dead Sea lies about 25 km away, below the Mount of Olives' far side, and is not
+  // seen from the courts (docs/decisions-log.md, "No lake behind the Mount of Olives").
 
   // Trees on the ridge.
   const m4 = new THREE.Matrix4(), trees = [];

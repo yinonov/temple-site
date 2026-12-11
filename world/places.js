@@ -414,10 +414,10 @@ export const ROOFS = [
   [-96.5, -36.6, -88.5, -28.5, metres(F + cubits(100))], // the Sanctuary, porch to back wall, a hundred cubits high (Middot 4:6)
   [-102, 6.75, -98.9, -92.7, priestsFloor(F) + 9.5], [-102, 6.75, -24.7, -18.5, priestsFloor(F) + 10.2], // the court's north and south colonnades, on the priests' pavement
   [4.2, 11.5, -78, -39, nicanorTop(WOMEN)], // the Nicanor gatehouse, fifty cubits from the women's court floor
-  [88, 92, -63.5, -53.5, WOMEN + cubits(20) + 2], // the women's court gate
+  [88, 92, -63.5, -53.5, WOMEN + cubits(25) + 2], // the women's court gate, to the wall's top
   [STOA.x0, STOA.x1, STOA.z0, STOA.z1, 36], // the Royal Stoa, to its ridge
   [SIDES.west - 2, SIDES.west + 2, ARCH_DECK.z0 - 0.5, ARCH_DECK.z1 + 0.5, 36], // its west doorway onto Robinson's Arch
-  [ANTONIA.X0, ANTONIA.X1, ANTONIA.Z0, ANTONIA.Z1, 36], // the Antonia, to the top of its keep
+  [ANTONIA.X0, ANTONIA.X1, ANTONIA.Z0, ANTONIA.Z1, ANTONIA.keep + 2.5], // the Antonia, to the top of its keep's merlons
   ...BUILT_CHAMBERS.map((c) => [...c.rect, c.element === "womens-court-chambers" ? WOMEN + 9 : F + 14]), // scene/chambers.js HEIGHT, and a little
   [HALL[0] - 0.5, HALL[1] + 0.5, HALL[2] - 0.5, HALL[3] + 0.5, metres(priestsFloor(F) + HALL_HEIGHT + HALL_ROOF + HALL_DRUM + HALL_DOME + 1)], // the Chamber of the Hearth, to the crown of its dome
 ];
