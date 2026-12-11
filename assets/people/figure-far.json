@@ -1,0 +1,66 @@
+{
+ "vertices": 258,
+ "triangles": 375,
+ "influences": 2,
+ "tints": {
+  "body": [
+   0.7059,
+   0.5909,
+   0.4797
+  ],
+  "garment.headwear": [
+   0.8816,
+   0.8585,
+   0.8134
+  ],
+  "garment.robe": [
+   0.86,
+   0.8473,
+   0.8089
+  ],
+  "garment.sash": [
+   0.2141,
+   0.0169,
+   0.0567
+  ]
+ },
+ "frames": 146,
+ "rows": {
+  "walk": {
+   "row": 0,
+   "count": 12,
+   "duration": 1.0
+  },
+  "carry": {
+   "row": 12,
+   "count": 13,
+   "duration": 1.1
+  },
+  "idle": {
+   "row": 25,
+   "count": 24,
+   "duration": 4.0
+  },
+  "work-a": {
+   "row": 49,
+   "count": 19,
+   "duration": 3.2
+  },
+  "work-b": {
+   "row": 68,
+   "count": 24,
+   "duration": 4.0
+  },
+  "bow": {
+   "row": 92,
+   "count": 24,
+   "duration": 4.0
+  },
+  "pray": {
+   "row": 116,
+   "count": 30,
+   "duration": 5.0
+  }
+ },
+ "format": "a skinned rest mesh; COLOR_0 says which part a vertex is; the browser fills a texture of bone matrices, one row for each of \"rows\", from motions.glb"
+}

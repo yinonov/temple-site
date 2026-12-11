@@ -4,6 +4,9 @@ import * as THREE from "three";
 import { C, sstep, lerp, mat, glow, put, box, halo, goat } from "./kit.js";
 import { groundY, JERICHO, GOATS, RIDGE } from "../story/ground.js";
 import { buildCity as buildCityNew } from "./city.js";
+import { GRID, cornerY } from "./land-grid.js";
+import { buildSurroundings } from "./surroundings.js";
+import { outsideBy, onMount } from "../world/mount.js";
 
 const RIPPLE_COLORS = ["#ffd27a", "#ff9e6b", "#d9b27b", "#ff8fb0", "#8fe0c0", "#fff2a0", "#a9ccff", "#ffb347"];
 
@@ -15,25 +18,27 @@ const vnoise = (x, z) => {
   return hash(ix, iz) * (1 - u) * (1 - v) + hash(ix + 1, iz) * u * (1 - v) + hash(ix, iz + 1) * (1 - u) * v + hash(ix + 1, iz + 1) * u * v;
 };
 // Darker, stony ground at the foot of the Mount's wall (scene/enclosure.js), fading out within 40 m of it.
-const scree = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - 150; return d < 0 ? 0 : 1 - sstep(0, 40, d); };
+const scree = (x, z) => { const d = outsideBy(x, z); return d < 0 ? 0 : 1 - sstep(0, 40, d); };
 const patch = (x, z) => vnoise(x / 70, z / 70) * 0.5 + vnoise(x / 19, z / 19) * 0.3 + vnoise(x / 5.5, z / 5.5) * 0.2;
 
-export function buildLand(rippleCount, { cityDetail = 1 } = {}) {
+export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) {
   const g = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(4200, 2600, 240, 148);
+  const geo = new THREE.PlaneGeometry(GRID.w, GRID.d, GRID.nx, GRID.nz);
   geo.rotateX(-Math.PI / 2);
-  geo.translate(900, 0, -60);
+  geo.translate(GRID.cx, 0, GRID.cz);
   const p = geo.attributes.position, colors = [];
   // Dry limestone country in autumn: pale warm stone and dust, scrub, grey olive groves; green only at the oasis.
-  const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0");
+  const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0"), soil = C("#6e624c");
   for (let i = 0; i < p.count; i += 1) {
     const x = p.getX(i), z = p.getZ(i), y = groundY(x, z);
-    p.setY(i, y);
+    p.setY(i, cornerY(x, z)); // the ground's height, kept under the Mount's paving (scene/land-grid.js)
     const oasis = Math.exp(-((x - JERICHO[0]) ** 2 + (z - JERICHO[1]) ** 2) / 130 ** 2);
     const grove = Math.exp(-(((x - RIDGE.x) / 150) ** 2));
     const hill = Math.exp(-((x - GOATS[0]) ** 2 + (z - GOATS[1]) ** 2) / 120 ** 2);
+    const kidron = Math.exp(-(((x - 235) / 40) ** 2));
+    const westValley = Math.exp(-(((x + 270) / 32) ** 2)); // the Tyropoeon's channel (story/ground.js)
     const n = patch(x, z), terrace = Math.abs(Math.sin(y * 0.55)) > 0.9 ? 0.12 : 0; // terrace edges show as faint pale lines on the slopes
-    colors.push(...sand.clone().lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.6).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray());
+    colors.push(...sand.clone().lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.75).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).lerp(soil, Math.min(1, (kidron + westValley) * 0.9)).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray());
   }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
@@ -162,7 +167,8 @@ export function buildLand(rippleCount, { cityDetail = 1 } = {}) {
       one.puff.position.x = 1.25 + (k - 0.35) * 1.6;
     }
   }
-  g.add(new URLSearchParams(location.search).get("x") === "oldcity" ? buildCity() : buildCityNew({ detail: cityDetail })); // `?x=oldcity`: the plain cubes, for comparison
+  g.add(new URLSearchParams(location.search).get("x") === "oldcity" ? buildCity() : buildCityNew({ detail: cityDetail, shadows })); // `?x=oldcity`: the plain cubes, for comparison
+  g.add(buildSurroundings({ detail: cityDetail, shadows })); // the palace and the olives, beyond the houses
   return { g, goats, update, goatGround: gy };
 }
 
@@ -176,15 +182,15 @@ function buildCity() {
   let seed = 4242;
   const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const houses = [];
-  const add = (x, z, w, d, h, tint) => { if (Math.abs(x) < 136 && Math.abs(z) < 136) return; houses.push({ x, z, w, d, h, tint }); };
+  const add = (x, z, w, d, h, tint) => { if (onMount(x, z, -14)) return; houses.push({ x, z, w, d, h, tint }); };
   // The upper city, west across the valley, climbing; the lower city, south, down the slope; a thinner north.
   for (let i = 0; i < 900; i += 1) {
-    const x = -150 - rand() * 560, z = -420 + rand() * 900;
+    const x = -190 - rand() * 560, z = -420 + rand() * 900;
     if (rand() < 0.15) continue;
     add(x, z, 6 + rand() * 9, 6 + rand() * 9, 4 + rand() * 6 + Math.max(0, (-x - 300) * 0.01), rand());
   }
-  for (let i = 0; i < 380; i += 1) add(-150 + rand() * 280, 140 + rand() * 360, 5 + rand() * 7, 5 + rand() * 7, 3.5 + rand() * 4, rand());
-  for (let i = 0; i < 160; i += 1) add(-140 + rand() * 260, -150 - rand() * 280, 6 + rand() * 8, 6 + rand() * 8, 4 + rand() * 5, rand());
+  for (let i = 0; i < 380; i += 1) add(-190 + rand() * 320, 226 + rand() * 300, 5 + rand() * 7, 5 + rand() * 7, 3.5 + rand() * 4, rand());
+  for (let i = 0; i < 160; i += 1) add(-180 + rand() * 300, -301 - rand() * 200, 6 + rand() * 8, 6 + rand() * 8, 4 + rand() * 5, rand());
   const base = (x, z) => groundY(x, z);
   const geo = new THREE.BoxGeometry(1, 1, 1);
   geo.translate(0, 0.5, 0);

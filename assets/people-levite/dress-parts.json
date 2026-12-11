@@ -1,0 +1,137 @@
+{
+ "textures": [
+  "dress-color.jpg"
+ ],
+ "shared": [
+  "garment-color.jpg",
+  "garment-normal.jpg",
+  "hair-color.png",
+  "hair-normal.jpg"
+ ],
+ "note": "The Levite's dress: parts on the family's 24 bones, worn over the body of app/assets/people. hides: the family's parts that are not drawn while it is worn. shared: the family's own textures that its parts use. held: what a singer holds (dress-held.glb, no bones; the browser lays one between the hands). drawn: triangles at each level with the family's parts he keeps and the largest thing held.",
+ "hides": [
+  "garment.robe",
+  "garment.sash",
+  "garment.headwear"
+ ],
+ "parts": {
+  "dress.tunic": {
+   "textures": {
+    "map": "garment-color.jpg",
+    "normalMap": "garment-normal.jpg"
+   },
+   "tint": "robe",
+   "roughness": 0.92,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the family's tunic without what the mantle covers; the family's cloth colour and normals, not its occlusion (that carries the shade of the priest's sash and of its ends down the front)"
+  },
+  "dress.mantle": {
+   "textures": {
+    "map": "garment-color.jpg"
+   },
+   "tint": "mantle",
+   "roughness": 0.95,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the mantle: the tunic's mesh 14 mm out, cut along the mantle's edges, its rim turned in; the family's cloth colour, with the tunic's long folds in it, and neither its normal map nor its occlusion (they carry the mark of the priest's sash)"
+  },
+  "hair.crown": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "the hair of the top of the head; the family's hair maps; carries the ten face shapes"
+  },
+  "dress.sandals": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.8,
+   "alphaTest": null,
+   "doubleSided": true,
+   "where": "outside-court",
+   "note": "soles and straps; drawn only outside the court"
+  }
+ },
+ "far": {
+  "dress.tunic": [
+   96,
+   "robe",
+   -0.014
+  ],
+  "dress.mantle": [
+   124,
+   "sash",
+   0.032
+  ],
+  "hair.crown": [
+   18,
+   "hair"
+  ]
+ },
+ "held": {
+  "file": "dress-held.glb",
+  "parts": {
+   "held.lyre": {
+    "textures": {
+     "map": "dress-color.jpg"
+    },
+    "tint": null,
+    "roughness": 0.55,
+    "alphaTest": null,
+    "doubleSided": true,
+    "note": "the lyre (kinnor): ten strings"
+   },
+   "held.harp": {
+    "textures": {
+     "map": "dress-color.jpg"
+    },
+    "tint": null,
+    "roughness": 0.55,
+    "alphaTest": null,
+    "doubleSided": true,
+    "note": "the harp (nevel): drawn as the larger lyre with a swelling box, twelve strings"
+   },
+   "held.cymbal": {
+    "textures": {
+     "map": "dress-color.jpg"
+    },
+    "tint": null,
+    "roughness": 0.4,
+    "metalness": 0.75,
+    "alphaTest": null,
+    "doubleSided": true,
+    "note": "a pair of bronze cymbals"
+   }
+  },
+  "triangles": {
+   "held.lyre": 232,
+   "held.harp": 236,
+   "held.cymbal": 248
+  }
+ },
+ "triangles": {
+  "near": {
+   "dress.tunic": 919,
+   "dress.mantle": 1652,
+   "hair.crown": 162,
+   "dress.sandals": 190
+  },
+  "mid": {
+   "dress.tunic": 362,
+   "dress.mantle": 500,
+   "hair.crown": 70,
+   "dress.sandals": 94
+  }
+ },
+ "drawn": {
+  "near": 8957,
+  "mid": 2763
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "textures": [
+  "dress-color.jpg",
+  "skin-ao.jpg",
+  "skin-color.jpg",
+  "skin-normal.jpg"
+ ],
+ "shared": [
+  "eyes-color.jpg",
+  "garment-color.jpg",
+  "garment-normal.jpg",
+  "hair-color.png",
+  "hair-normal.jpg"
+ ],
+ "note": "The child's dress: parts on the family's 24 bones. hides: the family's parts that are not drawn while it is worn (the family's own body among them: this dress brings its wearer's). without: the family's parts none of its wearers is ever drawn with. shared: the family's own textures that its parts use. drawn: triangles at each level with the family's parts kept.",
+ "hides": [
+  "body",
+  "eyes",
+  "hair",
+  "garment.robe",
+  "garment.sash",
+  "garment.headwear"
+ ],
+ "without": [
+  "beard",
+  "beard.short",
+  "beard.stub"
+ ],
+ "parts": {
+  "body.child": {
+   "textures": {
+    "map": "skin-color.jpg",
+    "normalMap": "skin-normal.jpg",
+    "aoMap": "skin-ao.jpg"
+   },
+   "tint": "skin",
+   "roughness": 0.55,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "the head and neck, the hands and the feet, the shins and the forearms of an MPFB2 child, moved onto the family's joints; carries the ten face shapes"
+  },
+  "eyes.child": {
+   "textures": {
+    "map": "eyes-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.15,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "both eyeballs, where this head's eyes are; the family's eye map"
+  },
+  "dress.sandals": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.8,
+   "alphaTest": null,
+   "doubleSided": true,
+   "where": "outside-court",
+   "note": "soles and straps; drawn only outside the court"
+  },
+  "dress.tunic": {
+   "textures": {
+    "map": "garment-color.jpg",
+    "normalMap": "garment-normal.jpg"
+   },
+   "tint": "robe",
+   "roughness": 0.92,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the family's tunic cut off at the knee and above the elbows"
+  },
+  "hair.child": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "the child's hair, down to the nape; the family's hair maps; carries the ten face shapes"
+  }
+ },
+ "far": {
+  "body.child": [
+   210,
+   "skin"
+  ],
+  "dress.tunic": [
+   130,
+   "robe"
+  ],
+  "hair.child": [
+   30,
+   "hair"
+  ]
+ },
+ "triangles": {
+  "near": {
+   "body.child": 3916,
+   "eyes.child": 168,
+   "dress.sandals": 184,
+   "dress.tunic": 1639,
+   "hair.child": 162
+  },
+  "mid": {
+   "body.child": 1027,
+   "eyes.child": 80,
+   "dress.sandals": 100,
+   "dress.tunic": 663,
+   "hair.child": 70
+  }
+ },
+ "drawn": {
+  "near": 6069,
+  "mid": 1940
+ }
+}

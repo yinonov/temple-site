@@ -224,7 +224,6 @@
   },
   {
    "id": "altar",
-   "accepted": { "date": "2026-11-05" },
    "file": "assets/props/altar/altar.glb",
    "route": "script",
    "script": "app/scripts/blender/build_altar.py",
@@ -255,11 +254,14 @@
     "d": 32,
     "h": 58
    },
-   "place": "altarTop"
+   "place": "altarTop",
+   "waiver": {
+    "reason": "to be rebuilt in roadmap step 4 (docs/review-2026-11.md); not accepted by the owner",
+    "date": "2026-11-12"
+   }
   },
   {
    "id": "capital",
-   "accepted": { "date": "2026-11-05" },
    "file": "assets/props/capital/capital.glb",
    "route": "script",
    "script": "app/scripts/blender/build_capital.py",
@@ -289,7 +291,26 @@
    },
    "place": "colonnades",
    "instances": 42,
-   "note": "The Mishnah describes no capital, so nothing about it is stated in cubits."
+   "note": "The Mishnah describes no capital, so nothing about it is stated in cubits.",
+   "waiver": {
+    "reason": "to be rebuilt in roadmap step 4 (docs/review-2026-11.md); not accepted by the owner",
+    "date": "2026-11-12"
+   }
+  },
+  {
+   "id": "backdrop-olives",
+   "file": "assets/props/backdrop-olives/backdrop-olives.glb",
+   "route": "script",
+   "script": "app/scripts/blender/build_backdrop.py",
+   "record": "docs/assets/backdrop-olives.md",
+   "references": [],
+   "imagined": true,
+   "waiver": {
+    "reason": "take B of spec 005, a bake-off probe behind ?x=backdrop; not yet shown to the owner at a board review",
+    "date": "2026-10-27"
+   },
+   "place": "sky dome",
+   "note": "Sphere-sector mesh for a Cycles-rendered hills backdrop (color.webp and data.webp beside it). The land beyond the engine's own is imagination, not a survey."
   }
  ]
 }

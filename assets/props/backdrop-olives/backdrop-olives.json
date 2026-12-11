@@ -1,0 +1,13 @@
+{
+ "lat": [
+  -8.0,
+  37.0
+ ],
+ "width": 4096,
+ "height": 512,
+ "samples": 96,
+ "lift": 1.5,
+ "eye": 0.7,
+ "radius": 6800.0,
+ "maxDistance": 30000
+}

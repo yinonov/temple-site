@@ -1,3 +1,5 @@
+// Off by default since 2026-12-10 (`?inlay=1` draws it): the pinned Holyland photographs show the courts in plain paving, and
+// this inlay is imagined (board review of 2026-12-10, row 14). Kept for comparison.
 // Inlaid paving for the two courts (owner, 2026-10-30: the look first). The text says nothing of how the courts were laid out; Herodian floors
 // elsewhere are patterned in coloured stone (opus sectile), so this is imagined staging: a band of darker stone round each court a few metres
 // inside its walls, and in the women's court a framed carpet with a rosette. Flat meshes a hair above the floor; nothing near the altar,

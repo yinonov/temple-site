@@ -1,5 +1,5 @@
 {
- "note": "Zones of assets. `courtyard` loads first (the court's floors, wall bays and set dressing); `later` is what is not needed to stand in the court: the lab-only props, loaded only on request (`?lab=`) and never part of the first view. Read by compress-assets.js (first-view budget) and scene/textures.js callers.",
+ "note": "Zones of assets. `courtyard` loads first (the court's floors, wall bays and set dressing); `later` is what is not needed to stand in the court: the lab-only props, loaded only on request (`?lab=`) and never part of the first view; the figure family, which loads once the visitor can walk; and each dress (`assets/people-*/`), which loads the first time someone who wears it is drawn (`scene/figures.js` loadDress). Read by compress-assets.js (first-view budget) and scene/textures.js callers.",
  "courtyard": [
   "assets/courtyard/",
   "assets/walls/",
@@ -11,6 +11,18 @@
   "assets/props/jar/",
   "assets/props/bowl/",
   "assets/props/stone-cup/",
-  "assets/props/torch/"
+  "assets/props/torch/",
+  "assets/people/figure-near.glb",
+  "assets/people/figure-mid.glb",
+  "assets/people/figure-parts.json",
+  "assets/people/body-",
+  "assets/people/eyes-color",
+  "assets/people/garment-",
+  "assets/people/hair-",
+  "assets/people-high-priest/",
+  "assets/people-levite/",
+  "assets/people-lay/",
+  "assets/people-woman/",
+  "assets/people-child/"
  ]
 }

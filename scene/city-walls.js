@@ -1,0 +1,360 @@
+// The old wall round the city, its sixty towers, Herod's three towers in it and his palace inside them (Josephus, War
+// 5.142–183, paraphrased; facts josephus-bj-5-142-old-wall, josephus-bj-5-156-towers, josephus-bj-5-172-palace). The plan,
+// and what in it is Josephus's and what is ours, is in world/city-plan.js. Every piece stands on the drawn land
+// (scene/land-grid.js), seated at the lowest ground under it, so no corner hangs over a slope.
+//
+// Merged into a few meshes, one per material: stone, the dark of slits and doors, the palace's red tile, its lawns, its
+// water and its trees. `detail` below one half drops the battlements, the slits and the trees; nothing moves.
+import * as THREE from "three";
+import { landY } from "./land-grid.js";
+import { mat, gradeStone } from "./kit.js";
+import { FIRST_WALL, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+
+const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
+
+/** Lowest drawn land under a footprint given by its corners and centre. */
+const lowest = (pts) => Math.min(...pts.map(([x, z]) => landY(x, z)));
+const highest = (pts) => Math.max(...pts.map(([x, z]) => landY(x, z)));
+
+function merged(parts) {
+  if (!parts.length) return null;
+  const pos = [], nor = [], uv = [], idx = [];
+  for (const b of parts) {
+    const base = pos.length / 3;
+    pos.push(...b.attributes.position.array);
+    nor.push(...b.attributes.normal.array);
+    if (b.attributes.uv) uv.push(...b.attributes.uv.array);
+    if (b.index) for (const i of b.index.array) idx.push(base + i);
+    else for (let i = 0; i < b.attributes.position.count; i += 1) idx.push(base + i);
+    b.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  if (uv.length === (pos.length / 3) * 2) geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+export function buildCityWalls({ detail = 1, shadows = true } = {}) {
+  const g = new THREE.Group();
+  g.name = "city-walls";
+  const fine = detail >= 0.5;
+  const parts = { stone: [], dark: [], tile: [], lawn: [], water: [], cypress: [], olive: [] };
+  // An axis-aligned box from (x0, y0, z0) to (x1, y1, z1).
+  const box = (list, x0, x1, y0, y1, z0, z1) => {
+    const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+    b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    list.push(b);
+  };
+  // A box turned by `yaw` about its centre: `len` along the turned x, `dep` across it.
+  const turned = (list, cx, cz, len, dep, y0, y1, yaw) => {
+    const b = new THREE.BoxGeometry(len, y1 - y0, dep);
+    b.rotateY(yaw);
+    b.translate(cx, (y0 + y1) / 2, cz);
+    list.push(b);
+  };
+
+  // --- The wall, in pieces of up to nine metres, each with a level top that steps with the land.
+  const segs = [];
+  for (let i = 0; i + 1 < FIRST_WALL.length; i += 1) {
+    const [ax, az] = FIRST_WALL[i], [bx, bz] = FIRST_WALL[i + 1];
+    const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
+    let nx = -dz, nz = dx; // a normal; turned to face out of the city
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    if ((INSIDE[0] - mx) * nx + (INSIDE[1] - mz) * nz > 0) { nx = -nx; nz = -nz; }
+    segs.push({ i, ax, az, bx, bz, len, dx, dz, nx, nz, yaw: Math.atan2(-dz, dx) });
+  }
+  const herodStretch = (s) => s.i === 2 || s.i === 3; // Mariamne to Phasael, Phasael to Hippicus
+  const palaceSide = (x, z) => z > PALACE.z0 - 2 && z < PALACE.z1 + 2 && x < PALACE.x0 + 8;
+  const T = WALL.t;
+  for (const s of segs) {
+    const n = Math.max(1, Math.ceil(s.len / 9));
+    for (let k = 0; k < n; k += 1) {
+      // The first and last piece of a stretch run on half the wall's width, to close the corner with the next.
+      const a = k / n * s.len - (k === 0 ? T / 2 : 0), b = (k + 1) / n * s.len + (k === n - 1 ? T / 2 : 0);
+      const len = b - a, mid = (a + b) / 2, cx = s.ax + s.dx * mid, cz = s.az + s.dz * mid;
+      const ends = [[s.ax + s.dx * a, s.az + s.dz * a], [s.ax + s.dx * b, s.az + s.dz * b], [cx, cz]];
+      const foot = [...ends, ...ends.map(([x, z]) => [x + s.nx * T / 2, z + s.nz * T / 2]), ...ends.map(([x, z]) => [x - s.nx * T / 2, z - s.nz * T / 2])];
+      const ground = lowest(foot) - 2, crest = highest(ends);
+      let h = herodStretch(s) ? WALL.hTowers : WALL.h;
+      if (palaceSide(cx, cz)) h = Math.max(h, PALACE.wall);
+      // A tiny step per piece keeps neighbouring tops off one plane, where they would overlap at the corners.
+      const top = crest + h + (k % 2) * 0.03;
+      turned(parts.stone, cx, cz, len, T, ground, top, s.yaw);
+      if (!fine) continue;
+      // Battlements on the outer edge, a low breastwork on the inner.
+      const count = Math.max(1, Math.floor(len / 2.4));
+      for (let j = 0; j < count; j += 1) {
+        const along = mid - len / 2 + (j + 0.5) * (len / count) - mid;
+        const ox = cx + s.dx * along + s.nx * (T / 2 - 0.29), oz = cz + s.dz * along + s.nz * (T / 2 - 0.29);
+        turned(parts.stone, ox, oz, 1.2, 0.62, top - 0.05, top + WALL.merlon, s.yaw);
+      }
+      turned(parts.stone, cx - s.nx * (T / 2 - 0.21), cz - s.nz * (T / 2 - 0.21), len - 0.02, 0.46, top - 0.05, top + 0.95, s.yaw);
+    }
+  }
+
+  // --- Sixty towers, spaced evenly along the wall but for the stretch that carries Herod's three.
+  const open = segs.filter((s) => !herodStretch(s));
+  const run = open.reduce((t, s) => t + s.len, 0), every = run / WALL.towers;
+  for (let i = 0; i < WALL.towers; i += 1) {
+    let at = (i + 0.5) * every, s = open[0];
+    for (const q of open) { if (at <= q.len) { s = q; break; } at -= q.len; }
+    const cx = s.ax + s.dx * at, cz = s.az + s.dz * at, side = WALL.towerSide;
+    const inner = -T / 2 - 0.4, outer = T / 2 + 5, depth = outer - inner, off = (inner + outer) / 2;
+    const ox = cx + s.nx * off, oz = cz + s.nz * off;
+    const corners = [-1, 1].flatMap((u) => [inner, outer].map((v) => [cx + s.dx * u * side / 2 + s.nx * v, cz + s.dz * u * side / 2 + s.nz * v]));
+    const ground = lowest([...corners, [ox, oz]]) - 2, top = highest([[cx, cz], [ox, oz]]) + WALL.towerH + (i % 2) * 0.04;
+    turned(parts.stone, ox, oz, side, depth, ground, top, s.yaw);
+    turned(parts.stone, ox, oz, side + 0.5, depth + 0.5, top - 0.55, top - 0.1, s.yaw); // a band under the battlements
+    if (!fine) continue;
+    for (const u of [-1, 1]) for (const along of [-side / 2 + 0.6, 0, side / 2 - 0.6]) { // battlements at its corners and middles
+      const px = ox + s.dx * along + s.nx * u * (depth / 2 - 0.3), pz = oz + s.dz * along + s.nz * u * (depth / 2 - 0.3);
+      turned(parts.stone, px, pz, 1.2, 0.62, top - 0.05, top + WALL.merlon, s.yaw);
+    }
+    for (const along of [-side / 4, side / 4]) { // two slits on the outer face, in the rooms over the solid
+      const px = ox + s.dx * along + s.nx * (depth / 2 + 0.02), pz = oz + s.dz * along + s.nz * (depth / 2 + 0.02);
+      turned(parts.dark, px, pz, 0.5, 0.06, top - 4.6, top - 2.4, s.yaw);
+    }
+  }
+
+  // --- Herod's towers, square, each to Josephus's storeys. Seated on their highest ground, as on a hill; the footing below.
+  for (const t of HEROD_TOWERS) {
+    const [x, z] = t.at, r = t.side / 2;
+    const foot = [[x - r, z - r], [x + r, z - r], [x - r, z + r], [x + r, z + r], [x, z]];
+    const ground = lowest(foot) - 2;
+    let y = highest(foot);
+    box(parts.stone, x - r - 0.8, x + r + 0.8, ground, y + 2, z - r - 0.8, z + r + 0.8); // a battered footing
+    const total = towerHeight(t);
+    const sideAt = (st) => t.side - 2 * (st.inset ?? 0);
+    let shaftTop = y, shaftSide = t.side, y0 = y, shaft = null, walkBase = null;
+    for (const st of t.storeys) {
+      const s2 = sideAt(st) / 2, top = y0 + st.h;
+      if (st.kind === "walk") {
+        // Phasael's cloister: piers round the edge under a roof, a breastwork between them; the upper tower rises through it.
+        const ring = r - 0.55;
+        for (let k = 0; k <= 8; k += 1) {
+          const p = -ring + (k * ring) / 4, rows = [[x + p, z - ring], [x + p, z + ring]];
+          if (k > 0 && k < 8) rows.push([x - ring, z + p], [x + ring, z + p]); // the corner piers once, not twice
+          for (const [px, pz] of rows) box(parts.stone, px - 0.5, px + 0.5, y0 - 0.1, top - 0.6, pz - 0.5, pz + 0.5);
+        }
+        for (const [x0, x1, z0, z1] of [[x - r, x + r, z - r, z - r + 0.45], [x - r, x + r, z + r - 0.45, z + r], [x - r, x - r + 0.45, z - r + 0.46, z + r - 0.46], [x + r - 0.45, x + r, z - r + 0.46, z + r - 0.46]]) {
+          box(parts.stone, x0 + 0.02, x1 - 0.02, y0 - 0.1, y0 + 1.3, z0 + 0.02, z1 - 0.02); // breastwork, a hair inside the shaft's faces
+        }
+        // The cloister's roof, a ring from the edge to the upper tower.
+        const inner = sideAt(t.storeys.find((q) => q.kind === "upper")) / 2 - 0.25; // reaching into the upper tower
+        for (const [x0, x1, z0, z1] of [[x - r - 0.3, x + r + 0.3, z - r - 0.3, z - inner], [x - r - 0.3, x + r + 0.3, z + inner, z + r + 0.3], [x - r - 0.3, x - inner, z - inner + 0.01, z + inner - 0.01], [x + inner, x + r + 0.3, z - inner + 0.01, z + inner - 0.01]]) {
+          box(parts.stone, x0, x1, top - 0.6, top, z0, z1);
+        }
+        walkBase = y0;
+        y0 = top;
+        continue;
+      }
+      if (st.kind === "crown") {
+        // Battlements of two cubits round the top, and a turret of three more at each corner.
+        const c = shaftTop;
+        box(parts.stone, x - shaftSide / 2 - 0.35, x + shaftSide / 2 + 0.35, c - 0.7, c - 0.1, z - shaftSide / 2 - 0.35, z + shaftSide / 2 + 0.35);
+        if (fine) {
+          const q = shaftSide / 2, n = Math.max(3, Math.round(shaftSide / 2.2));
+          for (let j = 0; j < n; j += 1) {
+            const p = -q + (j + 0.5) * (2 * q / n);
+            for (const [px, pz, w, d] of [[x + p, z - q + 0.31, 0.9, 0.62], [x + p, z + q - 0.31, 0.9, 0.62], [x - q + 0.31, z + p, 0.62, 0.9], [x + q - 0.31, z + p, 0.62, 0.9]]) {
+              box(parts.stone, px - w / 2, px + w / 2, c - 0.05, c + st.h * 0.4, pz - d / 2, pz + d / 2);
+            }
+          }
+        }
+        for (const [px, pz] of [[x - shaftSide / 2 + 1.2, z - shaftSide / 2 + 1.2], [x + shaftSide / 2 - 1.2, z - shaftSide / 2 + 1.2], [x - shaftSide / 2 + 1.2, z + shaftSide / 2 - 1.2], [x + shaftSide / 2 - 1.2, z + shaftSide / 2 - 1.2]]) {
+          box(parts.stone, px - 1.25, px + 1.25, c - 0.05, c + st.h + 0.02, pz - 1.25, pz + 1.25);
+        }
+        y0 = top;
+        continue;
+      }
+      // A storey of the shaft: solid, cistern, house or upper rooms. One box per storey where the side changes; a band at each storey's head.
+      if (shaft !== null && s2 * 2 === shaftSide) {
+        // The same side as below: lengthen the shaft rather than stack a box on it (two faces on one plane would shimmer).
+        const last = parts.stone[shaft];
+        last.computeBoundingBox();
+        const bb = last.boundingBox, longer = [];
+        box(longer, bb.min.x, bb.max.x, bb.min.y, top, bb.min.z, bb.max.z);
+        last.dispose();
+        parts.stone[shaft] = longer[0];
+      } else {
+        shaft = parts.stone.length;
+        box(parts.stone, x - s2, x + s2, shaftTop > y ? (walkBase ?? y0) - 0.1 : ground, top, z - s2, z + s2); // over the cloister, the upper tower rises from the solid's top
+      }
+      box(parts.stone, x - s2 - 0.3, x + s2 + 0.3, top - 0.5, top - 0.05, z - s2 - 0.3, z + s2 + 0.3);
+      if (fine && st.kind !== "solid") {
+        // Windows in the rooms: a row on each face at the storey's middle (Josephus gives none; ours).
+        const n = Math.max(2, Math.floor(s2 * 2 / 3.2)), wy = y0 + st.h * 0.45;
+        for (let j = 0; j < n; j += 1) {
+          const p = -s2 + (j + 0.5) * (2 * s2 / n);
+          box(parts.dark, x + p - 0.35, x + p + 0.35, wy, wy + 1.7, z - s2 - 0.04, z - s2 + 0.02);
+          box(parts.dark, x + p - 0.35, x + p + 0.35, wy, wy + 1.7, z + s2 - 0.02, z + s2 + 0.04);
+          box(parts.dark, x - s2 - 0.04, x - s2 + 0.02, wy, wy + 1.7, z + p - 0.35, z + p + 0.35);
+          box(parts.dark, x + s2 - 0.02, x + s2 + 0.04, wy, wy + 1.7, z + p - 0.35, z + p + 0.35);
+        }
+      }
+      shaftTop = top; shaftSide = s2 * 2; y0 = top;
+    }
+    if (Math.abs(y0 - (y + total)) > 0.01) throw new Error(`tower ${t.id} built to ${y0 - y} m, not ${total}`);
+  }
+
+  // --- Herod's palace: two terraces inside walls of thirty cubits, a wing at each end, a green court between with
+  // porticoes on its long sides, a canal down its middle and trees along it (War 5.176–181, paraphrased; the layout is ours).
+  const P = PALACE, mid = (P.z0 + P.z1) / 2;
+  const terrace = (z0, z1) => {
+    let top = -Infinity, low = Infinity;
+    for (let x = P.x0; x <= P.x1; x += 6) for (let z = z0; z <= z1; z += 6) { const y = landY(x, z); top = Math.max(top, y); low = Math.min(low, y); }
+    return { z0, z1, top: top + 0.4, low: low - 2 };
+  };
+  const terraces = [terrace(P.z0, mid), terrace(mid, P.z1)];
+  terraces[1].top -= 0.07; // never level with the north terrace, so their faces never meet on one plane
+  for (const tr of terraces) box(parts.stone, P.x0 + 0.3, P.x1 - 0.5, tr.low, tr.top, Math.max(tr.z0, P.z0 + 0.5), Math.min(tr.z1, P.z1 - 0.5)); // inside the enclosure, its faces hidden
+  const floorAt = (z) => (z < mid ? terraces[0].top : terraces[1].top);
+  // The enclosure on the north, east and south, in pieces that step with the land; towers at equal distances.
+  const wallTop = (pts, z) => Math.max(highest(pts) + P.wall, floorAt(z) + 7);
+  const run2 = [
+    { x0: P.x0, x1: P.x1, z0: P.z0, z1: P.z0 + P.t, out: [0, -1] },
+    { x0: P.x0, x1: P.x1, z0: P.z1 - P.t, z1: P.z1, out: [0, 1] },
+    { x0: P.x1 - P.t, x1: P.x1 + 0.12, z0: P.z0 + 0.25, z1: P.z1 - 0.25, out: [1, 0] }, // a hand's breadth proud of the north and south walls' ends
+  ];
+  for (const [w, side] of run2.map((w, i) => [w, i])) {
+    const alongX = side < 2, L = alongX ? w.x1 - w.x0 : w.z1 - w.z0, n = Math.ceil(L / 10);
+    for (let k = 0; k < n; k += 1) {
+      const a = (alongX ? w.x0 : w.z0) + (k / n) * L, b = (alongX ? w.x0 : w.z0) + ((k + 1) / n) * L;
+      const [x0, x1, z0, z1] = alongX ? [a, b, w.z0, w.z1] : [w.x0, w.x1, a, b];
+      const pts = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]], top = wallTop(pts, (z0 + z1) / 2) + (k % 2) * 0.03 + side * 0.011;
+      box(parts.stone, x0, x1, lowest(pts) - 2, top, z0, z1);
+      if (!fine) continue;
+      const count = Math.max(1, Math.floor((b - a) / 2.4));
+      for (let j = 0; j < count; j += 1) {
+        const p = a + (j + 0.5) * ((b - a) / count);
+        if (alongX) { const zz = w.out[1] < 0 ? w.z0 + 0.28 : w.z1 - 0.28; box(parts.stone, p - 0.6, p + 0.6, top - 0.05, top + 1.2, zz - 0.31, zz + 0.31); } // two centimetres proud of the face
+        else box(parts.stone, w.x1 - 0.58, w.x1 + 0.02, top - 0.05, top + 1.2, p - 0.6, p + 0.6);
+      }
+    }
+    // Towers along it, standing out from its face.
+    const m = Math.max(1, Math.round(L / P.towerEvery));
+    for (let k = 0; k <= m; k += 1) {
+      const p = (alongX ? w.x0 : w.z0) + (k / m) * L;
+      if ((side < 2 && k === 0) || (side === 2 && (k === 0 || k === m))) continue; // the west ends are in the city wall; the corners carry the north and south walls' towers
+      const h = P.towerSide / 2;
+      const [x0, x1, z0, z1] = alongX
+        ? [p - h, p + h, w.out[1] < 0 ? w.z0 - 3 : w.z0 + 0.4, w.out[1] < 0 ? w.z1 - 0.4 : w.z1 + 3]
+        : [w.x0 + 0.4, w.x1 + 3, p - h, p + h];
+      const pts = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]], top = wallTop(pts, (z0 + z1) / 2) + 4.2 + (k % 2) * 0.05;
+      box(parts.stone, x0, x1, lowest(pts) - 2, top, z0, z1);
+      box(parts.stone, x0 - 0.3, x1 + 0.3, top - 0.5, top - 0.1, z0 - 0.3, z1 + 0.3);
+      if (fine) for (const [px, pz] of [[x0 + 0.6, z0 + 0.6], [x1 - 0.6, z0 + 0.6], [x0 + 0.6, z1 - 0.6], [x1 - 0.6, z1 - 0.6]]) box(parts.stone, px - 0.6, px + 0.6, top - 0.05, top + 1.2, pz - 0.6, pz + 0.6);
+    }
+  }
+  // The two wings: long halls of two storeys under red tile, one at each end.
+  const hip = (x0, x1, z0, z1, y, rise) => {
+    // A hipped roof: a ridge along x, four sloping faces. Plain triangles, each with its own normal.
+    const inset = Math.min(rise * 1.6, (z1 - z0) / 2), cz = (z0 + z1) / 2;
+    const A = [x0, y, z0], B = [x1, y, z0], C = [x1, y, z1], D = [x0, y, z1], E = [x0 + inset, y + rise, cz], F = [x1 - inset, y + rise, cz];
+    const tris = [[A, E, F], [A, F, B], [D, C, F], [D, F, E], [A, D, E], [B, F, C]];
+    const pos = [];
+    for (const t of tris) pos.push(...t[0], ...t[1], ...t[2]);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    // Faces wound outward and upward: flip any whose normal points down.
+    const nrm = geo.attributes.normal;
+    for (let i = 0; i < nrm.count; i += 3) if (nrm.getY(i) < 0) {
+      for (const k of [0, 1, 2]) nrm.setXYZ(i + k, -nrm.getX(i + k), -nrm.getY(i + k), -nrm.getZ(i + k));
+      const p = geo.attributes.position, sx = p.getX(i + 1), sy = p.getY(i + 1), sz = p.getZ(i + 1);
+      p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2)); p.setXYZ(i + 2, sx, sy, sz);
+    }
+    return geo;
+  };
+  const wings = [[P.z0 + P.t + 3, P.z0 + P.t + 3 + P.wing], [P.z1 - P.t - 3 - P.wing, P.z1 - P.t - 3]];
+  for (const [z0, z1] of wings) {
+    const y = floorAt((z0 + z1) / 2), x0 = P.x0 + 8, x1 = P.x1 - P.t - 5, h = 14;
+    box(parts.stone, x0, x1, y - 0.2, y + h, z0, z1);
+    box(parts.stone, x0 - 0.4, x1 + 0.4, y + h - 0.05, y + h + 0.6, z0 - 0.4, z1 + 0.4); // cornice
+    parts.tile.push(hip(x0 - 0.6, x1 + 0.6, z0 - 0.6, z1 + 0.6, y + h + 0.6, 7));
+    if (fine) {
+      // Two rows of windows on the long faces, and a colonnade along the face to the garden.
+      const facing = z0 < mid ? z1 : z0, out = z0 < mid ? 1 : -1;
+      for (const wy of [y + 3.2, y + 9.4]) for (let p = x0 + 4; p < x1 - 3; p += 6) {
+        for (const zz of [z0, z1]) box(parts.dark, p - 0.6, p + 0.6, wy, wy + 2.2, zz - 0.04, zz + 0.04);
+      }
+      const cyl = new THREE.CylinderGeometry(0.45, 0.5, 8, 10);
+      for (let p = x0 + 3; p < x1 - 2; p += 4.5) { const c = cyl.clone(); c.translate(p, y + 4, facing + out * 5.2); parts.stone.push(c); }
+      cyl.dispose();
+      const [pz0, pz1] = out > 0 ? [facing - 0.3, facing + 6] : [facing - 6, facing + 0.3];
+      box(parts.stone, x0 + 1, x1 - 1, y + 8, y + 8.9, pz0, pz1);
+    }
+  }
+  // The green court between the wings, a canal down its middle with a curb each side, a pool on each terrace.
+  const gx0 = P.x0 + 14, gx1 = P.x1 - P.t - 12, gc = (gx0 + gx1) / 2;
+  for (const tr of terraces) {
+    const z0 = Math.max(tr.z0, wings[0][1] + 8) + 2, z1 = Math.min(tr.z1, wings[1][0] - 8) - 2, y = tr.top;
+    if (z1 <= z0) continue;
+    const pz = (z0 + z1) / 2;
+    for (const u of [-1, 1]) {
+      const edge = u < 0 ? gx0 : gx1, lawn = (inner, za, zb) => box(parts.lawn, Math.min(edge, gc + u * inner), Math.max(edge, gc + u * inner), y - 0.1, y + 0.15, za, zb);
+      lawn(2.2, z0, pz - 7); lawn(2.2, pz + 7, z1); lawn(7, pz - 7, pz + 7); // the lawn, cut round the pool
+      const [a, b] = u < 0 ? [gc - 2.2, gc - 1.4] : [gc + 1.4, gc + 2.2];
+      box(parts.stone, a, b, y - 0.1, y + 0.32, z0, z1); // the canal's curb
+      const [c, d] = u < 0 ? [gc - 7, gc - 6.2] : [gc + 6.2, gc + 7];
+      box(parts.stone, c, d, y - 0.1, y + 0.4, pz - 7, pz + 7); // the pool's curbs
+      const [e, f] = u < 0 ? [gc - 6.2, gc - 2.2] : [gc + 2.2, gc + 6.2];
+      box(parts.stone, e, f, y - 0.1, y + 0.4, pz - 7, pz - 6.2);
+      box(parts.stone, e, f, y - 0.1, y + 0.4, pz + 6.2, pz + 7);
+      box(parts.water, e, f, y - 0.08, y - 0.03, pz - 6.2, pz + 6.2);
+    }
+    box(parts.water, gc - 1.4, gc + 1.4, y - 0.1, y - 0.02, z0, z1);
+    // Porticoes along both long sides of the court: columns under a roof against the wall behind.
+    if (fine) {
+      const cyl = new THREE.CylinderGeometry(0.4, 0.45, 6.5, 10);
+      for (const [colX, rx0, rx1] of [[P.x0 + 10, P.x0 + 0.5, P.x0 + 10.6], [P.x1 - P.t - 6, P.x1 - P.t - 6.6, P.x1 - P.t + 0.4]]) {
+        for (let p = z0 + 2; p < z1 - 1; p += 4.5) { const c = cyl.clone(); c.translate(colX, y + 3.25, p); parts.stone.push(c); }
+        box(parts.stone, rx0, rx1, y + 6.5, y + 7.3, z0, z1);
+        box(parts.tile, rx0 - 0.2, rx1 + 0.2, y + 7.3, y + 7.6, z0 - 0.2, z1 + 0.2);
+      }
+      cyl.dispose();
+      // Cypress in rows along the canal, olives in the lawns: a seeded scatter, no chance.
+      const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
+      const crown = new THREE.IcosahedronGeometry(1, 1); crown.translate(0, 0.9, 0);
+      let seed = Math.round(z0 * 7) >>> 0;
+      const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      for (let p = z0 + 6; p < z1 - 4; p += 9) for (const side of [-1, 1]) {
+        if (Math.abs(p - pz) < 10) continue;
+        const s = 8 + rand() * 3, c = cone.clone();
+        c.scale(s * 0.15, s, s * 0.15); c.translate(gc + side * 4.2, y + 0.1, p); parts.cypress.push(c);
+      }
+      for (let k = 0; k < 18; k += 1) {
+        const x = gx0 + 4 + rand() * (gc - gx0 - 10) + (k % 2 ? gc - gx0 + 2 : 0), z = z0 + 4 + rand() * (z1 - z0 - 8), s = 2.8 + rand() * 1.6, c = crown.clone();
+        c.scale(s, s * 0.8, s); c.translate(x, y + 0.1, z); parts.olive.push(c);
+      }
+      cone.dispose(); crown.dispose();
+    }
+  }
+  // The face of the step between the two terraces: a breastwork along the north terrace's edge.
+  box(parts.stone, gx0, gx1, terraces[0].top - 0.05, terraces[0].top + 1.1, mid - 0.5, mid - 0.04);
+
+  const looks = {
+    stone: gradeStone(mat("#e6d7b6", { roughness: 0.9 }), { blocks: [2.4, 1.2, 2.4], macro: 0.05, limestone: true }),
+    dark: mat("#3b2f25", { roughness: 1 }),
+    tile: mat("#a5573c", { roughness: 0.85 }),
+    lawn: mat("#6f8b48", { roughness: 1 }),
+    water: mat("#587f8c", { roughness: 0.18 }),
+    cypress: mat("#3f5638", { roughness: 0.95 }),
+    olive: mat("#76824f", { roughness: 0.95 }),
+  };
+  for (const [name, list] of Object.entries(parts)) {
+    const geo = merged(list);
+    if (!geo) continue;
+    const mesh = new THREE.Mesh(geo, looks[name]);
+    mesh.name = `city-walls-${name}`;
+    mesh.castShadow = shadows && fine && (name === "stone" || name === "tile");
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    g.add(mesh);
+  }
+  g.userData.imagined = { course: true, wallSize: true, towerPlaces: true, palaceLayout: true };
+  return g;
+}

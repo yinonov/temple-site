@@ -28,7 +28,7 @@ function sukkotCircuit(id, laps, days) {
   const { steps, end } = circuits(laps);
   return {
     id,
-    view: { eye: [3.75, -32.5], look: [-13.75, -50] }, // where a visitor arriving now is set down
+    view: { eye: [-4, -28], look: [-13.75, -50] }, // on the priests' pavement, east of the ramp, looking toward the altar
     anchor: { at: "sunrise", min: 135 },
     days,
     note: "sukkah-4-5-circuit",
@@ -87,7 +87,7 @@ export const FESTIVAL_ROUTINES = [
   {
     // At cockcrow two priests sound the trumpets down the steps and across the court to its east gate, then turn west.
     id: "water-drawing-dawn",
-    view: { eye: [62.5, -50], look: [86.875, -58.5] }, // where a visitor arriving now is set down
+    view: { eye: [72, -58.5], look: [86, -58.5] }, // on the women's court axis, the gallery leaving the way through open
     anchor: { at: "dawn", min: -32 },
     days: waterDrawingNight,
     note: "sukkah-5-4-faces",
@@ -105,7 +105,7 @@ export const FESTIVAL_ROUTINES = [
   // Rosh Hashanah: the shofar with its mouth of gold, between two trumpets.
   {
     id: "rosh-hashanah-shofar",
-    view: { eye: [6.875, -42.5], look: [0, -59.375] }, // where a visitor arriving now is set down
+    view: { eye: [40, -58.5], look: [24, -58.5] }, // in the women's court, looking toward the inner court along the open way
     anchor: { at: "sunrise", min: 112 },
     days: (cal) => Boolean(has(cal, "rosh-hashanah")),
     note: "rosh-hashanah-3-3-shofar",
@@ -130,8 +130,8 @@ export const FESTIVAL_ROUTINES = [
       ...[1, 3, 5].map((at) => ({ who: "b0", at, dur: 0.3, sound: "flute" })),
       { who: { group: "b", count: 16 }, at: 12, dur: 6, place: "womensCourt", pose: "carry" },
       { who: { group: "b", count: 16 }, at: 22, dur: 8, place: "firstFruits", pose: "carry" },
-      { who: { group: "s", count: 8 }, at: 20, dur: 14, place: "levitesPlatform", pose: "stand" },
-      { who: { group: "s", count: 8 }, at: 24, dur: 8, pose: "raise", sound: "song" },
+      { who: { group: "s", count: 8 }, at: 20, dur: 14, place: "levitesPlatform", pose: "play" },
+      { who: { group: "s", count: 8 }, at: 24, dur: 8, pose: "play", sound: "song" },
     ],
   },
   // Days that are marked by a note and a fuller Mount (see schedule.js), and on Chanukah lamps at night.

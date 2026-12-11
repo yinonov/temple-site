@@ -9,6 +9,7 @@ import { flag, gradeStone } from "./kit.js";
 import { loadTexture, meshLoader } from "./textures.js";
 import { loadMenorah } from "./menorah.js";
 import { loadLaver } from "./laver.js";
+import { priestsFloor, porchFloor } from "../world/court-levels.js";
 
 /** The registry elements this module places a model over; `evidence.test.js` checks each still has its entry in the registry. */
 export const HERO_ELEMENTS = ["menorah", "laver", "colonnades", "altar"];
@@ -65,6 +66,8 @@ async function loadAltar(temple, at, { shadows }) {
 
 /** One capital on every shaft of the two colonnades, as a single instanced mesh. */
 async function loadCapital(temple, { shadows, reconstruction }) {
+  // The procedural order already has a capital on a fluted shaft. Swapping the shaft for a smooth cylinder would undo it.
+  if (temple.order && temple.order !== "off") return null;
   const gltf = await meshLoader().loadAsync(CAPITAL_URL);
   const node = gltf.scene.getObjectByName("capital");
   if (!node?.geometry) throw new Error("capital model has no capital mesh");
@@ -99,9 +102,9 @@ export function loadHeroObjects(temple, places, { F, shadows, reconstruction }) 
   const fail = (what) => (e) => console.warn(`${what} model failed`, e);
   if (flag("menorah", true)) {
     const [mx, mz] = temple.menorahAt;
-    loadMenorah(temple, [mx, F, mz], { shadows }).catch(fail("menorah"));
+    loadMenorah(temple, [mx, porchFloor(F), mz], { shadows }).catch(fail("menorah"));
   }
-  if (flag("laver", true)) loadLaver(temple, [places.LAVER[0], F, places.LAVER[2]], { shadows }).catch(fail("laver"));
-  if (flag("altar", true)) loadAltar(temple, [places.ALTAR[0], F, places.ALTAR[2]], { shadows }).catch(fail("altar"));
+  if (flag("laver", true)) loadLaver(temple, places.LAVER, { shadows }).catch(fail("laver"));
+  if (flag("altar", true)) loadAltar(temple, [places.ALTAR[0], priestsFloor(F), places.ALTAR[2]], { shadows }).catch(fail("altar"));
   if (flag("capital", true)) loadCapital(temple, { shadows, reconstruction }).catch(fail("capital"));
 }

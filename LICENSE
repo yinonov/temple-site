@@ -20,6 +20,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This licence covers the source code only (everything under `src/`, `scripts/`, `test/`, `index.html`).
-Project-authored content is licensed separately: see LICENSE-CONTENT.md.
-Third-party texts and libraries keep their own licences: see NOTICE.md.
+This MIT licence covers the project's source code, including the living Temple
+under `app/` (its modules, tests, authoring scripts and `app/index.html`) and
+the code under `src/`, `scripts/`, `test/` and the repository `index.html`.
+It does not cover `app/content/` or `app/assets/`. Texts, facts and written
+content, and original 3D assets, textures and voice clips, are licensed
+separately: see LICENSE-CONTENT.md. The wording a visitor reads (a fact, a
+place note, a speech line) is that content licence even where the program that
+displays it is MIT. Third-party texts, libraries and assets keep their own
+licences: see NOTICE.md.

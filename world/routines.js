@@ -11,6 +11,9 @@ import { CYCLE_S, SECTION_S } from "./song.js";
 import { COURTYARD_DAWN } from "./routines/courtyard-dawn.js";
 import { COURTYARD_FESTIVAL } from "./routines/courtyard-festival.js";
 import { DAY_CROWD_ROUTINE } from "./routines/day-crowd.js";
+import { COURTS_MORNING } from "./routines/courts-morning.js";
+import { HIGH_PRIEST } from "./routines/high-priest.js";
+import { WOMENS_COURT_ROUTINE } from "./routines/womens-court.js";
 
 // Speech. `he` is what is said; `gloss` is the translation shown under it.
 const say = (he, gloss, facts) => ({ he, gloss, facts });
@@ -58,21 +61,21 @@ function songPauses(from, dur, bowing) {
 function clearing(id, anchor, days, note, extra) {
   return {
     id,
-    view: { eye: [-38.75, -92.5], look: [-55, -93] }, // where a visitor arriving now is set down
+    view: { eye: [-38.75, -92.5], look: [-49, -92] }, // where a visitor arriving now is set down: on the north walk where the searchers meet, looking west at the hall's east end. The lottery circle is beyond the hall and is not seen from here.
     anchor,
     days,
     note,
     steps: [
-      { who: "memuneh", at: 0, dur: 5, place: [-70, -91.875], pose: "point", face: [-70, -95.25] },
+      { who: "memuneh", at: 0, dur: 5, place: [-57.9, -91.4], pose: "point", face: [-57.9, -94.1] }, // just inside the hall's court door (world/beit-hamoked.js DOOR_IN)
       { who: "memuneh", at: 3, dur: 2, say: say("מי שטבל יבא ויפיס", { he: "מי שטבל יבוא ויטיל גורל", en: "Whoever has immersed, come and cast lots" }, ["tamid-1-2-lottery"]) },
       { who: P(0, 12), at: 6, dur: 7, place: "lotteryCircle", pose: "raise" },
       { who: P(12, 4), at: 6, dur: 60, place: "courtNorth", pose: "stand", wander: 5 },
-      { who: "memuneh", at: 6, dur: 7, place: [-50.5, -90.75], pose: "ask", face: [-55, -93] },
+      { who: "memuneh", at: 6, dur: 7, place: [-75.5, -92], pose: "ask", face: [-79, -94] }, // beside the lottery circle, west of the Sacrifice Gate
       { who: "memuneh", at: 7, dur: 1.5, say: say("הצביעו", { he: "הוציאו אצבעות", en: "Hold up your fingers!" }, ["yoma-2-1-fingers"]) },
       // The search of the court by torchlight, in two groups that meet (Tamid 1:3).
       { who: P(0, 3), at: 14, dur: 9, place: "colonnadeEast", pose: "hold" },
       { who: P(3, 3), at: 14, dur: 9, place: "colonnadeWest", pose: "hold" },
-      { who: P(0, 6), at: 24, dur: 4, place: [-37.5, -94.375], pose: "stand" },
+      { who: P(0, 6), at: 24, dur: 4, place: [-37.5, -91.5], pose: "stand" },
       { who: "p0", at: 24.5, dur: 2, say: say("שלום הכל שלום", { he: "שלום, הכול בשלום", en: "Peace — all is well" }, ["tamid-1-3-search"]) },
       // The one who won goes alone to the laver; the others wait in silence until the wheel is heard (Tamid 1:4).
       { who: P(6, 6), at: 14, dur: 30, place: "priestsCourt", pose: "stand" },
@@ -99,8 +102,8 @@ function afternoon(id, hour, days, note, pauses = false) {
       { who: P(0, 4), at: -8, dur: 8, place: "rampFoot", pose: "carry" },
       { who: P(0, 4), at: 0, dur: 22, place: "altarTop", pose: "carry" },
       { who: P(4, 6), at: -8, dur: 34, place: "priestsCourt", pose: "stand", wander: 3 },
-      { who: { group: "s", count: 8 }, at: -6, dur: 34, place: "levitesPlatform", pose: "stand" },
-      { who: { group: "s", count: 8 }, at: 10, dur: 14, pose: "raise", sound: "song" },
+      { who: { group: "s", count: 8 }, at: -6, dur: 34, place: "levitesPlatform", pose: "play" },
+      { who: { group: "s", count: 8 }, at: 10, dur: 14, pose: "play", sound: "song" },
       ...(pauses ? songPauses(10, 14, P(4, 6)) : []),
       { who: ["p13", "p14"], at: 6, dur: 18, place: [-6.875, -58.5], pose: "raise", face: [-13.75, -58.5] },
       { who: "p13", at: 8, dur: 0.3, sound: "trumpet" },
@@ -114,6 +117,9 @@ function afternoon(id, hour, days, note, pauses = false) {
 
 export const ROUTINES = [
   COURTYARD_DAWN,
+  COURTS_MORNING,
+  HIGH_PRIEST,
+  WOMENS_COURT_ROUTINE,
   COURTYARD_FESTIVAL,
   {
     id: "night-watch",
@@ -132,7 +138,7 @@ export const ROUTINES = [
   },
   {
     id: "priests-sleep",
-    view: { eye: [-47.5, -91.875], look: [-70, -95.25] }, // where a visitor arriving now is set down
+    view: { eye: [-57.9, -89.35], look: [-57.9, -94.1] }, // where a visitor arriving now is set down: before the hall's court door, looking in at the fire
     anchor: { at: "nightfall", min: 0 },
     until: { at: "dawn", day: 1, min: -95 },
     note: "middot-1-8-hearth",
@@ -177,7 +183,7 @@ export const ROUTINES = [
   {
     // The great gate (Tamid 3:7): in by the small northern door, the bolt, the latches, the doors.
     id: "great-gate",
-    view: { eye: [-25, -58.75], look: [-46.25, -58.5] }, // where a visitor arriving now is set down
+    view: { eye: [-40, -58.5], look: [-48, -58.5] }, // on the porch floor, looking at the doors; the steps rise just east of here
     anchor: { at: "sunrise", min: -14 },
     note: "tamid-3-7-bolt",
     marks: { gateOpen: 9 },
@@ -215,15 +221,15 @@ export const ROUTINES = [
       { who: P(0, 8), at: 72, dur: 6, place: "ulamSteps", pose: "raise", note: "tamid-7-2-blessing" },
       { who: ["p13", "p14"], at: 80, dur: 22, place: [-6.875, -58.5], pose: "raise", face: [-13.75, -58.5] },
       { who: "p13", at: 82, dur: 0.3, sound: "trumpet", say: say("תקעו והריעו ותקעו", { he: "תקיעה, תרועה, תקיעה", en: "A long blast, a trill, a long blast" }, ["tamid-7-3-trumpets"]) },
-      { who: { group: "s", count: 8 }, at: 70, dur: 34, place: "levitesPlatform", pose: "stand" },
-      { who: { group: "s", count: 8 }, at: 84, dur: 18, pose: "raise", sound: "song" },
+      { who: { group: "s", count: 8 }, at: 70, dur: 34, place: "levitesPlatform", pose: "play" },
+      { who: { group: "s", count: 8 }, at: 84, dur: 18, pose: "play", sound: "song" },
       ...songPauses(84, 18, P(12, 4)),
     ],
   },
   {
     // Through the day the priests are about the court (imagined): the altar, the laver, the court.
     id: "day-duty",
-    view: { eye: [5, -72.5], look: [-25, -58.5] }, // where a visitor arriving now is set down
+    view: { eye: [-10, -80], look: [-18, -72] }, // on the priests' pavement north of the altar, clear of the gatehouse
     anchor: { at: "sunrise", min: 108 },
     until: { at: "nightfall", min: 0 }, // cut short by the evening and the night watch
     note: "imagined-day",
@@ -247,7 +253,7 @@ export const ROUTINES = [
   {
     // Evening: the great gate is shut, and the priests go to the Chamber of the Hearth (Middot 1:8–9).
     id: "evening",
-    view: { eye: [-47.5, -91.875], look: [-70, -95.25] }, // where a visitor arriving now is set down
+    view: { eye: [-57.9, -89.35], look: [-57.9, -94.1] }, // where a visitor arriving now is set down: before the hall's court door, looking in at the fire
     anchor: { at: "sunset", min: -30 },
     note: "middot-1-9-keys",
     marks: { gateClose: 6 },
@@ -255,7 +261,7 @@ export const ROUTINES = [
       { who: "p11", at: 0, dur: 8, place: "greatGate", pose: "push" },
       { who: "p11", at: 6, dur: 0.2, sound: "gate" },
       { who: P(0, 16), at: 14, dur: 45, place: "hearth", pose: "stand", wander: 2 },
-      { who: "memuneh", at: 40, dur: 14, place: [-70, -91.875], pose: "hold", face: [-70, -95.25] },
+      { who: "memuneh", at: 40, dur: 14, place: [-57.9, -91.4], pose: "hold", face: [-57.9, -94.1] },
       { who: "officer", at: 0, dur: 40, place: "nicanor", pose: "stand", wander: 5 },
       { who: "memuneh", at: 46, dur: 2, say: imagined("הגיע זמן הנעילה", { he: "הגיע זמן לנעול", en: "It is time to lock up" }) },
     ],

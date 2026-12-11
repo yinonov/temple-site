@@ -1,0 +1,143 @@
+{
+ "textures": [
+  "dress-color.jpg",
+  "limbs-color.jpg",
+  "mantle-color.jpg",
+  "tunic-color.jpg"
+ ],
+ "shared": [
+  "garment-normal.jpg",
+  "hair-color.png",
+  "hair-normal.jpg"
+ ],
+ "note": "The lay man's dress: parts on the family's 24 bones, worn over the body of app/assets/people. hides: the family's parts that are not drawn while it is worn. shared: the family's own textures that its parts use. wear: a part is drawn only for the man who wears his clothes that way (mantle, or bare: no mantle); a part without it is always drawn. drawn: triangles at each level with the family's parts he keeps, worn the heaviest way.",
+ "hides": [
+  "garment.robe",
+  "garment.sash",
+  "garment.headwear"
+ ],
+ "parts": {
+  "dress.tunic": {
+   "textures": {
+    "map": "tunic-color.jpg",
+    "normalMap": "garment-normal.jpg"
+   },
+   "tint": "robe",
+   "roughness": 0.92,
+   "alphaTest": null,
+   "doubleSided": true,
+   "wear": "mantle",
+   "note": "the family's tunic cut off below the knee and above the elbows, without what the mantle covers; two stripes woven from the shoulders to the hem"
+  },
+  "dress.tunic.bare": {
+   "textures": {
+    "map": "tunic-color.jpg",
+    "normalMap": "garment-normal.jpg"
+   },
+   "tint": "robe",
+   "roughness": 0.92,
+   "alphaTest": null,
+   "doubleSided": true,
+   "wear": "bare",
+   "note": "the same tunic whole, for the man without a mantle"
+  },
+  "dress.girdle": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": "sash",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "wear": "bare",
+   "note": "a band of cloth round the waist of the man without a mantle"
+  },
+  "dress.mantle": {
+   "textures": {
+    "map": "mantle-color.jpg"
+   },
+   "tint": "mantle",
+   "roughness": 0.95,
+   "alphaTest": null,
+   "doubleSided": true,
+   "wear": "mantle",
+   "note": "the mantle: the tunic's mesh 14 mm out, cut along the mantle's edges, its rim turned in; notched bands in its colour map, four tassels at its lower edge"
+  },
+  "hair.crown": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "the hair of the top of the head; the family's hair maps; carries the ten face shapes"
+  },
+  "dress.sandals": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.8,
+   "alphaTest": null,
+   "doubleSided": true,
+   "where": "outside-court",
+   "note": "soles and straps; drawn only outside the court"
+  },
+  "body.limbs": {
+   "textures": {
+    "map": "limbs-color.jpg"
+   },
+   "tint": "skin",
+   "roughness": 0.55,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "the shins and knees, the forearms and elbows: skin the priest's long tunic covered; colour matched to the family's skin where they meet"
+  }
+ },
+ "far": {
+  "dress.tunic": [
+   70,
+   "robe",
+   -0.014
+  ],
+  "dress.mantle": [
+   100,
+   "sash",
+   0.032
+  ],
+  "hair.crown": [
+   18,
+   "hair"
+  ],
+  "body.limbs": [
+   56,
+   "skin"
+  ]
+ },
+ "triangles": {
+  "near": {
+   "dress.tunic": 644,
+   "dress.tunic.bare": 1741,
+   "dress.girdle": 144,
+   "dress.mantle": 1660,
+   "hair.crown": 162,
+   "dress.sandals": 190,
+   "body.limbs": 499
+  },
+  "mid": {
+   "dress.tunic": 300,
+   "dress.tunic.bare": 695,
+   "dress.girdle": 60,
+   "dress.mantle": 448,
+   "hair.crown": 70,
+   "dress.sandals": 94,
+   "body.limbs": 167
+  }
+ },
+ "drawn": {
+  "near": 8941,
+  "mid": 2575
+ }
+}

@@ -1,30 +1,39 @@
-// The imagined land east of the Temple Mount, as a pure height function (metres; x east, z south).
-// Distances are squeezed: a valley, a ridge, the long drop to the plain, Jericho, and the goats' hill beyond.
-// None of this is a map; it is a stage for the flight in beat 7.
+// The imagined land around the Temple Mount, as a pure height function (metres; x east, z south).
+// The Kidron is the cleft east of the wall and the Mount of Anointing the ridge beyond it; the Tyropoeon
+// is the cleft west of the wall, before the upper city climbs. Josephus names those valleys (Antiquities
+// 15.410) and does not survey them: the depths, and how far the distances are squeezed, are staging.
+// The long drop to the plain, Jericho, and the goats' hill are a stage for the flight in beat 7.
+
+import { outsideBy, SOUTH_STREET } from "../world/mount.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
 
 export const JERICHO = [1000, 40];
 export const GOATS = [1350, -262];
-export const RIDGE = { x: 400, top: 61 };
+export const RIDGE = { x: 400, top: 74 };
 
 export function groundY(x, z) {
   const drop = sstep(520, 940, x);
-  const valley = -30 * Math.exp(-(((x - 190) / 55) ** 2));
-  const ridge = 62 * Math.exp(-(((x - RIDGE.x) / 120) ** 2));
+  // Kidron, east of the wall (the wall is near x 150). Narrow, so it does not eat the wall's footing.
+  const kidron = -34 * Math.exp(-(((x - 235) / 22) ** 2));
+  const ridge = 76 * Math.exp(-(((x - RIDGE.x) / 100) ** 2));
   const flat = Math.max(bump(x, z, JERICHO[0], JERICHO[1], 170), bump(x, z, GOATS[0], GOATS[1], 60));
   const rough = (14 * Math.sin(x * 0.013 + z * 0.021) * Math.cos(z * 0.011 - x * 0.004) + 7 * Math.sin(x * 0.041 + 1.3) * Math.sin(z * 0.037))
-    * sstep(150, 330, Math.abs(x) + Math.abs(z) * 0.6) * (1 - flat) * (0.45 + 0.55 * drop);
+    * sstep(0, 180, outsideBy(x, z)) * (1 - flat) * (0.45 + 0.55 * drop);
   const hill = 74 * bump(x, z, GOATS[0], GOATS[1], 130);
   // Around the Mount: the Tyropoeon valley to the west, then the upper city climbing; the slope falls away south.
-  const mount = Math.max(0, 1 - sstep(122, 150, Math.max(Math.abs(x), Math.abs(z))));
-  const tyropoeon = -26 * Math.exp(-(((x + 175) / 48) ** 2)) * (1 - sstep(300, 600, Math.abs(z)));
-  const upper = 22 * sstep(-230, -480, x);
-  const south = -18 * sstep(140, 420, z);
+  const dEdge = outsideBy(x, z); // how far past the platform's edge (world/mount.js: Herod's oblong since 2026-12-10)
+  const mount = Math.max(0, 1 - sstep(-28, 0, dEdge));
+  // A shallow trough by the west wall (the arch and the Antonia keep their feet), then the deep channel 40 m beyond it.
+  const tyropoeon = (-22 * Math.exp(-(((x + 218) / 55) ** 2)) - 18 * Math.exp(-(((x + 270) / 22) ** 2)) + 16 * Math.exp(-(((x + 370) / 60) ** 2))) * (1 - sstep(300, 600, Math.abs(z)));
+  const upper = 22 * sstep(-270, -520, x);
+  const south = -18 * sstep(226, 506, z);
   // The Mount stands on a platform whose retaining wall shows on every side (scene/enclosure.js): outside the edge the ground falls
   // 14 m within 6 m (a cliff face under the wall), then climbs back to the city's level by about 200 m. Imagined staging; the sources give heights nobody can keep here.
-  const dEdge = Math.max(Math.abs(x), Math.abs(z)) - 150;
   const moat = -14 * sstep(0, 6, dEdge) * (1 - sstep(30, 200, dEdge));
-  return (-1 + valley + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
+  const y = (-1 + kidron + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
+  // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
+  const S = SOUTH_STREET;
+  return x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1 ? Math.min(y, S.y - 0.5) : y;
 }

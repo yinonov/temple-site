@@ -5,14 +5,14 @@
 // asked for reduced motion gets flicker and sway at a tenth of their size.
 import * as THREE from "three";
 import { EMITTERS, contextOf } from "../world/emitters.js";
-import { lifeClock, lifeAmounts, flameFlicker, swayAmount, birdLoop, amplitude, WRAP } from "./life-clock.js";
+import { lifeClock, lifeAmounts, flameFlicker, swayAmount, birdLoop, amplitude, WRAP, LIFE_LEVELS, MOTE_VOLUMES } from "./life-clock.js";
 
 const GLSL_TAU = "const float TAU = 6.2831853;";
 const FLAMES = EMITTERS.filter((e) => e.kind === "flame");
 const SMOKES = EMITTERS.filter((e) => e.kind === "smoke");
 const DUST = EMITTERS.find((e) => e.kind === "dust");
 const FLOCK = EMITTERS.find((e) => e.kind === "bird");
-const MAX_SMOKE_PER_LAMP = 5, MAX_BIRDS = 7, MAX_DUST = 320;
+const MAX_SMOKE_PER_LAMP = 5, MAX_BIRDS = 7, MAX_DUST = 320, MAX_MOTES = LIFE_LEVELS.all.motes;
 const DUST_BOX = [18, 7, 18];
 
 // A small seeded generator for fixed layouts (dust positions): the same every run, never `Math.random()`.
@@ -196,6 +196,51 @@ export function createLife({ scene, calm = false, level = "all" }) {
   dust.renderOrder = 7;
   group.add(dust);
 
+  // Dust in the colonnade sunbeams. Points ride a box on the camera and only show inside a colonnade or the stoa
+  // (MOTE_VOLUMES). High and medium only: the low tier's count is 0. Imagination.
+  const moteGeo = new THREE.BufferGeometry();
+  const moteSeed = new Float32Array(MAX_MOTES * 4), moteRnd = seeded((DUST?.seed ?? 1) ^ 0x51ed);
+  for (let i = 0; i < moteSeed.length; i += 1) moteSeed[i] = moteRnd();
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAX_MOTES * 3), 3));
+  moteGeo.setAttribute("aSeed", new THREE.BufferAttribute(moteSeed, 4));
+  const moteBox = [16, 7, 16];
+  const moteInside = MOTE_VOLUMES.map((v) => `inside = max(inside, inBox(world, vec3(${v.min.join(",")}), vec3(${v.max.join(",")})));`).join("\n        ");
+  const motes = new THREE.Points(moteGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    uniforms: { uClock: clockU, uCam: camU, uSun: sunU, uLit: dustLitU, uBox: { value: new THREE.Vector3(...moteBox) }, uPx: pxU, uColor: { value: new THREE.Color("#fff4d8") } },
+    vertexShader: `${GLSL_TAU}
+      attribute vec4 aSeed;
+      uniform float uClock; uniform vec3 uCam; uniform vec3 uSun; uniform float uLit; uniform vec3 uBox; uniform float uPx;
+      varying float vA;
+      float inBox(vec3 p, vec3 a, vec3 b) { vec3 c = step(a, p) * step(p, b); return c.x * c.y * c.z; }
+      void main() {
+        vec3 drift = uBox / 60.0 * vec3(0.4, 1.0, -0.3);
+        vec3 wander = vec3(sin(TAU * 5.0 * uClock / 60.0 + aSeed.w * 30.0), sin(TAU * 7.0 * uClock / 60.0 + aSeed.w * 11.0), cos(TAU * 5.0 * uClock / 60.0 + aSeed.w * 19.0)) * 0.22;
+        vec3 q = aSeed.xyz * uBox + drift * uClock + wander;
+        vec3 world = uCam + mod(q - uCam, uBox) - 0.5 * uBox;
+        float inside = 0.0;
+        ${moteInside}
+        vec3 e = abs((world - uCam) / (0.5 * uBox));
+        float edge = 1.0 - smoothstep(0.62, 1.0, max(e.x, max(e.y, e.z)));
+        float overhead = smoothstep(16.0, 42.0, uCam.y - world.y);
+        vec4 mv = viewMatrix * vec4(world, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(uPx * (0.6 + aSeed.w) * 2.6 / max(-mv.z, 0.5), 1.0, 6.5);
+        vec3 view = normalize(world - uCam);
+        float scatter = 0.2 + 0.9 * pow(max(dot(view, uSun), 0.0), 3.0);
+        vA = uLit * inside * scatter * edge * (1.0 - overhead) * (0.32 + 0.5 * aSeed.w) * smoothstep(0.4, 2.0, -mv.z);
+      }`,
+    fragmentShader: `uniform vec3 uColor; varying float vA;
+      void main() {
+        float r = length(gl_PointCoord - 0.5) * 2.0;
+        gl_FragColor = vec4(uColor, smoothstep(1.0, 0.05, r) * vA);
+      }`,
+  }));
+  motes.frustumCulled = false;
+  motes.renderOrder = 7;
+  motes.name = "colonnade-motes";
+  group.add(motes);
+
   // ---- birds: flat silhouettes on seeded loops, wings beating ------------------------------------------------------
   const birdGeo = new THREE.InstancedBufferGeometry();
   // a body and two swept wings, a gull-like M in profile when the wings are raised
@@ -237,6 +282,8 @@ export function createLife({ scene, calm = false, level = "all" }) {
     amounts = lifeAmounts(next, calm);
     dustGeo.setDrawRange(0, amounts.dust);
     dust.visible = amounts.dust > 0;
+    moteGeo.setDrawRange(0, amounts.motes ?? 0);
+    motes.visible = (amounts.motes ?? 0) > 0;
     smoke.visible = amounts.smokePerLamp > 0;
     if (!amounts.lampLight && lampLight) lampLight.intensity = 0; // the light stays in the scene (a changed light count recompiles every material); it just gives none
   }
@@ -267,8 +314,10 @@ export function createLife({ scene, calm = false, level = "all" }) {
       return material;
     },
     /** Once a frame: `world` (the instant and sky), `eye` (where the camera is) and `sunDir` (a unit vector toward the sun). */
-    update(world, eye, sunDir) {
+    update(world, eye, sunDir, rings) {
       const clock = lifeClock(world.t), c = contextOf(world, eye.y);
+      const seen = rings?.seen ?? Infinity, mid = rings?.mid ?? Infinity;
+      const beyond = (at, limit) => Math.hypot(at[0] - eye.x, at[2] - eye.z) > limit;
       clockU.value = clock;
       windU.value = c.wind;
       camU.value.set(eye.x, eye.y, eye.z);
@@ -277,7 +326,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
       dustLitU.value = DUST ? DUST.activeWhen(c) : 0;
       let nearest = null, nearestD = Infinity, any = false;
       FLAMES.forEach((e, i) => {
-        const on = e.activeWhen(c);
+        const on = beyond(e.at, seen) ? 0 : e.activeWhen(c);
         flameOn[i] = on;
         const d = Math.hypot(e.at[0] - eye.x, e.at[2] - eye.z);
         if (on > 0.05) { any = true; if (d < nearestD) { nearest = e; nearestD = d; } }
@@ -285,7 +334,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
       flameOnAttr.needsUpdate = true;
       flames.visible = any;
       SMOKES.forEach((e, l) => {
-        const on = e.activeWhen(c);
+        const on = beyond(e.at, mid) ? 0 : e.activeWhen(c);
         for (let j = 0; j < MAX_SMOKE_PER_LAMP; j += 1) smokeOn[l * MAX_SMOKE_PER_LAMP + j] = j < amounts.smokePerLamp ? on : 0;
       });
       smokeOnAttr.needsUpdate = true;
@@ -295,7 +344,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
           lampLight.intensity = 3.4 * flameFlicker(clock, nearest.seed, calm) * flameOn[FLAMES.indexOf(nearest)] * (1 - Math.min(1, c.dawn * 1.2));
         } else lampLight.intensity = 0;
       }
-      const flock = FLOCK ? FLOCK.activeWhen(c) : 0;
+      const flock = FLOCK && !beyond(FLOCK.at, seen) ? FLOCK.activeWhen(c) : 0;
       birdGeo.instanceCount = Math.min(MAX_BIRDS, Math.round(amounts.birds * flock));
       birds.visible = birdGeo.instanceCount > 0;
       birds.material.uniforms.uColor.value.set(c.dawn < 0.15 ? "#0c0b0e" : "#1d1a18");
@@ -304,7 +353,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
     litFlames: () => FLAMES.filter((_, i) => flameOn[i] > 0.3).map((e) => e.at),
     amounts: () => ({ ...amounts }),
     /** What is drawn this frame: lit flames, birds in the air, dust points, smoke plumes (for tests). */
-    shown: () => ({ flames: flameOn.filter((v) => v > 0.3).length, birds: birdGeo.instanceCount, dust: dust.visible ? Math.round(amounts.dust * dustLitU.value) : 0, smoke: smoke.visible ? Math.round(smokeOn.reduce((a, v) => a + (v > 0.3 ? 1 : 0), 0)) : 0 }),
+    shown: () => ({ flames: flameOn.filter((v) => v > 0.3).length, birds: birdGeo.instanceCount, dust: dust.visible ? Math.round(amounts.dust * dustLitU.value) : 0, smoke: smoke.visible ? Math.round(smokeOn.reduce((a, v) => a + (v > 0.3 ? 1 : 0), 0)) : 0, motes: motes.visible ? amounts.motes : 0 }),
     swayAmount: (wind) => swayAmount(wind, calm),
     amplitude: () => amplitude(calm),
     /** The governor's life-effects step (world-scene.js): fewer dust points, no lamp light, no smoke as the tier falls. */

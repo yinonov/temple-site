@@ -17,7 +17,11 @@ export function createBench({ params, canvas, scene, state }) {
   let t0 = null, last = null, done = false;
   const emulated = Boolean(navigator.webdriver) || params.has("emulated");
 
-  /** The scripted walk: a slow circle, so every heading is seen and the same place is passed again and again. */
+  /**
+   * The scripted walk: a slow circle, so every heading is seen and the same place is passed again and again. The circle's
+   * radius is the pace over the turn: 5.7 m at the 2 m/s walk, 8.6 m since the pace rose to 3 m/s on 2026-11-12 (spec 011).
+   * Reports from before that date walked the smaller circle and are not comparable with later ones.
+   */
   const input = (s) => ({ forward: 1, turn: 0.35 * (s < 0 ? 0 : 1) });
 
   // Stills are taken right after a frame is drawn (the drawing buffer is not kept between frames).
@@ -64,6 +68,7 @@ export function createBench({ params, canvas, scene, state }) {
       transfer: transfer(t0Walk + 5000),
       memory: { jsHeapBytes: performance.memory?.usedJSHeapSize ?? null, note: "Safari exposes no GPU memory" },
       crowd: { people: state().people ?? null, ...scene.figures() }, // how many people the world shows, and how many are rigs and far figures
+      sceneGraph: scene.census ? ((c) => ({ objects: c.all, updated: c.walked }))(scene.census()) : null,
       governorSteps: tier.steps,
       consoleErrors: errors.slice(0, 20),
       notes: params.get("notes") ?? "",
@@ -80,6 +85,7 @@ export function createBench({ params, canvas, scene, state }) {
     fetch("/__bench/beat", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({
       s: +s.toFixed(1), frames, lastMs: +(deltas.at(-1) ?? 0).toFixed(1), maxMs: +beatMax.toFixed(1), tier: scene.tier().name, steps: scene.tier().steps.length,
       draws: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
+      objects: scene.census?.().all ?? null, updated: scene.census?.().walked ?? null,
       heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(0) : null, errors: errors.length, lastError: errors.at(-1) ?? null, ...extra }) }).catch(() => {});
     beatMax = 0;
   };

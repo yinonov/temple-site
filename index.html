@@ -2,8 +2,9 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1030">
+<link rel="icon" href="data:,">
 <title>הר הבית, עכשיו · The Temple Mount, now</title>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <style>
@@ -12,7 +13,7 @@
     font-family: "Frank Ruhl Libre", "David", "Georgia", "Times New Roman", serif;
     --edge: max(12px, env(safe-area-inset-left)); --top: max(12px, env(safe-area-inset-top)); --bottom: max(12px, env(safe-area-inset-bottom));
   }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; color: var(--light); -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; color: var(--light); -webkit-tap-highlight-color: transparent; touch-action: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
   [hidden] { display: none !important; }
@@ -24,7 +25,7 @@
   #clock b { font-size: 18px; }
   #clock .day { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 99px; background: var(--gold); color: var(--ink); font-size: 13px; font-weight: 700; }
   #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); display: flex; gap: 8px; z-index: 5; }
-  #lang, #sound { min-width: 44px; min-height: 44px; padding: 8px 14px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); }
+  #above, #lang, #sound, #ramp { min-width: 44px; min-height: 44px; padding: 8px 14px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); }
   #sound { padding: 8px; display: grid; place-items: center; }
   #sound svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
@@ -65,7 +66,8 @@
     background: radial-gradient(circle, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); border: 1.5px solid var(--line); touch-action: none; }
   #knob { position: absolute; left: 36px; top: 36px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 243, 214, .55); border: 1.5px solid #fff; }
   #keys { position: fixed; inset-inline-start: var(--edge); bottom: var(--bottom); font: 13px system-ui, sans-serif; opacity: .7; pointer-events: none; }
-  @media (pointer: fine) { #stick { display: none; } }
+  body:not(.in) #stick { visibility: hidden; }
+  @media (pointer: fine) { #stick, #touch-hint { display: none; } }
   @media (pointer: coarse) { #keys { display: none; } #note { width: calc(100vw - 2 * var(--edge) - 140px); font-size: 14px; } }
   @media (max-width: 520px) and (orientation: portrait) {
     #note { inset-inline: var(--edge); bottom: calc(var(--bottom) + 132px); width: auto; max-height: 30vh; }
@@ -84,17 +86,28 @@
     font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); white-space: nowrap; padding: 8px 22px 10px; border-radius: 16px; background: var(--glass);
     backdrop-filter: blur(6px); border: 1px solid var(--line); }
   #heard small { display: block; font: 600 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
-  body.flying #stick, body.flying #keys { visibility: hidden; }
+  body.flying #stick, body.flying #keys, body.flying #above { visibility: hidden; }
+  /* The view from above: a view and not a map, so nothing is laid over it but the way back down. */
+  body.above #stick, body.above #keys, body.above #bubbles, body.above #note, body.above #follow { visibility: hidden; }
+  body.above #above { border-color: var(--gold); color: var(--gold); }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; }
 
-  /* Arrival. */
-  #enter { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
-    background: radial-gradient(ellipse at 50% 120%, rgba(255, 150, 70, .45), rgba(8, 10, 30, .86) 60%); }
+  /* Arrival. The still is this project's own picture of the court; the dark over it keeps the title readable before the image arrives. */
+  #enter { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
+    background:
+      linear-gradient(180deg, rgba(7, 11, 31, .55), rgba(7, 11, 31, .82)),
+      url("./assets/ui/arrival.jpg") center 42% / cover no-repeat,
+      #070b1f; }
+  #load { position: absolute; inset-inline: 18%; bottom: max(22px, calc(var(--bottom) + 8px)); height: 2px; background: rgba(255, 243, 214, .28); }
+  #load i { display: block; height: 100%; width: 0; background: var(--gold); }
   #enter h1 { margin: 0; font-size: clamp(36px, 8vw, 72px); text-shadow: 0 2px 24px rgba(255, 170, 80, .6); }
   #enter p { margin: 0; font-size: clamp(16px, 2.4vw, 21px); max-width: 32em; }
   #enter .small { font-size: clamp(13px, 1.7vw, 15px); opacity: .8; font-style: italic; }
   #go { margin-top: 8px; padding: 14px 36px; font-size: clamp(19px, 2.8vw, 26px); font-weight: 700; color: var(--ink); background: linear-gradient(#ffe3a0, var(--gold));
     border: 0; border-radius: 99px; box-shadow: 0 6px 0 #9a6a14, 0 10px 30px rgba(255, 170, 60, .45); }
+  #go:disabled { opacity: .45; box-shadow: none; cursor: default; }
+  #skip { position: fixed; z-index: 5; bottom: var(--bottom); left: 50%; transform: translateX(-50%); min-height: 44px; padding: 8px 18px; border-radius: 99px;
+    background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; }
   #reconstruct { margin-top: 4px; min-height: 44px; padding: 10px 22px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: clamp(15px, 2vw, 18px); }
   #reconstruct[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
   /* The reconstruction view's caption: it says what the tint means and whose readings the measurements follow. Shown
@@ -112,7 +125,7 @@
   }
   /* `?clean=1` (tests and screenshots only, never offered in the page): hide the page's own chrome so a hero shot is the picture. */
   body.clean #bubbles, body.clean #clock, body.clean #bar, body.clean #note, body.clean #follow, body.clean #back, body.clean #heard,
-  body.clean #reconstruct-note, body.clean #stick, body.clean #keys { display: none !important; }
+  body.clean #reconstruct-note, body.clean #stick, body.clean #keys, body.clean #skip { display: none !important; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -121,6 +134,8 @@
 <div id="bubbles" aria-live="polite"></div>
 <div id="clock"></div>
 <div id="bar">
+  <button id="above" hidden></button>
+  <button id="ramp" type="button" data-he="הכבש" data-en="The ramp">The ramp</button>
   <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></g></svg></button>
   <button id="lang">English</button>
 </div>
@@ -131,15 +146,18 @@
 <div id="reconstruct-note" hidden role="status"><p id="reconstruct-text"></p><button id="reconstruct-off" aria-label="hide">✕</button></div>
 <div id="fade"></div>
 <div id="stick" aria-hidden="true"><div id="knob"></div></div>
-<div id="keys" data-he="חצים או WASD להליכה · גררו כדי להסתכל · Shift לריצה" data-en="Arrows or WASD to walk · drag to look · Shift to hurry"></div>
+<div id="keys" data-he="חצים או WASD להליכה · גררו כדי להסתכל · Shift כדי למהר · V למבט מלמעלה" data-en="Arrows or WASD to walk · drag to look · Shift to hurry · V for the view from above"></div>
 <div id="enter">
   <h1 data-he="הר הבית, עכשיו" data-en="The Temple Mount, now"></h1>
   <p data-he="המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג." data-en="The Temple lives on Jerusalem's clock: what happens here now is what would happen at this hour. The watch at night, the service at dawn, Shabbat and festivals on their days."></p>
   <p class="small" data-he="הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור." data-en="The figures, the looks and the hours in between are imagined; what the sources tell is marked with its source."></p>
   <button id="go" data-he="היכנסו" data-en="Enter" disabled>…</button>
   <button id="reconstruct" aria-pressed="false" data-he="מה מן המקורות ומה הנחה" data-en="What is sourced, and what is inferred"></button>
+  <p class="small" id="touch-hint" data-he="דחפו את הידית כדי ללכת, ועד הסוף כדי למהר · גררו כדי להסתכל" data-en="Push the stick to walk, all the way to hurry · drag to look"></p>
   <p class="small" id="reconstruct-hint" data-he="אפשר להחליף בכל רגע במקש I" data-en="Press I at any time to switch it"></p>
+  <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
 </div>
+<button id="skip" hidden data-he="דלגו" data-en="Skip"></button>
 <main id="plain" hidden><h1 id="plain-title"></h1><p id="plain-lead"></p><div id="plain-clock"></div><div id="plain-notes"></div><p id="plain-disclaimer"></p><button id="plain-lang"></button></main>
 <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#0b1030;color:#fff3d6;z-index:9">הר הבית, עכשיו דורש JavaScript. · The Temple Mount, now needs JavaScript.</p></noscript>
 <script type="module" src="./entry.js"></script>

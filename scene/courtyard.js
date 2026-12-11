@@ -33,17 +33,8 @@ export const COURTYARD = {
     { id: "basket-3", prop: "basket", at: [-20.25, -34.5], yaw: 1.1, imagined: true, note: "" },
     { id: "basket-4", prop: "basket", at: [-7.375, -38], yaw: 4, imagined: true, note: "" },
     { id: "basket-5", prop: "basket", at: [-1.75, -27.5], yaw: 0.3, imagined: true, note: "near the south-east corner, where a visitor arrives" },
-    // The colonnades: somewhere to sit in the shade.
-    { id: "bench-s1", prop: "bench", at: [3.25, -20.75], yaw: Math.PI, imagined: true, note: "benches in the south colonnade" },
-    { id: "bench-s2", prop: "bench", at: [-12.75, -20.75], yaw: Math.PI, imagined: true, note: "" },
-    { id: "bench-s3", prop: "bench", at: [-28.5, -20.75], yaw: Math.PI, imagined: true, note: "" },
-    { id: "bench-n1", prop: "bench", at: [-17.5, -95.75], yaw: 0, imagined: true, note: "and in the north colonnade" },
-    { id: "bench-n2", prop: "bench", at: [-37.5, -95.75], yaw: 0, imagined: true, note: "" },
-    // Banners (linen hangings on cedar poles that sway in the wind): near the ramp's foot, where a visitor arrives, and by the gate.
-    { id: "banner-1", prop: "banner", at: [-24, -33.5], yaw: 0.15, imagined: true, note: "linen hangings on poles, imagination: no source describes any" },
-    { id: "banner-2", prop: "banner", at: [-3.75, -33], yaw: -0.1, imagined: true, note: "" },
-    { id: "banner-3", prop: "banner", at: [4.5, -44.75], yaw: 1.5, imagined: true, note: "" },
-    { id: "banner-4", prop: "banner", at: [4.5, -71.5], yaw: 1.6, imagined: true, note: "" },
+    // No benches: nobody sat in the court but the kings of David's house (the Bavli, Tamid 27a). No banners: decision
+    // `no-banners`. Both stood here until 2026-11-27.
     // Lamp stands: either side of the east gate, along the ramp, and at the Ulam's corners.
     { id: "lamp-1", prop: "lamp-stand", at: [4.5, -67.5], yaw: 0, imagined: true, note: "lamp stands either side of the east gate" },
     { id: "lamp-2", prop: "lamp-stand", at: [4.5, -49.5], yaw: 0, imagined: true, note: "" },

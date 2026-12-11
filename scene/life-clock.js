@@ -6,6 +6,8 @@
 // would lose all their fractions in a float32 shader). Every periodic term in a shader runs a whole number of cycles per
 // minute (or its period divides 60 s), so the wrap at the minute is invisible.
 
+import { STOA } from "../world/plaza-layout.js";
+
 export const WRAP = 60; // seconds
 
 /** The instant (ms, UTC) as seconds within its minute, in double precision. */
@@ -18,10 +20,18 @@ const TAU = Math.PI * 2;
  * and fewer birds. `minimal`: flame and cloth only.
  */
 export const LIFE_LEVELS = {
-  all: { lampLight: true, smokePerLamp: 5, dust: 320, birds: 7, cloth: true },
-  reduced: { lampLight: false, smokePerLamp: 3, dust: 160, birds: 4, cloth: true },
-  minimal: { lampLight: false, smokePerLamp: 0, dust: 0, birds: 0, cloth: true },
+  all: { lampLight: true, smokePerLamp: 5, dust: 320, birds: 7, cloth: true, motes: 240 },
+  reduced: { lampLight: false, smokePerLamp: 3, dust: 160, birds: 4, cloth: true, motes: 100 },
+  minimal: { lampLight: false, smokePerLamp: 0, dust: 0, birds: 0, cloth: true, motes: 0 },
 };
+
+// Dust motes only inside these boxes (metres): the two court colonnades and the Royal Stoa. Imagination.
+export const MOTE_VOLUMES = [
+  { min: [-102, 12.2, -97.4], max: [8, 19.4, -91.0] },
+  { min: [-102, 12.2, -25.8], max: [8, 19.4, -19.0] },
+  { min: [STOA.x0, 0.3, STOA.z0 - 0.2], max: [STOA.x1, 28, STOA.z1 + 0.2] }, // the Royal Stoa (world/plaza-layout.js)
+];
+export const moteInside = (x, y, z) => MOTE_VOLUMES.some((v) => x >= v.min[0] && x <= v.max[0] && y >= v.min[1] && y <= v.max[1] && z >= v.min[2] && z <= v.max[2]);
 export const lifeAmounts = (level, calm = false) => {
   const a = { ...(LIFE_LEVELS[level] ?? LIFE_LEVELS.minimal) };
   if (calm) a.birds = Math.ceil(a.birds / 2); // fewer things crossing the sky for a visitor who asked for calm

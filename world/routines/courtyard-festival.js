@@ -14,8 +14,8 @@ const FACE = [-13.75, -55];
 // [x0, x1, z0, z1, count] in metres: kept inside the slice (courtyard.js bounds) and out of the ramp (x -18.6 to -9), the laver's lane and the slaughter area.
 const BLOCKS = [
   [-34, -21.875, -41.25, -23.75, 40],
-  [-5.75, 6.5, -41.25, -23.75, 28],
-  [-4.5, 6.5, -70, -46.25, 28],
+  [-5.75, 6.5, -37.5, -23.75, 28],
+  [-4.5, 3.4, -70, -46.25, 28],
 ];
 
 /** Where person `i` stands: a jittered grid in its block, the same for everyone every day (a hash of the index, no chance). */
@@ -44,7 +44,7 @@ for (let i = 0; i < FESTIVAL_CROWD; i += 1) {
 
 export const COURTYARD_FESTIVAL = {
   id: "courtyard-festival",
-  view: { eye: [2.5, -27.5], look: [-17.5, -37.5] }, // where a visitor arriving now is set down: the south-east corner, looking across the crowd
+  view: { eye: [2.5, -26], look: [-17.5, -37.5] }, // on the south walk, already at the priests' pavement, looking across the crowd
   anchor: { at: "sunrise", min: 45 },
   until: { at: "sunrise", min: 540 }, // through the day, until the afternoon service is near
   days: (cal) => cal.pilgrimage,

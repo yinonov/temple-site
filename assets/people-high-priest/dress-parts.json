@@ -1,0 +1,75 @@
+{
+ "textures": [
+  "dress-ao.jpg",
+  "dress-color.jpg",
+  "dress-normal.jpg"
+ ],
+ "note": "The high priest's dress: parts on the family's 24 bones, worn over the body and tunic of app/assets/people. hides: the family's parts that are not drawn while it is worn. drawn: triangles at each level with the family's parts he keeps.",
+ "hides": [
+  "garment.sash",
+  "garment.headwear"
+ ],
+ "parts": {
+  "dress.cloth": {
+   "textures": {
+    "map": "dress-color.jpg",
+    "normalMap": "dress-normal.jpg",
+    "aoMap": "dress-ao.jpg"
+   },
+   "tint": null,
+   "roughness": 0.85,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the robe (the tunic's mesh, sleeveless, 12 mm out) with the ephod's apron in its texture; the band, the shoulder pieces, the neck's binding, the breastpiece's ground, the pomegranates"
+  },
+  "dress.turban": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": "headwear",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the wound turban and the plate's blue cord; carries the ten face shapes"
+  },
+  "dress.gold": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.3,
+   "metalness": 0.5,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the plate (blank), the bells, the settings on the shoulders; carries the ten face shapes (for the plate)"
+  },
+  "dress.stones": {
+   "textures": {
+    "map": "dress-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.18,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "the twelve stones of the breastpiece and the two of the shoulders; colours imagined"
+  }
+ },
+ "triangles": {
+  "near": {
+   "dress.cloth": 2312,
+   "dress.turban": 580,
+   "dress.gold": 212,
+   "dress.stones": 140
+  },
+  "mid": {
+   "dress.cloth": 869,
+   "dress.turban": 170,
+   "dress.gold": 60,
+   "dress.stones": 24
+  }
+ },
+ "drawn": {
+  "near": 11149,
+  "mid": 3412
+ }
+}

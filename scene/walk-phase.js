@@ -10,7 +10,9 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
  */
 export function stepWalk(walkT, { want, moving, speed, build, meta, dt }) {
   const dur = meta?.duration || 1;
-  if (want === "carry" && !moving) return walkT + ((Math.round(walkT / dur - 0.25) + 0.25) * dur - walkT) * Math.min(1, dt * 6); // a quarter of the way round, in whole cycles
+  // A quarter of the way round, in whole cycles. A still frame (dt 0: `?at=`, offline renders) is drawn complete, as everywhere
+  // else: the person stands, and is not left in the middle of whatever step the seed began them on.
+  if (want === "carry" && !moving) return walkT + ((Math.round(walkT / dur - 0.25) + 0.25) * dur - walkT) * (dt ? Math.min(1, dt * 6) : 1);
   if (want === "walk" || want === "carry") return walkT + dt * clamp(speed / ((meta.speed || 1) * build), 0.35, 1.6);
   return walkT;
 }

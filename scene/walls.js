@@ -22,7 +22,7 @@ export async function loadWalls() {
     const geometry = meshGeometry(gltf);
     const material = new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, metalness: 0, aoMap, aoMapIntensity: 1, vertexColors: !!geometry.attributes.color });
     material.userData.set = "wall";
-    return { geometry, material: flag("grade", true) ? gradeStone(material, { boss: !!geometry.attributes.color }) : material };
+    return { geometry, material: flag("grade", true) ? gradeStone(material, { boss: !!geometry.attributes.color, macro: 0.04, streaks: 0.1, blocks: [6.6, 2.2, 6.6], floors: [0, 3.6, 7.2, 11.7] }) : material };
   }));
   return bays;
 }

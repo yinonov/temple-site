@@ -16,8 +16,8 @@ const dist = (a, me) => Math.hypot(a[0] - me.x, a[2] - me.z);
 
 // Where the unseen things are. The pens are beyond the north wall and never in the court; the doves nest in the
 // colonnades; swifts wheel over the Sanctuary roof; jackals cry from the Mount of Olives; the city lies to the west.
-const PENS = [[-40, 2, -150], [35, 2, -146]];
-const DOVES = [[-60, 12, 113], [60, 12, 113], [113, 12, -40], [-113, 12, 40]];
+const PENS = [[-40, 2, -301], [35, 2, -297]]; // by the north wall of Herod's oblong (world/mount.js)
+const DOVES = [[-60, 12, 199], [60, 12, 199], [113, 12, -40], [-153, 12, 40]]; // the Royal Stoa's north row, the east and west porticoes
 const ROOF = [[-50, 46, -40], [-36, 50, -54], [-46, 44, -58]]; // over the Sanctuary, never over the Holy of Holies
 const OLIVES = [[520, 60, -120], [480, 50, 90]];
 export const CITY = [-420, 20, 160];
@@ -143,13 +143,15 @@ export function soundscapeAt(world, me) {
  * emitters.js). Fixed ones come from the data; people at work and at prayer are heard where they stand, the nearest two of each
  * (`at` is null in a slot nobody fills, with level 0). Pure: the same world and listener give the same list.
  */
-export function emittersAt(world, me) {
+export function emittersAt(world, me, { radius = Infinity } = {}) {
   const c = contextOf(world, me.y);
-  const out = EMITTERS.filter((e) => e.kind === "sound").map((e) => ({ id: e.id, voice: e.voice, at: e.at, seed: e.seed, refDistance: e.refDistance, rolloff: e.rolloff, level: +(e.gain * clamp(e.activeWhen(c))).toFixed(3) }));
+  const hear = (at) => !at || !Number.isFinite(radius) || Math.hypot(at[0] - me.x, at[2] - me.z) <= radius;
+  const out = EMITTERS.filter((e) => e.kind === "sound").map((e) => ({ id: e.id, voice: e.voice, at: e.at, seed: e.seed, refDistance: e.refDistance, rolloff: e.rolloff, level: hear(e.at) ? +(e.gain * clamp(e.activeWhen(c))).toFixed(3) : 0 }));
   const people = Object.values(world.people).filter((p) => p.visible && human(p.id));
+  const reach = Number.isFinite(radius) ? Math.min(45, radius) : 45;
   for (const [kind, poses] of [["work", WORK_POSES], ["murmur", PRAYER_POSES]]) {
     const def = DYNAMIC[kind];
-    const nearest = people.filter((p) => poses.has(p.pose)).map((p) => ({ p, d: dist(p.pos, me) })).filter((x) => x.d < 45)
+    const nearest = people.filter((p) => poses.has(p.pose)).map((p) => ({ p, d: dist(p.pos, me) })).filter((x) => x.d < reach)
       .sort((a, b) => a.d - b.d || (a.p.id < b.p.id ? -1 : 1)).slice(0, DYNAMIC_SLOTS);
     for (let i = 0; i < DYNAMIC_SLOTS; i += 1) {
       const n = nearest[i];

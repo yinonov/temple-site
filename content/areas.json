@@ -1,0 +1,172 @@
+{
+  "note": "The areas of the run charter's queue (docs/run-charter.md), as rectangles [x0, x1, z0, z1] in layout metres. A point belongs to the first area that holds it. The flaw checks (app/scripts/walk-check.js, geometry-check.js) report by area; an area's `cameras` are the stills the blind reviewer step (app/scripts/look-review.js) compares for it.",
+  "areas": [
+    {
+      "id": "sanctuary-front",
+      "name": "The Sanctuary, its porch and the twelve steps",
+      "rect": [
+        -97.5,
+        -23.4,
+        -89.5,
+        -27.5
+      ],
+      "cameras": [
+        "front-north",
+        "sanctuary-golden",
+        "hero-east"
+      ]
+    },
+    {
+      "id": "nicanor",
+      "name": "The fifteen steps and the Nicanor gate",
+      "rect": [
+        4,
+        30,
+        -78,
+        -39
+      ],
+      "cameras": [
+        "nicanor-east",
+        "hero-east"
+      ]
+    },
+    {
+      "id": "inner-court",
+      "name": "The priests' court, the altar and the court's colonnades and gates",
+      "rect": [
+        -104.25,
+        10.25,
+        -100.5,
+        -16.5
+      ],
+      "cameras": [
+        "court-ne",
+        "court-se",
+        "hero-east"
+      ]
+    },
+    {
+      "id": "womens-court",
+      "name": "The women's court and its chambers",
+      "rect": [
+        10.25,
+        91,
+        -100,
+        -17
+      ],
+      "cameras": [
+        "womens-east",
+        "mount-above"
+      ]
+    },
+    {
+      "id": "hel",
+      "name": "The hel, the soreg and the stairs of the terraces",
+      "rect": [
+        -111.25,
+        102,
+        -107,
+        -10
+      ],
+      "cameras": [
+        "hel-east",
+        "mount-above"
+      ]
+    },
+    {
+      "id": "outer",
+      "name": "The Mount's gates and walls, the colonnades, the Royal Stoa and the outer areas",
+      "rect": [
+        -1000,
+        1000,
+        -1000,
+        1000
+      ],
+      "cameras": [
+        "mount-above",
+        "stoa",
+        "plaza-south",
+        "mount-outside",
+        "portico-east"
+      ]
+    }
+  ],
+  "cameras": {
+    "hero-east": {
+      "at": "2026-10-14T06:30:00Z",
+      "cam": "40,46,-58.5,-30,24,-58.5",
+      "shows": "the courts and the Sanctuary from the east, from the air"
+    },
+    "front-day": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "2,-68,1.82,0.14",
+      "shows": "the altar and the Sanctuary front from the court of Israel"
+    },
+    "sanctuary-golden": {
+      "at": "2026-10-14T14:30:00Z",
+      "pos": "-20,-58.5,1.5708,0.2",
+      "shows": "the Sanctuary front from beside the altar, in afternoon light"
+    },
+    "altar-day": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "2,-49,1.32,0.14",
+      "shows": "the altar and its ramp from the court of Israel"
+    },
+    "nicanor-east": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "40,-58.5,1.5708,0.16",
+      "shows": "the fifteen steps and the Nicanor gate from the women's court"
+    },
+    "womens-east": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "84,-58.5,1.5708,0.08",
+      "shows": "the women's court from its east gate"
+    },
+    "hel-east": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "112,-45.65,1.5708,0.06",
+      "shows": "the soreg, the hel and the stairs of the terraces from the Mount"
+    },
+    "mount-above": {
+      "at": "2026-10-14T06:30:00Z",
+      "above": "78",
+      "pos": "-2.5,-50,1.571,0",
+      "shows": "the whole Mount from above"
+    },
+    "stoa": {
+      "at": "2026-10-14T14:20:00Z",
+      "pos": "15,128,1.571,0.06",
+      "shows": "the nave of the Royal Stoa"
+    },
+    "front-north": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "-12,-84,2.375,0.45",
+      "shows": "the Sanctuary's front and the twelve steps, from the court north of the altar"
+    },
+    "court-ne": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "-2,-86,2.48,0.05",
+      "shows": "the priests' court, the altar and the south colonnade, from its north-east corner"
+    },
+    "court-se": {
+      "at": "2026-10-14T06:30:00Z",
+      "pos": "-2,-24.5,1.016,0.08",
+      "shows": "the priests' court, the north colonnade and the court's north gates, from the south walk"
+    },
+    "mount-outside": {
+      "at": "2026-10-14T06:30:00Z",
+      "cam": "270,55,-270,110,0,-110",
+      "shows": "the Mount's east and north walls from outside, from the north-east"
+    },
+    "portico-east": {
+      "at": "2026-10-14T09:00:00Z",
+      "pos": "120,-120,-0.9,0.12",
+      "shows": "the Mount's north-east corner from the outer court, at eye level"
+    },
+    "plaza-south": {
+      "at": "2026-10-14T09:00:00Z",
+      "pos": "-66,54,3.1416,0.1",
+      "shows": "the outer court looking south: a basin, the olives and the Royal Stoa's face"
+    }
+  }
+}

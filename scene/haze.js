@@ -31,6 +31,12 @@ export function installHaze() {
  #else
   float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
  #endif
- gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+ // Far stone loses its contrast and takes the warm air before it dissolves. The near court (a small factor) stays clear;
+ // the hills, a few hundred metres out, are already in it, so the Mount of Anointing reads as distant.
+ float aerial = smoothstep( 0.04, 0.42, fogFactor );
+ float aerialLuma = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+ vec3 aerialCol = mix( vec3( aerialLuma ), gl_FragColor.rgb, mix( 1.0, 0.42, aerial ) );
+ aerialCol = mix( aerialCol, fogColor, aerial * 0.28 );
+ gl_FragColor.rgb = mix( aerialCol, fogColor, fogFactor );
 #endif`;
 }

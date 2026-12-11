@@ -26,3 +26,54 @@ export function chooseLevel({ coverage, nearCoverage, level, since, frame, rigFr
   if (now === 1 && coverage > nearCoverage * (1 + LOD.band)) return { level: 0, switched: true };
   return { level: now, switched: false };
 }
+
+// Rings of aliveness (spec 013): how much of a person is simulated, as opposed to which mesh is drawn.
+// The same band, cooldown and stagger as the mesh level, so a person on a boundary does not flicker and neighbours
+// do not switch on the same frame. The world record is not an input that gets written back.
+export const RINGS = ["near", "mid", "far", "hidden"];
+
+/** The ring a distance belongs to, with no memory. Occlusion hides; the visitor's own body radius is not a ring. */
+export function ringAt(d, { near, mid, seen, occluded = false } = {}) {
+  if (occluded || !(d < seen)) return "hidden";
+  if (d < near) return "near";
+  if (d < mid) return "mid";
+  return "far";
+}
+
+const outerEdge = (ring, { near, mid, seen }) => (ring === "near" ? near : ring === "mid" ? mid : seen);
+
+/**
+ * The ring to keep. `ring` null starts the person where they belong, and that is not a switch.
+ * Leaving for `hidden` by distance waits until `d` is past `seen` by the band; occlusion hides on the next legal frame.
+ * Coming back from `hidden` waits until clearly inside `seen`.
+ */
+export function chooseRing({ d, near, mid, seen, occluded = false, ring, since, frame, slot }) {
+  const radii = { near, mid, seen };
+  const target = ringAt(d, { ...radii, occluded });
+  if (ring == null || !RINGS.includes(ring)) return { ring: target, switched: false };
+  if (target === ring) return { ring, switched: false };
+  if (since < LOD.cooldown || (frame + slot) % LOD.stagger !== 0) return { ring, switched: false };
+  if (target === "hidden") {
+    if (occluded || d > seen * (1 + LOD.band)) return { ring: "hidden", switched: true };
+    return { ring, switched: false };
+  }
+  if (ring === "hidden") {
+    if (!occluded && d < seen * (1 - LOD.band)) return { ring: target, switched: true };
+    return { ring, switched: false };
+  }
+  const outward = RINGS.indexOf(target) > RINGS.indexOf(ring);
+  const edge = outward ? outerEdge(ring, radii) : outerEdge(RINGS[RINGS.indexOf(ring) - 1], radii);
+  if (outward ? d > edge * (1 + LOD.band) : d < edge * (1 - LOD.band)) return { ring: target, switched: true };
+  return { ring, switched: false };
+}
+
+/**
+ * What a rig owes this frame. Near is full. Mid poses every third frame, staggered by slot, with no foot pinning and no
+ * shadow. A walk, a still, the frame the mesh level changes, and a frame already longer than 1/45 s pose every time,
+ * so a stride does not freeze and a slow device does not step.
+ */
+export function rigDuty({ alive, frame = 0, slot = 0, dt = 1 / 60, locomotion = false, justSwitched = false } = {}) {
+  const near = alive === "near";
+  const pose = near || dt === 0 || dt > 1 / 45 || locomotion || justSwitched || (frame + slot) % 3 === 0;
+  return { pose, ik: near && pose, shadow: near };
+}

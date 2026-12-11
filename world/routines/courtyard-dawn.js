@@ -9,7 +9,7 @@
 // sweep the south of the court. Fourteen figures in all, none of the lottery's.
 export const COURTYARD_DAWN = {
   id: "courtyard-dawn",
-  view: { eye: [2.5, -30], look: [-13.75, -50] }, // where a visitor arriving now is set down: the ramp and the work about it
+  view: { eye: [-6, -24], look: [-13.75, -50] }, // on the south walk, short of the ramp, looking at the work about it
   anchor: { at: "dawn", min: 12 },
   until: { at: "sunrise", min: 4 },
   note: "imagined-day",

@@ -1,0 +1,25 @@
+// The land's mesh as numbers: its grid, the height of each of its corners, and the height of the mesh itself anywhere.
+// The ground's own shape (story/ground.js) is smooth; the mesh that draws it has a corner every 17.5 m and is flat
+// between them, so on a steep slope the two differ by metres. What stands on the land stands on the mesh.
+import { groundY } from "../story/ground.js";
+import { outsideBy, underSouthStreet, SOUTH_STREET } from "../world/mount.js";
+
+export const GRID = { w: 4200, d: 2600, nx: 240, nz: 148, cx: 900, cz: -60 };
+/** The height of a corner of the mesh. Under the Mount's platform the land stays below the paving: at the north-east
+ * corner the ground's own shape rose 1.7 m through it, a hump of bare land inside the walls. */
+export const cornerY = (x, z) => {
+  const y = groundY(x, z);
+  // Along the south wall the mesh's corners under the platform and under the street stay below the street's paving, so the
+  // land does not ramp up the wall over the Huldah gates (a corner every 17.5 m would otherwise rise from the street to -1).
+  if (underSouthStreet(x, z)) return Math.min(y, SOUTH_STREET.y - 1);
+  return outsideBy(x, z) < 3 ? Math.min(y, -1) : y;
+};
+/** The height of the drawn land at (x, z): the triangle of the mesh over that point (THREE.PlaneGeometry's split). */
+export function landY(x, z) {
+  const sx = GRID.w / GRID.nx, sz = GRID.d / GRID.nz, x0 = GRID.cx - GRID.w / 2, z0 = GRID.cz - GRID.d / 2;
+  const gx = Math.min(GRID.nx - 1e-9, Math.max(0, (x - x0) / sx)), gz = Math.min(GRID.nz - 1e-9, Math.max(0, (z - z0) / sz));
+  const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+  const at = (i, k) => cornerY(x0 + i * sx, z0 + k * sz);
+  const a = at(ix, iz), b = at(ix, iz + 1), c = at(ix + 1, iz + 1), d = at(ix + 1, iz);
+  return fx + fz <= 1 ? a + fx * (d - a) + fz * (b - a) : c + (1 - fx) * (b - c) + (1 - fz) * (d - c);
+}

@@ -1,0 +1,142 @@
+{
+ "textures": [
+  "body-ao.jpg",
+  "body-color.jpg",
+  "body-normal.jpg",
+  "eyes-color.jpg",
+  "garment-ao.jpg",
+  "garment-color.jpg",
+  "garment-normal.jpg",
+  "hair-color.png",
+  "hair-normal.jpg",
+  "hair-stub-color.png"
+ ],
+ "note": "Every part has UV0 and no embedded images. map = sRGB colour; normalMap and aoMap are data maps (aoMap on UV0). alpha: \"hash\" = the part is dithered by its alpha (soft edges); without it a part is solid or cut by alphaTest. tint: skin, hair, robe, headwear and sash are multiplied in the browser; null = none. Parts on the head carry the ten face shapes (face0..face9).",
+ "parts": {
+  "body": {
+   "textures": {
+    "map": "body-color.jpg",
+    "normalMap": "body-normal.jpg",
+    "aoMap": "body-ao.jpg"
+   },
+   "tint": "skin",
+   "roughness": 0.55,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "head and neck, hands with a little forearm, feet and ankles: what the tunic leaves seen; the rest of the body is not in the file"
+  },
+  "eyes": {
+   "textures": {
+    "map": "eyes-color.jpg"
+   },
+   "tint": null,
+   "roughness": 0.15,
+   "alphaTest": null,
+   "doubleSided": false,
+   "note": "both eyeballs (front domes with a cornea bulge); glossy, never tinted; rigid to the head bone"
+  },
+  "hair": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "alpha = texture alpha x COLOR_0 alpha (edges dissolve); wrap = repeat"
+  },
+  "beard": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "alpha = texture alpha x COLOR_0 alpha: solid within, cut to a ragged edge (dithered, it read as a dotted mask at 3 m); wrap = repeat; optional part; the full beard"
+  },
+  "beard.short": {
+   "textures": {
+    "map": "hair-color.png",
+    "normalMap": "hair-normal.jpg"
+   },
+   "tint": "hair",
+   "roughness": 0.6,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "as beard: a close-trimmed beard; the browser shows one of beard, beard.short, beard.stub (or none)"
+  },
+  "beard.stub": {
+   "textures": {
+    "map": "hair-stub-color.png"
+   },
+   "tint": "hair",
+   "roughness": 0.7,
+   "alphaTest": 0.5,
+   "doubleSided": true,
+   "note": "a day's stubble, one thin layer; alpha = stipple of short hairs x COLOR_0 alpha (edges dissolve); wrap = repeat"
+  },
+  "garment.robe": {
+   "textures": {
+    "map": "garment-color.jpg",
+    "normalMap": "garment-normal.jpg",
+    "aoMap": "garment-ao.jpg"
+   },
+   "tint": "robe",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the tunic, hung as cloth; a single sheet, so drawn from both sides (the inside of a cuff or the hem can be seen)"
+  },
+  "garment.headwear": {
+   "textures": {
+    "map": "garment-color.jpg",
+    "normalMap": "garment-normal.jpg",
+    "aoMap": "garment-ao.jpg"
+   },
+   "tint": "headwear",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the cap: three turns of wound linen and a smooth cover"
+  },
+  "garment.sash": {
+   "textures": {
+    "map": "garment-color.jpg",
+    "normalMap": "garment-normal.jpg",
+    "aoMap": "garment-ao.jpg"
+   },
+   "tint": "sash",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "the winding at the height of the elbows and two hanging ends (single sheets)"
+  }
+ },
+ "triangles": {
+  "near": {
+   "body": 3918,
+   "eyes": 168,
+   "hair": 280,
+   "beard": 1340,
+   "beard.short": 468,
+   "beard.stub": 706,
+   "garment.headwear": 420,
+   "garment.sash": 484,
+   "garment.robe": 2119
+  },
+  "mid": {
+   "body": 963,
+   "eyes": 80,
+   "hair": 84,
+   "beard": 282,
+   "beard.short": 204,
+   "beard.stub": 200,
+   "garment.headwear": 132,
+   "garment.sash": 84,
+   "garment.robe": 800
+  }
+ }
+}

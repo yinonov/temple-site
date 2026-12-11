@@ -337,5 +337,342 @@
   "by": "app/scripts/rescale-layout.js",
   "terraceShift": 3,
   "reason": "twelve steps of half a cubit from the hel to the women's court (Middot 2:3) and fifteen from it to the court (Middot 2:5); the solved layout had the women's court one cubit above the hel instead of six"
- }
+ },
+ "chambersNote": "Chamber footprints (spec 009). `from` is the west end of the footprint on the wall face (x, and z of the wall's inner face); `inward` is the direction it grows into the court; the footprint is sizeCubits [along x, deep] in cubits (world/units.js) from there. `placement.basis` is sourced (the source states the corner or the side), inferred (a relation the text implies) or imagined (ours). `built: false` reserves ground and builds nothing.",
+ "chambers": [
+  {
+   "id": "womens-nw",
+   "he": "לשכת מצורעים",
+   "en": "Chamber of the lepers",
+   "element": "womens-court-chambers",
+   "placement": {
+    "basis": "sourced",
+    "reason": "Middot 2:5 names the north-western corner and gives forty by forty cubits, unroofed."
+   },
+   "from": [
+    11.5,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    40,
+    40
+   ],
+   "door": {
+    "side": "east",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-2-5-lepers"
+   ]
+  },
+  {
+   "id": "womens-ne",
+   "he": "לשכת העצים",
+   "en": "Chamber of the wood (women's court)",
+   "element": "womens-court-chambers",
+   "placement": {
+    "basis": "sourced",
+    "reason": "Middot 2:5: the north-eastern corner."
+   },
+   "from": [
+    65,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    40,
+    40
+   ],
+   "door": {
+    "side": "west",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-2-5-wood"
+   ]
+  },
+  {
+   "id": "womens-se",
+   "he": "לשכת הנזירים",
+   "en": "Chamber of the nazirites",
+   "element": "womens-court-chambers",
+   "placement": {
+    "basis": "sourced",
+    "reason": "Middot 2:5: the south-eastern corner."
+   },
+   "from": [
+    65,
+    -19
+   ],
+   "inward": [
+    0,
+    -1
+   ],
+   "sizeCubits": [
+    40,
+    40
+   ],
+   "door": {
+    "side": "west",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-2-5-nazirites"
+   ]
+  },
+  {
+   "id": "womens-sw",
+   "he": "לשכת בית שמניה",
+   "en": "Chamber of the house of oil",
+   "element": "womens-court-chambers",
+   "placement": {
+    "basis": "sourced",
+    "reason": "Middot 2:5: the south-western corner; its use is disputed (Abba Shaul: wine and oil)."
+   },
+   "from": [
+    11.5,
+    -19
+   ],
+   "inward": [
+    0,
+    -1
+   ],
+   "sizeCubits": [
+    40,
+    40
+   ],
+   "door": {
+    "side": "east",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-2-5-chambers"
+   ]
+  },
+  {
+   "id": "north-salt",
+   "he": "לשכת המלח",
+   "en": "Chamber of the salt",
+   "element": "court-chambers-north",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:3 puts three chambers on the north side; the order along it and the width are ours."
+   },
+   "from": [
+    -50.4,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    12,
+    7
+   ],
+   "door": {
+    "side": "south",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-3-salt"
+   ]
+  },
+  {
+   "id": "north-parva",
+   "he": "לשכת הפרוה",
+   "en": "Chamber of the hides",
+   "element": "court-chambers-north",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:3 puts it on the north; the rinsing chamber's stair climbs to its roof, so the two stand side by side."
+   },
+   "from": [
+    -43.2,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    12,
+    7
+   ],
+   "door": {
+    "side": "south",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-3-parva"
+   ]
+  },
+  {
+   "id": "north-madichin",
+   "he": "לשכת המדיחין",
+   "en": "Chamber of the rinsers",
+   "element": "court-chambers-north",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:3: beside the hides chamber (a stair to its roof); set toward the place of the slaughter, where the innards are rinsed (Tamid 4:2)."
+   },
+   "from": [
+    -36,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    14,
+    7
+   ],
+   "door": {
+    "side": "south",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-3-madichin"
+   ]
+  },
+  {
+   "id": "south-gazit",
+   "he": "לשכת הגזית",
+   "en": "Chamber of the hewn stone",
+   "element": "court-chambers-south",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:4 puts it on the south; the east end, by the court of Israel, is ours. It is built inside the wall line, not half outside it (spec 009 R1)."
+   },
+   "from": [
+    -5.4,
+    -19
+   ],
+   "inward": [
+    0,
+    -1
+   ],
+   "sizeCubits": [
+    20,
+    7
+   ],
+   "door": {
+    "side": "north",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-4-gazit",
+    "bavli-yoma-25a-gazit"
+   ]
+  },
+  {
+   "id": "south-golah",
+   "he": "לשכת הגולה",
+   "en": "Chamber of the cistern",
+   "element": "court-chambers-south",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:4: on the south, beside the hewn-stone chamber; the bay is ours."
+   },
+   "from": [
+    -14.4,
+    -19
+   ],
+   "inward": [
+    0,
+    -1
+   ],
+   "sizeCubits": [
+    15,
+    7
+   ],
+   "door": {
+    "side": "north",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-4-golah"
+   ]
+  },
+  {
+   "id": "south-wood",
+   "he": "לשכת העץ",
+   "en": "Chamber of the wood (court)",
+   "element": "court-chambers-south",
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 5:4: behind the other two, under one roof; we read behind as the next bay west."
+   },
+   "from": [
+    -26.4,
+    -19
+   ],
+   "inward": [
+    0,
+    -1
+   ],
+   "sizeCubits": [
+    20,
+    7
+   ],
+   "door": {
+    "side": "north",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-5-4-wood"
+   ]
+  },
+  {
+   "id": "beit-hamoked",
+   "he": "בית המוקד",
+   "en": "The Chamber of the Hearth",
+   "element": null,
+   "built": false,
+   "hall": true,
+   "placement": {
+    "basis": "inferred",
+    "reason": "Middot 1:5 puts it third on the north gates, after Nitzotz and the Sacrifice Gate; the bay east of the Sacrifice Gate, up to the salt chamber, and the size are ours. Spec 009 reserved forty cubits further west; spec 019 then cut the Sacrifice Gate through that ground, so the hall stands in the next free bay (spec 021). It is a walled hall with an inside, built by scene/beit-hamoked.js, not one of the solid blocks."
+   },
+   "from": [
+    -65.4,
+    -98
+   ],
+   "inward": [
+    0,
+    1
+   ],
+   "sizeCubits": [
+    25,
+    13
+   ],
+   "door": {
+    "side": "south",
+    "widthCubits": 3,
+    "heightCubits": 6
+   },
+   "facts": [
+    "middot-1-8-hearth",
+    "middot-1-6-stones"
+   ]
+  }
+ ]
 }

@@ -7,18 +7,6 @@
   "courtyard/courtyard-ground-ao.jpg": {
    "flip": "courtyard/courtyard-ground-ao.flip.ktx2"
   },
-  "figures/body-ao.jpg": {
-   "plain": "figures/body-ao.ktx2"
-  },
-  "figures/body-color.jpg": {
-   "plain": "figures/body-color.ktx2"
-  },
-  "figures/eyes-color.jpg": {
-   "plain": "figures/eyes-color.ktx2"
-  },
-  "figures/garment-ao.jpg": {
-   "plain": "figures/garment-ao.ktx2"
-  },
   "masonry/front-color-1k.jpg": {
    "flip": "masonry/front-color-1k.flip.ktx2"
   },

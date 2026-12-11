@@ -92,12 +92,15 @@ export const flagstoneTexture = () => canvasTexture(1024, (g, n) => {
 // asks for them. Textures load in the background; the materials show plain colour until they arrive.
 // Small screens and software renderers get half-resolution copies (-1k) of the big maps: a quarter of the memory, half the download.
 const HALF = new Set(["walls/stone-normal.jpg", "walls/wall-ao-1.jpg", "walls/wall-ao-2.jpg", "walls/wall-ao-3.jpg", "walls/wall-ao-4.jpg", "stone/marble-color.jpg", "masonry/front-color.jpg", "masonry/paving-color.jpg", "masonry/wall-surface-color.jpg", "courtyard/courtyard-ground-ao.jpg"]);
-let lowTextures = false;
-export const setLowTextures = (low) => { lowTextures = low; };
+// The three largest normal maps. The low tier leaves them off: the colour and the roughness still read, and the
+// Herodian ashlar normal (the courses a visitor stands beside) stays. High and medium ask for them as before.
+const FLAT_ON_LOW = new Set(["masonry/front-normal.jpg", "masonry/paving-normal.jpg", "masonry/wall-surface-normal.jpg"]);
+let lowTextures = false, flatNormals = false;
+export const setLowTextures = (low, { flatNormals: flat = false } = {}) => { lowTextures = low; flatNormals = Boolean(low && flat); };
 export const tierName = (rel) => (lowTextures && HALF.has(rel) ? rel.replace(/\.jpg$/, "-1k.jpg") : rel);
 /** A query switch that is on unless `?name=0` (or off unless `?name=1` when `dflt` is false). */
 export const flag = (name, dflt = false) => { const v = new URLSearchParams(location.search).get(name); return v === null ? dflt : v !== "0"; };
-const asset = (name, srgb) => loadTexture(tierName(name), { srgb, wrap: true, anisotropy: 16 });
+const asset = (name, srgb) => (flatNormals && FLAT_ON_LOW.has(name) ? null : loadTexture(tierName(name), { srgb, wrap: true, anisotropy: flatNormals ? 4 : 16 }));
 /** A baked map (occlusion): linear data, clamped rather than repeated, on the second UV set. */
 export function bakedMap(rel) {
   return loadTexture(tierName(rel), { channel: 1 });
@@ -111,34 +114,53 @@ export const stoneKit = () => stoneSets ?? (stoneSets = {
   // The slice's own maps (build_masonry.py): the Sanctuary front's white ashlar (6 m to the repeat) and the court's slabs (7.2 m).
   front: { name: "front", map: asset("masonry/front-color.jpg", true), normalMap: asset("masonry/front-normal.jpg"), roughnessMap: asset("masonry/front-rough.jpg"), tile: 6 },
   paving: { name: "paving", map: asset("masonry/paving-color.jpg", true), normalMap: asset("masonry/paving-normal.jpg"), roughnessMap: asset("masonry/paving-rough.jpg"), tile: 7.2 },
+  // Court and enclosure walls (spec 014). One 6.6 m tile is exactly three courses of 2.2 m, so it lines up with the enclosure's ledges. The margin, the boss and the course height are imagined.
+  herodian: { name: "herodian", map: asset("masonry/herodian-color.jpg", true), normalMap: asset("masonry/herodian-normal.jpg", false), roughnessMap: asset("masonry/herodian-rough.jpg", false), aoMap: asset("masonry/herodian-ao.jpg", false), tile: 6.6 },
 });
 /**
- * The grade the stone gets, one set of uniforms shared by every stone material and driven by atmosphere.js: shade is
- * turned warm and light cool by an amount that follows the sun (hue only; brightness is kept). `contact` (0..1) lets the
+ * The grade the stone gets, one set of uniforms shared by every stone material and driven by atmosphere.js: shade goes
+ * cool and the lit face warm, by an amount that follows the sun (hue only; brightness is kept). `contact` (0..1) lets the
  * baked occlusion, where a material has one, also soften direct light: the map holds contact shadows the shadow map is
  * too coarse to draw.
  */
 export const GRADE = { shade: { value: new THREE.Color(1, 1, 1) }, light: { value: new THREE.Color(1, 1, 1) }, amount: { value: 0 } };
-export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false } = {}) {
+export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false, minRough = 0, blocks = null, floors = null, limestone = false } = {}) {
   // Optional world-space terms, all deterministic (a hash of the position, never a random draw): `macro` breaks the repeat of a
-  // tiling map with large soft patches of tone; `ageY` is the floor's height, from which damp darkens the base of a wall and
-  // rain washes the top paler; `streaks` runs faint rain-streaks down a face; `wear` is a list of [x0, z0, x1, z1, halfWidth]
-  // paths over a floor, where feet have polished the stone a little darker and smoother.
-  const world = macro > 0 || ageY !== null || streaks > 0 || wear;
+  // tiling map with large soft patches of tone; `ageY` is one floor's height, from which damp darkens the base of a wall;
+  // `floors` is the same darkening against each terrace that wall actually stands on; `streaks` runs faint rain-streaks down a
+  // face, stronger under each imagined 8 m lip; `blocks` tints and roughens each ashlar cell (`[tileX, courseY, tileZ]` metres) and wears the nosing of an upward face; `wear` is a
+  // list of [x0, z0, x1, z1, halfWidth] paths over a floor, where feet have polished the stone a little darker and smoother.
+  // `minRough` keeps a face matte. `limestone` pulls a dark floor toward warm limestone: the hour's shade grade is a cool
+  // sky colour, and on a shadowed paving that read as blue-grey. The grime, the streaks and the per-block tint are imagination.
+  const world = macro > 0 || ageY !== null || streaks > 0 || wear || blocks || floors?.length;
   const wearGlsl = wear ? wear.map(([x0, z0, x1, z1, w]) => `wearW = max( wearW, 1.0 - smoothstep( ${(w * 0.4).toFixed(2)}, ${w.toFixed(2)}, segDist( vWp.xz, vec2( ${x0}, ${z0} ), vec2( ${x1}, ${z1} ) ) ) );`).join("\n") : "";
+  const bSize = blocks ? blocks.map((n) => Number(n).toFixed(2)).join(", ") : "";
+  // Each ashlar a little lighter or darker, and a little rougher or smoother. The hash is the cell, so a course does not crawl.
+  const blockGlsl = blocks ? `vec3 bCell = floor( vWp / vec3( ${bSize} ) ); diffuseColor.rgb *= 0.90 + 0.16 * h21( bCell.xy + bCell.z * 19.0 );` : "";
+  const blockRough = blocks ? `roughnessFactor *= 0.84 + 0.28 * h21( floor( vWp / vec3( ${bSize} ) ).xy + floor( vWp.z / ${Number(blocks[2]).toFixed(2)} ) * 19.0 );` : "";
+  // The edge of an upward face (a tread, a threshold) is a little darker and smoother, as if feet had worn the nosing.
+  const nosingGlsl = blocks ? `{ vec3 cell = fract( vWp / vec3( ${bSize} ) ); float edge = 1.0 - smoothstep( 0.02, 0.16, min( min( cell.x, 1.0 - cell.x ), min( cell.z, 1.0 - cell.z ) ) ); wearW = max( wearW, edge * smoothstep( 0.72, 0.95, vWn.y ) * 0.85 ); }` : "";
+  const floorGlsl = floors?.length ? `float grime = 0.0; ${floors.map((y) => { const h = Number(y).toFixed(2); return `grime = max( grime, step( 0.0, vWp.y - ${h} ) * ( 1.0 - smoothstep( 0.0, 2.6, vWp.y - ${h} ) ) );`; }).join(" ")} diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.74, 0.69, 0.60 ), grime * 0.62 );` : "";
+  const streakGlsl = streaks > 0 ? `float band = fract( vWp.y / 8.0 ); float line = smoothstep( 0.72, 0.94, h21( vec2( floor( ( vWp.x + vWp.z ) * 2.1 ), 2.0 ) ) ); diffuseColor.rgb *= 1.0 - ${Number(streaks).toFixed(3)} * line * ( 0.35 + 0.65 * smoothstep( 0.2, 0.95, band ) );` : "";
+  const floorRough = minRough > 0 ? `\n          roughnessFactor = max( roughnessFactor, ${Number(minRough).toFixed(3)} );` : "";
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { gradeShade: GRADE.shade, gradeLight: GRADE.light, gradeAmount: GRADE.amount });
     if (world) {
       shader.vertexShader = shader.vertexShader
-        .replace("void main() {", "varying vec3 vWp;\nvoid main() {")
+        .replace("void main() {", "varying vec3 vWp;\nvarying vec3 vWn;\nvoid main() {")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           #ifdef USE_INSTANCING
             vWp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
           #else
             vWp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+          #endif`)
+        .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+          vWn = normalize( mat3( modelMatrix ) * objectNormal );
+          #ifdef USE_INSTANCING
+            vWn = normalize( mat3( modelMatrix * instanceMatrix ) * objectNormal );
           #endif`);
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `varying vec3 vWp;
+        .replace("void main() {", `varying vec3 vWp;\nvarying vec3 vWn;
           float h21( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
           float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h21( i ), h21( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h21( i + vec2( 0.0, 1.0 ) ), h21( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
           float segDist( vec2 p, vec2 a, vec2 b ) { vec2 ab = b - a; float t = clamp( dot( p - a, ab ) / dot( ab, ab ), 0.0, 1.0 ); return length( p - a - ab * t ); }
@@ -149,12 +171,18 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
             vec2 wp2 = vec2( vWp.x + vWp.z, vWp.y );
             ${macro > 0 ? `float mm = vn( wp2 * 0.21 ) * 0.5 + vn( wp2 * 0.83 + 17.0 ) * 0.3 + vn( wp2 * 2.3 + 5.0 ) * 0.2; diffuseColor.rgb *= 1.0 + ${macro.toFixed(3)} * ( mm - 0.5 ) * 2.0;` : ""}
             ${ageY !== null ? `float lowA = 1.0 - smoothstep( ${ageY.toFixed(2)}, ${(ageY + 3.2).toFixed(2)}, vWp.y ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.88, 0.875, 0.85 ), lowA * 0.9 );` : ""}
-            ${streaks > 0 ? `float st = vn( vec2( ( vWp.x + vWp.z ) * 2.3, vWp.y * 0.07 ) ); diffuseColor.rgb *= 1.0 - ${streaks.toFixed(3)} * smoothstep( 0.55, 0.9, st );` : ""}
+            ${streakGlsl}
+            ${blockGlsl}
+            ${floorGlsl}
             ${wearGlsl}
-            diffuseColor.rgb *= 1.0 - 0.07 * wearW;
+            ${nosingGlsl}
+            diffuseColor.rgb *= 1.0 - 0.13 * wearW;
           }`)
         .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-          roughnessFactor = roughnessFactor * ( 1.0 - 0.22 * wearW );`);
+          ${blockRough}
+          roughnessFactor = roughnessFactor * ( 1.0 - 0.22 * wearW );${floorRough}`);
+    } else if (floorRough) {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>${floorRough}`);
     }
     if (boss) {
       // The wall bays' vertex alpha is 1 on a stone's boss and 0 on its margin band: the margin is dressed smooth, the boss pecked.
@@ -167,12 +195,18 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
       .replace("#include <opaque_fragment>", `
         ${contact > 0 && material.aoMap ? `outgoingLight *= mix( 1.0, texture2D( aoMap, vAoMapUv ).r, ${contact.toFixed(3)} );` : ""}
         float gradeLum = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
-        vec3 gradeTint = mix( gradeShade, gradeLight, smoothstep( 0.02, 0.6, gradeLum ) );
+        // A floor stays on the warm side of the grade. The cool sky shade is what turned a shadowed paving blue-grey;
+        // at this sun a paving is not bright enough for the warm end of the mix, and not dark enough to count as shade.
+        vec3 gradeTint = mix( ${limestone ? "vec3( 1.0, 0.76, 0.48 )" : "gradeShade"}, gradeLight, smoothstep( 0.02, 0.6, gradeLum ) );
         vec3 gradeOut = outgoingLight * mix( vec3( 1.0 ), gradeTint, gradeAmount );
         outgoingLight = gradeOut * ( gradeLum / max( dot( gradeOut, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) );
+        ${limestone ? `vec3 lime = vec3( 1.0, 0.85, 0.64 );
+        float keep = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
+        // By day a pale paving in open shade is still bright under the sky: the shade is lifted with the day's grade (none at night).
+        outgoingLight = mix( outgoingLight, lime * ( keep / max( dot( lime, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) ), 0.88 ) * ( 1.0 + 1.3 * gradeAmount * ( 1.0 - smoothstep( 0.04, 0.5, keep ) ) );` : ""}
         #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => `stone-grade-${contact > 0 && material.aoMap ? contact : "n"}-${macro}-${ageY}-${streaks}-${boss}-${wear ? JSON.stringify(wear) : "w0"}`;
+  material.customProgramCacheKey = () => `stone-grade-${contact > 0 && material.aoMap ? contact : "n"}-${macro}-${ageY}-${streaks}-${boss}-${minRough}-${limestone ? "lime4" : "hue"}-${wear ? JSON.stringify(wear) : "w0"}-${blocks ? blocks.join("x") : "b0"}-${floors ? floors.join("y") : "f0"}`;
   return material;
 }
 /**
@@ -188,8 +222,16 @@ export function plateMaterial() {
   m.userData.set = "plates";
   return m;
 }
+/** The Mount's enclosure and the Royal Stoa: the Herodian tile, with its baked occlusion also softening the direct light. (The courts' walls are fine white ashlar, temple.js.) */
+export function herodianMaterial(color = "#efe6d2") {
+  const set = stoneKit().herodian;
+  // Floors are the Mount paving, the hel, the women's court and the inner court. A fragment below a floor is not darkened by it.
+  return pbrStone(set, color, { aoMap: set.aoMap, aoMapIntensity: 1.35, normalScale: new THREE.Vector2(2.2, 2.2) }, { contact: 0.8, macro: 0.07, streaks: 0.12, blocks: [6.6, 2.2, 6.6], floors: [0, 3.6, 7.2, 11.7] });
+}
 export const pbrStone = (set, color = "#ffffff", extra = {}, grade = {}) => {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, map: set.map, normalMap: set.normalMap, roughnessMap: set.roughnessMap, ...extra });
+  const maps = { map: set.map, roughnessMap: set.roughnessMap };
+  if (set.normalMap) maps.normalMap = set.normalMap;
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, ...maps, ...extra });
   m.userData.tile = set.tile;
   m.userData.set = set.name; // read by the offline-render exporter (docs/qa/006/pipelines/cycles); no effect in the browser
   return flag("grade", true) ? gradeStone(m, grade) : m;
@@ -244,6 +286,31 @@ export const contactMaterial = () => contactMat ?? (contactMat = new THREE.MeshB
   polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
 }));
 export const contactGeometry = () => contactGeo ?? (contactGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+
+const blobM = new THREE.Matrix4(), blobQ = new THREE.Quaternion(), blobP = new THREE.Vector3(), blobS = new THREE.Vector3(), blobUp = new THREE.Vector3(0, 1, 0);
+/** One multiplied ellipse per column, stretched away from the sun. The low tier has no shadow map; high and medium hide these. */
+export function sunBlobs(feet) {
+  const mesh = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), Math.max(1, feet.length));
+  mesh.userData.feet = feet;
+  mesh.count = feet.length;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  return mesh;
+}
+/** `feet` entries are [x, y, z, height]. The ellipse starts at the foot and runs opposite the sun, clamped so a low sun stays a stripe. */
+export function laySunBlobs(mesh, sun) {
+  const hy = Math.hypot(sun.x, sun.z) || 1, alt = Math.max(sun.y, 0.06), feet = mesh.userData.feet;
+  for (let i = 0; i < feet.length; i += 1) {
+    const len = Math.min(18, feet[i][3] * hy / alt), dx = -sun.x / hy, dz = -sun.z / hy;
+    blobS.set(2.2, 1, len);
+    blobQ.setFromAxisAngle(blobUp, Math.atan2(dx, dz));
+    blobP.set(feet[i][0] + dx * len * 0.42, feet[i][1], feet[i][2] + dz * len * 0.42);
+    mesh.setMatrixAt(i, blobM.compose(blobP, blobQ, blobS));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
 
 /** A flat contact patch `size` metres across, `y` above the floor it is laid on (a quad, a child of whatever it grounds). */
 export function contactPatch(size = 1, y = 0.02) {

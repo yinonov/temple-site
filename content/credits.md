@@ -1,8 +1,8 @@
 # Credits and licences
 
 Buildings, sky, fire and smoke are built in code; every sound is synthesised in the browser with Web Audio; text uses
-the reader's own system fonts. The only models, textures and animations shipped are the two CC0 packs under "Spike
-assets" below (the fidelity spike on branch `fidelity-spike`; the default figures are still drawn in code).
+the reader's own system fonts. The people are a figure family built in Blender by script (`app/assets/people/`, below);
+the plain figures drawn in code stand in for them only until it has loaded.
 
 | Item | Source | Licence |
 | --- | --- | --- |
@@ -13,11 +13,18 @@ assets" below (the fidelity spike on branch `fidelity-spike`; the default figure
 | `meshopt_decoder.module.js` (`vendor/three/addons/libs`) | meshoptimizer, Arseny Kapoulkine (header of the file), bundled in the three.js npm package | MIT |
 | `basis_transcoder.js`, `basis_transcoder.wasm` (`vendor/three/addons/libs/basis`) | Binomial LLC, Basis Universal, bundled in the three.js npm package | Apache 2.0 |
 | Hebrew Mishnah quotes in `facts.json` | Mishnah, ed. Romm, Vilna 1913, digitised by Sefaria (`research/texts/*.he.vilna-1913.json`) | Public domain |
+| Josephus, Antiquities 15.410, the royal cloister and the valleys (`research/texts/josephus-aj.en.whiston.json`) | Perseus Digital Library TEI of Whiston, 1856 | CC BY-SA 4.0 (the file); the 1856 text is public domain. Cited by paraphrase only; no sentence of the file is reproduced |
+| Josephus, War 5.201–206, the gates, and War 5.238–247, the Antonia (`research/texts/josephus-bj.en.whiston.json`) | Perseus Digital Library TEI of Whiston, 1856 | CC BY-SA 4.0 (the file); the 1856 text is public domain. Cited by paraphrase only; no sentence of the file is reproduced |
+| English of Mishnah Yoma, Tamid, and Middot (`research/texts/mishnah-{yoma,tamid,middot}.en.barclay.json`) | Joseph Barclay, *The Talmud* (London: John Murray, 1878), Internet Archive item `thetalmud00barcuoft` | Public domain. The Archive's own metadata says `NOT_IN_COPYRIGHT` (https://archive.org/metadata/thetalmud00barcuoft), read 2026-11-16. Not shown in the visit; the visitor's English is the project's |
+| English of Mishnah Kelim, chapter 1 (`research/texts/mishnah-kelim.en.project.json`) | Translated for this project from the Vilna 1913 Hebrew, 2026-11-16 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Barclay does not include Kelim, and no other English of this chapter had a licence page that allows redistribution |
 | Bavli Yoma (selected dapim), Tamid and Menachot 28b, Hebrew, vendored for citation only (`research/texts/bavli-{yoma,tamid,menachot}.he.vilna.json`) | Hebrew Wikisource contributors, Vilna-edition text, via the public Sefaria export (fetch details in `research/texts/LICENSES.md`) | CC BY-SA 4.0 (revisions made before the relicensing: CC BY-SA 3.0) |
+| Three.js addons 0.179.1 for Take A (2026-10-27): `objects/Sky.js` (`vendor/three/addons`) | three.js authors, copied unmodified from the same npm package (checksums in `vendor/three/SHA256SUMS`) | MIT |
+| N8AO 2.0.1 (`vendor/n8ao/N8AO.js`, the package's bundled `dist` file, unmodified), vendored 2026-10-27 from the npm tarball `n8ao-2.0.1` | GitHub user N8python, github.com/N8python/n8ao (the `author` field in `package.json` is empty and no copyright line is in the tarball or the repository) | Checked 2026-10-27: the repository's `LICENSE` file is Creative Commons CC0 1.0 Universal (GitHub reports CC0-1.0) and is copied beside the file; `package.json` (tarball and repository master) says `"license": "ISC"`. Both permit commercial use and redistribution, and neither requires more than keeping the notice; the two do not agree on the name of the licence and no ISC text with a copyright holder exists to quote, so the line is treated as **permissive but not clearly stated**: kept for the Take A experiment on `take/005-a` only, credit given to N8python, and to be replaced or confirmed with the author before any merge. |
 | Layout snapshot `layout.json` | This project's own solved geometry | Project's own work |
+| Welcome still `app/assets/ui/arrival.jpg` (2026-11-17) | A still of the east court from this project's own render, for the welcome screen | Project's own work |
 
 Bavli Yoma 20b and Bavli Menachot 28b (the lampstand's height and decorations) are cited by locator and paraphrased in our own words; no text of the vendored CC BY-SA files is reproduced.
-The English narration is our own wording; the Kulp English Mishnah is not used.
+The English in the facts, the place notes, and the speech glosses is this project's wording, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). It is not Dr. Joshua Kulp's Mishnah Yomit, and it is not a quotation of Barclay. Kulp's English is not in this tree.
 
 ## Voices
 
@@ -104,6 +111,14 @@ they are imagination, as the title screen says of in-between things.
 
 The forms (log stack, ash pan, basket, bench, lamp stand, water jar on its rest, banner on its pole) are imagination: no sourced form. Nothing in them shows fire, blood or an animal.
 
+## Backdrop of the hills (`app/assets/props/backdrop-olives/`), take B of spec 005, behind `?x=backdrop` only
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `backdrop-olives.glb`, `color.webp`, `data.webp`, `backdrop-olives.json` | Made for this project in Blender 4.5 LTS (Cycles on CPU, OpenImageDenoise) with `app/scripts/blender/build_backdrop.py`, from the heights that `app/scripts/export-backdrop-heights.js` samples out of `app/story/ground.js` plus a far ring of hills made in that script; every colour is procedural | Project's own work (Blender is GPL; its output is the author's) | An equirectangular strip of the land around the Mount, lit by an even sky (colour and occlusion) and a data map (distance and normal) that the browser relights; the glb is the sphere sector it is drawn on. No third-party model, texture, photograph, map, elevation data or AI image is used |
+
+The hills are imagination: the land is the engine's own staging, heights are lifted for the stage (see `docs/qa/005/takes/B/limits.md`), and nothing beyond about three kilometres is a survey.
+
 ## Courtyard slice assets (`app/assets/courtyard/`)
 
 | Files | Source | Licence | What we changed |
@@ -112,22 +127,75 @@ The forms (log stack, ash pan, basket, bench, lamp stand, water jar on its rest,
 
 ## Compressed copies (`app/assets/**/*.ktx2`, `app/assets/manifest.json`)
 
-Made with `app/scripts/compress-assets.js` (Basis Universal's `basisu`, Apache 2.0, and glTF Transform, MIT; both run at authoring time and are not shipped) from the project's own and the CC0 ambientCG images named in the sections above, under the same licences as their sources. Colour and occlusion maps become KTX2 (ETC1S); the GLB meshes under `walls/`, `props/dressing/` and the animations in `figures/motions.glb` are stored with Meshopt compression. Files: `ash-pan-ao.ktx2`, `ash-pan-color.ktx2`, `basket-ao.ktx2`, `basket-color.ktx2`, `banner-ao.ktx2`, `banner-color.ktx2`, `bench-ao.ktx2`, `body-ao.ktx2`, `body-color.ktx2`, `courtyard-ground-ao-1k.flip.ktx2`, `courtyard-ground-ao.flip.ktx2`, `eyes-color.ktx2`, `garment-ao.ktx2`, `lamp-stand-ao.ktx2`, `lamp-stand-color.ktx2`, `marble-color-1k.flip.ktx2`, `marble-color.flip.ktx2`, `paving-color-1k.flip.ktx2`, `paving-color.flip.ktx2`, `stone-color-1k.flip.ktx2`, `stone-color-1k.ktx2`, `stone-color.flip.ktx2`, `stone-color.ktx2`, `wall-ao-1-1k.ktx2`, `wall-ao-1.ktx2`, `wall-ao-2-1k.ktx2`, `wall-ao-2.ktx2`, `wall-ao-3-1k.ktx2`, `wall-ao-3.ktx2`, `wall-ao-4-1k.ktx2`, `wall-ao-4.ktx2`, `water-vessel-ao.ktx2`, `water-vessel-color.ktx2`, `wood-stack-ao.ktx2`, `wood-stack-color.ktx2`.
+Made with `app/scripts/compress-assets.js` (Basis Universal's `basisu`, Apache 2.0, and glTF Transform, MIT; both run at authoring time and are not shipped) from the project's own and the CC0 ambientCG images named in the sections above, under the same licences as their sources. Colour and occlusion maps become KTX2 (ETC1S); the GLB meshes under `walls/` and `props/dressing/` are stored with Meshopt compression. Files: `ash-pan-ao.ktx2`, `ash-pan-color.ktx2`, `basket-ao.ktx2`, `basket-color.ktx2`, `banner-ao.ktx2`, `banner-color.ktx2`, `bench-ao.ktx2`, `courtyard-ground-ao-1k.flip.ktx2`, `courtyard-ground-ao.flip.ktx2`, `lamp-stand-ao.ktx2`, `lamp-stand-color.ktx2`, `marble-color-1k.flip.ktx2`, `marble-color.flip.ktx2`, `paving-color-1k.flip.ktx2`, `paving-color.flip.ktx2`, `stone-color-1k.flip.ktx2`, `stone-color-1k.ktx2`, `stone-color.flip.ktx2`, `stone-color.ktx2`, `wall-ao-1-1k.ktx2`, `wall-ao-1.ktx2`, `wall-ao-2-1k.ktx2`, `wall-ao-2.ktx2`, `wall-ao-3-1k.ktx2`, `wall-ao-3.ktx2`, `wall-ao-4-1k.ktx2`, `wall-ao-4.ktx2`, `water-vessel-ao.ktx2`, `water-vessel-color.ktx2`, `wood-stack-ao.ktx2`, `wood-stack-color.ktx2`.
 
-## Courtyard slice figures (`app/assets/figures/`)
+## The people (`app/assets/people/`, spec 022)
 
-Made for this project in Blender 4.5 with `app/scripts/blender/build_figure.py`, `author_motions.py` and `figure_rig.py`, from the CC0 "Human Base Meshes" bundle v1.4.1 (Blender Studio and community contributions; body, head, hand, eye and jaw by Dan Ulrich, CC0 1.0; https://www.blender.org/download/demo-files/ ; zip sha256 `811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515`). CC0 needs no credit; it is given anyway. The bundle itself is not in the repo, only the derived files below. Everything else (garments, eyes, brows, hair, beard, textures, rig, motions) is generated by the scripts, with no downloaded texture, mesh or animation.
+Made for this project in Blender 4.5 by `app/scripts/blender/build_priest.py` (with `figure_body.py`, `figure_cloth.py`, `figure_head.py`, `figure_rig.py`), `author_motions.py` and `build_far.py`. The body is a human built by the MPFB2 add-on v2.0.18 (authoring tool only, GPL-3.0-or-later, never shipped; https://static.makehumancommunity.org/mpfb.html) from its bundled CC0 base mesh, targets and "game_engine" skeleton weights and the `makehuman_system_assets_cc0` pack (skin texture `middleage_lightskinned_male_diffuse.png`). Licence read and saved 2026-11-07: assets are CC0 1.0 and the team "makes no claim whatsoever" over exported or rendered output (`docs/licences/mpfb2/LICENSE.md`, `LICENSE.ASSETS.md`; summary in `docs/licences/mpfb2-makehuman.md`). CC0 needs no credit; it is given anyway. Neither the add-on nor the pack is in the repo, only the derived files below. Everything else (tunic, sash, cap, eyes, hair, beards, the other maps, rig, motions) is made by the scripts, with no downloaded texture, mesh or animation.
 
 | Files | Source | Licence | What we changed |
 | --- | --- | --- | --- |
-| `figure-near.glb`, `figure-mid.glb` | Base: "Body Male - Realistic" from the bundle above. Scripts: `build_figure.py`, `figure_rig.py` | CC0 1.0 (base); the rest is the project's own work | Kept only head and neck, the left hand and wrist and the left foot and ankle (the rest is under the tunic), retopology by decimation to a left half that is mirrored, new UVs, rigged to a 24-bone armature (the 20 body bones plus fingers and thumb of each hand) with skin weights; tunic, turban (wound cloth with five wraps), sash, eyeballs, eyebrows, hair and beard (alpha-tested shells) made by script and skinned to the same armature |
-| `figure-far.glb`, `figure-far.vat.bin`, `figure-far.json` | Derived from `figure-mid.glb` and `motions.glb` above by `build_far.py` (Blender): the same body and garments decimated to about 380 triangles and joined, and every clip baked to a vertex-animation texture (raw float16, offsets from the rest pose) | CC0 1.0 (base) as above; the rest is the project's own work | No new source, image or licence: part colours are vertex colours (skin, robe, headwear, sash, hair) tinted in the browser; eyes, brows and beard are left out |
-| `motions.glb`, `motions.json` | `author_motions.py` | Project's own work | Seven looping clips (idle, walk, carry, work-a, work-b, bow, pray) authored by script; feet and tool grips placed by an analytic two-bone IK solver and baked to bone rotations, finger and thumb curls by hand |
-| `body-color.jpg`, `body-normal.jpg`, `body-ao.jpg` | Baked in Blender (Cycles) from the sculpt levels of the base body; skin colour painted procedurally | CC0 1.0 (base); the rest is the project's own work | Normal and occlusion baked from the three multires levels; albedo is a near-neutral warm map (pores, lips, cheeks, eye sockets, lash lines, stubble) that the browser tints |
-| `eyes-color.jpg`, `hair-color.png`, `hair-normal.jpg`, `garment-normal.jpg`, `garment-ao.jpg` | Procedural, by `build_figure.py` (numpy and a Cycles occlusion bake) | Project's own work | Iris and sclera, tileable short hair strands (alpha) and their relief, cloth folds, wrinkles and wound-cloth pleats, baked garment occlusion |
-| `figure-parts.json` | Written by `build_figure.py` | Project's own work | Which part uses which texture, alpha test, double-sided, roughness |
+| `figure-near.glb`, `figure-mid.glb` | Body: an MPFB2 human (above). Scripts: `build_priest.py` and its modules | CC0 1.0 (body); the rest is the project's own work | The whole body is stood in the family's rest pose and carried by 24 bones (MPFB's weights gathered); the tunic is cut round it and hung by Blender's cloth solver, then reduced; only the skin the tunic leaves seen is kept (head and neck, hands, feet) and reduced; sash, cap, eyeballs, hair and three beards are made by script (the brows are those of MPFB's skin); ten face shapes on every part of the head |
+| `figure-far.glb`, `figure-far.json` | Derived from `figure-mid.glb` by `build_far.py`: the same parts reduced to about 390 triangles and joined into one mesh on the family's bones, two bones a vertex. It carries no animation: the browser poses it from `motions.glb` (until 2026-12 every clip was baked to a texture of vertex positions, `figure-far.vat.bin`) | As above | No new source, image or licence: part colours are vertex colours tinted in the browser by each part's mean texture colour; eyes, brows and beards are left out |
+| `motions.glb`, `motions.json` | `author_motions.py`, on the joints measured on the body (`figure_joints.json`) | Project's own work | Seven looping clips (idle, walk, carry, work-a, work-b, bow, pray) authored by script; feet and tool grips placed by an analytic two-bone IK solver and baked to bone rotations |
+| `body-color.jpg`, `body-normal.jpg`, `body-ao.jpg` | Baked in Blender (Cycles) from the whole body onto the reduced one; the colour is MPFB's CC0 skin made a pale detail map | CC0 1.0 (source skin); the bake is the project's own work | Each channel divided by its mean and brought to a pale base, so the browser's seeded skin tone gives the colour; a fine grain added to the normals |
+| `garment-color.jpg`, `garment-normal.jpg`, `garment-ao.jpg` | Procedural linen and embroidery (numpy); normals and occlusion baked (Cycles) from the hung cloth | Project's own work | The sash's bands of scarlet, blue and purple on white; the folds of the hung tunic on the reduced one |
+| `eyes-color.jpg`, `hair-color.png`, `hair-normal.jpg`, `hair-stub-color.png` | Procedural, by `figure_head.py` | Project's own work | Iris and sclera, tileable short hair strands (alpha) and their relief, a day's stubble |
+| `figure-parts.json` | Written by `build_priest.py` | Project's own work | Which part uses which texture, alpha, double-sided, roughness, and each level's triangles |
 
-The faces, forms and colours are imagination. The dress follows the garment list of Mishnah Yoma 7:5 (tunic, turban, sash; the breeches are under the tunic and not drawn). Nothing in the figures or motions shows blood, an animal, a weapon or the sacrifice. The compressed copies of the colour and occlusion maps (`figures/*.ktx2`) are made by `compress-assets.js` (see below) from the images above.
+The faces, forms and colours are imagination. The dress follows the garment list of Mishnah Yoma 7:5 (tunic, cap, sash; the breeches are under the tunic and not drawn); what is drawn of each garment and on what reading is in `docs/assets/figure-priest.md`. Nothing in the figures or motions shows blood, an animal, a weapon or the sacrifice.
+
+## The High Priest's dress (`app/assets/people-high-priest/`, spec 022)
+
+Made for this project in Blender 4.5 by `app/scripts/blender/build_high_priest.py`, from the shipped figure family (above) and nothing else: no downloaded texture, mesh or animation, and no MPFB at this step. Loaded the first time the High Priest is drawn, and worn over the body and the white tunic he shares with every priest.
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `dress-near.glb`, `dress-mid.glb` | The tunic of `figure-near.glb` and `figure-mid.glb` (the project's own work), and meshes made by the script | Project's own work | The robe is the tunic's mesh without sleeves, cut above the tunic's hem and moved 12 mm out, with the tunic's weights; laid on it are the ephod's band and shoulder pieces, the breastpiece with twelve stones, bells and pomegranates round the hem; on the head a wound turban and a blank gold plate on a blue cord |
+| `dress-color.jpg`, `dress-normal.jpg`, `dress-ao.jpg` | Procedural (numpy); the folds in the normals and the occlusion are those of `garment-normal.jpg` and `garment-ao.jpg` | Project's own work | Blue for the robe; a chequer of gold, blue, purple, scarlet and white for the ephod; gold; the stones' colours |
+| `dress-parts.json` | Written by `build_high_priest.py` | Project's own work | Which part uses which texture, the family's parts hidden while it is worn, each level's triangles |
+
+The garments are those of Mishnah Yoma 7:5 (`app/world/garments.js`). What each looks like is read from texts that are not vendored, or imagined: `docs/assets/figure-high-priest.md` says which. The stones' colours, the ephod's pattern and the shade of blue are imagination. Nothing is written on the plate or on the stones.
+
+## The Levite's dress (`app/assets/people-levite/`, spec 022)
+
+Made for this project in Blender 4.5 by `app/scripts/blender/build_levite.py`, from the shipped figure family (above) and nothing else: no downloaded texture, mesh or animation, and no MPFB at this step. Loaded the first time a Levite is drawn, and worn over the family's body instead of the priest's tunic, sash and cap.
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `dress-near.glb`, `dress-mid.glb`, `dress-far.glb`, `dress-far.json` | The tunic of `figure-near.glb` and `figure-mid.glb` (the project's own work), and meshes made by the script | Project's own work | The far figure is the parts below reduced to about 400 triangles and joined (`build_far.py`). The tunic without what the mantle covers; the mantle (the tunic's mesh moved 14 mm out and cut along a mantle's edges, with the tunic's weights); the hair of the top of the head; a sandal on each foot |
+| `dress-held.glb` | Meshes made by the script | Project's own work | A lyre, a larger lyre for the harp, a pair of cymbals. No drawing, photograph or model was traced: the shapes are imagined after the lyres on the coins of the Bar Kokhba revolt |
+| `dress-color.jpg` | Procedural (numpy) | Project's own work | Plain colours for the leather, the wood, the bronze and the strings |
+| `dress-parts.json` | Written by `build_levite.py` | Project's own work | Which part uses which texture (the tunic, the mantle and the hair use the family's own), the family's parts hidden while it is worn, what can be held, each level's triangles |
+
+That Levites wear an ordinary undyed tunic and mantle, and not linen, is the owner's reading (2026-11-26); the other reading, and what each thing drawn rests on, is in `docs/assets/figure-levite.md`. The instruments are named in Mishnah Sukkah 5:4 and Tamid 7:3; their shapes, the cloth's colours and the sandals' straps are imagination.
+
+## The lay man's dress (`app/assets/people-lay/`, spec 022)
+
+Made for this project in Blender 4.5 by `app/scripts/blender/build_lay.py`, from the shipped figure family (above) and, for the skin of the shins and forearms, from the same MPFB2 human and CC0 skin the family's body was made from (the row for MPFB2 above; `NOTICE.md`). No other downloaded texture, mesh or animation. Loaded the first time a lay man is drawn.
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `dress-near.glb`, `dress-mid.glb`, `dress-far.glb`, `dress-far.json` | The tunic of `figure-near.glb` and `figure-mid.glb` (the project's own work); the MPFB2 base mesh (CC0) for the limbs; meshes made by the script | Project's own work; CC0 1.0 for the limbs' mesh | The tunic cut off below the knee and above the elbows; the mantle (the tunic's mesh moved 14 mm out and cut along a mantle's edges) with four tassels; a girdle; the hair of the top of the head; a sandal on each foot; the shins, knees, forearms and elbows cut from the whole body and reduced. The far figure is these reduced to about 410 triangles and joined |
+| `limbs-color.jpg` | MPFB2's skin (CC0; the file named in `NOTICE.md`), baked onto the limbs and scaled to the family's skin map | CC0 1.0 | Made pale as the family's skin map is, so the browser's own skin tone tints both alike |
+| `tunic-color.jpg`, `mantle-color.jpg` | The family's `garment-color.jpg` (the project's own work), painted on by the script | Project's own work | Two stripes down the tunic; four notched bands on the mantle, its folds made softer |
+| `dress-color.jpg` | Procedural (numpy) | Project's own work | Plain colours for the leather and the girdle |
+| `dress-parts.json` | Written by `build_lay.py` | Project's own work | Which part uses which texture, which parts are drawn on a man with a mantle and which on one without, the family's parts hidden, what the far figure is made of |
+
+No text of this project describes a lay man's dress. What is drawn follows the scholarly account of the ordinary dress of the period (opinion, never shown as a claim) or is imagined: `docs/assets/figure-lay.md` says which.
+
+## The woman's dress and the child's (`app/assets/people-woman/`, `app/assets/people-child/`, spec 022)
+
+Made for this project in Blender 4.5 by `app/scripts/blender/build_kin.py`, from the shipped figure family (above) and, for the head, hands and feet (and a child's shins and forearms), from an MPFB2 human made a woman or a child, with MPFB2's CC0 skins (`NOTICE.md`). No other downloaded texture, mesh or animation.
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `dress-near.glb`, `dress-mid.glb`, `dress-far.glb`, `dress-far.json` | The MPFB2 base mesh with its gender and age targets (CC0); the tunic of `figure-near.glb` and `figure-mid.glb` (the project's own work); meshes made by the script | CC0 1.0 for the body's mesh; project's own work for the rest | The body moved onto the family's joints, cut to what is seen and reduced; eyeballs; for the woman a mantle and a veil over the head; for the child a short tunic and hair; sandals. The far figure is these reduced to about 400 triangles and joined |
+| `skin-color.jpg`, `skin-normal.jpg`, `skin-ao.jpg` | MPFB2's skins `middleage_caucasian_female` (woman) and `young_caucasian_male` (child), CC0, baked onto the reduced body | CC0 1.0 | The colour made pale as the family's skin map is; a fine grain added to the normals |
+| `dress-color.jpg` | Procedural (numpy) | Project's own work | Plain colours for the leather |
+| `dress-parts.json` | Written by `build_kin.py` | Project's own work | Which part uses which texture, the family's parts hidden, what the far figure is made of |
+
+No text of this project describes a woman's or a child's dress: `docs/assets/figure-woman.md` and `figure-child.md` say what each thing drawn rests on. The faces are imagination, like every face.
 
 ## Slice masonry, paving and gold-plate maps (`app/assets/masonry/`, `app/assets/props/altar/stone-*`, `app/assets/walls/wall_bay_*.glb`, `wall-ao-*`; spec 006, 2026-10-28)
 
@@ -138,6 +206,8 @@ Made for this project in Blender 4.5 (numpy height fields, no generator, no AI i
 | `masonry/front-color.jpg`, `front-normal.jpg`, `front-rough.jpg` (and `-1k` colour) | `build_masonry.py front`; Travertine009 luminance | CC0 1.0 (source scan); the rest is the project's own work | The Sanctuary front's white ashlar, a 6 m periodic tile: flat margin band 0.08-0.12 m stepping to a pecked boss 0.02-0.04 m proud, courses 0.75-1.15 m, hairline joints. Imagined (dossier `sanctuary-front.white`) |
 | `masonry/paving-color.jpg`, `paving-normal.jpg`, `paving-rough.jpg` (and `-1k` colour) | `build_masonry.py paving`; Travertine009 luminance | CC0 1.0 (source scan); the rest is the project's own work | The court's slabs, a 7.2 m periodic tile. Imagined (dossier `court-paving-and-walls.paving`) |
 | `masonry/wall-surface-color.jpg`, `wall-surface-normal.jpg`, `wall-surface-rough.jpg` (and `-1k` colour) | `build_masonry.py wallsurface`; Travertine009 luminance | CC0 1.0 (source scan); the rest is the project's own work | One limestone tile of 2 m, the pecked face each wall stone takes a patch of |
+| `masonry/herodian-color.jpg`, `herodian-normal.jpg`, `herodian-rough.jpg`, `herodian-ao.jpg` | `build_herodian_ashlar.py`; Travertine009 luminance | CC0 1.0 (source scan); the rest is the project's own work | A 6.6 m tile, three courses of 2.2 m, drafted margin and a flat boss 32–58 mm proud. Imagined dressing for the court and enclosure walls (spec 014). Not Josephus's 25 by 8 by 12 cubit stones |
+| `masonry/stoa-floor-ao.jpg`, `stoa-floor-ao.json` | `bake_stoa_floor.py` in Blender (Cycles ambient occlusion, 96 samples) | Project's own work | Top-down skylight and contact on the Royal Stoa's floor (1 = open sky). The hall, the columns and the roof it shades are imagination. Not a single hour's sunlight |
 | `masonry/plates-color.jpg`, `plates-normal.jpg`, `plates-orm.jpg` | `build_masonry.py plates` | Project's own work | Hammered gold sheet in panels of about a metre with thin seams (R occlusion, G roughness, B metalness). Imagined (dossier `sanctuary-front.goldPlates`) |
 | `props/altar/stone-color.jpg`, `stone-normal.jpg`, `stone-rough.jpg` | `build_masonry.py altar`; Plaster003 luminance and displacement | CC0 1.0 (source scan); the rest is the project's own work | The altar's 3 m tile redone: whole unhewn stones, rounded, under an uneven lime wash that fills the joints (Middot 3:4, the stones; the wash's look is imagined). No margin band or boss: nothing dressed with iron |
 | `walls/wall_bay_1.glb` to `wall_bay_4.glb`, `wall-ao-1.jpg` to `wall-ao-4.jpg` | `build_wall_bay.py` (seeds 1 to 4) | Project's own work | The wall bays rebuilt to the dossier `masonry-enclosure-wall`: seeded course heights, margin band stepping to a boss, setback, corner chips, base ageing in the vertex colour. Imagined; the walls are not in the sources |
@@ -146,3 +216,7 @@ Compressed copies (`masonry/*.ktx2`) follow the section below under the same lic
 
 ## Offline render test (docs/qa/006/pipelines/cycles)
 `docs/qa/006/pipelines/cycles/tools/GLTFExporter.js` is three.js r179's `examples/jsm/exporters/GLTFExporter.js`, unmodified, MIT (the same release and licence as `vendor/three/`); it runs only in the render test, is not in `app/` and is never shipped. The stills and the sheet in that folder are renders of this project's own scene and maps (Blender 4.5, Cycles, Nishita sky); no image from elsewhere is used.
+
+## Take E panorama tiles (spec 005, 2026-10-27)
+
+`docs/qa/005/takes/E/pano/random-hour/*.jpg` (18 tiles) and `manifest.json`: screenshots of this project's own scene at the frozen random-hour instant, made by `app/scripts/take-e-pano.js`. Project's own work; no third-party generator, no AI image. Look-test only, not shipped.

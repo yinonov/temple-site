@@ -18,9 +18,14 @@ const alternative = (factId, lang = "en") => {
 
 export const NOTES = [
   {
-    id: "altar", at: [-13.75, -58.5], radius: 20, facts: ["tamid-1-4-firelight", "tamid-1-4-climb", "tamid-2-1-brothers", "middot-3-1-altar"],
-    he: `המזבח. לפי משנה תמיד א, ד, בבוקר נכנס אליו כהן אחד לבדו, בלי נר, לאור האש שעליו. לפי תמיד ב, א, כשירד, רצו אחיו ועלו אחריו. לפי מידות ג, א, המזבח שלושים ושתיים אמה על שלושים ושתיים, והוא כונס ועולה עד מקום המערכה של עשרים וארבע. ${alternative("middot-3-1-altar", "he")} המקורות חלוקים, וכאן הלכנו לפי הדעה הראשונה. היסוד הלך על פני כל הצפון וכל המערב, ובדרום ובמזרח הוא כונס אמה; וחוט של סיקרא חגר את המזבח באמצע. גובהו הכולל אינו נמסר שם; חמישים ושמונה טפחים הם הנחה שלנו, לפי הסמכות שהמבנה הולך לפיה.`,
-    en: `The altar. According to Mishnah Tamid 1:4, at daybreak one priest went up to it alone, with no lamp, by the light of its fire. According to Tamid 2:1, when he came down, his brothers ran and went up after him. According to Middot 3:1 the altar is thirty-two cubits square and narrows as it rises to a fire pan of twenty-four. ${alternative("middot-3-1-altar")} The sources disagree; this world follows the first reading. The foundation ran along the whole north and west faces and is set in a cubit on the south and east, and a red line girded the altar at its middle; how wide the line was and what shade is our own. The passage does not give the altar's total height; the fifty-eight handbreadths here are inferred, from the authority this reconstruction follows.`,
+    id: "altar", at: [-13.75, -58.5], radius: 20, facts: ["tamid-1-4-firelight", "tamid-1-4-climb", "tamid-2-1-brothers", "middot-3-1-altar", "avot-5-5-smoke-column", "tamid-2-4-pyre", "tamid-2-5-pyres", "yoma-4-6-pyres"],
+    he: `המזבח. לפי משנה תמיד א, ד, בבוקר נכנס אליו כהן אחד לבדו, בלי נר, לאור האש שעליו. לפי תמיד ב, א, כשירד, רצו אחיו ועלו אחריו. לפי מידות ג, א, המזבח שלושים ושתיים אמה על שלושים ושתיים, והוא כונס ועולה עד מקום המערכה של עשרים וארבע. ${alternative("middot-3-1-altar", "he")} המקורות חלוקים, וכאן הלכנו לפי הדעה הראשונה. היסוד הלך על פני כל הצפון וכל המערב, ובדרום ובמזרח הוא כונס אמה; וחוט של סיקרא חגר את המזבח באמצע. גובהו הכולל אינו נמסר שם; חמישים ושמונה טפחים הם הנחה שלנו, לפי הסמכות שהמבנה הולך לפיה. לפי תמיד ב, ד–ה, המערכה הגדולה מזרחה, והשנייה לקטורת משוכה ארבע אמות מצפון לקרן הדרומית־מערבית, ומשיקים את שתיהן. ${alternative("yoma-4-6-pyres", "he")} לפי משנה יומא ד, ו נחלקו כמה מערכות; כאן שתיים, כתמיד וכדברי רבי יהודה ליום רגיל. לפי משנה אבות ה, ה, לא נצחה הרוח את עמוד העשן. העמוד עולה מן האש כגוף אחד; הנטייה הקלה של כל העמוד כאחד, ורוחבו שמתעבה כלפי מעלה, הם שלנו.`,
+    en: `The altar. According to Mishnah Tamid 1:4, at daybreak one priest went up to it alone, with no lamp, by the light of its fire. According to Tamid 2:1, when he came down, his brothers ran and went up after him. According to Middot 3:1 the altar is thirty-two cubits square and narrows as it rises to a fire pan of twenty-four. ${alternative("middot-3-1-altar")} The sources disagree; this world follows the first reading. The foundation ran along the whole north and west faces and is set in a cubit on the south and east, and a red line girded the altar at its middle; how wide the line was and what shade is our own. The passage does not give the altar's total height; the fifty-eight handbreadths here are inferred, from the authority this reconstruction follows. According to Tamid 2:4–5 the great pyre faces east, and the second, for the incense, is drawn four cubits north of the southwest horn, and both are lit. ${alternative("yoma-4-6-pyres")} Mishnah Yoma 4:6 disagrees about how many; this world has two, as Tamid does and as Rabbi Yehuda does for an ordinary day. According to Mishnah Avot 5:5, the wind did not overcome the column of smoke. The column rises from the fire as one body; the slight lean of the whole column together, and its width as it thickens upward, are our own.`,
+  },
+  {
+    id: "slaughter-place", at: [-13.8, -80.1], radius: 14, facts: ["middot-3-5-rings", "middot-3-5-posts", "middot-5-2-north"],
+    he: `מצפון למזבח. לפי משנה מידות ג, ה, כאן היו עשרים וארבע טבעות, ששה סדרים של ארבעה, ושמונה עמודים ננסים, ורביעין של ארז על גביהם, ואונקליות של ברזל בשלושה סדרים, ושולחנות של שיש בין העמודים. ${alternative("middot-3-5-rings", "he")} כאן ששה סדרים של ארבעה. לפי מידות ה, ב, מן המזבח לטבעות שמונה אמות, ומקום הטבעות עשרים וארבע. גובה העמוד ומספר השולחנות — שלנו. האונקליות ריקות. אין כאן בעל חיים ואין כאן דם; המלאכה שנעשתה כאן אינה מוצגת.`,
+    en: `North of the altar. According to Mishnah Middot 3:5, twenty-four rings stood here, six rows of four, and eight short pillars, with cedar beams on them and iron hooks in three rows, and marble tables between the pillars. ${alternative("middot-3-5-rings")} The sources differ; this world has six rows of four. According to Middot 5:2, eight cubits from the altar to the rings, and the rings occupy twenty-four. The Mishnah does not say how many tables, or how tall a short pillar is; both are our own. The hooks are empty. There is no animal here and no blood; the work that was done here is not shown.`,
   },
   {
     id: "lottery", during: ["before-dawn", "before-dawn-festival"], at: [-55, -93], radius: 15, facts: ["tamid-1-2-lottery", "yoma-2-1-fingers", "yoma-2-2-race"],
@@ -38,14 +43,14 @@ export const NOTES = [
     en: `The great gate of the Sanctuary. According to Mishnah Middot 4:1, it had four doors, two outer and two inner: the outer pair opened into the doorway to cover the thickness of the wall, the inner pair into the house. ${alternative("middot-4-1-doors")} The sources disagree; this world follows the first reading. According to Middot 4:2 it had two small doors, one on the north and one on the south, and no one ever went in by the south one. According to Mishnah Tamid 3:7, the priest went in by the northern door, reached the gate from inside, drew the bolt and the latches and opened it. While it stands open you may go into the Sanctuary, as far as the curtain. The width of a leaf and the panelling are our own.`,
   },
   {
-    id: "porch-steps", at: [-31.25, -58.5], radius: 7.5, facts: ["tamid-7-2-blessing"],
-    he: "מעלות האולם. לפי משנה תמיד ז, ב, כאן עמדו הכהנים וברכו את העם, ובמקדש הרימו ידיהם מעל ראשיהם.",
-    en: "The steps of the porch. According to Mishnah Tamid 7:2, the priests stood here to bless the people, and in the Temple they raised their hands above their heads.",
+    id: "porch-steps", at: [-31.25, -58.5], radius: 10, facts: ["tamid-7-2-blessing", "middot-3-6-porch-steps", "middot-2-6-raised"],
+    he: `מעלות האולם. לפי משנה מידות ג, ו, בין האולם למזבח עשרים ושתים אמה ושתים עשרה מעלות, רום חצי אמה ושלח אמה. ${alternative("middot-3-6-porch-steps", "he")} המקורות חלוקים, וכאן הלכנו לפי הדעה הראשונה. רוחב המדרגות אינו נמסר; הוא רוחב פני האולם, וזה שלנו. המעלות יורדות גם בשני צדיהן; אין לכך מקור, וגם זה שלנו. לפי מידות ב, ו, מעלה של אמה והדוכן עליה, ואחר כך שלש מעלות של חצי אמה, ועזרת הכהנים גבוהה מעזרת ישראל שתי אמות ומחצה. הרצפה שתחת האכסדרה גבוהה לכל אורכה; המשנה אינה אומרת זאת, וקורה אחת אינה יכולה לרדת באחת עשרה האמות. לפי משנה תמיד ז, ב, כאן עמדו הכהנים וברכו את העם, ובמקדש הרימו ידיהם מעל ראשיהם.`,
+    en: `The steps of the porch. According to Mishnah Middot 3:6, twenty-two cubits and twelve steps lie between the porch and the altar, a rise of half a cubit and a tread of a cubit. ${alternative("middot-3-6-porch-steps")} The sources disagree; this world follows the first reading. The flight's width is not given; it is the porch front's, and that is ours. The steps go down its two sides as well; no source says so, and that too is ours. According to Middot 2:6 a step of one cubit carries the duchan, then three steps of half a cubit, and the court of the priests stands two and a half cubits above the court of Israel. The pavement under the colonnade is at that higher level along its whole length; the mishnah does not say so, and one beam cannot step down for the eleven cubits. According to Mishnah Tamid 7:2, the priests stood here to bless the people, and in the Temple they raised their hands above their heads.`,
   },
   {
-    id: "levites", at: [5, -58.5], radius: 10, facts: ["middot-2-5-steps", "tamid-7-3-trumpets", "tamid-7-3-song"],
-    he: "כאן שרים הלוים. לפי משנה מידות ב, ה, חמש עשרה מעלות עולות מעזרת הנשים, ועליהן אמרו הלוים שיר. לפי תמיד ז, ג, שני כהנים תקעו בחצוצרות כסף; הקיש בן ארזא בצלצל, ודברו הלוים בשיר, ועל כל פרק תקעו והשתחוו העם.",
-    en: "Where the Levites sing. According to Mishnah Middot 2:5, fifteen steps rise from the women's court, and on them the Levites sang. According to Tamid 7:3, two priests sounded silver trumpets; Ben Arza struck the cymbal and the Levites sang, and at each section the trumpet sounded and the people bowed.",
+    id: "levites", at: [16.5, -58.5], radius: 9, facts: ["middot-2-5-steps", "middot-2-5-round", "tamid-7-3-trumpets", "tamid-7-3-song"],
+    he: "כאן שרים הלוים. לפי משנה מידות ב, ה, חמש עשרה מעלות עולות מעזרת הנשים, לא טרוטות אלא מוקפות כחצי גורן עגולה, ועליהן אמרו הלוים שיר. לפי תמיד ז, ג, שני כהנים תקעו בחצוצרות כסף; הקיש בן ארזא בצלצל, ודברו הלוים בשיר, ועל כל פרק תקעו והשתחוו העם.",
+    en: "Where the Levites sing. According to Mishnah Middot 2:5, fifteen steps rise from the women's court, not straight but rounded like half a circular threshing floor, and on them the Levites sang. According to Tamid 7:3, two priests sounded silver trumpets; Ben Arza struck the cymbal and the Levites sang, and at each section the trumpet sounded and the people bowed.",
   },
   {
     id: "priest-garments", during: ["morning-service", "afternoon-service", "day-duty"], at: [-2.5, -50], radius: 17.5, facts: ["yoma-7-5-garments"],
@@ -53,9 +58,24 @@ export const NOTES = [
     en: "The priests' clothes. According to Mishnah Yoma 7:5, an ordinary priest served in four garments: tunic, breeches, turban and sash. The colours and cut here are imagined.",
   },
   {
-    id: "nicanor", at: [11.25, -58.5], radius: 7.5, facts: ["middot-1-4-gates", "middot-2-3-gates"],
-    he: `שער נקנור. לפי משנה מידות א, ד, לעזרה היו שבעה שערים: שלושה בצפון, שלושה בדרום ואחד במזרח, הוא שער נקנור. לפי מידות ב, ג, כל השערים נשתנו לזהב חוץ משער נקנור, מפני שנעשה בהן נס. ${alternative("middot-2-3-gates", "he")} המקורות אינם מכריעים ביניהם. המשנה אינה אומרת ממה היה השקוף.`,
-    en: `The Nicanor gate. According to Mishnah Middot 1:4, the court had seven gates: three on the north, three on the south, and one on the east, the Nicanor gate. According to Middot 2:3 every gate was changed to gold except this one, because a miracle was done with it. ${alternative("middot-2-3-gates")} The sources do not decide between them. The text does not say what its lintel was made of.`,
+    id: "high-priest", during: ["morning-service"], at: [-13.75, -36], radius: 16, facts: ["tamid-7-3-high-priest-ramp", "yoma-7-5-high-priest-eight"],
+    he: "הכהן הגדול. לפי משנה תמיד ז, ג, כשכהן גדול רצה להקטיר היה עולה בכבש והסגן בימינו, ובמחצית הכבש אחז הסגן בימינו והעלהו. לפי משנה יומא ז, ה, הוא שימש בשמונה כלים והכהן ההדיוט בארבעה. באילו ימים בא — דמיון: המשנה אומרת \"כשרצה\".",
+    en: "The High Priest. According to Mishnah Tamid 7:3, when the High Priest wished to offer he went up the ramp with the deputy at his right hand, and at the middle of the ramp the deputy took his right hand and helped him up. According to Mishnah Yoma 7:5 he served in eight garments, the ordinary priest in four. On which days he comes here is imagined: the Mishnah says only \"when he wished\".",
+  },
+  {
+    id: "watches", at: [-13.75, -47.5], radius: 40, facts: ["taanit-4-2-watches", "taanit-4-2-maamad", "sukkah-5-7-equal-watches"],
+    he: "המשמרות. לפי משנה תענית ד, ב, התקינו הנביאים הראשונים עשרים וארבע משמרות, ועל כל משמר ומשמר היה מעמד בירושלים של כהנים, של לוים ושל ישראלים. לפי משנה סוכה ה, ז, בשלושה פרקים בשנה היו כל המשמרות שוות. איזה משמר ואיזו משפחה משמשים ביום שבו באת — זה סדר שלנו; המקורות אינם אומרים איזה משמר שימש באיזה שבוע.",
+    en: "The watches. According to Mishnah Taanit 4:2, the first prophets set twenty-four watches, and for each watch there was a ma'amad in Jerusalem of priests, of Levites and of Israelites. According to Mishnah Sukkah 5:7, in three seasons of the year all the watches were equal. Which watch and which family serve on the day you visit is our own arrangement: the sources do not say which watch served in which week.",
+  },
+  {
+    id: "officers", at: [11.25, -58.5], radius: 12, facts: ["shekalim-5-1-officers"],
+    he: "הממונים. לפי משנה שקלים ה, א, אלו הממונים שהיו במקדש: גביני כרוז, בן גבר על נעילת שערים, הוגרס בן לוי על השיר, ועוד. אלה משרות קבועות, ולכן אותם האנשים בכל יום. הרשימה היא של תקופה אחת: המפרשים מניחים את האנשים בזמנים שונים.",
+    en: "The officers. According to Mishnah Shekalim 5:1, these were the officers in the Temple: Gevini the herald, Ben Geber over the closing of the gates, Hugras ben Levi over the song, and others. These are standing posts, so the same people hold them every day. The list is of one period: commentators place the men at different times.",
+  },
+  {
+    id: "nicanor", at: [11.25, -58.5], radius: 8, facts: ["middot-1-4-gates", "middot-2-3-gates", "middot-1-4-nicanor-chambers", "josephus-bj-5-201-gate", "middot-2-6-wickets"],
+    he: `שער נקנור. לפי משנה מידות א, ד, לעזרה היו שבעה שערים: שלושה בצפון, שלושה בדרום ואחד במזרח, הוא שער נקנור, ולשתי צדדיו לשכת פנחס המלביש ולשכת עושי חביתין. לפי מידות ב, ג, כל השערים נשתנו לזהב חוץ משער נקנור, מפני שנעשה בהן נס. ${alternative("middot-2-3-gates", "he")} המקורות אינם מכריעים ביניהם. יוספוס נותן לבניין השער חמישים אמה ולדלתות ארבעים; כאן החמישים הן גובה בית השער, מן רצפת עזרת הנשים, והפתח נשאר עשר על עשרים, כמשנה. דלתות הארבעים אינן בנויות. לפי מידות ב, ו, שני פשפשים היו לו, אחד מימינו ואחד משמאלו; גודלם אינו נמסר, ושתים על חמש אמות — שלנו. המשנה אינה אומרת ממה היה השקוף. הלוחות, המסמרים והליטוש — שלנו, ואין על הדלתות כתובת. פנים הלשכות אינו מתואר, והן ריקות.`,
+    en: `The Nicanor gate. According to Mishnah Middot 1:4, the court had seven gates: three on the north, three on the south, and one on the east, the Nicanor gate, with the chamber of Pinchas the dresser on one side and the griddle-cake makers' on the other. According to Middot 2:3 every gate was changed to gold except this one, because a miracle was done with it. ${alternative("middot-2-3-gates")} The sources do not decide between them. Josephus gives the gate building fifty cubits and the doors forty; here the fifty cubits are the height of the gatehouse, from the women's court floor, and the opening stays ten by twenty, as the Mishnah has it. The forty-cubit doors are not built. According to Middot 2:6 it had two wickets, one on the right and one on the left; their size is not given, and two by five cubits is ours. The text does not say what its lintel was made of. The panels, the studs and the polish are our own, and the doors carry no inscription. The chambers' insides are not described, and they are empty.`,
   },
   {
     id: "gate-axis", imagined: true, at: [13.5, -58.5], radius: 3.2,
@@ -63,9 +83,10 @@ export const NOTES = [
     en: "On the gate axis. In summer, when the rising sun stands directly in the east, its light comes in along the line of the gates and lights the front of the Sanctuary. In winter the sun rises south of east and the axis stays in shadow. That the axis lies exactly east–west is our choice.",
   },
   {
-    id: "hearth", at: [-70, -95], radius: 12.5, facts: ["middot-1-8-hearth", "middot-1-9-keys"],
-    he: "בית המוקד (מיקומו כאן משוער). לפי משנה מידות א, ח–ט, זקני הכהנים ישנו בו ומפתחות העזרה בידם; בערב הרים הכהן טבלת שיש בטבעת, נטל את המפתחות ונעל.",
-    en: "The Chamber of the Hearth (placed here by guess). According to Mishnah Middot 1:8–9, the elder priests slept here with the keys of the court; at evening a priest lifted a marble slab by its ring, took the keys and locked up.",
+    // Read inside the hall and in the passage before its door (world/beit-hamoked.js; spec 021).
+    id: "hearth", at: [-57.9, -94.1], radius: 9, facts: ["middot-1-5-north-gates", "middot-1-8-hearth", "middot-1-8-ledges", "middot-1-6-rooms", "middot-1-7-gates", "middot-1-9-keys", "middot-1-9-way-down", "tamid-1-1-fire"],
+    he: `בית המוקד. לפי משנה מידות א, ה, הוא השלישי בשערי הצפון, אחרי שער הנצוץ ושער הקרבן. לפי מידות א, ח, כיפה היה ובית גדול, מוקף רובדין של אבן; זקני בית אב ישנו בו ומפתחות העזרה בידם, ופרחי הכהונה על הארץ. בערב הרים הכהן את טבלת השיש בטבעת, נטל את המפתחות ונעל. לפי מידות א, ו, ארבע לשכות נפתחו אליו כקיטונות לטרקלין, שתיים בקודש ושתיים בחול, וראשי פספסין הבדילו ביניהן. לפי מידות א, ז, שני שערים היו לו, אחד לחיל ואחד לעזרה. ${alternative("middot-1-7-gates", "he")} הפשפש אינו בנוי, והשער שלחיל סגור. לפי מידות א, ט, מקום היה שם, אמה על אמה, וטבלה של שיש וטבעת קבועה בה, ותחתיה השלשלת שהמפתחות תלויים בה; ומן הלשכה הצפונית־מערבית ירדו במסיבה, והנרות דולקים מכאן ומכאן, אל בית הטבילה. ${alternative("middot-1-9-way-down", "he")} המקורות חלוקים; כאן בנוי רק ראש הירידה. לפי משנה תמיד א, א, המדורה הייתה אצל בית הטבילה; האש שתחת הכיפה היא הנחה שלנו, על שם הבית. מקומו לאורך הכותל, בתא שממזרח לשער הקרבן, וכל מידה חוץ מן האמה של הטבלה — שלנו. הבית בנוי כולו בתוך כותל העזרה.`,
+    en: `The Chamber of the Hearth. According to Mishnah Middot 1:5 it was the third of the north gates, after the Gate of the Spark and the Sacrifice Gate. According to Middot 1:8 it was a dome, a large house ringed with ledges of stone; the elders of the priestly family slept here with the keys of the court, and the young priests on the ground. At evening a priest lifted the marble slab by its ring, took the keys and locked up. According to Middot 1:6 four chambers opened onto it like alcoves onto a hall, two in the holy and two in the profane, and the ends of flagstones marked the line between them. According to Middot 1:7 it had two gates, one to the hel and one to the court. ${alternative("middot-1-7-gates")} The wicket is not built, and the gate to the hel is shut. According to Middot 1:9 there was a place here a cubit by a cubit, with a marble slab and a ring fixed in it, and under it the chain the keys hung on; and from the north-western chamber a winding way went down, lamps burning on either side, to the immersion room. ${alternative("middot-1-9-way-down")} The sources differ; only the head of the way down is built here. According to Mishnah Tamid 1:1 the fire was by the immersion room; the fire under the dome is our own placement, from the house's name. Where the house stands along the wall, in the bay east of the Sacrifice Gate, and every size but the slab's cubit, are our own. It is built whole inside the court's wall.`,
   },
   {
     id: "night-watch", during: "night-watch", at: [0, 0], radius: 250, facts: ["middot-1-1-watch", "middot-1-2-rounds"],
@@ -139,6 +160,11 @@ export const NOTES = [
     en: "Sukkot: going round the altar. According to Mishnah Sukkah 4:5, each day they went round the altar once, and on the seventh day seven times, and as they left they said: “Beauty is yours, O altar.” That priests walk it here is our choice.",
   })),
   {
+    id: "court-gates", at: [-50, -24], radius: 16, facts: ["middot-1-4-gates", "middot-2-6-gate-names", "middot-1-5-nitzotz", "josephus-bj-5-201-towers"],
+    he: `שערי העזרה. לפי משנה מידות א, ד, שבעה שערים היו בעזרה. ${alternative("middot-2-6-gate-names", "he")} המקורות חלוקים, ונאמר כאן במפורש. יוספוס אומר שלכל שער מצופה היו חדרים משני צדי המעבר, בנויים כמגדלים וגבוהים מארבעים אמה; כאן לכל שער מגדל אחד, ארבעים אמה מעל רצפת העזרה, סביב הפתח של עשר על עשרים שבמשנה. רוחבו, חלונותיו וראשו — שלנו. לפי מידות א, ה, שער הנצוץ היה כמין אכסדרה ועלייה על גביו; הפתח והמגדל שמעליו בנויים, והאכסדרה אינה.`,
+    en: `The gates of the court. According to Mishnah Middot 1:4 there were seven gates in the court. ${alternative("middot-2-6-gate-names")} The sources disagree, and this says so. Josephus says each plated gate had rooms on both sides of its passage, built like towers and more than forty cubits high; here each gate has one tower, forty cubits above the court's floor, around the Mishnah's opening of ten by twenty. Its width, its windows and its top are ours. According to Middot 1:5 the Gate of the Spark was like a colonnade with an upper room over it; the opening and the tower over it are built, and the colonnade is not.`,
+  },
+  {
     id: "water-libation", during: "water-libation", at: [-13.75, -32.5], radius: 37.5, facts: ["sukkah-4-9-libation"],
     he: "ניסוך המים. לפי משנה סוכה ד, ט, מילאו צלוחית של זהב מן השילוח, ובשער המים תקעו, הריעו ותקעו; הכהן עלה בכבש, והעם אמרו לו: ״הגבה ידך״.",
     en: "The water libation. According to Mishnah Sukkah 4:9, a golden flask was filled from the Shiloah, and at the Water Gate they sounded a long blast, a trill and a long blast; the priest went up the ramp, and the people told him: “Raise your hand.”",
@@ -169,7 +195,7 @@ export const NOTES = [
     en: "Yom Kippur. According to Mishnah Yoma 3:4, the High Priest himself offered the daily offering and went in to burn the incense and tend the lamps; we do not show his service, so the place is quiet today. According to Yoma 7:4, toward evening he went in again, and when he came out safely from the Holy he made a feast for his friends.",
   },
   {
-    id: "chanukah", during: "chanukah-day", at: [-70, -95], radius: 32.5, facts: ["middot-1-6-stones"],
+    id: "chanukah", during: "chanukah-day", at: [-57.9, -94.1], radius: 32.5, facts: ["middot-1-6-stones"],
     he: "חנוכה. לפי משנה מידות א, ו, באחת מלשכות בית המוקד, המזרחית הצפונית, גנזו בני חשמונאי את אבני המזבח ששיקצום מלכי יוון. הנרות הדולקים הלילה על החומות הם דמיון שלנו.",
     en: "Chanukah. According to Mishnah Middot 1:6, in one chamber of the Chamber of the Hearth, the north-eastern one, the Hasmoneans stored away the stones of the altar that the Greek kings had defiled. The lamps burning on the walls tonight are our imagination.",
   },
@@ -184,14 +210,84 @@ export const NOTES = [
     en: "The new month. The moon is new in the sky. What else was done here today is not shown; the larger crowd is our imagination.",
   },
   {
-    id: "womens-court", at: [50, -58.5], radius: 37.5, facts: ["middot-2-5-womens-court", "middot-2-5-chambers"],
-    he: `עזרת הנשים. לפי משנה מידות ב, ה, מאה שלושים וחמש אמה על מאה שלושים וחמש, ובארבע מקצעותיה ארבע לשכות של ארבעים על ארבעים, ולא היו מקורות. ${alternative("middot-2-5-chambers", "he")} מה שימשה כל אחת מן הלשכות, ומה היה גובהן ופתחיהן — אין המקורות אומרים; אחת מהן אף נשכחה מן התנא עצמו. לכן איננו קובעים, ומכל זה בנויה כאן רק העזרה עצמה; הלשכות אינן מוצגות.`,
-    en: `The women's court. According to Mishnah Middot 2:5 it is a hundred and thirty-five cubits square, and at its four corners stood four chambers of forty by forty cubits, unroofed. ${alternative("middot-2-5-chambers")} What each chamber was used for, and how tall it stood and where its door opened, the sources do not say — one of them the Tanna himself had forgotten. So we do not decide, and of all that only the court itself is built here; the chambers are not shown.`,
+    id: "womens-court", at: [50, -58.5], radius: 37.5, facts: ["middot-2-5-womens-court", "middot-2-5-chambers", "middot-2-5-balcony"],
+    he: `עזרת הנשים. לפי משנה מידות ב, ה, מאה שלושים וחמש אמה על מאה שלושים וחמש, ובארבע מקצעותיה ארבע לשכות של ארבעים על ארבעים, ולא היו מקורות. ${alternative("middot-2-5-chambers", "he")} הלשכות פתוחות לשמים. והקיפוה כצוצרה, שהנשים רואות מלמעלן והאנשים מלמטן. גובה הצוצרה ועומקה אינם נמסרים; שבע אמות גובה ושלש עומק — שלנו. היא נשענת על זיזים שבכתלים, ומדרגות אליה לא נבנו. בלשכת העצים ערימות עצים ושורה ממוינת, ובלשכה הדרומית־מערבית כדי יין ושמן לפי אבא שאול. הערימות, הכדים, גובה הכתלים והפתחים — שלנו.`,
+    en: `The women's court. According to Mishnah Middot 2:5 it is a hundred and thirty-five cubits square, and at its four corners stood four chambers of forty by forty cubits, unroofed. ${alternative("middot-2-5-chambers")} The sources differ about the south-western chamber. The chambers are open to the sky. It was surrounded with a gallery, so the women saw from above and the men from below. The gallery's height and depth are not given; seven cubits up and three deep are ours. It stands on corbels against the walls, and no stair to it is built. Stacks of wood and a sorted row stand in the wood chamber, and jars of wine and oil in the south-western one, following Abba Shaul. The stacks, the jars, the walls' height and the doorways are our own.`,
+  },
+  {
+    id: "chamber-womens-nw", at: [23.5, -86], radius: 14, facts: ["middot-2-5-lepers"],
+    he: "לשכת המצורעים. לפי משנה מידות ב, ה, בפינה הצפונית־מערבית של עזרת הנשים עמדה לשכת מצורעים, ארבעים אמה על ארבעים, ולא מקורה. בריכת הטבילה שבתוכה אינה במשנה; היא דמיון. הגובה והפתח — שלנו.",
+    en: "The chamber of the lepers. According to Mishnah Middot 2:5, the north-western corner of the women's court held the chamber of the lepers, forty cubits by forty, unroofed. The immersion pool inside it is not in the mishnah; it is imagined. Its height and doorway are our own.",
+  },
+  {
+    id: "chamber-womens-ne", at: [77, -86], radius: 14, facts: ["middot-2-5-wood"],
+    he: "לשכת העצים. לפי משנה מידות ב, ה, בפינה הצפונית־מזרחית היתה לשכת העצים, ששם הכהנים בעלי מומין מתליעין את העצים, וכל עץ שנמצא בו תולעת פסול מעל גבי המזבח. הערימה שבתוכה, הגובה והפתח — שלנו. אין כאן תולעת ואין כאן אדם.",
+    en: "The chamber of the wood. According to Mishnah Middot 2:5, the north-eastern corner held the chamber of the wood, where priests with blemishes picked the wood over, and any piece with a worm in it was unfit for the altar. The stack inside, the height and the doorway are our own. No worm is shown, and no one is at the work.",
+  },
+  {
+    id: "chamber-womens-se", at: [77, -31], radius: 14, facts: ["middot-2-5-nazirites"],
+    he: "לשכת הנזירים. לפי משנה מידות ב, ה, בפינה הדרומית־מזרחית בישלו הנזירים את שלמיהם, וגילחו את שערם והשליכוהו תחת הדוד. כאן כירה וסיר. השלמים, השיער והגילוח אינם מוצגים. צורת הכירה — שלנו. הגובה והפתח — שלנו.",
+    en: "The chamber of the nazirites. According to Mishnah Middot 2:5, in the south-eastern corner the nazirites cooked their peace-offerings, shaved their hair and threw it under the pot. A hearth and a pot stand here. The offering, the hair and the shaving are not shown. The hearth's shape is ours, and so are the height and the doorway.",
+  },
+  {
+    id: "chamber-womens-sw", at: [23.5, -31], radius: 14, facts: ["middot-2-5-chambers"],
+    he: `לשכת בית שמניה. לפי משנה מידות ב, ה, בפינה הדרומית־מערבית עמדה לשכה שרבי אליעזר בן יעקב שכח למה שימשה. ${alternative("middot-2-5-chambers", "he")} הכדים שבתוכה הולכים אחרי אבא שאול; הדעה האחרת שמורה. צורת הכדים — שלנו.`,
+    en: `The chamber of the house of oil. According to Mishnah Middot 2:5, the south-western corner held a chamber whose use Rabbi Eliezer ben Yaakov had forgotten. ${alternative("middot-2-5-chambers")} The sources differ; the jars inside follow Abba Shaul, and the other reading is kept. The shape of the jars is our own.`,
+  },
+  {
+    id: "chamber-north-salt", at: [-46.8, -90.5], radius: 8, facts: ["middot-5-3-salt"],
+    he: "לשכת המלח. לפי משנה מידות ה, ג, שלוש לשכות היו בעזרה בצפון, ובאחת מהן, לשכת המלח, נתנו מלח לקרבן. סדר הלשכות לאורך הכותל — שלנו.",
+    en: "The chamber of the salt. According to Mishnah Middot 5:3, three chambers stood on the court's north side, and in one of them, the chamber of the salt, salt was put out for the offering. The order along the wall is our own.",
+  },
+  {
+    id: "chamber-north-parva", at: [-39.6, -90.5], radius: 8, facts: ["middot-5-3-parva"],
+    he: "לשכת הפרוה. לפי משנה מידות ה, ג, שם מלחו את עורות הקדשים, ועל גגה היה בית הטבילה של כהן גדול ביום הכיפורים. המקום בצפון — מן המקור; מקומה בין השתיים — שלנו.",
+    en: "The chamber of the hides. According to Mishnah Middot 5:3, the hides of the holy offerings were salted here, and on its roof was the High Priest's immersion room for Yom Kippur. That it stood on the north is the source's; its place among the three is our own.",
+  },
+  {
+    id: "chamber-north-madichin", at: [-29, -90.5], radius: 8, facts: ["middot-5-3-madichin"],
+    he: "לשכת המדיחין. לפי משנה מידות ה, ג, שם הדיחו את קרבי הקדשים, ומשם עלתה מסבה אל גג בית הפרוה. לכן היא עומדת בצמוד אליה, ולצד מקום השחיטה, שם הדיחו על שולחנות השיש (תמיד ד, ב) — הנחה שלנו.",
+    en: "The chamber of the rinsers. According to Mishnah Middot 5:3, the innards of the holy offerings were rinsed here, and from it a ramp climbed to the roof of the chamber of the hides. So it stands beside that one, and toward the place where the innards were rinsed on marble tables (Tamid 4:2): that placement is ours.",
+  },
+  {
+    id: "chamber-south-gazit", at: [0.6, -26], radius: 8, facts: ["middot-5-4-gazit","bavli-yoma-25a-gazit"],
+    he: "לשכת הגזית. לפי משנה מידות ה, ד, שם ישבה סנהדרי גדולה של ישראל ודנה את הכהונה. לפי התלמוד (יומא כה ע״א), חציה בקודש וחציה בחול ושני פתחים לה; כאן היא בנויה כולה בתוך קו הכותל, וקצהו המזרחי של הצד הדרומי — הנחה שלנו.",
+    en: "The chamber of the hewn stone. According to Mishnah Middot 5:4, the Great Sanhedrin of Israel sat here and judged the priesthood. According to the Talmud (Yoma 25a), it was half in the holy and half in the profane, with two doors; here it is built wholly inside the wall line, at the eastern end of the south side, and that placement is our own.",
+  },
+  {
+    id: "chamber-south-golah", at: [-9.9, -26], radius: 8, facts: ["middot-5-4-golah"],
+    he: "לשכת הגולה. לפי משנה מידות ה, ד, היה שם בור קבוע והגלגל נתון עליו, ומשם הספיקו מים לכל העזרה. התא לאורך הכותל — שלנו.",
+    en: "The chamber of the cistern. According to Mishnah Middot 5:4, there was a fixed well here with a wheel set over it, and from it water was supplied to the whole court. Its bay along the wall is our own.",
+  },
+  {
+    id: "chamber-south-wood", at: [-16.4, -26], radius: 8, facts: ["middot-5-4-wood"],
+    he: `לשכת העץ. לפי משנה מידות ה, ד, בדרום עמדה לשכת העץ, וגג שלוש הלשכות שווה. ${alternative("middot-5-4-wood", "he")} המקורות חלוקים; כאן לא נקבע שימוש, ו"אחורי שתיהן" נקרא כתא הסמוך מערבה.`,
+    en: `The chamber of the wood. According to Mishnah Middot 5:4, the chamber of the wood stood on the south side, and the three chambers had one roof. ${alternative("middot-5-4-wood")} The sources differ; no use is fixed here, and "behind the other two" is read as the next bay to the west.`,
   },
   {
     id: "soreg", at: [100, -58.5], radius: 15, facts: ["middot-2-3-soreg", "middot-2-3-breaches"],
     he: "הסורג והחיל. לפי משנה מידות ב, ג, סורג גבוה עשרה טפחים, ולפנים ממנו החיל, רחב עשר אמות. שלוש עשרה פרצות היו בו, שפרצום מלכי יון. הסורג הזה עומד על הקו; צורתו — עמודים, פסים וסורגים — היא הקריאה שלנו.",
     en: "The lattice and the terrace. According to Mishnah Middot 2:3, a lattice ten handbreadths high, and inside it the terrace, ten cubits wide. Thirteen breaches were made in it by the kings of Greece. This lattice stands on the line; its form — posts, rails and bars — is our reading.",
+  },
+  {
+    id: "east-hill", at: [128, 55], radius: 36, facts: ["middot-2-4-anointing", "josephus-aj-15-410-valleys"],
+    he: "ההר שממזרח. לפי משנה מידות ב, ד, הכתלים היו גבוהים חוץ מכותל המזרחי, כדי שהכהן השורף את הפרה יעמוד בראש הר המשחה ויראה בפתחו של היכל. ההר הזה הוא אותו הר. לפי יוספוס, בניסוח שלנו, הסטיו המלכותי נמשך מן העמק המזרחי אל המערבי. העמק שלפני ההר הוא אותו עמק מזרחי. עומקו, ועצי הזית שעליו, שלנו.",
+    en: "The hill to the east. According to Mishnah Middot 2:4, the walls were high except the eastern wall, so the priest who burned the red heifer could stand on the Mount of Anointing and look into the Sanctuary door. This hill is that mount. According to Josephus, in our own words, the royal stoa runs from the eastern valley to the western one. The valley in front of the hill is that eastern valley. How deep it is, and the olive trees on the hill, are our own.",
+  },
+  {
+    id: "west-city", at: [-128, 24], radius: 34, facts: ["josephus-aj-15-410-valleys", "josephus-bj-5-238-antonia"],
+    he: "העיר שממערב. לפי יוספוס, בניסוח שלנו, העיר יושבת מול המקדש כתיאטרון, ואחד השערים המערביים הוליך מעל העמק שביניהם אל ארמון המלך. הגיא הוא אותו עמק, כפי שסידרנו אותו. הבית הארוך על הגבעה הקרובה עומד במקום הארמון שהמעבר הוליך אליו; תכניתו דמיון. המצודה בפינה הצפונית־מערבית היא האנטוניה, על סלעה, כפי שהוא מניח אותה. מה שאינו נמדד אצלו — שלנו.",
+    en: "The city to the west. According to Josephus, in our own words, the city lies opposite the Temple like a theatre, and one western gate led across the valley between them toward the king's palace. The ravine is that valley, staged. The long house on the near hill stands for the palace that passage led toward; its plan is imagined. The fortress at the north-west corner is the Antonia, on its rock, where he places it. What he does not measure is our own.",
+  },
+  {
+    id: "old-wall", at: [-150, 150], radius: 30, facts: ["josephus-bj-5-142-old-wall", "josephus-bj-5-156-towers", "josephus-bj-5-172-palace"],
+    he: "החומה הישנה והמגדלים. לפי יוספוס, בניסוח שלנו, החומה הראשונה של העיר יצאה מן המגדל היפיקוס, הקיפה את העיר העליונה ממערב ומדרום, עברה מעל מעיין השילוח ועלתה אל העופל עד הסטיו המזרחי של המקדש; שישים מגדלים היו עליה. במערב, על הגבעה, בנה הורדוס בתוכה שלושה מגדלים: היפיקוס, שמונים אמה; פצאל, תשעים בערך; ומרים, חמישים. החומה שם עצמה הייתה שלושים אמה. מדרום להם, בצד הפנימי, עמד ארמונו, מוקף חומה של שלושים אמה ובה מגדלים, ובתוכו סטווים, חצרות ירוקות, חורשות ותעלות מים. המגדלים בנויים לפי האמות שלו; המסלול נמדד מן המפה של היום, ועובי החומה, מקום היפיקוס ומרים ותכנית הארמון — שלנו.",
+    en: "The old wall and the towers. According to Josephus, in our own words, the city's first wall set out from the tower Hippicus, ran round the upper city on the west and the south, passed above the spring of Siloam and climbed the Ophel to the Temple's east portico; sixty towers stood on it. In the west, on the hill, Herod built three towers into it: Hippicus, eighty cubits; Phasael, about ninety; and Mariamne, fifty. The wall there was itself thirty cubits. South of them, on the inner side, stood his palace, walled round to thirty cubits with towers, and inside it porticoes, green courts, groves and water channels. The towers are built to his cubits; the course is measured from today's map, and the wall's thickness, where Hippicus and Mariamne stand, and the palace's plan are ours.",
+  },
+  {
+    id: "mount-gates", at: [138, -58.5], radius: 10, facts: ["middot-1-3-mount-gates", "middot-2-3-gates", "middot-2-3-lintels"],
+    he: "שערי הר הבית. לפי משנה מידות א, ג, חמשה שערים היו להר הבית: שני שערי חולדה בדרום, לכניסה וליציאה; קיפונוס במערב, לכניסה וליציאה; טדי בצפון, שלא שימש כלום; ושער המזרח, שעליו הייתה צורת שושן הבירה, ובו יצאו הכהן הגדול של הפרה, הפרה וכל מסעדיה אל הר המשחה. כאן שער המזרח עומד על ציר ההיכל, בגובה הרחבה, עשר אמות על עשרים כשאר השערים במידות ב, ג; צורת שושן אינה מצוירת, כי אין מקור שאומר מה הראתה. קיפונוס עומד במקום שבו שרד שער ברקלי בחומה המערבית, נמוך בחומה. על טדי, לפי מידות ב, ג, לא היה משקוף אלא שתי אבנים מוטות זו על גב זו. מקומם של טדי ושל שער המזרח לאורך החומה, הרחבות, המדרגות והמשקופים — שלנו, והמעברים שמאחורי השערים אינם בנויים.",
+    en: "The gates of the Mount. According to Mishnah Middot 1:3 the Temple Mount had five gates: the two gates of Huldah on the south, for going in and out; Kiponus on the west, for going in and out; Taddi on the north, which served for nothing; and the east gate, on which the city of Shushan was portrayed, through which the High Priest of the red heifer, the heifer and all who helped him went out to the Mount of Olives. Here the east gate stands on the Sanctuary's axis, at the platform's level, ten cubits by twenty as Middot 2:3 gives the gates there; the picture of Shushan is not drawn, since no source says what it showed. Kiponus stands where Barclay's Gate survives in the west wall, low in the wall. Taddi, according to Middot 2:3, had no lintel but two stones leaning on each other. Where Taddi and the east gate stand along their walls, the landings, the stairs and the frames are ours, and the passages behind the gates are not built.",
   },
   {
     id: "east", at: [140, -2.25], radius: 27.5, facts: ["tamid-3-8-sounds", "tamid-3-8-goats", "yoma-20b-call"],

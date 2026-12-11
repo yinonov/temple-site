@@ -6,6 +6,7 @@ import { solarDay, dayKey, atHour } from "./sky.js";
 import { calendarAt } from "./calendar.js";
 import { ROUTINES } from "./routines.js";
 import { CAST, CAST_BY_ID, who } from "./cast.js";
+import { taskKind } from "./tasks.js";
 import { spot, faceOf, route, routeLength, along, floorY, PLACES, standable, zoneOf, area, inSanctuary } from "./places.js";
 
 export const WALK = 1.15; // metres per second
@@ -95,7 +96,7 @@ export function compileDay(key) {
           if (!claims.has(id)) throw new Error(`routine ${routine.id}: unknown cast member ${id}`);
           if (step.place !== undefined) {
             const [x, z] = resolvePlace(step.place, i, ids.length);
-            claims.get(id).push({ id, start: from, end: to, x, z, pose: step.pose ?? "stand", face: step.face ?? (Array.isArray(step.place) ? null : faceOf(step.place)), wander: step.wander ?? 0, hidden: Boolean(step.hidden), routine: routine.id, enter: step.enter, exit: step.exit });
+            claims.get(id).push({ id, start: from, end: to, x, z, pose: step.pose ?? "stand", face: step.face ?? (Array.isArray(step.place) ? null : faceOf(step.place)), wander: step.wander ?? 0, hidden: Boolean(step.hidden), routine: routine.id, enter: step.enter, exit: step.exit, kind: taskKind(step) });
           } else overlays.get(id).push({ start: from, end: to, pose: step.pose, say: step.say, routine: routine.id });
           if (step.sound && i === 0) sounds.push({ t: from, id: step.sound, who: id, routine: routine.id, dur: to - from });
         });
@@ -202,11 +203,11 @@ export function personAt(id, t) {
       const p = along(pts, ((t - next.walkStart) / next.walk) * routeLength(pts));
       state = { ...p, moving: true, visible: !(next.hidden && inSanctuary(p.x, p.z)) };
     }
-    else state = { ...wanderAt(next, t, id), visible: !next.hidden, pose: next.pose, face: next.face };
+    else state = { ...wanderAt(next, t, id), visible: !next.hidden, pose: next.pose, face: next.face, kind: next.kind };
   } else if (prev?.leave) {
     const k = t - prev.end;
     state = k < prev.exitWalk ? { ...along(prev.exitRoute, (k / 1000) * WALK), moving: true, visible: true } : { x: prev.exitRoute.at(-1)[0], z: prev.exitRoute.at(-1)[1], visible: false };
-  } else if (prev) state = { x: prev.x, z: prev.z, moving: false, visible: !prev.hidden, pose: prev.pose, face: prev.face };
+  } else if (prev) state = { x: prev.x, z: prev.z, moving: false, visible: !prev.hidden, pose: prev.pose, face: prev.face, kind: prev.kind };
   else if (next && !next.fresh) state = { x: next.route[0][0], z: next.route[0][1], moving: false, visible: true, pose: "stand" };
   else if (!person.away && person.home) { const [x, z] = homeOf(id); state = { x, z, moving: false, visible: true, pose: "stand" }; }
   else state = { x: next?.route[0][0] ?? 0, z: next?.route[0][1] ?? 0, visible: false };
@@ -214,11 +215,11 @@ export function personAt(id, t) {
   let pose = state.moving ? "walk" : state.pose ?? "stand", say = null;
   for (const o of day.overlays.get(id)) {
     if (o.start <= t && t < o.end) {
-      if (o.pose && !state.moving) pose = o.pose;
+      if (o.pose && !state.moving) { pose = o.pose; state.kind = taskKind({ pose: o.pose }); }
       if (o.say && state.visible) say = o.say;
     }
   }
   let heading = state.heading ?? null;
   if (!state.moving && state.face) heading = Math.atan2(state.face[0] - state.x, state.face[1] - state.z);
-  return { id, pos: [state.x, floorY(state.x, state.z), state.z], heading, pose, moving: Boolean(state.moving), visible: state.visible !== false, say };
+  return { id, pos: [state.x, floorY(state.x, state.z), state.z], heading, pose, moving: Boolean(state.moving), visible: state.visible !== false, say, kind: state.moving ? null : state.kind ?? null };
 }

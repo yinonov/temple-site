@@ -4,7 +4,9 @@
 // Every narration line is either `imagined` or carries `facts` (ids in app/content/facts.json).
 // Timing, routes, poses, camera work and the guide are imagination; the title screen says so.
 import { groundY, JERICHO, GOATS } from "./ground.js";
-import { F as FLOOR, ALTAR } from "../world/places.js";
+import { F as FLOOR, ALTAR, floorY, LAVER } from "../world/places.js";
+import { israelWest } from "../world/court-levels.js";
+import { cubits } from "../world/units.js";
 
 const F = FLOOR; // court floor
 const TOP = ALTAR.top; // altar top
@@ -13,7 +15,9 @@ const E = Math.PI / 2, W = -Math.PI / 2, S = 0; // headings: east, west, south
 const JY = groundY(...JERICHO), GY = groundY(...GOATS);
 const [JX, JZ] = JERICHO, [GX, GZ] = GOATS;
 
-export const places = { F, TOP, ALTAR: [AX, TOP, AZ], LAVER: [-28.125, F, -45] };
+export const places = { F, TOP, ALTAR: [AX, TOP, AZ], LAVER };
+const LIFT = cubits(2.5);
+const lift = ([x, y, z]) => (y < 30 && x < israelWest() ? [x, y + LIFT, z] : [x, y, z]);
 
 // Camera shots: [from, to, position at start, position at end, look at start, look at end]. A new shot is a cut.
 const shots = [
@@ -33,8 +37,8 @@ const shots = [
 ];
 const camera = { pos: [], look: [] };
 for (const [from, to, p0, p1, l0, l1] of shots) {
-  camera.pos.push([from, p0], [to - 0.01, p1]);
-  camera.look.push([from, l0], [to - 0.01, l1]);
+  camera.pos.push([from, lift(p0)], [to - 0.01, lift(p1)]);
+  camera.look.push([from, lift(l0)], [to - 0.01, lift(l1)]);
 }
 // Beat 7 is one long flight ("flow" keys are joined by a smooth curve), with two places to rest.
 const jerichoCam = [JX - 72, JY + 2.8, JZ + 55], goatsCam = [GX - 6.6, GY + 2, GZ + 6.4];
@@ -138,9 +142,13 @@ export const chapter = {
   // Glowing things to tap. `spans` are the shots in which each one is in view.
   hotspots: [
     { id: "fire", spans: [[8.6, 16.8], [47.3, 54], [82.4, 102]], pos: [AX, TOP + 3, AZ], sound: "crackle", facts: ["tamid-1-4-firelight"], he: "המערכה, האש שעל המזבח. המשנה אומרת שרק לאורה הוא הולך.", en: "The altar's fire. The Mishnah says its light is all he walks by." },
-    { id: "laver", spans: [[24.8, 32.8]], pos: [-28.125, F + 3, -45], sound: "wheel", facts: ["tamid-1-4-wheel"], he: "הכיור, והגלגל שעשה לו בן קטין. כך במשנה. הקשיבו לחריקה!", en: "The laver, and the wheel Ben Katin made for it, as the Mishnah says. Listen to it creak!" },
+    { id: "laver", spans: [[24.8, 32.8]], pos: [LAVER[0], LAVER[1] + 3, LAVER[2]], sound: "wheel", facts: ["tamid-1-4-wheel"], he: "הכיור, והגלגל שעשה לו בן קטין. כך במשנה. הקשיבו לחריקה!", en: "The laver, and the wheel Ben Katin made for it, as the Mishnah says. Listen to it creak!" },
     { id: "doors", spans: [[102.4, 130]], pos: [-46.25, F + 8, AZ], sound: "gate", facts: ["tamid-3-7-bolt"], he: "השער הגדול. במשנה: נגר ופותחות, ואז הוא נפתח.", en: "The great gate. In the Mishnah: a bolt and latches, and then it opens." },
     { id: "goats", spans: [[178.8, 196]], pos: [GX + 0.4, GY + 2.3, GZ + 0.3], sound: "sneeze", facts: ["tamid-3-8-goats"], he: "העיזים של הר מכוור, מן המשנה. אפצ'י!", en: "The Mishnah's goats of Har Mikhvar. Achoo!" },
   ],
   ripples,
 };
+for (const keys of Object.values(chapter.actors)) for (const k of keys) {
+  if (Math.abs(k[1][1] - F) < 1e-6) k[1][1] = floorY(k[1][0], k[1][2]);
+}
+chapter.hotspots.find((h) => h.id === "doors").pos[1] = floorY(-46.25, AZ) + 8;

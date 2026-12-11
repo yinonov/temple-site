@@ -246,7 +246,7 @@
       "because": "Owner: go with the Institute. Its pages have small internal errors (E3 Women's Court 135 'square', E4 Cheil '50 cm'); those figures are not used. Applying it to the world layout is a separate step (see tasks). Checked 2026-10-28 against app/content/layout.json: the Azarah box is 112.2 x 81 m, which is 187 x 135 cubits at 0.6 m, the same as the Institute's figures, so the court needs no change; the Mount gate count and the Women's Court (135 cubits) are not yet compared.",
       "alternatives": [
         {
-          "reading": "Spec 003's current layout (app/content/layout.json)",
+          "reading": "Spec 012's current layout (the experience quality lift, formerly numbered 003; app/content/layout.json)",
           "source": "repo"
         },
         {
@@ -316,23 +316,28 @@
     },
     {
       "id": "stoa-roofs",
-      "question": "What colour are the stoa roofs?",
+      "question": "What are the stoa roofs like?",
       "period": "herodian",
       "status": "decided",
       "authority": "temple-institute",
       "chosen": {
-        "reading": "South roof red and pitched; west, north and east flat and white",
+        "reading": "The Royal Stoa's roof is red and pitched; every other colonnade, the inner court's included, is flat and white",
         "value": {
-          "south": "red-pitched",
+          "royalStoa": "red-pitched",
           "others": "white-flat"
         }
       },
-      "because": "The Institute's reading (E4, H1); no conflicting source found.",
-      "alternatives": [],
+      "because": "The Institute's red pitched roof (E4, H1) is the Royal Stoa's, a basilica after Josephus (Antiquities 15.411-416, paraphrased). Nothing gives the inner court's colonnades a tiled roof; the Holyland Model roofs them flat, so the inner court's south colonnade lost its red roof on 2026-12-10 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "The inner court's south colonnade also red and pitched",
+          "source": "this project before 2026-12-10 (no source)"
+        }
+      ],
       "facts": [],
       "imagined": true,
-      "decidedBy": "arbiter rule",
-      "decidedOn": "2026-10-28",
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-10",
       "drives": [
         "court"
       ]
@@ -342,38 +347,43 @@
       "question": "Is the Sanctuary front one flat 100-cubit-wide, 100-high block, or a 70-wide heichal tower rising behind a lower 100-wide porch with 15-cubit wings?",
       "period": "herodian",
       "status": "decided",
-      "authority": "owner",
-      "because": "Owner revised the choice to B on 2026-10-28 after the hero view: the stepped silhouette reads as the famous Temple and fits Middot 4:6-7 (porch 100 wide and 11 deep, Sanctuary body 70 wide, 15-cubit wings). The flat front A (the Institute's paintings) is kept as an alternative.",
-      "recommended": "B",
+      "authority": "mishnah",
+      "because": "Changed to the flat front on 2026-11-26 by the unattended run (docs/run-charter.md, rule: sources first, then the pinned look; logged in docs/run-log.md so the owner can reverse it). Middot 4:6 gives the Sanctuary a hundred cubits by a hundred, a hundred high, and Middot 4:7 makes the porch fifteen cubits wider than the house on each side: one front, a hundred wide and a hundred high. The pinned Holyland Model image (AGENTS.md, 'The look') shows that same single tall front. A reviewer shown both forms unlabelled, beside the pinned images, chose the flat front at all three cameras. The owner's choice of 2026-10-28 (B: a 70-wide tower rising behind a lower porch with wings) is kept as the alternative, at ?x=frontB.",
+      "recommended": "A",
       "alternatives": [
         {
           "reading": "Josephus: front 90 high, 60 behind, with shoulders (memory, not verified; mood only per owner 2026-10-27)",
           "source": "Josephus, War 5.5.4"
         },
         {
-          "reading": "Flat front: porch 100 wide and as tall as the Sanctuary, one tall plane with a deep entrance reveal and two columns",
-          "source": "Institute paintings (owner's first choice, 2026-10-28)",
+          "reading": "A 70-cubit-wide heichal tower rising behind a lower 100-wide porch with 15-cubit wings (the Holyland model's stepped form) (the owner's choice of 2026-10-28, after the hero view)",
+          "source": "owner, 2026-10-28; kept at ?x=frontB",
           "value": {
-            "front": "flat",
-            "widthCubits": 100,
+            "front": "tower-over-porch",
+            "heichalWidthCubits": 70,
+            "porchWidthCubits": 100,
+            "wingCubits": 15,
             "heightCubits": 100
           }
         }
       ],
-      "facts": [],
+      "facts": [
+        "middot-4-6-height",
+        "middot-4-7-length",
+        "middot-4-6-height-parts",
+        "middot-4-7-porch"
+      ],
       "imagined": true,
       "drives": [
         "sanctuary-massing"
       ],
-      "decidedBy": "owner (revised after seeing the hero view)",
-      "decidedOn": "2026-10-28",
+      "decidedBy": "the unattended run under docs/run-charter.md (reverses the owner's choice of 2026-10-28)",
+      "decidedOn": "2026-11-26",
       "chosen": {
-        "reading": "A 70-cubit-wide heichal tower rising behind a lower 100-wide porch with 15-cubit wings (the Holyland model's stepped form)",
+        "reading": "Flat front: the porch a hundred cubits wide and a hundred high, one tall plane with a deep entrance, the house seventy wide behind it (Middot 4:6-7; the Holyland Model's form)",
         "value": {
-          "front": "tower-over-porch",
-          "heichalWidthCubits": 70,
-          "porchWidthCubits": 100,
-          "wingCubits": 15,
+          "front": "flat",
+          "widthCubits": 100,
           "heightCubits": 100
         }
       }
@@ -383,34 +393,33 @@
       "question": "Does the porch front have columns, and how many?",
       "period": "herodian",
       "status": "decided",
-      "authority": "temple-institute",
+      "authority": "mishnah",
       "chosen": {
-        "reading": "Two free-standing columns flanking the porch entrance, fluted, with gold capitals",
+        "reading": "No free-standing columns before the porch; the front is the 100-cubit face with its gate and lintel tiers",
         "value": {
-          "columns": 2,
-          "capitals": "gold"
+          "columns": 0
         }
       },
-      "because": "The Institute's text names two pillars either side of the entrance (E2, after Kings I 7) and its paintings and the Holyland model show them; Middot is silent, so shaft height, fluting and capital style are imagined.",
+      "because": "The two pillars (Jachin and Boaz, 1 Kings 7:15-22) stood before Solomon's house. Middot 3:7-8 and 4:6-7 describe Herod's porch front (its gate, the five oak lintels, the golden vine) and name no pillars, and Josephus (War 5.207-209, paraphrased) describes the front as a gate seventy cubits high and twenty-five wide with no doors, again with no pillars. Decided in the autonomous review on 2026-12-10 (docs/decisions-log.md).",
       "alternatives": [
         {
-          "reading": "No columns, flat front with pilasters only",
-          "source": "Middot (silent)"
+          "reading": "Two free-standing columns flanking the entrance, gold capitals",
+          "source": "Temple Institute sanctuary tour (E2), after 1 Kings 7; some Institute paintings"
         },
         {
-          "reading": "Corner pilasters in addition to the two columns",
-          "source": "Holyland model, Institute painting (kept as an imagined addition)"
+          "reading": "Engaged half-columns or pilasters across the front",
+          "source": "Holyland Model (Avi-Yonah); not taken because no text gives them"
         }
       ],
       "facts": [],
-      "imagined": true,
+      "imagined": false,
       "source": {
-        "url": "https://templeinstitute.org/illustrated-tour-the-mikdash-sanctuary/",
-        "page": "Sanctuary tour (E2), read 2026-10-28 through a summarising reader; confirm the live page",
-        "dateRead": "2026-10-28"
+        "url": "https://www.sefaria.org/Mishnah_Middot.3.7",
+        "page": "Mishnah Middot 3:7 (porch gate and lintels; no pillars); vendored text in research/texts",
+        "dateRead": "2026-12-10"
       },
-      "decidedBy": "owner (arbiter rule)",
-      "decidedOn": "2026-10-28",
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-10",
       "drives": [
         "sanctuary-massing"
       ]
@@ -557,6 +566,144 @@
       },
       "decidedBy": "owner",
       "decidedOn": "2026-11-02",
+      "drives": []
+    },
+    {
+      "id": "hel-ascent",
+      "question": "Where does the visitor climb from the Mount to the hel?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "Twelve steps of half a cubit at the soreg's wide way on the east, and nowhere else",
+        "value": {
+          "at": "east-way",
+          "steps": 12
+        }
+      },
+      "because": "Middot 2:3 counts twelve steps from the hel up to the women's court and says nothing of how the hel was reached; its six cubits above the Mount are already a placement. The people's route crosses the soreg at the wide way, so the steps stand there and visitor and crowd share one place (spec 011). The thirteen breaches get no steps.",
+      "alternatives": [
+        {
+          "reading": "Steps at each of the thirteen breaches",
+          "source": "considered and declined by the owner, 2026-11-12: no source, much more building"
+        }
+      ],
+      "facts": [],
+      "imagined": true,
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-12",
+      "drives": [
+        "court"
+      ]
+    },
+    {
+      "id": "mount-outline",
+      "question": "What outline does the Temple Mount have: the 500-cubit square, or Herod's enlarged platform?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "Herod's oblong platform after the surviving retaining walls, scaled by our cubit so the 500-cubit square of Middot 2:1 stays 300 m inside it, its east side on the east wall and its south side about 86 m north of the south wall; the walls drawn square to each other",
+        "value": {
+          "west": -190,
+          "east": 150,
+          "north": -301,
+          "south": 236
+        }
+      },
+      "because": "The owner chose the prevailing picture of Herod's Temple, whose Mount is the enlarged platform (stated 2026-12-10). The surviving walls give the outline (about 280 m south, 315 m north, 485 m west, 470 m east). Middot 2:1 measures the Mount as 500 by 500 cubits, which Ritmeyer reads as the older square inside Herod's platform, with its east side on the east wall and its south-east corner at the bend in the east wall north of the south-east angle. His cubit is 0.525 m, ours 0.6 m, so the real outline is scaled by 300/262.5 to keep the square where the rest of the world stands. The square itself is not drawn, because nothing on the ground marked it in Herod's day that we can show. Josephus (Antiquities 15.391-402, paraphrased) tells that Herod enlarged the Mount and built walls round it. Decided in the autonomous review on 2026-12-10 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "The Mount as the 500-cubit square alone",
+          "source": "Mishnah Middot 2:1 read as Herod's outer court; this project's world before 2026-12-10"
+        },
+        {
+          "reading": "The trapezoid in real metres, walls at their true angles",
+          "source": "Surveys of the surviving walls; not taken because the world's cubit is 0.6 m and every court is laid out in it"
+        }
+      ],
+      "facts": [],
+      "imagined": false,
+      "source": {
+        "url": "https://www.sefaria.org/Mishnah_Middot.2.1",
+        "page": "Mishnah Middot 2:1 (the Mount five hundred by five hundred cubits); vendored text in research/texts",
+        "dateRead": "2026-12-10"
+      },
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-10",
+      "drives": []
+    },
+    {
+      "id": "court-gate-towers",
+      "question": "How tall are the court's seven gates other than Nicanor: an opening in the wall, or a gatehouse rising above it?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "A tower over each gate, forty cubits above the court's floor, as wide as the opening and a pier of 3.5 cubits on each side; the opening stays ten by twenty",
+        "value": {
+          "riseCubits": 40,
+          "pierCubits": 3.5
+        }
+      },
+      "because": "Josephus (War 5.201, paraphrased) gives every plated gate rooms on both sides of its passage built like towers, more than forty cubits high, and the prevailing picture of Herod's Temple (the Holyland Model, Ritmeyer) shows the inner gates as tall gatehouses over the court's wall. Middot 2:3 keeps every opening at ten cubits by twenty, and Middot 1:5 gives the Gate of the Spark an upper room over it, so a storey above the opening is in the Mishnah too. The forty cubits are counted from the threshold, the court's floor, so Nicanor's fifty, counted from the women's court, still stands highest. His thirty-cubit rooms are not built: the gates stand fourteen metres apart. Decided in the autonomous review on 2026-12-11 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "The opening and a head piece only, the wall's height on either side",
+          "source": "This project's world before 2026-12-11"
+        },
+        {
+          "reading": "Josephus's full gatehouse: thirty-cubit doors and rooms thirty cubits across",
+          "source": "Josephus, War 5.201; not taken because the openings follow Middot 2:3 and the gates are fourteen metres apart"
+        }
+      ],
+      "facts": [
+        "josephus-bj-5-201-towers",
+        "middot-2-3-gates",
+        "middot-1-5-nitzotz"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-11",
+      "drives": []
+    },
+    {
+      "id": "city-old-wall",
+      "question": "What closes the city round the Mount: placeholder blocks, or the old wall with Herod's three towers and his palace?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "owner",
+      "chosen": {
+        "reading": "Josephus's old wall on a course measured from today's map, sixty towers on it, Hippicus, Phasael and Mariamne to his cubits, the wall thirty cubits high along them, and the palace inside them walled to thirty cubits",
+        "value": {
+          "towers": 60,
+          "wallCubits": 20,
+          "wallAtTowersCubits": 30,
+          "hippicusCubits": 80,
+          "phasaelCubits": 90,
+          "mariamneCubits": 50,
+          "palaceWallCubits": 30
+        }
+      },
+      "because": "Josephus (War 5.142-183, paraphrased) gives the old wall's course from Hippicus round to the east portico, its sixty towers, the three towers storey by storey and the palace's thirty-cubit wall; the prevailing picture (the Holyland Model) builds them so. Their places come from the modern map, scaled from Robinson's Arch like the Mount (decision mount-outline), so they keep their bearing from the Temple. The old wall's own width and height are not in Josephus outside the stretch at the towers; the third wall's ten cubits wide and twenty high are borrowed. Decided in the autonomous review on 2026-12-11 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "Three plain blocks far to the west and a long ridge wall, as stand-ins",
+          "source": "This project's world before 2026-12-11"
+        },
+        {
+          "reading": "The second and third walls as well",
+          "source": "Josephus, War 5.142-160; not built because their courses north of the old wall are argued and the third wall is later than Herod"
+        }
+      ],
+      "facts": [
+        "josephus-bj-5-142-old-wall",
+        "josephus-bj-5-156-towers",
+        "josephus-bj-5-172-palace"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-11",
       "drives": []
     }
   ]

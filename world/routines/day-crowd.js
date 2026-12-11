@@ -13,14 +13,22 @@ export const DAY_CROWD = 160;
 const FACE_ALTAR = [-13.75, -58.5], FACE_FRONT = [-44, -58.5];
 // [name, x0, x1, z0, z1, people, clusters, facing] in metres in the layout frame.
 const AREAS = [
-  ["court-east", 0.5, 7.5, -88, -30, 14, 4, FACE_ALTAR],       // Israel's court, east of the altar: small groups standing in the sun
+  // Israel's court is the eleven cubits inside the Nicanor gate (Middot 2:6), x 1.4 to 8, and the gatehouse stands in
+  // most of it: a lay visitor goes no further (Kelim 1:8-9). On 2026-11-27 the groups that stood north of the altar, in
+  // the north colonnade and on the duchan were moved: two stand in the open ends of Israel's court, the rest joined
+  // those coming and going on the platform.
+  ["court-north-east", 3, 6.4, -86.5, -81, 7, 2, FACE_ALTAR],
+  ["court-south-east", 3, 6.4, -36, -30.5, 7, 2, FACE_ALTAR],
+  // STILL A DEPARTURE: these two groups stand south of the altar and under the south colonnade, in the priests' court.
+  // Moving them fails courts-morning.test.js ("arrival favours the busy view", which must win over four fifths of the
+  // morning): without their sixteen the women's court outweighs the morning's work from about fifty minutes after
+  // sunrise, and the arrival sets the visitor down there. docs/run-log.md, 2026-11-27, has the numbers and the choice
+  // that is the owner's to make.
   ["court-south", -34, -22, -41, -24, 12, 4, FACE_ALTAR],
-  ["court-north", -35, -30.5, -92, -78, 10, 3, FACE_ALTAR],
-  ["colonnade-south", -33, 5, -29, -24, 4, 2, null],          // in the shade of the colonnades
-  ["colonnade-north", -35, -27.5, -96, -91, 8, 3, null],
-  ["womens-court", 13, 56, -86, -31, 44, 11, FACE_FRONT],
-  ["platform-north", -48, -8, -145, -114, 34, 8, null],      // on the platform north and south of the hel: coming and going
-  ["platform-south", -48, -8, -6, 40, 34, 8, null],
+  ["colonnade-south", -33, 5, -29, -24, 4, 2, null],
+  ["womens-court", 38, 62, -86, -31, 44, 11, FACE_FRONT],
+  ["platform-north", -48, -8, -145, -114, 43, 10, null],      // on the platform north and south of the hel: coming and going
+  ["platform-south", -48, -8, -6, 40, 43, 10, null],
 ];
 
 const u = (key) => hash(23, key) / 4294967296;
@@ -52,7 +60,7 @@ for (const a of AREAS) {
 // days otherwise. Imagined; they keep out of the ramp (x -19 to -8) and of the slaughter zone north of the altar.
 export const DAY_PRIESTS = 20;
 for (let i = 0; i < DAY_PRIESTS; i += 1) {
-  const k = i % 5, cx = -3 + (k % 3) * 3.2 + (u(`pk${k}`) - 0.5) * 1.5, cz = -64 + Math.floor(k / 3) * 7 + (u(`pz${k}`) - 0.5) * 3;
+  const k = i % 5, cx = -9 + (k % 3) * 2.4 + (u(`pk${k}`) - 0.5) * 1.2, cz = -64 + Math.floor(k / 3) * 7 + (u(`pz${k}`) - 0.5) * 3;
   const ang = u(`pa${i}`) * Math.PI * 2, rad = 0.6 + u(`pr${i}`) * 1.2, p = u(`pp${i}`);
   steps.push({ who: `y${i}`, at: u(`pt${i}`) * 20, dur: "until", enter: "eastGate", place: [cx + Math.cos(ang) * rad, cz + Math.sin(ang) * rad], face: FACE_ALTAR, pose: p < 0.3 ? "raise" : p < 0.45 ? "bow" : "stand", wander: 0.4 });
 }

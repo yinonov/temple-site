@@ -192,9 +192,111 @@
    "segment": "1:9",
    "quotes": [
     "הגיע זמן הנעילה הגביה את הטבלא בטבעת",
-    "ונעל הכהן מבפנים ובן לוי ישן לו מבחוץ"
+    "ונעל הכהן מבפנים ובן לוי ישן לו מבחוץ",
+    "ומקום היה שם. אמה על אמה וטבלא של שיש וטבעת היתה קבועה בה. ושלשלת שהמפתחות היו תלויות בה"
    ],
-   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.9?lang=he"
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.9?lang=he",
+   "note": "The place was a cubit by a cubit, with a marble slab, a ring fixed in it, and the chain the keys hung on. The cubit is the one size the Mishnah gives in this house, and the slab is built to it. Where in the hall it lay is this build's. The slab is drawn shut, so the chain under it is not seen."
+  },
+  {
+   "id": "middot-1-5-north-gates",
+   "claim": "On the north of the court, the second gate after the Gate of the Spark was the Sacrifice Gate, and the third was the Chamber of the Hearth.",
+   "locator": "Mishnah Middot 1:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:5",
+   "quotes": [
+    "שני לו שער הקרבן. שלישי לו בית המוקד"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.5?lang=he",
+   "note": "The Mishnah gives the order and no distances. The hall is built in the bay east of the Sacrifice Gate, twenty-five cubits by thirteen, up to the salt chamber; the bay and the size are this build's. Spec 009 had reserved ground further west, forty cubits by thirteen. Spec 019 then cut the Sacrifice Gate through that ground, and a hall there would have walled up a gate the Mishnah names. Building it in the next bay keeps the gate open and keeps the Mishnah's order along the wall (owner's decision, 2026-11-23, spec 021). The Mishnah counts the Chamber of the Hearth among the gates; here it is a hall with its own door to the court, not an opening of ten by twenty."
+  },
+  {
+   "id": "middot-1-6-rooms",
+   "claim": "The Chamber of the Hearth had four chambers, like alcoves opening onto a hall, two in the holy and two in the profane, with the ends of flagstones dividing holy from profane. The south-western was the chamber of the lambs for the offering, the south-eastern the chamber of the makers of the showbread, and from the north-western they went down to the immersion room.",
+   "locator": "Mishnah Middot 1:6",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:6",
+   "quotes": [
+    "וארבע לשכות היו בבית המוקד. כקיטונות פתוחות לטרקלין. שתים בקדש ושתים בחול. וראשי פיספסין מבדילין בין קדש לחול",
+    "מערבית דרומית. היא היתה לשכת טלאי קרבן. דרומית מזרחית היא היתה לשכת עושי לחם הפנים",
+    "צפונית מערבית בה יורדים לבית הטבילה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.6?lang=he",
+   "alternatives": [
+    {
+     "reading": "Mishnah Tamid 3:3 names the four chambers there differently: the chamber of the lambs, of the seals, of the Chamber of the Hearth, and where the showbread was made.",
+     "readingHe": "משנה תמיד ג, ג מונה את ארבע הלשכות אחרת: לשכת הטלאים, לשכת החותמות, לשכת בית המוקד ולשכת עושי לחם הפנים.",
+     "locator": "Mishnah Tamid 3:3",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "The line is drawn east to west through the middle of the house, with the two southern alcoves on the court's side, in the holy, and the two northern in the profane. Where the line ran is this build's, and so is every size. The hall is built whole inside the court's wall and does not stand half out on the hel; the court's north wall is not opened. The alcoves of the lambs and of the showbread are empty: no lambs, no one at work."
+  },
+  {
+   "id": "middot-1-7-gates",
+   "claim": "The Chamber of the Hearth had two gates, one open to the hel and one open to the court.",
+   "locator": "Mishnah Middot 1:7",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:7",
+   "quotes": [
+    "שנים שערים היו לבית המוקד. אחד פתוח לחיל. ואחד פתוח לעזרה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.7?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Yehuda says the gate that opened to the court had a small wicket, by which they went in to search the court.",
+     "readingHe": "אמר רבי יהודה: זה שהיה פתוח לעזרה, פשפש קטן היה לו, שבו נכנסין לבלוש את העזרה.",
+     "locator": "Mishnah Middot 1:7",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "The gate to the court is built as an open doorway, three cubits by six; the size is this build's. Rabbi Yehuda's wicket is not built. The gate to the hel is drawn as a shut door on the inside of the north wall: the court's north wall behind it is not opened, so nothing can be walked through there."
+  },
+  {
+   "id": "middot-1-8-ledges",
+   "claim": "The Chamber of the Hearth was ringed with ledges of stone, and the young priests each laid his bedding on the ground.",
+   "locator": "Mishnah Middot 1:8",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:8",
+   "quotes": [
+    "מוקף רובדין של אבן",
+    "ופרחי כהונה. איש כסתו בארץ"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.8?lang=he",
+   "note": "The ledges are built as two steps of stone, half a cubit and a cubit high, along the north and south walls of the hall, broken at the two gates. The number of steps, their sizes and the walls they run along are this build's. The dome's size and the height of the walls are this build's too."
+  },
+  {
+   "id": "middot-1-9-way-down",
+   "claim": "A priest who had to immerse went out by the winding way that ran under the building, with lamps burning on either side, until he reached the immersion room.",
+   "locator": "Mishnah Middot 1:9",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:9",
+   "quotes": [
+    "יוצא והולך לו במסיבה ההולכת תחת הבירה. והנרות דולקים מכאן ומכאן עד שהוא מגיע לבית הטבילה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.9?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Eliezer ben Yaakov says he went by the winding way that ran under the hel, and left by the Taddi gate.",
+     "readingHe": "רבי אליעזר בן יעקב אומר: במסיבה ההולכת תחת החיל, יוצא והולך לו בטדי.",
+     "locator": "Mishnah Middot 1:9",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "Only the head of the way down is built, in the north-western alcove (Middot 1:6): a kerb, the first treads and a lamp on either hand. The court floor is not cut. The passage and the immersion room are not built. The form of the stair head and of the lamps is this build's."
+  },
+  {
+   "id": "tamid-1-1-fire",
+   "claim": "By the immersion room there was a fire; the priest went down and immersed, came up, dried himself and warmed himself at the fire.",
+   "locator": "Mishnah Tamid 1:1",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "1:1",
+   "quotes": [
+    "עד שהוא מגיע לבית הטבילה. ומדורה היתה שם",
+    "ירד וטבל עלה ונסתפג ונתחמם כנגד המדורה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.1.1?lang=he",
+   "note": "The Mishnah puts this fire by the immersion room, which is not built. The fire under the dome of the Chamber of the Hearth is this build's placement, taken from the house's name, and is imagined: no source puts a fire there. Its hearth, its size and its light are imagined."
   },
   {
    "id": "tamid-1-2-lottery",
@@ -287,6 +389,30 @@
     "וההדיוט בארבעה. בכתונת ומכנסים ומצנפת ואבנט"
    ],
    "sefaria": "https://www.sefaria.org/Mishnah_Yoma.7.5?lang=he"
+  },
+  {
+   "id": "yoma-7-5-high-priest-eight",
+   "claim": "The High Priest served in eight garments; the ordinary priest in four. The High Priest added the breastplate, the ephod, the robe and the plate.",
+   "locator": "Mishnah Yoma 7:5",
+   "textId": "mishnah-yoma.he.vilna-1913",
+   "segment": "7:5",
+   "quotes": [
+    "כהן גדול משמש בשמנה כלים. וההדיוט בארבעה",
+    "מוסיף עליו כהן גדול. חשן ואפוד ומעיל וציץ"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Yoma.7.5?lang=he"
+  },
+  {
+   "id": "tamid-7-3-high-priest-ramp",
+   "claim": "When the High Priest wished to offer, he went up the ramp with the deputy at his right hand; at the middle of the ramp the deputy took his right hand and helped him up.",
+   "locator": "Mishnah Tamid 7:3",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "7:3",
+   "quotes": [
+    "בזמן שכהן גדול רוצה להקטיר היה עולה בכבש והסגן בימינו",
+    "הגיע למחצית הכבש. אחז הסגן בימינו והעלהו"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.7.3?lang=he"
   },
   {
    "id": "tamid-7-3-song",
@@ -387,6 +513,12 @@
      "readingHe": "ויש אומרים מפני שנחשתן מצהיב.",
      "locator": "Mishnah Middot 2:3",
      "source": "Vilna 1913 edition"
+    },
+    {
+     "reading": "Josephus gives the gate that opens from the women's court toward the sanctuary fifty cubits in height and doors of forty, plated with silver and gold. This build reads the fifty cubits as the gatehouse and keeps the Mishnah's opening of ten by twenty, in unplated bronze. The forty-cubit doors are not built.",
+     "readingHe": "יוספוס נותן לשער הנפתח מעזרת הנשים כלפי ההיכל גובה של חמישים אמה ודלתות של ארבעים, מצופות כסף וזהב. כאן חמישים האמות הן גובה בית השער, והפתח נשאר עשר על עשרים של המשנה, נחושת בלי ציפוי. דלתות הארבעים אינן בנויות.",
+     "locator": "Josephus, War 5.205",
+     "source": "Whiston 1856, paraphrased"
     }
    ]
   },
@@ -404,13 +536,27 @@
   {
    "textId": "mishnah-middot.he.vilna-1913",
    "id": "middot-2-3-lintels",
-   "claim": "Every gate of the court had a lintel, except the Tadi gate, which had two stones leaning on each other. The text does not say what the lintels were made of.",
+   "claim": "Every gate there had a lintel, except the Tadi gate, which had two stones leaning on each other. The text does not say what the lintels were made of.",
    "locator": "Mishnah Middot 2:3",
    "segment": "2:3",
    "quotes": [
     "כל השערים שהיו שם היו להן שקופות. חוץ משער טדי"
    ],
    "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.3?lang=he"
+  },
+  {
+   "textId": "mishnah-middot.he.vilna-1913",
+   "id": "middot-1-3-mount-gates",
+   "claim": "The Temple Mount had five gates: the two gates of Huldah on the south, for going in and out; Kiponus on the west, for going in and out; Taddi on the north, which served for nothing; and the east gate, on which the city of Shushan was portrayed, through which the High Priest of the red heifer, the heifer and all who helped him went out to the Mount of Olives.",
+   "locator": "Mishnah Middot 1:3",
+   "segment": "1:3",
+   "quotes": [
+    "חמשה שערים היו להר הבית",
+    "קיפונוס מן המערב משמש כניסה ויציאה",
+    "טדי מן הצפון. לא היה משמש כלום",
+    "שער המזרחי עליו שושן הבירה צורה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.3?lang=he"
   },
   {
    "id": "middot-2-5-womens-court",
@@ -468,6 +614,33 @@
     }
    ],
    "note": "Reading used for the foundation: the full thirty-two cubits stand on the north and west faces, and on the south and east the foundation is set in a cubit. The passage is terse; the other reading keeps the foundation a plain thirty-by-thirty step all round. The red line's height, width and shade are imagined; the text says only that it girded the altar at the middle."
+  },
+  {
+   "textId": "mishnah-middot.he.vilna-1913",
+   "id": "middot-3-2-holes",
+   "claim": "At the altar's south-west corner there were two holes, like two thin nostrils. The blood put on the western foundation and on the southern foundation ran down through them, mingled in the water channel and went out to the Kidron valley.",
+   "locator": "Mishnah Middot 3:2",
+   "segment": "3:2",
+   "quotes": [
+    "ובקרן מערבית דרומית היו שני נקבים כמין שני חוטמין דקין",
+    "שהדמים הניתנין על יסוד מערבי ועל יסוד דרומי",
+    "יורדין בהן ומתערבין באמה. ויוצאין לנחל קדרון"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.3.2?lang=he",
+   "note": "Sourced: two holes, at the south-west corner, narrow. Imagined: their size (five centimetres wide and sixteen high), their place at the foot of the foundation's corner block, side by side in its south face and twenty centimetres apart (the first porch step stands against the foot of its west face), and that they are drawn as dark slots on the stone and not cut into it. They are shown dry and clean. The blood, the channel and the way out to the Kidron are not shown."
+  },
+  {
+   "textId": "mishnah-middot.he.vilna-1913",
+   "id": "middot-3-3-slab",
+   "claim": "Below, in the pavement at that same corner, there was a place a cubit by a cubit with a marble slab and a ring fixed in it, by which they went down to the pit and cleaned it.",
+   "locator": "Mishnah Middot 3:3",
+   "segment": "3:3",
+   "quotes": [
+    "למטה ברצפה באותו הקרן. מקום היה שם אמה על אמה. וטבלא של שיש. וטבעת היתה קבועה בה",
+    "שבו יורדין לשית. ומנקין אותו"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.3.3?lang=he",
+   "note": "Sourced: the place in the pavement at the south-west corner, a cubit by a cubit, the marble slab, the ring fixed in it. Imagined: exactly where at the corner it lies (half a cubit south of the foundation's corner block), the slab's finish and the dark joint round it, the ring's metal (iron), its diameter (seventeen centimetres) and the staple it hangs in. The slab lies shut. The pit beneath it is not built, not shown and not entered."
   },
   {
    "textId": "mishnah-middot.he.vilna-1913",
@@ -973,7 +1146,15 @@
    "quotes": [
     "מזרחית צפונית. בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון"
    ],
-   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.6?lang=he"
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.6?lang=he",
+   "alternatives": [
+    {
+     "reading": "Mishnah Tamid 3:3 names the four chambers there differently: the chamber of the lambs, of the seals, of the Chamber of the Hearth, and where the showbread was made.",
+     "readingHe": "משנה תמיד ג, ג מונה את ארבע הלשכות אחרת: לשכת הטלאים, לשכת החותמות, לשכת בית המוקד ולשכת עושי לחם הפנים.",
+     "locator": "Mishnah Tamid 3:3",
+     "source": "Vilna 1913 edition"
+    }
+   ]
   },
   {
    "id": "yoma-1-8-hours",
@@ -1073,13 +1254,523 @@
     "האולם עודף עליו חמש עשרה אמה מן הצפון. וחמש עשרה אמה מן הדרום"
    ],
    "sefaria": "https://www.sefaria.org/Mishnah_Middot.4.7?lang=he"
+  },
+  {
+   "id": "middot-2-5-nazirites",
+   "claim": "The south-eastern chamber of the women's court was the chamber of the nazirites, where they cooked their peace-offerings and shaved their hair and threw it under the pot.",
+   "locator": "Mishnah Middot 2:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": [
+    "דרומית מזרחית. היא היתה לשכת הנזירים. ששם הנזירין מבשלין את שלמיהן. ומגלחין את שערן ומשלחים תחת הדוד"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.5?lang=he"
+  },
+  {
+   "id": "middot-2-5-wood",
+   "claim": "The north-eastern chamber of the women's court was the chamber of the wood, where priests with blemishes picked out the wormy wood; any piece with a worm was unfit for the altar.",
+   "locator": "Mishnah Middot 2:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": [
+    "מזרחית צפונית. היא היתה לשכת העצים. ששם הכהנים בעלי מומין מתליעין העצים. וכל עץ שנמצא בו תולעת פסול מעל גבי המזבח"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.5?lang=he"
+  },
+  {
+   "id": "middot-2-5-lepers",
+   "claim": "The north-western chamber of the women's court was the chamber of the lepers.",
+   "locator": "Mishnah Middot 2:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": [
+    "צפונית מערבית. היא היתה לשכת מצורעים"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.5?lang=he"
+  },
+  {
+   "id": "middot-5-3-salt",
+   "claim": "Three chambers stood on the north side of the court; the chamber of the salt was where salt was put for the offering.",
+   "locator": "Mishnah Middot 5:3",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:3",
+   "quotes": [
+    "שש לשכות היו בעזרה. שלש בצפון. ושלש בדרום",
+    "לשכת המלח. שם היו נותנים מלח לקרבן"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.3?lang=he"
+  },
+  {
+   "id": "middot-5-3-parva",
+   "claim": "In the chamber of the hides they salted the hides of the holy offerings; on its roof was the High Priest's immersion room for Yom Kippur.",
+   "locator": "Mishnah Middot 5:3",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:3",
+   "quotes": [
+    "לשכת הפרוה. שם היו מולחין עורות קדשים. ועל גגה היה בית הטבילה לכהן גדול ביום הכפורים"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.3?lang=he"
+  },
+  {
+   "id": "middot-5-3-madichin",
+   "claim": "In the chamber of the rinsers they rinsed the innards of the holy offerings, and from it a ramp climbed to the roof of the chamber of the hides.",
+   "locator": "Mishnah Middot 5:3",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:3",
+   "quotes": [
+    "לשכת המדיחין ששם היו מדיחין קרבי הקדשים. ומשם מסבה עולה לגג בית הפרוה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.3?lang=he"
+  },
+  {
+   "id": "middot-5-4-wood",
+   "claim": "On the south side stood the chamber of the wood, the chamber of the cistern and the chamber of the hewn stone; the wood chamber's use Rabbi Eliezer ben Yaakov had forgotten, and the three were under one roof.",
+   "locator": "Mishnah Middot 5:4",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:4",
+   "quotes": [
+    "שבדרום לשכת העץ. לשכת הגולה לשכת הגזית",
+    "וגג שלשתן שוה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.4?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Eliezer ben Yaakov said he had forgotten what the wood chamber was used for; Abba Shaul says it was the High Priest's chamber, behind the other two.",
+     "readingHe": "רבי אליעזר בן יעקב אומר ששכח מה היתה לשכת העץ משמשת; אבא שאול אומר שהיא לשכת כהן גדול, והיא אחורי שתיהן.",
+     "locator": "Mishnah Middot 5:4",
+     "source": "Vilna 1913 edition"
+    }
+   ]
+  },
+  {
+   "id": "middot-5-4-golah",
+   "claim": "In the chamber of the cistern was a fixed well with a wheel set over it, from which water was supplied to the whole court.",
+   "locator": "Mishnah Middot 5:4",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:4",
+   "quotes": [
+    "לשכת הגולה. שם היה בור קבוע והגלגל נתון עליו ומשם מספיקים מים לכל העזרה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.4?lang=he"
+  },
+  {
+   "id": "middot-5-4-gazit",
+   "claim": "In the chamber of the hewn stone the Great Sanhedrin of Israel sat and judged the priesthood.",
+   "locator": "Mishnah Middot 5:4",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:4",
+   "quotes": [
+    "לשכת הגזית. שם היתה סנהדרי גדולה של ישראל יושבת. ודנה את הכהונה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.4?lang=he"
+  },
+  {
+   "id": "bavli-yoma-25a-gazit",
+   "claim": "The chamber of the hewn stone was half in the holy and half in the profane, with two doors, one opening to each.",
+   "locator": "Bavli Yoma 25a",
+   "textId": "bavli-yoma.he.vilna",
+   "segment": "25a:6",
+   "quotes": [],
+   "sefaria": "https://www.sefaria.org/Yoma.25a?lang=he",
+   "paraphrase": true,
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "taanit-4-2-watches",
+   "claim": "The first prophets set twenty-four watches for the priests' service.",
+   "locator": "Mishnah Taanit 4:2",
+   "textId": "mishnah-taanit.he.vilna-1913",
+   "segment": "4:2",
+   "quotes": [
+    "התקינו נביאים הראשונים עשרים וארבע משמרות"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Taanit.4.2?lang=he"
+  },
+  {
+   "id": "taanit-4-2-maamad",
+   "claim": "For each watch there was a ma'amad in Jerusalem of priests, Levites and Israelites.",
+   "locator": "Mishnah Taanit 4:2",
+   "textId": "mishnah-taanit.he.vilna-1913",
+   "segment": "4:2",
+   "quotes": [
+    "על כל משמר ומשמר היה מעמד בירושלם של כהנים. של לוים ושל ישראלים"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Taanit.4.2?lang=he"
+  },
+  {
+   "id": "sukkah-5-7-equal-watches",
+   "claim": "In three seasons of the year all the watches were equal in the festival offerings and in the sharing of the showbread.",
+   "locator": "Mishnah Sukkah 5:7",
+   "textId": "mishnah-sukkah.he.vilna-1913",
+   "segment": "5:7",
+   "quotes": [
+    "בשלשה פרקים בשנה היו כל משמרות שוות"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Sukkah.5.7?lang=he"
+  },
+  {
+   "id": "shekalim-5-1-officers",
+   "claim": "The Temple had permanent officers over named tasks: the seals, the libations, the lotteries, the gates, the song, the showbread and the incense. The list is of one period; commentators place the men at different times.",
+   "locator": "Mishnah Shekalim 5:1",
+   "textId": "mishnah-shekalim.he.vilna-1913",
+   "segment": "5:1",
+   "quotes": [
+    "אלו הן הממונין שהיו במקדש",
+    "גביני כרוז",
+    "בן גבר על נעילת שערים",
+    "הוגרס בן לוי על השיר"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Shekalim.5.1?lang=he",
+   "note": "The names are the officers of one period, not of the whole Herodian era."
+  },
+  {
+   "id": "josephus-aj-15-410-order",
+   "claim": "Josephus describes the royal cloister along the south of the Temple enclosure: four rows of columns, the last of them built into the wall; each shaft twenty-seven feet long, and thick enough that three men with their arms out could just meet hands around it; the capitals carved in the Corinthian manner. He counts 162 columns. He also gives the side walks as thirty feet wide and fifty feet high, and the middle walk wider and twice as high. This build uses the four rows, the shaft length, the girth and the Corinthian capital. It does not use those walk sizes, and it uses 160 columns so the four rows come out equal.",
+   "locator": "Josephus, Antiquities 15.410 (Whiston 15.11.5)",
+   "textId": "josephus-aj.en.whiston",
+   "segment": "15.410",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11.5",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. An arm-span of 1.70 m is imagined, because the passage gives no measure of the men; the diameter follows from three of those spans. The court colonnades are this same order made smaller, which the passage does not say.",
+   "alternatives": [
+    {
+     "reading": "The same passage counts 162 columns. Four equal rows cannot make 162, so the build uses 40 in each row and records 162 here.",
+     "locator": "Josephus, Antiquities 15.410",
+     "source": "Whiston 1856, paraphrased"
+    },
+    {
+     "reading": "The foot is described as carrying a doubled curl. This build reads that as the two rounded rings of an Attic base. A spiral curl at the corner is the other reading, and is not built.",
+     "locator": "Josephus, Antiquities 15.410",
+     "source": "Whiston 1856, paraphrased"
+    }
+   ]
+  },
+  {
+   "id": "avot-5-5-smoke-column",
+   "claim": "A column of smoke rose from the altar, and the wind did not overcome it.",
+   "locator": "Mishnah Avot 5:5",
+   "textId": "mishnah-avot.he.vilna-1913",
+   "segment": "5:5",
+   "quotes": ["ולא נצחה הרוח את עמוד העשן"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Avot.5.5?lang=he",
+   "note": "The column is drawn as one line. How far it leans, and that the whole column leans together, is our own; the mishnah says the wind did not overcome it, not how it moved. The other clauses of this mishnah are not shown."
+  },
+  {
+   "id": "middot-2-3-rise",
+   "claim": "Every step on the Mount was half a cubit high and half a cubit deep, except the steps of the porch.",
+   "locator": "Mishnah Middot 2:3",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:3",
+   "quotes": ["כל המעלות שהיו שם. רום מעלה חצי אמה. ושלחה חצי אמה. חוץ משל אולם"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.3?lang=he"
+  },
+  {
+   "id": "middot-2-5-round",
+   "claim": "The fifteen steps were not straight but rounded, like half a circular threshing floor.",
+   "locator": "Mishnah Middot 2:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": ["לא היו טרוטות אלא מוקפות. כחצי גורן עגולה"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.5?lang=he",
+   "note": "The Mishnah does not give the width. The arcs are 11 cubits across at the top and 25 at the foot, so the ten-cubit opening sits inside every one of them. Those widths are our reading."
+  },
+  {
+   "id": "middot-3-5-rings",
+   "claim": "North of the altar were twenty-four rings in six rows of four, and some say four rows of six, on which the offerings were slaughtered.",
+   "locator": "Mishnah Middot 3:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "3:5",
+   "quotes": ["וטבעות היו לצפונו של מזבח. ששה סדרים של ארבעה ארבעה", "ויש אומרים ארבע של ששה ששה"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.3.5?lang=he",
+   "alternatives": [
+    {
+     "reading": "Some say the rings were four rows of six.",
+     "readingHe": "ויש אומרים ארבעה סדרים של ששה.",
+     "locator": "Mishnah Middot 3:5",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "Six rows of four are built. The ring's diameter is imagined. Nothing of the slaughter is shown."
+  },
+  {
+   "id": "middot-3-5-posts",
+   "claim": "The slaughterhouse north of the altar had eight short pillars, with cedar beams on them and three rows of iron hooks fixed in the beams, and marble tables between the pillars.",
+   "locator": "Mishnah Middot 3:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "3:5",
+   "quotes": ["שמנה עמודים ננסין. ורביעין של ארז על גביהן. ואונקליות של ברזל", "ושלשה סדרים היו לכל אחד ואחד", "על שלחנות. של שיש שבין העמודים"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.3.5?lang=he",
+   "note": "The pillar's height, the beam's thickness and the hooks' spacing are imagined. Eight tables, one by each pillar, is our count: the Mishnah says the tables were of marble and stood between the pillars, and does not number them. The hooks are empty."
+  },
+  {
+   "id": "middot-5-2-north",
+   "claim": "From the altar to the rings was eight cubits, the rings occupied twenty-four, from the rings to the tables four, from the tables to the short pillars four, and from the pillars to the court wall eight.",
+   "locator": "Mishnah Middot 5:2",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "5:2",
+   "quotes": ["מן המזבח לטבעות שמונה אמות. מקום הטבעות עשרים וארבע. מן הטבעות לשלחנות ארבע. מן השלחנות ולננסין ארבע. מן הננסין לכותל העזרה שמנה אמות"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.5.2?lang=he"
+  },
+  {
+   "id": "tamid-2-4-pyre",
+   "claim": "The great pyre was arranged to the east, its front toward the east.",
+   "locator": "Mishnah Tamid 2:4",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:4",
+   "quotes": ["סידר המערכה גדולה מזרחה וחזיתה מזרחה"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.4?lang=he",
+   "note": "How far east of the hearth's centre the pile sits is imagined: three cubits."
+  },
+  {
+   "id": "tamid-2-5-pyres",
+   "claim": "A second pyre, of fig wood for the incense, was arranged opposite the southwest horn, drawn four cubits north of it, and the two pyres were lit.",
+   "locator": "Mishnah Tamid 2:5",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": ["לסדר המערכה שניה לקטורת מכנגד קרן מערבית דרומית משוך מן הקרן כלפי צפון ארבע אמות", "הציתו שתי המערכות באש"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.5?lang=he"
+  },
+  {
+   "id": "yoma-4-6-pyres",
+   "claim": "How many pyres burned is disputed: Rabbi Meir says four on an ordinary day and five on Yom Kippur, Rabbi Yose three and four, Rabbi Yehuda two and three.",
+   "locator": "Mishnah Yoma 4:6",
+   "textId": "mishnah-yoma.he.vilna-1913",
+   "segment": "4:6",
+   "quotes": ["בכל יום היו שם ארבע מערכות והיום חמש", "רבי יוסי אומר בכל יום שלש. והיום ארבע", "רבי יהודה אומר בכל יום שתים. והיום שלש"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Yoma.4.6?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Yose says three pyres on an ordinary day and four on Yom Kippur.",
+     "readingHe": "רבי יוסי אומר בכל יום שלוש, וביום הכיפורים ארבע.",
+     "locator": "Mishnah Yoma 4:6",
+     "source": "Vilna 1913 edition"
+    },
+    {
+     "reading": "Rabbi Meir says four pyres on an ordinary day and five on Yom Kippur.",
+     "readingHe": "רבי מאיר אומר בכל יום ארבע מערכות, וביום הכיפורים חמש.",
+     "locator": "Mishnah Yoma 4:6",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "This build follows Tamid 2:5, which lights two, the same number Rabbi Yehuda gives for an ordinary day. The third and fourth are not built, and Yom Kippur's extra pyre is not built."
+  },
+  {
+   "id": "josephus-bj-5-201-gate",
+   "claim": "Josephus says nine gates were plated with gold and silver, and one gate outside the sanctuary was of Corinthian bronze and excelled the plated ones. Of the gate opening from the women's court toward the sanctuary he says the height was fifty cubits and the doors forty, and that fifteen steps led up to it, shorter than the five at the other gates.",
+   "locator": "Josephus, War 5.201–206 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.201",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.3",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The fifty cubits are built as the height of the gatehouse, measured from the women's court floor. The opening stays the Mishnah's ten by twenty. The forty-cubit doors are not built: the court of Israel is only eleven cubits deep. The shorter rise he gives the fifteen steps is not built either; they keep the half cubit."
+  },
+  {
+   "id": "josephus-bj-5-201-towers",
+   "claim": "Josephus says each of the plated gates had, on both sides of its passage, rooms built in the manner of towers, rising more than forty cubits, and that two pillars of twelve cubits round held them up.",
+   "locator": "Josephus, War 5.201 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.201",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.3",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Built as one tower over each of the seven gates other than Nicanor, forty cubits above the court's floor. His thirty-cubit rooms and thirty-cubit doors are not built: the gates stand fourteen metres apart, and the openings keep the Mishnah's ten by twenty (Middot 2:3). The two pillars are not built."
+  },
+  {
+   "id": "josephus-bj-5-142-old-wall",
+   "claim": "Josephus says the oldest of the city's three walls, on its north side, ran from the tower Hippicus to the Xystus and the council house and ended at the Temple's west portico; and from Hippicus the other way it ran west past Bethso to the gate of the Essenes, turned south, bent above the spring of Siloam and again eastward at Solomon's pool, and reached the place called Ophlas, where it joined the Temple's east portico. Of the third wall he says it was ten cubits wide and was raised to twenty cubits, with battlements above.",
+   "locator": "Josephus, War 5.142-155 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.142",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.2",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The course is built from the modern map (world/city-plan.js); the Xystus, the council house and the bridge are not built, so the north stretch stops at the hill's edge. He gives the old wall no width or height except where Herod's towers stand (5.172); the third wall's ten and twenty are borrowed for it."
+  },
+  {
+   "id": "josephus-bj-5-156-towers",
+   "claim": "Josephus says the old wall had sixty towers, and that Herod built three towers in it: Hippicus, twenty-five cubits square, solid to thirty, then a cistern twenty deep and a two-storey house twenty-five high, with battlements of two cubits and turrets of three, eighty in all; Phasael, forty cubits square and solid to forty, then a cloister ten high behind breastworks, and over it a tower of rooms and a bath, about ninety in all; and Mariamne, twenty cubits square and solid to twenty, with richer upper buildings, fifty in all. The third wall's towers, he says, were twenty cubits square and solid to twenty, with rooms over them.",
+   "locator": "Josephus, War 5.156-171 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.156",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.3",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The three towers are built to these cubits; how Phasael's ninety divide above the cloister, the windows, and where Hippicus and Mariamne stand beside Phasael are ours. The sixty towers of the old wall take the third wall's size and are spaced evenly."
+  },
+  {
+   "id": "josephus-bj-5-172-palace",
+   "claim": "Josephus says the old wall where Herod's three towers stood was itself thirty cubits high, and that on its inner side, south of the towers, the king's palace adjoined them: walled all round to thirty cubits, with towers at equal distances, great halls and many rooms, porticoes one beyond another, courts open to the air and green, groves with walks through them, and deep canals and cisterns.",
+   "locator": "Josephus, War 5.172-183 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.172",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.4",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The palace is built as an enclosure of thirty cubits with towers, two terraces, a wing at each end under red tile, a green court with porticoes on its long sides and a canal down its middle. The wings, the terraces, the roofs' colour and the court's layout are ours. The bronze figures he puts at the canals are not built."
+  },
+  {
+   "id": "middot-2-6-raised",
+   "claim": "Rabbi Eliezer ben Jacob says a step one cubit high carried the duchan, and on it three steps of half a cubit, so the court of the priests stood two and a half cubits above the court of Israel.",
+   "locator": "Mishnah Middot 2:6",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:6",
+   "quotes": [
+    "רבי אליעזר בן יעקב אומר. מעלה היתה וגבוהה אמה. והדוכן נתון עליה. ובה שלש מעלות של חצי חצי אמה נמצאת עזרת הכהנים גבוהה מעזרת ישראל שתי אמות ומחצה."
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.6?lang=he"
+  },
+  {
+   "id": "middot-2-6-wickets",
+   "claim": "The Nicanor gate had two wickets, one on its right and one on its left.",
+   "locator": "Mishnah Middot 2:6",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:6",
+   "quotes": [
+    "ושני פשפשים היו לו. אחד מימינו ואחד משמאלו."
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.6?lang=he",
+   "note": "The mishnah does not give their size. Two cubits wide and five high is this build's."
+  },
+  {
+   "id": "middot-2-6-gate-names",
+   "claim": "Abba Yose ben Hanan counts thirteen gates. On the south, from the west, he names the Upper Gate, the Kindling Gate, the Firstborn Gate and the Water Gate; on the north, Yechoniah, the Sacrifice Gate, the Women's Gate and the Song Gate.",
+   "locator": "Mishnah Middot 2:6",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:6",
+   "quotes": [
+    "שערים דרומיים סמוכים למערב. שער העליון. שער הדלק. שער הבכורות. שער המים.",
+    "ולעומתן בצפון סמוכים למערב. שער יכניה. שער הקרבן. שער הנשים. שער השיר."
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.6?lang=he",
+   "alternatives": [
+    {
+     "reading": "Middot 1:4 counts seven gates in the court, and 1:5 names the northern three as Nitzotz, the Sacrifice Gate and the Chamber of the Hearth. Abba Yose's Yechoniah is the western gate that 1:5 calls Nitzotz. This build cuts seven openings besides Nicanor: his Upper Gate stands for the difference in the count, Nitzotz keeps the name of 1:5, and the Chamber of the Hearth is a hall with its own door, in the bay east of the Sacrifice Gate. The Song Gate and the two unnamed west gates are not built.",
+     "readingHe": "מידות א, ד מונה שבעה שערים בעזרה, וא, ה קורא לשלושת הצפוניים שער הנצוץ, שער הקרבן ובית המוקד. שער יכניה של אבא יוסי הוא השער המערבי שא, ה קורא לו הנצוץ. כאן נפתחים שבעה פתחים מלבד ניקנור: שער העליון שלו עומד במקום ההפרש שבמניין, הנצוץ שומר את השם של א, ה, ובית המוקד הוא אולם ולו פתח משלו, בתא שממזרח לשער הקרבן. שער השיר ושני השערים שבמערב אינם בנויים.",
+     "locator": "Mishnah Middot 1:4–5",
+     "source": "Vilna 1913 edition"
+    }
+   ]
+  },
+  {
+   "id": "middot-1-5-nitzotz",
+   "claim": "On the north, the Gate of the Spark was like a colonnade, with an upper room over it where the priests kept watch above and the Levites below, and a door out to the hel.",
+   "locator": "Mishnah Middot 1:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:5",
+   "quotes": [
+    "ושבצפון שער הנצוץ. וכמין אכסדרה היה. ועלייה בנויה על גביו. שהכהנים שומרים מלמעלן. והלוים מלמטן."
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.5?lang=he",
+   "note": "The opening is built. The colonnade, the upper room and the door to the hel are not."
+  },
+  {
+   "id": "middot-2-5-balcony",
+   "claim": "The women's court was surrounded with a gallery, so the women saw from above and the men from below.",
+   "locator": "Mishnah Middot 2:5",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": [
+    "והקיפוה כצוצרה שהנשים רואות מלמעלן והאנשים מלמטן"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.5?lang=he",
+   "note": "The mishnah gives no height and no depth. Five cubits up and three cubits deep, and the stairs, are this build's."
+  },
+  {
+   "id": "middot-3-6-porch-steps",
+   "claim": "Between the porch and the altar were twenty-two cubits and twelve steps, each half a cubit high and a cubit deep, grouped as a cubit, a cubit and a landing of three, twice, and an uppermost cubit, a cubit and a landing of four.",
+   "locator": "Mishnah Middot 3:6",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "3:6",
+   "quotes": [
+    "בין האולם ולמזבח שתים ועשרים אמה ושתים עשרה מעלות היו שם. רום מעלה חצי אמה. ושלחה אמה. אמה אמה ורובד שלש. ואמה אמה ורובד שלש. והעליונה. אמה אמה. ורובד ארבע."
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.3.6?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Yehuda says the uppermost landing was five cubits.",
+     "readingHe": "רבי יהודה אומר העליונה אמה אמה ורובד חמש.",
+     "locator": "Mishnah Middot 3:6",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "The flight is read as four treads, a landing of three, four, a landing of three, four, and a landing of four. Rabbi Yehuda's landing of five is not built. The flight's width is not given; it is the porch front's, and that is ours."
+  },
+  {
+   "id": "middot-2-4-anointing",
+   "claim": "The walls of the Temple were high except the eastern wall, so that the priest who burned the red heifer could stand on the Mount of Anointing and look into the Sanctuary door as he sprinkled the blood.",
+   "locator": "Mishnah Middot 2:4",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "2:4",
+   "quotes": [
+    "חוץ מכותל המזרחי",
+    "שהכהן השורף את הפרה עומד בראש הר המשחה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.4?lang=he"
+  },
+  {
+   "id": "josephus-aj-15-410-valleys",
+   "claim": "Josephus says the city lay opposite the Temple like a theatre, with a deep valley along its south side. One western gate led to the king's palace by a passage over the valley between the Temple and the city, and another road went down into that valley and up again. The royal cloister ran from the eastern valley to the western one, and the valley was deep enough that its bottom was lost from above.",
+   "locator": "Josephus, Antiquities 15.410 (Whiston 15.11.5)",
+   "textId": "josephus-aj.en.whiston",
+   "segment": "15.410",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11.5",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. War 5.136–141 tells the same two hills and names the valley between them; that stretch is not in the vendored War file, which begins at 5.184, so this fact follows Antiquities. The depths drawn, the houses, and the plan of the palace on the near hill are not in the passage."
+  },
+  {
+   "id": "josephus-bj-5-238-antonia",
+   "claim": "Josephus places the Antonia at the corner where the west and north cloisters of the Temple meet, on a rock fifty cubits high, with the tower itself built to forty cubits. Herod built it. The rock was faced in smooth stone.",
+   "locator": "Josephus, War 5.238–247 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.238",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.8",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The fortress was already built on the north-west corner. He also describes its interior courts and the troops quartered there; those rooms are not shown."
+  },
+  {
+   "id": "josephus-bj-5-222-white",
+   "claim": "Josephus says that to strangers coming toward it the Temple looked from far off like a mountain under snow, because whatever of it was not gilded was very white.",
+   "locator": "Josephus, War 5.222–223 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.222",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.6",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Antiquities 15.391 says likewise that the Temple was built of stones that were white and strong. Both passages speak of the Sanctuary. That the walls of the courts were of the same white stone, the height of a course (0.75 m) and the fine joint are imagined, after the pinned look. The drafted margin and boss stay on the Mount's enclosure."
+  },
+  {
+   "id": "josephus-bj-5-222-gold",
+   "claim": "Josephus says the outer face of the Temple's front was covered all over with heavy plates of gold, which threw back the first sun like fire, and that sharp spikes stood on its top so that birds would not settle and foul it.",
+   "locator": "Josephus, War 5.222–224 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.222",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.6",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The Mishnah gives the spikes a cubit (Middot 4:6) and that is what is built. The build does not cover the whole front in gold: the same passage says what was not gilded was very white, and the pinned look keeps gold as trim. Gold plate is on the parapet, its coping, the frieze and the capitals; which members carry it is imagined."
+  },
+  {
+   "id": "josephus-bj-5-190-porticoes",
+   "claim": "Josephus says all the porticoes of the outer court were double; their columns were twenty-five cubits high, each of a single stone of white marble; their ceilings were of cedar; they were thirty cubits broad; and no painter or carver had worked on their outside.",
+   "locator": "Josephus, War 5.190–192 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.190",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.2",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Built on the east, the north and the west; the south is the Royal Stoa. Double is read as two aisles: a back wall and two rows of columns. The thirty cubits are measured from the back wall to the court face of the outer beam. The order of the column, the spacing, the beams, the flat roof, and the pilasters and cornice of the back wall are imagined. He does not say here how the Mount's gates passed through the porticoes, and none is drawn in them."
   }
  ],
  "editorial": [
   "Seasonal hours are reckoned from sunrise to sunset (and sunset to sunrise by night); first light is the sun 16.1° below the horizon; nightfall 7.083° below.",
   "The Hebrew calendar is the fixed arithmetic calendar; in Temple times months were set by observation of the new moon, so a date can differ by a day.",
   "Festivals are kept as in the Land of Israel: one day each, except Rosh Hashanah. Shavuot is fixed at 6 Sivan, the Mishnah's reckoning; the Boethusians counted otherwise.",
-  "Which priestly watch serves in a given week is not shown, because the in-world year is unresolved.",
-  "Mishnah Yoma 5:1 has two curtains a cubit apart before the Holy of Holies; Rabbi Yose says there was only one. Nothing beyond the porch is shown."
+  "Mishnah Yoma 5:1 has two curtains a cubit apart before the Holy of Holies; Rabbi Yose says there was only one. Nothing beyond the porch is shown.",
+  "The ordinary priest's sash (avnet): the tradition of Mishnah Kilayim 9:1 and Rambam has it embroidered in blue, purple and scarlet wool with white linen, and that is what is drawn; Exodus 39:29 read plainly, and some commentators, give white twined linen. The colours of every other garment (white linen for priests and Levites, the high priest's blue robe) and the plant-dyed wool of the visitors are imagination within what Judean Desert and Masada textiles show (wool and linen, undyed or plant-dyed, vertical stripes).",
+  "The alignment of the 24 priestly watches to real weeks is imagined: no source says which watch served in which week. It is a fixed seeded constant (app/world/rotation.js), and each visitor sees the watch and family that serve on their day."
  ]
 }

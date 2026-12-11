@@ -4,10 +4,28 @@
 // written as cubits and handbreadths from `world/units.js`: the house's hundred cubits, its doorway, the porch, and the
 // altar's tiers. Everything else is a placement, and a placement is a metre literal.
 import * as THREE from "three";
-import { LAMP_STANDS, WOMEN, HEL } from "../world/places.js";
+import { LAMP_STANDS, WOMEN, HEL, MOUNT_STEPS, PORCH_PILASTERS, COLONNADE_COLUMNS, COLONNADE_ROWS, HEL_EDGE, HEL_PARAPET, CHEEK, ARCH_DECK } from "../world/places.js";
 import { cubits, hands, metres } from "../world/units.js";
+import { priestsFloor, porchFloor, porchStepY } from "../world/court-levels.js";
+import { nicanorTop, splitRun, NICANOR_EAST, NICANOR_WEST } from "../world/court-gates.js";
 import { ELEMENTS } from "../world/evidence.js";
+import { BUILT_CHAMBERS, chamberOverX } from "../world/chambers.js";
+import { buildChamberBlocks } from "./chambers.js";
 import { mat, glow, flame, put, box, halo, pool, tileBox, ashlarTexture, flagstoneTexture, curtainTexture, haloTexture, stoneKit, pbrStone, plateMaterial, rng, bakedMap, gradeStone, contactGeometry, contactMaterial, footMaterial, flag } from "./kit.js";
+import { createAltarFire } from "./altar-fire-mesh.js";
+import { buildSemicircleSteps } from "./semicircle-steps.js";
+import { buildNicanorDoors, buildNicanorHouse, buildNicanorFront } from "./nicanor-house.js";
+import { PORTICO } from "../world/plaza-layout.js";
+import { MOUNT as MOUNT_SIDES } from "../world/mount.js";
+import { buildChamberInteriors } from "./chamber-interiors.js";
+import { buildBeitHamoked } from "./beit-hamoked.js";
+import { buildAltarDrain } from "./altar-drain.js";
+import { FOOTPRINT as HALL_FOOTPRINT } from "../world/beit-hamoked.js";
+import { buildPriestsSlab, buildDuchan, buildPorchSteps } from "./porch-steps.js";
+import { buildCourtGates } from "./court-gate-meshes.js";
+import { buildBalcony } from "./balcony.js";
+import { buildSlaughterPlace } from "./slaughter-place.js";
+import { placeOrder, profileGeometry, gateFrameGeometry, wallCorniceGeometry, COURT_SCALE, COURT_ORDER_H } from "./order.js";
 
 // The baked light of the courts' floors (assets/courtyard/courtyard-ground-ao.json; scene/courtyard.test.js keeps these
 // equal): a top-down map, north up, laid over the floors by their world x and z, on the second UV set. It covers the inner
@@ -15,12 +33,17 @@ import { mat, glow, flame, put, box, halo, pool, tileBox, ashlarTexture, flagsto
 const GROUND_AO = { x0: -110, x1: 95, z0: -106, z1: -12 };
 const FLOOR_AO = new Set(["geo-azarah", "geo-ezrat-kohanim", "geo-ezrat-yisrael", "geo-womens-court", "geo-hel"]);
 
-export function buildTemple(layout, places, { fine = false, massing = "B" } = {}) {
-  // `massing` "B" (the default; the owner's choice, decisions.json sanctuary-front-massing) builds the Holyland-style form: the heichal's 70-wide tower rising
-  // behind a lower 100-wide porch with 15-cubit wings. "A" (`?x=frontA`) is the flat 100 x 100 front, kept as the alternative.
+export function buildTemple(layout, places, { fine = false, massing = "A", order = "high" } = {}) {
+  // `massing` "A" (the default; decisions.json sanctuary-front-massing) is the flat front, a hundred cubits wide and a hundred high
+  // (Middot 4:6-7), as the Holyland Model has it. "B" (`?x=frontB`) is the owner's choice of 2026-10-28, kept as the alternative: the
+  // house's 70-wide tower rising behind a lower 100-wide porch with 15-cubit wings.
   const MB = massing === "B";
-  const PT = MB ? 38 : 60, WH = 15; // the porch's height in metres (imagined: 38 m so the five lintel tiers fit under its entablature) and the wings'
   const { F, TOP } = places;
+  const PF = priestsFloor(F);
+  const UF = porchFloor(F);
+  // The porch is imagined at 38 m so the five lintel tiers fit under its entablature. It rises with the porch floor,
+  // or those tiers would run into the crown. The wings stay 15 m, measured from the court.
+  const PT = MB ? 38 + (UF - F) : 60, WH = 15;
   const [AX, , AZ] = places.ALTAR;
   const g = new THREE.Group();
   // What this build makes, and how big it came out. `parts` names every element the build makes — `world/evidence.js`
@@ -70,17 +93,32 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   // either way now, and only the walls change.
   const kit = fine ? stoneKit() : null;
   const stone = fine ? (color) => (({ "#e6dabd": () => pbrStone(kit.ashlar), "#f6f1e6": () => pbrStone(kit.marble, "#fffdf8"), "#f3eee2": () => pbrStone(kit.marble), "#cdbf9f": () => pbrStone(kit.ashlar, "#ddd0b4") })[color]?.() ?? pbrStone(kit.ashlar)) : (color) => mat(color, { map: ashlar });
-  const wall = stone("#e6dabd"), marble = stone("#f6f1e6"), white = stone("#f3eee2"), plinth = stone("#cdbf9f");
+  // The courts' walls: fine white ashlar, the Sanctuary front's own tile a shade warmer so the Sanctuary stays the whitest thing
+  // in the place (Josephus: what was not gilt was exceeding white, fact josephus-bj-5-222-white; that the courts' walls
+  // shared it, and the size of a course, are ours). The drafted Herodian tile stays on the Mount's enclosure.
+  // The tile is laid at half its size: a course of 0.75 m, fine beside a visitor.
+  const wall = fine ? pbrStone({ ...kit.front, name: "court", tile: 3 }, "#ece6d8", {}, { macro: 0.05, streaks: 0.1, blocks: [3, 0.75, 3], floors: [0, 3.6, 7.2, 11.7] }) : stone("#e6dabd"), marble = stone("#f6f1e6"), white = stone("#f3eee2"), plinth = stone("#cdbf9f");
+  // A moulding drawn as a strip with no thickness (the walls' cornice, the colonnades' entablature) shows its back from
+  // below and from its ends; it is drawn on both sides, so the eye never looks through it.
+  const wallBothSides = wall.clone();
+  wallBothSides.side = THREE.DoubleSide;
   // The Sanctuary's own white ashlar (build_masonry.py: drafted margins stepping to a pecked boss, courses of different heights),
   // new stone, so no base ageing; large soft patches of tone break the repeat, and faint rain-streaks run down under the cornice.
-  const front = fine ? pbrStone(kit.front, "#e6e2d6", {}, { macro: 0.09, streaks: 0.05 }) : marble;
+  // The patches of tone were stronger (0.09) and read as pale rectangles lying over the wall; at 0.04 they only break the repeat.
+  const front = fine ? pbrStone(kit.front, "#f0ede6", {}, { macro: 0.04, streaks: 0.08, blocks: [6, 1.5, 6] }) : marble;
+  // The steps: the fine-jointed marble, not the wall's drafted blocks (six metres to the tile, a moiré on a riser 0.3 m high).
+  const stairStone = marble;
   // Slabs from the slice's own maps (build_masonry.py) when stone is on; feet have worn paths toward the altar (a shader term on world
   // position, so it is the same for everyone). The paths are imagined: the east gate to the altar, the altar to the porch, and a walk round it.
   const [wx, wz] = [places.ALTAR[0], places.ALTAR[2]];
-  const WEAR = [[16, wz, wx + 11, wz, 2.2], [wx - 11, wz, -44, wz, 2.4], [wx - 11.5, wz - 11.5, wx + 11.5, wz - 11.5, 1.6], [wx - 11.5, wz + 11.5, wx + 11.5, wz + 11.5, 1.6], [wx - 11.5, wz - 11.5, wx - 11.5, wz + 11.5, 1.6], [wx + 11.5, wz - 11.5, wx + 11.5, wz + 11.5, 1.6]];
-  const slab = (color, wear = WEAR, extra = {}, grade = {}) => { const m = pbrStone(kit.paving, color, extra, { wear, ...grade }); return m; };
+  const WEAR = [[16, wz, wx + 11, wz, 2.2], [wx - 11, wz, -44, wz, 2.4], [wx - 11.5, wz - 11.5, wx + 11.5, wz - 11.5, 1.6], [wx - 11.5, wz + 11.5, wx + 11.5, wz + 11.5, 1.6], [wx - 11.5, wz - 11.5, wx - 11.5, wz + 11.5, 1.6], [wx + 11.5, wz - 11.5, wx + 11.5, wz + 11.5, 1.6], [88, wz, 98, wz, 1.7], [-44, wz, -32, wz, 1.5]];
+  // Limestone paving stays matte: the roughness map dips to ~0.4, so the floor is held at 0.94. It takes a good share of
+  // the sky's light (0.6): at 0.15 a paving in a wall's shade went dark olive beside white walls. Its hue is held by the
+  // limestone term of `gradeStone`, so the sky does not turn it blue.
+  // `blocks` breaks the tile into slabs. The two short paths are imagined wear at the eastern threshold and the porch.
+  const slab = (color, wear = WEAR, extra = {}, grade = {}) => pbrStone(kit.paving, color, { envMapIntensity: 0.6, ...extra }, { wear, minRough: 0.94, limestone: true, blocks: [3.6, 0.35, 3.6], ...grade });
   const floors = fine
-    ? { platform: slab("#f3e8cf", null, { envMapIntensity: 1.5 }, { macro: 0.16 }), court: slab("#fff3dc", WEAR, { envMapIntensity: 1.7 }, { macro: 0.14 }), barrier: mat("#b9a57c") }
+    ? { platform: slab("#f3e8cf", null, {}, { macro: 0.16 }), court: slab("#fff3dc", WEAR, {}, { macro: 0.14 }), barrier: mat("#b9a57c") }
     : { platform: flagMat("#cfc1a0"), court: flagMat("#e2d6b9"), barrier: mat("#b9a57c") };
   const gold = new THREE.MeshStandardMaterial({ color: "#dba935", emissive: "#3a2806", roughness: 0.32, metalness: 0.9 });
   const bronze = new THREE.MeshStandardMaterial({ color: "#b0763a", emissive: "#2a1606", roughness: 0.45, metalness: 0.8 });
@@ -96,8 +134,6 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   // of a door; the sources give the gates' doors and their sizes, not their joinery. The leaf lies in x (its thickness), runs
   // from y 0 to `h`, and is centred across z; it comes back as three folded meshes (panels, frame, bosses), so a leaf costs
   // three draw calls and not a hundred.
-  // The Nicanor doors: Corinthian bronze that "shone yellow" (Middot 2:3), polished: a brighter yellow metal than the old bronze, less rough.
-  const corinthian = new THREE.MeshStandardMaterial({ color: "#d6aa4e", emissive: "#2e1e06", roughness: 0.4, metalness: 0.8, envMapIntensity: 1.1 });
   const panelled = ({ w, h, rows, cols, thick, relief = false }, at, materials) => {
     const rail = 0.3, cellH = (h - rail) / rows, cellW = (w - rail) / cols, ph = cellH - rail, pw = cellW - rail;
     const piece = { face: [], frame: [], boss: [] };
@@ -137,14 +173,10 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
     if (b.kind === "barrier") continue;
     const made = [];
     if (b.id === "geo-fifteen-steps") {
-      const riserShade = mat("#a39a86"); // a band of shade at the foot of each riser, so fifteen steps read as fifteen
-      for (let i = 0; i < 15; i += 1) {
-        const stepW = b.sx * (1 - i / 15), stepH = b.sy / 15, cx = b.x - (b.sx * i) / 30, cy = b.y - b.sy / 2 + (i + 0.5) * stepH;
-        made.push(block(stepW, stepH, b.sz, wall, cx, cy, b.z));
-        made.push(block(0.05, stepH * 0.3, b.sz, riserShade, cx + stepW / 2 + 0.02, cy - stepH * 0.35, b.z));
-      }
+      // Drawn below as concentric arcs (Middot 2:5), not as this straight box.
     } else if (FLOOR_AO.has(b.id) && fine && flag("ao2", true)) {
-      courtAo ??= gradeStone(Object.assign(floors.court.clone(), { aoMap: bakedMap("courtyard/courtyard-ground-ao.jpg"), aoMapIntensity: 1 }), { contact: 0.55 });
+      // This grade replaces the clone's, so the roughness floor has to be set again.
+      courtAo ??= gradeStone(Object.assign(floors.court.clone(), { aoMap: bakedMap("courtyard/courtyard-ground-ao.jpg"), aoMapIntensity: 1 }), { contact: 0.55, minRough: 0.94, wear: WEAR, macro: 0.14, limestone: true, blocks: [3.6, 0.35, 3.6] });
       const floor = block(b.sx, b.sy, b.sz, courtAo, b.x, b.y, b.z);
       const pos = floor.geometry.attributes.position, uv1 = new Float32Array(pos.count * 2), { x0, x1, z0, z1 } = GROUND_AO;
       const nrm = floor.geometry.attributes.normal;
@@ -156,9 +188,14 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
       }
       floor.geometry.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
       made.push(floor);
+    } else if (b.id === "geo-temple-mount") {
+      // The layout keeps the Mount as the five-hundred-cubit square of Middot 2:1; the floor drawn is Herod's oblong round it (world/mount.js).
+      const { west, east, north, south } = MOUNT_SIDES;
+      made.push(block(east - west, b.sy, south - north, floors.platform, (west + east) / 2, b.y, (north + south) / 2));
     } else if (floors[b.kind]) made.push(block(b.sx, b.sy, b.sz, floors[b.kind], b.x, b.y, b.z));
     if (made.length) tag(b.id, made);
   }
+  tag("geo-fifteen-steps", buildSemicircleSteps({ material: stairStone, upper: F, parent: g }));
 
   // The soreg: the lattice ten handbreadths high that stood inside the outer wall, with the thirteen breaches the kings of
   // Greece made in it (Middot 2:3). Its line is the layout's, ten cubits out from the courts; the screen itself — stone
@@ -231,11 +268,18 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   };
 
   // Instanced repeats: merlons on the walls and the columns of the court.
+  // A merlon is a cube of a cubit and a half, with a gap as wide (they were 1.5 m wide, 3.25 m apart: "oversized on
+  // purpose", which sources-first reversed). No source gives their size.
+  const MERLON = cubits(1.5);
   const merlons = [], wallMerlons = [], columns = [];
   const wallParts = [], wallRuns = []; // the tall walls, so a finer kit of dressed-stone bays can stand in for them
   const crenellate = (x0, x1, z0, z1, y, into = merlons) => {
-    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 3.25));
-    for (let i = 0; i <= n; i += 1) into.push([x0 + ((x1 - x0) * i) / n, y + 0.6875, z0 + ((z1 - z0) * i) / n]);
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / (2 * MERLON))); // a merlon and a gap as wide
+    for (let i = 0; i <= n; i += 1) {
+      const m = [x0 + ((x1 - x0) * i) / n, y + MERLON / 2, z0 + ((z1 - z0) * i) / n];
+      // Two runs that meet share a corner: one merlon stands there, not two in the same place.
+      if (!into.some((q) => Math.abs(q[0] - m[0]) < MERLON + 0.1 && Math.abs(q[1] - m[1]) < 0.01 && Math.abs(q[2] - m[2]) < MERLON + 0.1)) into.push(m);
+    }
   };
   const WALL_T = 2;
   const run = (x0, x1, z0, z1, y0, h, t = WALL_T, material = wall) => {
@@ -247,110 +291,82 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
     return part;
   };
 
-  const pilasterGate = fine ? pbrStone(kit.front, "#d9d0bd", {}, { macro: 0.05 }) : front;
   // The inner court's walls and the gatehouse on the east (the gate Yonatan's father keeps).
   const W = 10, [x0, x1, z0, z1] = [-103.2, 9, -99, -18];
+  const gateFrame = (id, face, out, y0) => {
+    const mesh = new THREE.Mesh(gateFrameGeometry({ face, out, z0: -61.5, z1: -55.5, y0, y1: y0 + cubits(20) }), wall);
+    mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); tag(id, mesh);
+  };
+  // North and south walls are cut for the seven gates. The east wall stops where the gatehouse's chambers begin.
   tag("court-walls", [
-    run(x0, x1 + 1, z0, z0, F, W),
-    run(x0, x1 + 1, z1, z1, F, W),
-    run(x0, x0, z0, z1, F, W),
-    run(x1, x1, z0, -66.25, F, W),
-    run(x1, x1, -50.75, z1, F, W),
-    span(7.375, 11.125, F, F + 16.75, -66.25, -61.5, wall),
-    span(7.375, 11.125, F, F + 16.75, -55.5, -50.75, wall),
-    span(7.375, 11.125, F + cubits(20), F + 16.75, -61.5, -55.5, wall),
-  ]);
-  crenellate(x1, x1, -66.25, -50.75, F + 16.75);
-  // The gate's lintel (Middot 2:3: every gate of the court had one, and the text does not say of what). Ours is one dressed
-  // stone, set a little proud of the piers and a cubit and a half deep, over the stated twenty cubits, like the heavy lintels of the Herodian gates on the Mount; it was
-  // a gold slab, which read as painted timber and contradicted the one gate whose metal the text says stayed bronze (T061).
-  span(7.125, 11.375, F + cubits(20), F + cubits(20) + cubits(1.5), -62.25, -54.75, wall);
-  // The gatehouse's east face, dressed (imagined): a string course, a corona with a shadow under it, pilasters on the piers with bronze-gold capitals, a frieze band over the lintel.
-  tag("court-walls", [
-    span(11.0, 11.5, F + 13.6, F + 14.1, -66.5, -50.5, front), span(11.0, 11.9, F + 16.0, F + 16.5, -66.6, -50.4, front), span(11.0, 11.7, F + 15.5, F + 16.0, -66.5, -50.5, front),
-    span(11.0, 11.55, F, F + 13.6, -66.25, -64.75, pilasterGate), span(11.0, 11.55, F, F + 13.6, -52.25, -50.75, pilasterGate),
-    span(11.0, 11.75, F + 12.0, F + 13.6, -66.4, -64.6, plate), span(11.0, 11.75, F + 12.0, F + 13.6, -52.4, -50.6, plate),
-    span(11.0, 11.5, F + cubits(21.5), F + cubits(21.5) + 0.7, -62.5, -54.5, plate),
-  ]);
-  // The gate's two chambers (Middot 1:4: one on its right, the dresser Pinchas's, one on its left, the griddle-cake makers'): the text gives
-  // their number and their names, not their size or their look. Ours stand either side of the piers, 18 cubits wide and between the wall's
-  // height and the gatehouse's, each with a string course, a corona, a parapet and one window (imagined), so the gatehouse reads as a gatehouse.
-  for (const [za, zb] of [[-75.25, -66.25], [-50.75, -41.75]]) {
-    const zc = (za + zb) / 2, c0 = Math.min(za, zb), c1 = Math.max(za, zb);
-    tag("court-walls", [
-      span(8, 10.9, F, F + 13.0, c0, c1, front),
-      span(10, 11.2, F - 4.5, F + 1.1, c0, c1, front), // a plinth that stands on the women's court's floor (4.5 m below the court's), not in the air
-      span(10.9, 11.25, F + 6.4, F + 6.85, c0, c1, front), // string course
-      span(10.9, 11.35, F + 12.2, F + 12.7, c0 - 0.15, c1 + 0.15, front), // corona
-      span(10.9, 11.1, F + 12.7, F + 13.0, c0 - 0.15, c1 + 0.15, front),
-      span(8, 10.9, F + 13.0, F + 13.9, c0, c0 + 0.5, front), span(8, 10.9, F + 13.0, F + 13.9, c1 - 0.5, c1, front), // parapet, east face and ends
-      span(10.4, 10.9, F + 13.0, F + 13.9, c0, c1, front),
-      span(10.88, 11.0, F + 7.7, F + 9.9, zc - 0.55, zc + 0.55, dark), // the window
-      span(10.88, 11.14, F + 9.9, F + 10.2, zc - 0.8, zc + 0.8, front), span(10.88, 11.14, F + 7.4, F + 7.7, zc - 0.8, zc + 0.8, front), // its lintel and sill
-    ]);
-  }
-  // The gate Yonatan's father keeps is ten cubits wide and twenty high (Middot 2:3), the gap between the piers.
+    // The north and south walls run through both corners; the west and east walls stand between them, so no two share a face.
+    ...splitRun(x0 - 1, x1 + 1, "north").map(([a, b]) => run(a, b, z0, z0, F, W)),
+    ...splitRun(x0 - 1, x1 + 1, "south").map(([a, b]) => run(a, b, z1, z1, F, W)),
+    run(x0, x0, z0 + 1, z1 - 1, F, W),
+    run(x1, x1, z0 + 1, -78, F, W),
+    run(x1, x1, -39, z1 - 1, F, W),
+    ...buildNicanorHouse({ span, wall, door: cedar, floor: F, top: nicanorTop(WOMEN), base: WOMEN }),
+    ...buildCourtGates({ span, wall, leaf: gold, dark, floor: F, base: HEL, towers: flag("gatetowers", true) }),
+    // The court's base on its north, south and west: the stone from the hel up to the court's floor, under the walls and
+    // the gates. Without it the eye saw under the court from the Mount. It stays when the dressed wall bays load.
+    span(x0 - 1, x1 + 1, HEL, F, z0 - 1, z0 + 1, wall), span(x0 - 1, x1 + 1, HEL, F, z1 - 1, z1 + 1, wall), span(x0 - 1, x0 + 1, HEL, F, z0 + 1, z1 - 1, wall),
+    ...buildPriestsSlab({ span, wall, steps: wall, court: F, paving: floors.court }), // the walks' own stone: in marble the five steps read as a white box at the wall's foot
+    // The steps are of plain stone: the wall's drafted blocks, six metres to the tile, break into a moiré on a riser 0.3 m high.
+    ...buildDuchan({ span, wall: stairStone, court: F }),
+    ...buildPorchSteps({ span, wall: stairStone, court: F }),  ]);
+  // The opening stays ten by twenty (Middot 2:3). The building around it is the fifty cubits. nicanor-house.js.
   opening("gate.nicanor", [7.375, 11.125], [F, F + cubits(20)], [-61.5, -55.5]);
-  // The feet of the inner court's walls: the four of them, then the gatehouse's piers, which stand proud of the east wall.
   foot(-102.2, -98, 8, -98, 0, 1);
   foot(-102.2, -19, 8, -19, 0, -1);
   foot(-102.2, -98, -102.2, -19, 1, 0);
-  foot(8, -98, 8, -66.25, -1, 0);
-  foot(8, -50.75, 8, -19, -1, 0);
-  foot(7.375, -66.25, 7.375, -61.5, -1, 0);
-  foot(7.375, -55.5, 7.375, -50.75, -1, 0);
-  // Two bronze leaves, five cubits each (the sources give neither their number nor their divisions), stand open against the
-  // east faces of the piers, hung from the jambs. Panels and bosses are our reading of a door.
-  const gateLeaf = [];
-  for (const side of [-1, 1]) {
-    for (const m of panelled({ w: cubits(5), h: 11.5, rows: 4, cols: 2, thick: 0.25, relief: true }, [11.125 + 0.05 + 0.125, F, AZ + side * (3 + cubits(5) / 2)], { face: corinthian, frame: cedar, boss: corinthian })) { g.add(m); gateLeaf.push(m); }
-  }
-  tag("nicanor-gate", gateLeaf);
-  // Red clay tiles in courses, drawn in code, on a pitched roof (a prism along x, its ridge over the middle of the stoa).
-  const tileMap = (() => {
-    const c = document.createElement("canvas"); c.width = c.height = 128;
-    const g2 = c.getContext("2d");
-    g2.fillStyle = "#c0764a"; g2.fillRect(0, 0, 128, 128);
-    for (let r = 0; r < 8; r += 1) for (let k = 0; k < 4; k += 1) {
-      const x = k * 32 + (r % 2) * 16, y = r * 16, t = 0.88 + ((r * 7 + k * 13) % 5) * 0.045;
-      g2.fillStyle = `rgb(${Math.round(190 * t)},${Math.round(112 * t)},${Math.round(72 * t)})`; g2.fillRect(x + 1, y + 1, 30, 14);
-      g2.fillStyle = "rgba(60,30,18,.35)"; g2.fillRect(x, y + 14, 32, 2); g2.fillRect(x + 31, y, 1, 16);
-    }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return t;
-  })();
-  const tiles = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tileMap, roughness: 0.78 });
-  const pitchedRoof = (x0, x1, z0, z1, y0, rise) => {
-    const zm = (z0 + z1) / 2, L = (x1 - x0) / 2.4, slope = Math.hypot(zm - z0, rise) / 2.4;
-    const v = [], uv = [], idx = [];
-    const slopeQuad = (za, zb2, ya, yb) => { const n = v.length / 3; v.push(x0, ya, za, x1, ya, za, x1, yb, zb2, x0, yb, zb2); uv.push(0, 0, L, 0, L, slope, 0, slope); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
-    slopeQuad(z0, zm, y0, y0 + rise); slopeQuad(z1, zm, y0, y0 + rise);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    geo.computeVertexNormals();
-    tiles.side = THREE.DoubleSide; const m = new THREE.Mesh(geo, tiles); m.castShadow = true; m.receiveShadow = true; g.add(m);
-    return m;
-  };
+  foot(8, -98, 8, -78, -1, 0);
+  foot(8, -39, 8, -19, -1, 0);
+  tag("nicanor-gate", buildNicanorDoors({ parent: g, floor: F, axis: AZ }));
+  tag("nicanor-gate", buildNicanorFront({ span, trim: marble, dark: mat("#4a3f33", { roughness: 1 }), parent: g, floor: F, base: WOMEN }));
+  // Both colonnades of the court are roofed flat and white, with a low parapet: the red pitched roof on the south one was
+  // taken off on 2026-12-10 (decision stoa-roofs; docs/decisions-log.md). Only the Royal Stoa keeps a red roof.
   // Colonnades along the north and south walls.
   const colonnade = [];
-  for (const [zc, zw] of [[-94.25, -97], [-22.75, -20]]) {
-    for (let x = -100; x <= 5.25; x += 5.25) columns.push([x, F + 3.875, zc]);
-    colonnade.push(span(-102, 6.75, F + 7.75, F + 8.625, Math.min(zc, zw) - 1.5, Math.max(zc, zw) + 1.125, wall));
+  for (const [zc, zw] of [[COLONNADE_ROWS[0], -97], [COLONNADE_ROWS[1], -20]]) {
+    for (const [x, z] of COLONNADE_COLUMNS) if (z === zc) columns.push([x, PF + 3.875, zc]); // world/places.js lists them, and stops the visitor at each; // a chamber stands over its bay of the colonnade (spec 009), and so does the Chamber of the Hearth (spec 021)
+    // The Chamber of the Hearth stands through the north colonnade, which stops at its end walls: a beam and a roof run
+    // across it would cross the hall under its dome (spec 021).
+    const stretches = zc < -50 ? [[-102, HALL_FOOTPRINT[0]], [HALL_FOOTPRINT[1], 6.75]] : [[-102, 6.75]];
     const za = Math.min(zc, zw) - 1.875, zb = Math.max(zc, zw) + 1.5;
-    if (zc > -50) colonnade.push(pitchedRoof(-102, 6.75, za, zb, F + 8.625, 1.5)); // the south stoa's roof is red and pitched (decision stoa-roofs)
-    else colonnade.push(span(-102, 6.75, F + 8.625, F + 9.1, za, zb, front), span(-102, 6.75, F + 9.1, F + 9.5, za - 0.1, za + 0.25, front), span(-102, 6.75, F + 9.1, F + 9.5, zb - 0.25, zb + 0.1, front)); // the others are white and flat, with a low parapet
+    for (const [cx0, cx1] of stretches) {
+      colonnade.push(span(cx0, cx1, PF + 7.75, PF + 8.625, Math.min(zc, zw) - 1.5, Math.max(zc, zw) + 1.125, wall));
+      if (order !== "off") {
+        const courtZ = zc < -50 ? Math.max(zc, zw) + 1.125 : Math.min(zc, zw) - 1.5;
+        const mould = new THREE.Mesh(profileGeometry({ x0: cx0, x1: cx1, z: courtZ, y0: PF + COURT_ORDER_H, dir: zc < -50 ? 1 : -1 }), wallBothSides);
+        mould.castShadow = true; mould.receiveShadow = true; g.add(mould); colonnade.push(mould);
+      }
+      colonnade.push(span(cx0, cx1, PF + 8.625, PF + 9.1, za, zb, front), span(cx0, cx1, PF + 9.1, PF + 9.5, za - 0.1, za + 0.25, front), span(cx0, cx1, PF + 9.1, PF + 9.5, zb - 0.25, zb + 0.1, front)); // white and flat, with a low parapet
+    }
   }
+  // The chambers of the women's court (Middot 2:5) and of the court's north and south sides (Middot 5:3–4): exteriors and doorways only.
+  for (const { chamber, meshes } of buildChamberBlocks(BUILT_CHAMBERS, { span, wall, front, dark, F: PF, WOMEN })) tag(chamber.element, meshes);
+  const clay = mat("#8a5a3a", { roughness: 0.9 });
+  tag("womens-court-chambers", buildChamberInteriors({ cedar, clay, floor: WOMEN, parent: g }));
+  // The Chamber of the Hearth (Middot 1:5–9): a walled hall under a dome, with an inside, on the priests' pavement like the
+  // colonnade it stands in. Its plan is world/beit-hamoked.js; scene/beit-hamoked.js draws it.
+  const hearthHall = buildBeitHamoked({ span, g, floor: PF, wall, front, white, marble, plinth, dark, cedar, bronze });
+  tag("beit-hamoked", hearthHall.stone);
   // The women's court below the fifteen steps, the Mount's outer wall.
   const WF = WOMEN;
   tag("womens-court-walls", [
-    run(9, 90, -99, -99, WF, 8.75),
-    run(9, 90, -18, -18, WF, 8.75),
-    run(90, 90, -99, -61.5, WF, 8.75),
-    run(90, 90, -55.5, -18, WF, 8.75),
-    span(88.25, 91.75, WF + 8.75, WF + cubits(20), -63.25, -53.75, wall),
+    // The north and south walls run from the inner court's east end through both eastern corners; the east wall stands
+    // between them, so no two share a face.
+    run(10, 91, -99, -99, WF, 8.75),
+    run(10, 91, -18, -18, WF, 8.75),
+    run(90, 90, -98, -61.5, WF, 8.75),
+    run(90, 90, -55.5, -19, WF, 8.75),
+    span(88.25, 91.75, WF + 8.74, WF + cubits(20), -63.25, -53.75, wall), // the gate's head, a centimetre into the wall's top
+    ...buildBalcony({ span, wall, floor: WF }),
   ]);
   // Its gate to the hel is a gate like the others: ten cubits wide and twenty high (Middot 2:3).
   opening("gate.womens-court", [88.25, 91.75], [WF, WF + cubits(20)], [-61.5, -55.5]);
+  gateFrame("womens-court-walls", 91.75, 1, WF);
+  gateFrame("womens-court-walls", 88.25, -1, WF);
   // The women's court's walls, on its own floor.
   foot(9, -98, 88, -98, 0, 1, WF);
   foot(9, -19, 88, -19, 0, -1, WF);
@@ -362,27 +378,58 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   for (let i = 0; i < 12; i += 1) {
     helSteps.push(span(90 + cubits(i * 0.5), 90 + cubits(i * 0.5 + 0.5), HEL, WOMEN - cubits(i * 0.5), -61.5, -55.5, wall));
   }
+  // A low wall down each side of the flight, stepping with it (ours: the sides were open drops).
+  for (let i = 4; i < 12; i += 1) for (const [za, zb] of [[-61.5 - CHEEK, -61.5], [-55.5, -55.5 + CHEEK]]) helSteps.push( // from the wall's outer face out: within the wall's thickness the gate's own jambs flank the steps
+    span(90 + cubits(i * 0.5), 90 + cubits(i * 0.5 + 0.5), HEL, WOMEN - cubits(i * 0.5) + cubits(1), za, zb, wall));
   tag("hel-steps", helSteps);
+  // The women's court's base: the stone from the hel up to its floor, under its north, south and east walls. Without it
+  // the walls stood in the air 3.6 m above the hel, and the eye saw under the court. It stays when the wall bays load.
+  span(10, 91, HEL, WF - 0.05, -100, -98, wall); span(10, 91, HEL, WF - 0.05, -19, -17, wall); span(89, 91, HEL, WF - 0.05, -98, -61.5, wall); span(89, 91, HEL, WF - 0.05, -55.5, -19, wall); span(89, 90, HEL, WF - 0.05, -61.5, -55.5, wall); // the east side, either side of the gate's steps and under its threshold
+  // A low parapet on the hel's edge, a cubit high, open where the steps of the Mount come up (world/places.js HEL_EDGE; ours).
+  for (const [ex0, ex1, ez0, ez1] of HEL_EDGE) span(ex0, ex1, HEL, HEL + HEL_PARAPET.high, ez0, ez1, wall);
+  // The way up from the Mount to the hel: twelve steps of the same half cubit, through the soreg's wide way on the east,
+  // where the people already walk (places.js MOUNT_STEPS). A placement: the sources do not say how the hel was reached
+  // (decisions.json hel-ascent).
+  const mountSteps = [];
+  for (let i = 0; i < 12; i += 1) {
+    mountSteps.push(span(MOUNT_STEPS.x0 + cubits(i * 0.5), MOUNT_STEPS.x0 + cubits(i * 0.5 + 0.5), 0, HEL - cubits(i * 0.5), MOUNT_STEPS.z0, MOUNT_STEPS.z1, wall));
+    for (const [za, zb] of [[MOUNT_STEPS.z0 - CHEEK, MOUNT_STEPS.z0], [MOUNT_STEPS.z1, MOUNT_STEPS.z1 + CHEEK]]) mountSteps.push(span(MOUNT_STEPS.x0 + cubits(i * 0.5), MOUNT_STEPS.x0 + cubits(i * 0.5 + 0.5), 0, HEL - cubits(i * 0.5) + cubits(1), za, zb, wall)); // its two low side walls
+  }
+  tag("mount-steps", mountSteps);
   const parapet = [];
-  for (const [a, b2, c, d] of [[-150, 150, -150, -150], [-150, 150, 150, 150], [-150, -150, -150, 150], [150, 150, -150, 150]]) parapet.push(run(a, b2, c, d, 0, 1.4, 1.5, plinth)); // a parapet on the Mount's edge, so the city can be seen
+  // The parapet runs on Herod's oblong (world/mount.js). The west side stops at the gate to Robinson's Arch (the deck's width;
+  // scene/robinsons-arch.js). On the north, and on the east and west as far south as the Royal Stoa, the porticoes' back wall
+  // stands on the edge (scene/porticoes.js).
+  const { west: MW, east: ME, south: MS } = MOUNT_SIDES;
+  for (const [a, b2, c, d] of [[MW, ME, MS, MS], [MW, MW, PORTICO.south, ARCH_DECK.z0], [MW, MW, ARCH_DECK.z1, MS], [ME, ME, PORTICO.south, MS]]) parapet.push(run(a, b2, c, d, 0, 1.4, 1.5, plinth)); // a parapet on the Mount's edge, so the city can be seen
   tag("mount-parapet", parapet);
 
-  const merlonMesh = new THREE.InstancedMesh(fine ? tileBox(1.5, 1.375, 1.5, wall.userData.tile) : new THREE.BoxGeometry(1.5, 1.375, 1.5), wall, merlons.length);
-  const wallMerlonMesh = new THREE.InstancedMesh(fine ? tileBox(1.5, 1.375, 1.5, wall.userData.tile) : new THREE.BoxGeometry(1.5, 1.375, 1.5), wall, wallMerlons.length);
+  const merlonMesh = new THREE.InstancedMesh(fine ? tileBox(MERLON, MERLON, MERLON, wall.userData.tile) : new THREE.BoxGeometry(MERLON, MERLON, MERLON), wall, merlons.length);
+  const wallMerlonMesh = new THREE.InstancedMesh(fine ? tileBox(MERLON, MERLON, MERLON, wall.userData.tile) : new THREE.BoxGeometry(MERLON, MERLON, MERLON), wall, wallMerlons.length);
   wallMerlons.forEach((p, i) => wallMerlonMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(...p)));
   g.add(wallMerlonMesh);
-  const columnMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.625, 0.725, 7.75, 10), marble, columns.length);
   const m4 = new THREE.Matrix4();
   merlons.forEach((p, i) => merlonMesh.setMatrixAt(i, m4.makeTranslation(...p)));
-  columns.forEach((p, i) => columnMesh.setMatrixAt(i, m4.makeTranslation(...p)));
-  g.add(merlonMesh, columnMesh);
+  // The court order is the Royal Stoa's Corinthian column (Josephus, Antiquities 15.410, paraphrased) scaled to the 7.75 m the beam already occupies. `?order=0` keeps the plain cylinder.
+  let columnMesh;
+  if (order === "off") {
+    columnMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.625, 0.725, 7.75, 10), marble, columns.length);
+    columns.forEach((p, i) => columnMesh.setMatrixAt(i, m4.makeTranslation(...p)));
+    g.add(columnMesh);
+  } else {
+    const feet = columns.map(([x, , z]) => [x, PF, z]);
+    const placed = placeOrder(feet, { lod: order === "low" ? "low" : "high", scale: COURT_SCALE, material: marble, shadows: true });
+    g.add(placed.group);
+    columnMesh = placed.shaft;
+  }
+  g.add(merlonMesh);
   // The parapet's crenellations are one instanced mesh for all four runs, so they join the parapet here: the view must mark
   // the whole edge as inferred, not a dark band with pale teeth on top.
   tag("mount-parapet", merlonMesh);
   // One patch at the foot of every column of the two colonnades, in one instanced mesh: the shafts stand in the paving.
   const columnFeet = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), Math.max(1, columns.length));
-  const quatFlat = new THREE.Quaternion(), scaleFoot = new THREE.Vector3(1.9, 1, 1.9);
-  columns.forEach((p, i) => columnFeet.setMatrixAt(i, m4.compose(new THREE.Vector3(p[0], F + 0.02, p[2]), quatFlat, scaleFoot)));
+  const quatFlat = new THREE.Quaternion(), scaleFoot = new THREE.Vector3(order === "off" ? 1.9 : 2.3, 1, order === "off" ? 1.9 : 2.3);
+  columns.forEach((p, i) => columnFeet.setMatrixAt(i, m4.compose(new THREE.Vector3(p[0], PF + 0.02, p[2]), quatFlat, scaleFoot)));
   columnFeet.count = columns.length;
   columnFeet.renderOrder = 2;
   g.add(columnFeet);
@@ -402,16 +449,24 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   const [DZ0, DZ1] = [H.door[2], H.door[3]];
   const DH = cubits(20);
   const HY = metres(F + cubits(40));
+  const wingsA = MB ? [] : [span(BX, FX, F, ROOF, -88.5, -79.5, front), span(BX, FX, F, ROOF, -37.5, -28.5, front)];
   const porch = MB ? [
     span(BX, FX, F, F + PT, -79.5, PZ0, front),
     span(BX, FX, F, F + PT, PZ1, -37.5, front),
-    span(BX, FX, F + PH, F + PT, PZ0, PZ1, front),
+    span(BX, FX, UF + PH, F + PT, PZ0, PZ1, front),
+    span(FX - 0.2, FX, F, UF, PZ0, PZ1, front), // the sill, flush with the top of the twelve steps
+    span(BX, FX - 0.2, UF - 0.45, UF, PZ0, PZ1, wall), // the porch's floor, between its walls and behind the sill
     span(BX, FX, F, F + WH, -88.5, -79.5, front),
     span(BX, FX, F, F + WH, -37.5, -28.5, front),
   ] : [
-    span(BX, FX, F, ROOF, -88.5, PZ0, front),
-    span(BX, FX, F, ROOF, PZ1, -28.5, front),
-    span(BX, FX, F + PH, ROOF, PZ0, PZ1, front),
+    // The flat front in four pieces: the two wings, fifteen cubits each beyond the house's width (Middot 4:7), and the
+    // front of the house between them, either side of the gate.
+    ...wingsA,
+    span(BX, FX, F, ROOF, -79.5, PZ0, front),
+    span(BX, FX, F, ROOF, PZ1, -37.5, front),
+    span(BX, FX, UF + PH, ROOF, PZ0, PZ1, front),
+    span(FX - 0.2, FX, F, UF, PZ0, PZ1, front), // the sill, flush with the top of the twelve steps
+    span(BX, FX - 0.2, UF - 0.45, UF, PZ0, PZ1, wall), // the porch's floor, between its walls and behind the sill
   ];
   // The doorway's depth (the wall, six cubits), then the hall: forty cubits long, twenty wide and forty high (Mishnah
   // Middot 4:7), its walls overlaid with gold (Middot 4:1). Behind the outer curtain the building is solid: nothing
@@ -419,22 +474,23 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   const house = [
     span(H.x1, BX, F, ROOF, -79.5, DZ0, white),
     span(H.x1, BX, F, ROOF, DZ1, -37.5, white),
-    span(H.x1, BX, F + DH, ROOF, DZ0, DZ1, white),
+    span(H.x1, BX, F, UF, DZ0, DZ1, white),
+    span(H.x1, BX, UF + DH, ROOF, DZ0, DZ1, white),
     span(-96.5, H.x1, F, ROOF, -79.5, H.z0, white),
     span(-96.5, H.x1, F, ROOF, H.z1, -37.5, white),
-    span(H.x0 - 0.75, H.x1, HY, ROOF, H.z0, H.z1, white),
+    span(H.inner - 0.1, H.x1, HY, ROOF, H.z0, H.z1, white), // from where the solid block behind the curtains ends
     span(-96.5, H.inner - 0.1, F, ROOF, H.z0, H.z1, white),
   ];
   const leaf = new THREE.MeshStandardMaterial({ color: "#e2b85c", emissive: "#3a2808", map: ashlar, roughness: 0.4, metalness: 0.7 });
   const goldSkin = [
-    span(H.x0, H.x1, F, HY, H.z0, H.z0 + 0.06, leaf),
-    span(H.x0, H.x1, F, HY, H.z1 - 0.06, H.z1, leaf),
-    span(H.x1 - 0.06, H.x1, F, HY, H.z0, DZ0, leaf),
-    span(H.x1 - 0.06, H.x1, F, HY, DZ1, H.z1, leaf),
-    span(H.x1 - 0.06, H.x1, F + DH, HY, DZ0, DZ1, leaf),
+    span(H.x0, H.x1, UF, HY, H.z0, H.z0 + 0.06, leaf),
+    span(H.x0, H.x1, UF, HY, H.z1 - 0.06, H.z1, leaf),
+    span(H.x1 - 0.06, H.x1, UF, HY, H.z0, DZ0, leaf),
+    span(H.x1 - 0.06, H.x1, UF, HY, DZ1, H.z1, leaf),
+    span(H.x1 - 0.06, H.x1, UF + DH, HY, DZ0, DZ1, leaf),
     span(H.x0, H.x1, HY - 0.06, HY, H.z0, H.z1, leaf),
   ];
-  const floorSkin = span(H.x0, H.x1, F, F + 0.025, H.z0, H.z1, leaf); // the floor, gold as well
+  const floorSkin = span(H.x0, H.x1, UF, UF + 0.025, H.z0, H.z1, leaf); // the floor, gold as well, at the top of the twelve steps
   goldSkin.push(floorSkin);
   tag("heichal", porch, house, goldSkin);
   part("sanctuary", porch, house, goldSkin);
@@ -445,17 +501,17 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   weave.repeat.set(3, 1);
   const cloth = new THREE.MeshStandardMaterial({ map: weave, roughness: 0.95 });
   const veils = [];
-  for (const x of [H.curtain, H.inner]) veils.push(put(new THREE.BoxGeometry(0.08, HY - F, H.z1 - H.z0), cloth, x - 0.04, (F + HY) / 2, AZ, g));
+  for (const x of [H.curtain, H.inner]) veils.push(put(new THREE.BoxGeometry(0.08, HY - UF, H.z1 - H.z0), cloth, x - 0.04, (UF + HY) / 2, AZ, g));
   tag("curtains", veils);
   // The amah traksin: the clear space between the two curtains, which is the dimension Yoma 5:1 states.
-  opening("curtains", [H.inner, H.curtain], [F, HY], [H.z0, H.z1]);
+  opening("curtains", [H.inner, H.curtain], [UF, HY], [H.z0, H.z1]);
   span(H.x0 + 0.06, H.x0 + 0.31, HY - 0.75, HY - 0.375, H.z0, H.z1, gold); // the rod it hangs from
   // The menorah, its lamps along the length of the house (Menachot 11:6), and the stone with three steps before it
   // on which the priest stands to tend the lamps (Tamid 3:9). Its shape is drawn from the usual picture; its height is
   // the eighteen handbreadths the standard is anchored to.
-  const MX = -65.25, MZ = -54.875, MY = metres(F + hands(18));
+  const MX = -65.25, MZ = -54.875, MY = metres(UF + hands(18));
   const menorah = new THREE.Group();
-  menorah.position.set(MX, F, MZ);
+  menorah.position.set(MX, UF, MZ);
   put(new THREE.CylinderGeometry(0.06, 0.06, hands(18), 8), gold, 0, hands(9), 0, menorah);
   put(new THREE.CylinderGeometry(0.12, 0.3, 0.22, 8), gold, 0, 0.11, 0, menorah);
   for (const r of [0.18, 0.33, 0.48]) {
@@ -470,27 +526,27 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   g.add(menorah);
   tag("menorah", menorah);
   const menorahSteps = [];
-  for (let i = 0; i < 3; i += 1) menorahSteps.push(block(0.7 - i * 0.2, 0.12, 0.7, marble, MX + 1.5 - i * 0.125, F + 0.06 + i * 0.12, MZ));
+  for (let i = 0; i < 3; i += 1) menorahSteps.push(block(0.7 - i * 0.2, 0.12, 0.7, marble, MX + 1.5 - i * 0.125, UF + 0.06 + i * 0.12, MZ));
   tag("menorah-steps", menorahSteps);
   const lampGlow = halo("#ffcf7a", 2.6, 0.55, g);
   lampGlow.position.set(MX, MY + 0.14, MZ);
   // The golden altar of incense, with its horns, and a thread of smoke.
-  const golden = [block(0.48, 0.96, 0.48, gold, MX + 1.5, F + 0.48, AZ), block(0.3, 0.03, 0.3, glow("#ff7a2a"), MX + 1.5, F + 0.975, AZ)];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) golden.push(block(0.08, 0.1, 0.08, gold, MX + 1.5 + sx * 0.2, F + 1.01, AZ + sz * 0.2));
+  const golden = [block(0.48, 0.96, 0.48, gold, MX + 1.5, UF + 0.48, AZ), block(0.3, 0.03, 0.3, glow("#ff7a2a"), MX + 1.5, UF + 0.975, AZ)];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) golden.push(block(0.08, 0.1, 0.08, gold, MX + 1.5 + sx * 0.2, UF + 1.01, AZ + sz * 0.2));
   tag("golden-altar", golden);
   // The table of gold with the bread on it always (Menachot 11:7): two rows of six, two cups of frankincense.
-  const TZ = -62, bread = mat("#d9a35e"), table = [block(0.96, 0.06, 0.48, gold, MX, F + 0.72, TZ)];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) table.push(block(0.05, 0.69, 0.05, gold, MX + sx * 0.44, F + 0.345, TZ + sz * 0.2));
+  const TZ = -62, bread = mat("#d9a35e"), table = [block(0.96, 0.06, 0.48, gold, MX, UF + 0.72, TZ)];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) table.push(block(0.05, 0.69, 0.05, gold, MX + sx * 0.44, UF + 0.345, TZ + sz * 0.2));
   for (const sx of [-1, 1]) {
-    for (let i = 0; i < 6; i += 1) table.push(block(0.4, 0.075, 0.3, bread, MX + sx * 0.24, F + 0.79 + i * 0.085, TZ));
-    table.push(put(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 8), gold, MX + sx * 0.24, F + 1.32, TZ, g));
+    for (let i = 0; i < 6; i += 1) table.push(block(0.4, 0.075, 0.3, bread, MX + sx * 0.24, UF + 0.79 + i * 0.085, TZ));
+    table.push(put(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 8), gold, MX + sx * 0.24, UF + 1.32, TZ, g));
   }
   tag("table", table);
   // In the porch, by the doorway of the house, a table of marble and a table of gold (Menachot 11:7).
   const porchTables = [];
   for (const [x, m] of [[-44.5, marble], [-42.25, gold]]) {
-    porchTables.push(block(0.96, 0.08, 0.48, m, x, F + 0.72, -53.9375));
-    porchTables.push(block(0.7, 0.68, 0.3, m, x, F + 0.34, -53.9375));
+    porchTables.push(block(0.96, 0.08, 0.48, m, x, UF + 0.72, -53.9375));
+    porchTables.push(block(0.7, 0.68, 0.3, m, x, UF + 0.34, -53.9375));
   }
   tag("porch-tables", porchTables);
   // The Sanctuary's foot: the plinth's east face and its two ends, and the side walls of the porch and of the hall, which
@@ -501,12 +557,19 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   foot(FX - 0.06, -28.5, FX + 0.65, -28.5, 0, 1);
   foot(H.x0 + 0.1, H.z0, FX, H.z0, 0, 1);
   foot(H.x0 + 0.1, H.z1, FX, H.z1, 0, -1);
-  // The porch gate's frame: gold plate piers 2.4 m wide and a plate band over the opening, and the opening's two reveals lined with plate
-  // for the first three metres of the wall's thickness, so the front has depth and the gold turns the corner.
+  // The porch gate's frame: three rebates of the front's own white stone, the outermost the proudest, stepping back toward the opening
+  // on both sides and over it, as the Holyland Model frames its portal. The gold is kept for the doors, the capitals and the frieze
+  // (the look: gold as trim). The rebates' width (0.8 m), their number and how far each stands out are ours.
   const frame = [];
-  for (const z of [PZ0 - 1.2, PZ1 + 1.2]) frame.push(span(FX, FX + 0.625, F, F + PH + 1.5, z - 1.2, z + 1.2, plate));
-  frame.push(span(FX, FX + 0.625, F + PH, F + PH + 1.5, PZ0 - 2.4, PZ1 + 2.4, plate));
-  frame.push(span(FX - 3, FX, F, F + PH, PZ0, PZ0 + 0.05, plate), span(FX - 3, FX, F, F + PH, PZ1 - 0.05, PZ1, plate));
+  // Four rebates of 0.6 m, each standing 0.4 m prouder than the one inside it (they were three of 0.8 m, 0.25 m apart, and
+  // did not read as a stepped portal from the court).
+  const REBATE = 0.6, HEAD = 0.375;
+  for (let k = 0; k < 4; k += 1) {
+    const proj = 0.4 + 0.4 * k, near = k * REBATE, far = near + REBATE, head = UF + PH + HEAD * k; // the outermost head ends where the first timber lintel begins
+    const foot = porchStepY(FX + proj - 0.01, F); // each jamb stands on the tread under its outer face, not in the air over the steps
+    for (const [za, zb] of [[PZ0 - far, PZ0 - near], [PZ1 + near, PZ1 + far]]) frame.push(span(FX, FX + proj, foot, head, za, zb, front));
+    frame.push(span(FX, FX + proj, head, head + HEAD, PZ0 - far, PZ1 + far, front));
+  }
   tag("heichal", frame);
   // Five tiers of timber lintels over the porch gate (Middot 3:7): each projects a cubit on either side beyond the one below, so the
   // top is thirty cubits wide over the gate's twenty, with a course of stone between each pair. Timber thickness, the stone course's
@@ -514,14 +577,14 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   const PZC = (PZ0 + PZ1) / 2, TIER_H = cubits(1.5), COURSE_H = cubits(1);
   const timber = ["#6e4526", "#744828", "#6a4224", "#714626", "#684023"].map((c) => mat(c, { roughness: 0.82 }));
   const lintels = [], lintelStone = [];
-  let yL = F + PH + 1.5, topWidth = 0;
+  let yL = UF + PH + 1.5, topWidth = 0;
   for (let i = 0; i < 5; i += 1) {
     const half = (PZ1 - PZ0) / 2 + cubits(i + 1);
     topWidth = 2 * half;
-    lintels.push(span(FX - 0.1, FX + 0.9, yL, yL + TIER_H, PZC - half, PZC + half, timber[i]));
-    for (const end of [-1, 1]) lintels.push(span(FX - 0.1, FX + 0.92, yL + 0.04, yL + TIER_H - 0.04, PZC + end * half - 0.03, PZC + end * half + 0.03, dark)); // end grain
+    lintels.push(span(FX - 0.1, FX + 0.3, yL, yL + TIER_H, PZC - half, PZC + half, timber[i])); // let into the wall, a hand proud of it
+    for (const end of [-1, 1]) lintels.push(span(FX - 0.1, FX + 0.32, yL + 0.04, yL + TIER_H - 0.04, PZC + end * half - 0.03, PZC + end * half + 0.03, dark)); // end grain
     yL += TIER_H;
-    if (i < 4) { lintelStone.push(span(FX - 0.1, FX + 0.45, yL, yL + COURSE_H, PZC - half, PZC + half, front)); yL += COURSE_H; }
+    if (i < 4) { lintelStone.push(span(FX - 0.1, FX + 0.18, yL, yL + COURSE_H, PZC - half, PZC + half, front)); yL += COURSE_H; }
   }
   if (Math.abs(topWidth - cubits(30)) > 1e-6) throw new Error("the lintel tiers do not add up to the thirty cubits the sources state");
   tag("lintel-tiers", lintels, lintelStone);
@@ -532,24 +595,28 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   // face at FX, so the wall casts a real shadow on itself under the sun.
   const FZ0 = -88.5, FZ1 = -28.5;
   const mouldings = [];
-  const band = (y0, y1, proj, material, [za, zb] = [FZ0, FZ1]) => mouldings.push(span(FX - 0.05, FX + proj, F + y0, F + y1, za, zb, material));
+  const band = (y0, y1, proj, material, [za, zb] = [FZ0, FZ1]) => mouldings.push(span(FX, FX + proj, F + y0, F + y1, za, zb, material)); // from the face outward, so its ends do not lie in the wall's own side
   const FRONT = { x0: FX, za: FZ0, zb: FZ1, ret: BX };
   const wrapBand = (y0, y1, proj, material, o = FRONT) => {
     mouldings.push(span(o.x0 - 0.05, o.x0 + proj, F + y0, F + y1, o.za - proj, o.zb + proj, material));
-    for (const [za, zb] of [[o.za - proj, o.za + 0.05], [o.zb - 0.05, o.zb + proj]]) mouldings.push(span(o.ret, o.x0 + proj, F + y0, F + y1, za, zb, material)); // the returns down both sides
+    for (const [za, zb] of [[o.za - proj, o.za + 0.05], [o.zb - 0.05, o.zb + proj]]) mouldings.push(span(o.ret + 0.02, o.x0 - 0.05, F + y0, F + y1, za, zb, material)); // the returns down both sides, from just inside the back face up to where the front member begins, so no two faces share a plane
   };
   const PZC2 = (PZ0 + PZ1) / 2;
   const sides = [[FZ0, PZ0 - 2.4], [PZ1 + 2.4, FZ1]]; // either side of the gate's gold piers
   for (const zs of sides) { // the plinth: six cubits, a footing, a stepped body and a moulded top
     band(0, 0.5, 0.6, front, zs); band(0.5, 3.0, 0.35, front, zs); band(3.0, 3.6, 0.65, front, zs);
   }
-  const beltSides = MB ? [[-79.5, PZC2 - 11.2], [PZC2 + 11.2, -37.5]] : [[FZ0, PZC2 - 11.2], [PZC2 + 11.2, FZ1]]; // the first belt (five cubits at 27.6 m), broken where the lintels and the pillars stand
+  const beltSides = MB ? [[-79.5, PZC2 - 8.6], [PZC2 + 8.6, -37.5]] : [[FZ0, PZC2 - 8.6], [PZC2 + 8.6, FZ1]]; // the first belt (five cubits at 27.6 m), broken where the portal's stepped frame (8.4 m either side of the axis) and the lintels stand
   for (const zs of beltSides) { band(27.6, 28.2, 0.3, front, zs); band(29.4, 30.0, 0.3, front, zs); band(30.0, 30.6, 0.7, front, zs); }
   // The second belt is the entablature (three metres): architrave, a gold frieze, dentils, a cyma and the corona; then the parapet (1.8 m) with its coping.
   const pilasterStone = fine ? pbrStone(kit.front, "#d9d0bd", {}, { macro: 0.05 }) : front; // a shade darker than the wall, so a pilaster reads as one
   const crown = (top, o) => { // architrave, gold frieze, dentils, cyma, corona and coping, under `top` (metres above the floor)
     wrapBand(top - 4.8, top - 3.9, 0.35, front, o); wrapBand(top - 3.9, top - 2.7, 0.2, plate, o); wrapBand(top - 2.7, top - 2.3, 0.5, front, o); wrapBand(top - 2.3, top - 2.0, 0.9, front, o); wrapBand(top - 2.0, top - 1.8, 1.25, front, o);
-    wrapBand(top - 0.3, top, 0.4, front, o);
+    // The parapet above the corona is faced in gold plate, and its coping is gold: with the spikes it is the front's gold crown
+    // (Josephus, War 5.222: the front covered all over with plates of gold, spikes on its top; fact josephus-bj-5-222-gold.
+    // Which members carry the plate is ours, after the pinned look: gold as trim, the wall white).
+    wrapBand(top - 1.8, top - 0.3, 0.14, plate, o);
+    wrapBand(top - 0.3, top + 0.08, 0.4, plate, o); // the coping, a lip above the roof
     const n = Math.floor((o.zb - o.za) / 0.6), d = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), front, n);
     for (let i = 0; i < n; i += 1) d.setMatrixAt(i, m4.makeTranslation(o.x0 + 0.5, F + top - 2.5, o.za + 0.3 + i * 0.6));
     g.add(d);
@@ -582,83 +649,74 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   } else crown(60, FRONT);
   tag("front-mouldings", mouldings);
   // Pilasters in the front ashlar from the plinth to the entablature, with gold plate capitals.
-  for (const z of [-83.75, -71.5, -45.5, -33.25]) {
+  // Each stands on a stepped base on the plinth and carries a gold capital under the architrave: a collar, a bell that widens in three
+  // courses with two rows of leaves on it, and an abacus. The inner pair are of the rose-veined stone of the two free pillars, as the
+  // Holyland Model has them. The bases, the capitals' form and every size here are ours.
+  const veined = fine ? pbrStone(kit.front, "#ecd5ca", {}, { macro: 0.05 }) : marble;
+  const engaged = [];
+  for (const z of PORCH_PILASTERS.z) { // world/places.js stops the walk at their bases
     const top = MB && (z < -79.5 || z > -37.5) ? WH : PT;
-    span(FX, FX + 0.95, F + 3.6, F + top - 4.8, z - 1.625, z + 1.625, pilasterStone);
-    span(FX, FX + 1.15, F + top - 7.8, F + top - 4.8, z - 2, z + 2, plate);
+    const y0 = F + 3.6, cap = F + top - 7.8, inner = z > -79.5 && z < -37.5;
+    engaged.push(span(FX, FX + PORCH_PILASTERS.out, y0, y0 + 0.45, z - PORCH_PILASTERS.half, z + PORCH_PILASTERS.half, front), span(FX, FX + 1.3, y0 + 0.45, y0 + 0.8, z - 1.9, z + 1.9, front));
+    engaged.push(span(FX, FX + 1.15, y0 + 0.8, cap, z - 1.7, z + 1.7, inner ? veined : pilasterStone)); // the shaft, up to the underside of its capital
+    engaged.push(span(FX, FX + 1.25, cap, cap + 0.3, z - 1.8, z + 1.8, gold));
+    for (let i = 0; i < 3; i += 1) engaged.push(span(FX, FX + 1.2 + 0.12 * i, cap + 0.3 + i * 0.75, cap + 1.05 + i * 0.75, z - 1.75 - 0.12 * i, z + 1.75 + 0.12 * i, gold));
+    engaged.push(span(FX, FX + 1.6, cap + 2.55, cap + 3.0, z - 2.15, z + 2.15, gold));
+    for (const end of [-1, 1]) engaged.push(put(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 14).rotateZ(Math.PI / 2), gold, FX + 1.35, cap + 2.25, z + end * 1.9, g)); // a volute under each corner of the abacus, as the free pillars have (ours)
+    for (let row = 0; row < 2; row += 1) for (let j = 0; j < 5; j += 1) {
+      const leaf = put(new THREE.BoxGeometry(0.12, 0.8, 0.5), gold, FX + 1.27 + row * 0.12, cap + 0.75 + row * 0.75, z + (j - 2) * (0.72 + row * 0.05), g);
+      leaf.rotation.z = -0.3; // the tip leans out from the bell
+      engaged.push(leaf);
+    }
   }
+  tag("front-mouldings", engaged);
   // Wings: the 15 cubits either side (Middot 4:7), with a row of small square windows with lintels and sills; the sizes are ours.
   const wingWindows = [], windowDark = mat("#4a3f33", { roughness: 1 });
-  for (const [z, y] of MB ? [[-87.0, 5.6], [-80.8, 5.6], [-30.0, 5.6], [-36.2, 5.6]] : [[-87.0, 9.0], [-80.8, 9.0], [-87.0, 15.0], [-80.8, 15.0], [-30.0, 9.0], [-36.2, 9.0], [-30.0, 15.0], [-36.2, 15.0]]) {
+  // The flat front has none: no reading puts windows in the porch's face, and the Holyland Model's is blank.
+  for (const [z, y] of MB ? [[-87.0, 5.6], [-80.8, 5.6], [-30.0, 5.6], [-36.2, 5.6]] : []) {
     wingWindows.push(span(FX - 0.02, FX + 0.04, F + y, F + y + 1.4, z - 0.45, z + 0.45, windowDark));
     wingWindows.push(span(FX - 0.02, FX + 0.3, F + y + 1.4, F + y + 1.7, z - 0.7, z + 0.7, front));
     wingWindows.push(span(FX - 0.02, FX + 0.3, F + y - 0.25, F + y, z - 0.65, z + 0.65, front));
   }
-  tag("porch-wings", wingWindows);
-  // The two pillars flanking the entrance, free-standing on stone bases: a fluted shaft of about forty cubits and a gold capital (an Institute
-  // reading; the height, the fluting and the capital are imagined). The shaft is a lathed cylinder with twenty-four flutes cut by radius.
-  const pillarStone = fine ? pbrStone(kit.front, "#ecd5ca", {}, { macro: 0.05 }) : marble;
-  const pillars = [];
-  const pillar = (cx, cz) => {
-    const R0 = 0.9, R1 = 0.8, Y0 = F + 1.0, Y1 = F + 24.0;
-    const geo = new THREE.CylinderGeometry(R1, R0, Y1 - Y0, 96, 4, true);
-    const pp = geo.attributes.position, uvs = geo.attributes.uv;
-    for (let i = 0; i < pp.count; i += 1) {
-      const x = pp.getX(i), z = pp.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z);
-      const k = 1 - 0.055 * Math.pow(Math.max(0, Math.cos(a * 24)), 2);
-      pp.setXYZ(i, x / r * r * k, pp.getY(i), z / r * r * k);
-      uvs.setXY(i, (a + Math.PI) / (2 * Math.PI), (pp.getY(i) + (Y1 - Y0) / 2) / 5.65);
-    }
-    geo.computeVertexNormals();
-    pillars.push(put(geo, pillarStone, cx, (Y0 + Y1) / 2, cz, g));
-    pillars.push(block(2.6, 1.0, 2.6, front, cx, F + 0.5, cz), block(2.2, 0.25, 2.2, front, cx, F + 1.125, cz));
-    pillars.push(put(new THREE.TorusGeometry(R0 + 0.04, 0.12, 6, 24).rotateX(Math.PI / 2), plate, cx, Y0 + 0.1, cz, g));
-    pillars.push(put(new THREE.TorusGeometry(R1 + 0.03, 0.1, 6, 24).rotateX(Math.PI / 2), plate, cx, Y1 - 0.05, cz, g));
-    pillars.push(put(new THREE.CylinderGeometry(1.2, 0.82, 1.9, 24), plate, cx, Y1 + 1.0, cz, g)); // the capital's bell
-    for (let k = 0; k < 16; k += 1) { // acanthus leaves round the bell: two rings of eight
-      const ring = k < 8 ? 0 : 1, a = (k % 8) * Math.PI / 4 + ring * Math.PI / 8, rr = ring ? 1.05 : 0.9;
-      const leaf = put(new THREE.BoxGeometry(0.38, ring ? 0.9 : 0.8, 0.1), plate, cx + Math.cos(a) * rr, Y1 + 0.55 + ring * 0.7, cz + Math.sin(a) * rr, g);
-      leaf.rotation.set(0, -a + Math.PI / 2, 0.0); leaf.rotateX(-0.28);
-      pillars.push(leaf);
-    }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) pillars.push(put(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 10).rotateZ(Math.PI / 2), plate, cx + sx * 1.15, Y1 + 1.75, cz + sz * 1.15, g)); // the corner volutes
-    pillars.push(block(2.8, 0.35, 2.8, plate, cx, Y1 + 2.55, cz)); // the abacus
-  };
-  for (const side of [-1, 1]) pillar(FX + 3.0, PZC2 + side * 10.2);
-  tag("porch-columns", pillars);
+  tag("porch-wings", wingWindows, wingsA);
+  // No free-standing pillars before the porch (decision sanctuary-porch-columns, changed 2026-12-10; docs/decisions-log.md).
+  // The two pillars of 1 Kings 7 stood before Solomon's house; neither the Mishnah nor Josephus puts any before Herod's.
   // The parapet's gold spikes, a cubit high (Middot 4:6): a row along the front lip and one along the back, at the top of the coping.
   const spikes = [];
   const [sz0, sz1, sxs] = MB ? [-79.5, -37.5, [BX + 0.1, -96.0]] : [FZ0, FZ1, [FX + 0.1, BX + 0.3]];
-  for (let z = sz0 + 0.45; z <= sz1 - 0.4; z += 0.9) for (const x of sxs) spikes.push([x, ROOF + 0.3, z]);
+  for (let z = sz0 + 0.3; z <= sz1 - 0.25; z += 0.6) for (const x of sxs) spikes.push([x, ROOF + 0.3, z]);
+  if (!MB) for (let x = sxs[1] + 0.6; x <= sxs[0] - 0.55; x += 0.6) for (const z of [sz0 + 0.1, sz1 - 0.1]) spikes.push([x, ROOF + 0.3, z]); // and down both sides: a crown, not two rows
   if (MB) { // gold spikes along the porch's and the wings' parapets as well
     for (const [za, zb, top] of [[-79.5, -37.5, PT], [FZ0, -79.5, WH], [-37.5, FZ1, WH]]) for (let z = za + 0.45; z <= zb - 0.4; z += 0.9) spikes.push([FX - 0.3, F + top + 1.75 + 0.3, z]);
   }
-  // Bigger than the cubit the text gives, for now (owner, 2026-10-30: the look first, proportions later), in a brighter, slightly self-lit
-  // gold so the bloom catches them, and a twinkle of sun glints on them: three groups pulsing out of phase (animated in world-scene.js).
-  const spikeGold = new THREE.MeshStandardMaterial({ color: "#f0c24a", emissive: "#8a5e10", roughness: 0.2, metalness: 0.9 });
-  const spikeMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.28, 1.5, 4), spikeGold, spikes.length);
-  spikes.forEach((p, i) => spikeMesh.setMatrixAt(i, m4.makeTranslation(p[0], p[1] + 0.45, p[2])));
+  // A cubit high, as Middot 4:6 gives them (they were two and a half until 2026-11-26: "the look first", reversed by "sources first"
+  // on 2026-11-10). Plain bright gold; a small twinkle of sun glints on them, three groups pulsing out of phase (world-scene.js).
+  const SPIKE = cubits(1);
+  const spikeGold = new THREE.MeshStandardMaterial({ color: "#f0c24a", roughness: 0.25, metalness: 0.9 });
+  const spikeMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.3, SPIKE, 4).rotateY(Math.PI / 4), spikeGold, spikes.length);
+  spikes.forEach((p, i) => spikeMesh.setMatrixAt(i, m4.makeTranslation(p[0], p[1] + SPIKE / 2 - 0.3, p[2]))); // standing on the roof's edge
   g.add(spikeMesh);
   tag("front-parapet", spikeMesh);
   const glints = [0, 1, 2].map((k) => {
-    const pts = spikes.filter((_, i) => i % 3 === k).map((p) => [p[0], p[1] + 1.1, p[2]]);
+    const pts = spikes.filter((_, i) => i % 3 === k).map((p) => [p[0], p[1] + SPIKE - 0.3, p[2]]);
     const geo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3));
-    const points = new THREE.Points(geo, new THREE.PointsMaterial({ map: haloTexture(), color: "#fff0c0", size: 6, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    const points = new THREE.Points(geo, new THREE.PointsMaterial({ map: haloTexture(), color: "#fff0c0", size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     points.frustumCulled = false;
+    points.visible = false; // at a cubit high the spikes are too small to carry a glint: it read as a row of glowing dots (blind review, 2026-11-26)
     g.add(points);
     return points;
   });
   // The great gate: gold frame, four leaves that swing into the house, light behind them, and a wicket on each side.
   const gate = [];
-  for (const z of [DZ0 - 0.6, DZ1 + 0.6]) gate.push(span(BX, BX + 0.4375, F, F + DH + 1.2, z - 0.6, z + 0.6, plate));
-  gate.push(span(BX, BX + 0.4375, F + DH, F + DH + 1.2, DZ0 - 1.2, DZ1 + 1.2, plate));
-  for (const z of [DZ0, DZ1 - 0.06]) gate.push(span(H.x1, BX, F, F + DH, z, z + 0.06, plate)); // plate-lined reveals through the six cubits of the doorway's wall
-  gate.push(span(H.x1, BX, F + DH - 0.06, F + DH, DZ0, DZ1, plate));
-  gate.push(span(BX, BX + 0.25, F + 3.125, F + 3.4375, -64.125, -62.25, gold));
-  // The doorway itself: ten cubits wide and twenty high (Middot 4:1), through a wall of six.
-  opening("gate.sanctuary", [H.x1, BX], [F, F + DH], [DZ0, DZ1]);
-  // The porch's own gate is the exception: forty cubits high and twenty wide (Middot 3:7).
-  opening("gate.porch", [FX, FX + 0.625], [F, F + PH], [PZ0, PZ1]);
+  for (const z of [DZ0 - 0.6, DZ1 + 0.6]) gate.push(span(BX, BX + 0.4375, UF, UF + DH + 1.2, z - 0.6, z + 0.6, plate));
+  gate.push(span(BX, BX + 0.4375, UF + DH, UF + DH + 1.2, DZ0 - 1.2, DZ1 + 1.2, plate));
+  for (const z of [DZ0, DZ1 - 0.06]) gate.push(span(H.x1, BX, UF, UF + DH, z, z + 0.06, plate)); // plate-lined reveals through the six cubits of the doorway's wall
+  gate.push(span(H.x1, BX, UF + DH - 0.06, UF + DH, DZ0, DZ1, plate));
+  gate.push(span(BX, BX + 0.25, UF + 3.125, UF + 3.4375, -64.125, -62.25, gold));
+  // The doorway itself: ten cubits wide and twenty high (Middot 4:1), through a wall of six. It starts at the new sill.
+  opening("gate.sanctuary", [H.x1, BX], [UF, UF + DH], [DZ0, DZ1]);
+  // The porch's own gate is the exception: forty cubits high and twenty wide (Middot 3:7), measured from the porch floor.
+  opening("gate.porch", [FX, FX + 0.625], [UF, UF + PH], [PZ0, PZ1]);
   // Its four leaves (Middot 4:1): two pairs. The outer pair stand open into the thickness of the wall, the inner pair into the
   // house, and each leaf is half the ten-cubit doorway, five cubits. A leaf hangs from a pin at its jamb, so the existing
   // rotation (`side * gate * 1.5`, world-scene.js) swings both pairs into the house. Each pin sits where the leaf's own
@@ -667,22 +725,22 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   const doors = [];
   for (const pinX of [BX - LEAF_T, H.x1]) for (const side of [-1, 1]) {
     const hinge = new THREE.Group();
-    hinge.position.set(pinX, F, AZ + side * 3);
+    hinge.position.set(pinX, UF, AZ + side * 3);
     for (const m of panelled({ w: LEAF, h: DH, rows: 5, cols: 1, thick: LEAF_T }, [LEAF_T / 2, 0, -side * LEAF / 2], { face: gold, frame: cedar, boss: gold })) hinge.add(m);
     g.add(hinge);
     doors.push({ hinge, side });
   }
   // The two wickets (Middot 4:2) in the front wall at either side of the doorway. The north one is the priest's way in, with
   // a plain bronze lock plate (Tamid 3:7); the south one is shut and never opened. Their size and form are ours.
-  for (const zc of [-63.1875, AZ + 4.6875]) for (const m of panelled({ w: 1.375, h: 3.125, rows: 2, cols: 1, thick: 0.22 }, [BX + 0.04, F, zc], { face: cedar, frame: dark, boss: gold })) { g.add(m); gate.push(m); }
-  gate.push(span(BX, BX + 0.25, F + 3.125, F + 3.4375, AZ + 3.75, AZ + 5.625, gold));
-  gate.push(box(0.12, 0.3, 0.2, bronze, BX + 0.21, F + 1.5, -62.8, g));
+  for (const zc of [-63.1875, AZ + 4.6875]) for (const m of panelled({ w: 1.375, h: 3.125, rows: 2, cols: 1, thick: 0.22 }, [BX + 0.04, UF, zc], { face: cedar, frame: dark, boss: gold })) { g.add(m); gate.push(m); }
+  gate.push(span(BX, BX + 0.25, UF + 3.125, UF + 3.4375, AZ + 3.75, AZ + 5.625, gold));
+  gate.push(box(0.12, 0.3, 0.2, bronze, BX + 0.21, UF + 1.5, -62.8, g));
   tag("great-gate", gate, doors.map((d) => d.hinge));
   // Cedar poles from the wall of the Sanctuary to the wall of the porch, and the golden vine trained over them at the doorway (Middot 3:8:
   // leaves, berries and clusters hung by the donors); golden chains from the porch ceiling by which the young priests climbed. The poles'
   // number and height, the vine's leaves and clusters and the chains' length are ours. Placed from a fixed seed: the same for everyone.
   const R = rng(3008);
-  const poleY = F + DH + 2.4, poleXs = [BX + 0.2, FX - 0.2];
+  const poleY = UF + DH + 2.4, poleXs = [BX + 0.2, FX - 0.2];
   const poles = [], vineParts = [];
   for (let k = 0; k < 5; k += 1) {
     const pz = AZ + (k - 2) * 2.25;
@@ -690,18 +748,20 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
     poles.push(pole);
   }
   const stems = [];
-  for (const side of [-1, 1]) stems.push(box(0.1, poleY - F, 0.1, gold, BX + 0.55, (F + poleY) / 2, AZ + side * (cubits(5) + 0.45), g)); // the stem rises beside each door jamb
+  for (const side of [-1, 1]) stems.push(box(0.1, poleY - UF, 0.1, gold, BX + 0.55, (UF + poleY) / 2, AZ + side * (cubits(5) + 0.45), g)); // the stem rises beside each door jamb
   const leafGeo = new THREE.SphereGeometry(0.17, 6, 4).scale(1, 0.12, 0.78), leafN = 260;
   const leaves = new THREE.InstancedMesh(leafGeo, gold, leafN);
   for (let i = 0; i < leafN; i += 1) {
     const k = Math.floor(R() * 5), along = R();
-    const pos = new THREE.Vector3(poleXs[0] + 0.4 + along * (poleXs[1] - poleXs[0] - 0.8), poleY + (k % 2) * 0.35 + (R() - 0.35) * 0.55, AZ + (k - 2) * 2.25 + (R() - 0.5) * 0.7);
+// Each leaf sits on its pole: round the pole at a random angle, its middle a little out from the timber, so it touches.
+    const round = R() * Math.PI * 2, out = 0.13 + R() * 0.05;
+    const pos = new THREE.Vector3(poleXs[0] + 0.4 + along * (poleXs[1] - poleXs[0] - 0.8), poleY + (k % 2) * 0.35 + Math.sin(round) * out, AZ + (k - 2) * 2.25 + Math.cos(round) * out);
     m4.compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 1.2 - 0.6, R() * 6.28, R() * 1.2 - 0.6)), new THREE.Vector3().setScalar(0.8 + R() * 0.7));
     leaves.setMatrixAt(i, m4);
   }
   const clusterN = 16, berryGeo = new THREE.SphereGeometry(0.065, 6, 4), berries = new THREE.InstancedMesh(berryGeo, gold, clusterN * 7);
   for (let c = 0; c < clusterN; c += 1) {
-    const k = c % 5, cx = poleXs[0] + 0.6 + R() * (poleXs[1] - poleXs[0] - 1.2), cz = AZ + (k - 2) * 2.25 + (R() - 0.5) * 0.3, cy = poleY + (k % 2) * 0.35 - 0.2 - R() * 0.3;
+    const k = c % 5, cx = poleXs[0] + 0.6 + R() * (poleXs[1] - poleXs[0] - 1.2), cz = AZ + (k - 2) * 2.25 + (R() - 0.5) * 0.3, cy = poleY + (k % 2) * 0.35 - 0.15 - R() * 0.02; // hung from the underside of its pole, the top row touching the timber
     for (let b = 0; b < 7; b += 1) {
       const row = b < 3 ? 0 : b < 6 ? 1 : 2, col = row === 0 ? b - 1 : row === 1 ? b - 4.5 : 0;
       m4.makeTranslation(cx + col * 0.1, cy - row * 0.11, cz + (b % 2) * 0.04);
@@ -717,18 +777,18 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   const chainZs = [AZ - 3.6, AZ - 1.2, AZ + 1.2, AZ + 3.6];
   chainZs.forEach((cz, c) => {
     for (let i = 0; i < 50; i += 1) {
-      m4.compose(new THREE.Vector3((BX + FX) / 2 + 1.4, F + PH - 0.1 - i * 0.14, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (i % 2) * Math.PI / 2), new THREE.Vector3(1, 1.3, 1));
+      m4.compose(new THREE.Vector3((BX + FX) / 2 + 1.4, UF + PH - 0.1 - i * 0.14, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (i % 2) * Math.PI / 2), new THREE.Vector3(1, 1.3, 1));
       links.setMatrixAt(c * 50 + i, m4);
     }
   });
   g.add(links);
   chains.push(links);
   tag("porch-poles", poles, chains);
-  const bolt = box(0.375, 0.375, 4.5, cedar, BX + 0.275, F + 4.25, AZ, g);
+  const bolt = box(0.375, 0.375, 4.5, cedar, BX + 0.275, UF + 4.25, AZ, g);
   const doorHalo = halo("#ffd98a", 1, 0, g);
-  doorHalo.position.set(BX + 0.75, F + 6.5, AZ);
+  doorHalo.position.set(BX + 0.75, UF + 6.5, AZ);
   const spill = pool("#ffd27a", 25, 15, 0, g);
-  spill.position.set(BX + 10, F + 0.075, AZ);
+  spill.position.set(BX + 10, UF + 0.075, AZ);
 
   // The altar: whitewashed tiers with four horns, and the ramp on the south, landing on the hearth's edge. Its plan is 32 cubits square, the foundation a
   // cubit high and a cubit in, then five up and one in to the ledge at 28, a cubit in for the horns' place at 26 and a
@@ -736,16 +796,16 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   // handbreadths the authority tabulates, so the tiers are 6 + 30 + 18 handbreadths and the hearth takes the last 4.
   const altarStone = fine ? pbrStone(kit.marble, "#fbf8ee") : mat("#f4efe3", { map: ashlar }); // whitewashed
   const T1 = hands(6), T2 = hands(30), T3 = hands(18), T4 = hands(4);
-  const B2 = F + T1 + T2, B3 = B2 + T3, B4 = B3 + T4;
+  const B2 = PF + T1 + T2, B3 = B2 + T3, B4 = B3 + T4;
   // The foundation runs the whole north and west faces and takes a cubit on the south and the east (Middot 3:1, its end): a
   // 31-cubit foot flush on the north-west, with a cubit's stub at the south-west and at the north-east corners, so the plan
   // still measures 32 across the stubs. The body above it is 30 square and centred.
   const baseBlocks = [
-    span(AX - cubits(16), AX + cubits(15), F, F + T1, AZ - cubits(16), AZ + cubits(15), altarStone),
-    span(AX - cubits(16), AX - cubits(15), F, F + T1, AZ + cubits(15), AZ + cubits(16), altarStone),
-    span(AX + cubits(15), AX + cubits(16), F, F + T1, AZ - cubits(16), AZ - cubits(15), altarStone),
+    span(AX - cubits(16), AX + cubits(15), PF, PF + T1, AZ - cubits(16), AZ + cubits(15), altarStone),
+    span(AX - cubits(16), AX - cubits(15), PF, PF + T1, AZ + cubits(15), AZ + cubits(16), altarStone),
+    span(AX + cubits(15), AX + cubits(16), PF, PF + T1, AZ - cubits(16), AZ - cubits(15), altarStone),
   ];
-  const square = block(cubits(30), T2, cubits(30), altarStone, AX, F + T1 + T2 / 2, AZ);
+  const square = block(cubits(30), T2, cubits(30), altarStone, AX, PF + T1 + T2 / 2, AZ);
   const ledge = block(cubits(28), T3, cubits(28), altarStone, AX, B2 + T3 / 2, AZ);
   const hearth = block(cubits(24), T4, cubits(24), altarStone, AX, B4 - T4 / 2, AZ);
   tag("altar", baseBlocks, square, ledge, hearth);
@@ -759,41 +819,24 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) horns.push(block(cubits(1), cubits(1), cubits(1), altarStone, AX + sx * cubits(12.5), hornY, AZ + sz * cubits(12.5)));
   part("altar.horns", horns);
   const RAMP = places.RAMP, [RZ0, RZ1] = [RAMP.zFoot, RAMP.zTop];
-  const rampGeo = tileBox(metres(RAMP.x1 - RAMP.x0), TOP - F, RZ0 - RZ1, altarStone.userData.tile ?? 6);
+  const rampGeo = tileBox(metres(RAMP.x1 - RAMP.x0), TOP - PF, RZ0 - RZ1, altarStone.userData.tile ?? 6);
   const rp = rampGeo.attributes.position;
-  for (let i = 0; i < rp.count; i += 1) if (rp.getZ(i) > 0 && rp.getY(i) > 0) rp.setY(i, -(TOP - F) / 2 + 0.05);
+  for (let i = 0; i < rp.count; i += 1) if (rp.getZ(i) > 0 && rp.getY(i) > 0) rp.setY(i, -(TOP - PF) / 2 + 0.05);
   rampGeo.computeVertexNormals();
-  tag("ramp", put(rampGeo, altarStone, AX, (F + TOP) / 2, (RZ0 + RZ1) / 2, g));
+  tag("ramp", put(rampGeo, altarStone, AX, (PF + TOP) / 2, (RZ0 + RZ1) / 2, g));
   if (Math.abs(B4 - TOP) > 1e-6) throw new Error("the altar's tiers do not add up to the height the sources state");
 
-  const fire = new THREE.Group();
-  fire.position.set(AX, TOP, AZ);
-  for (let layer = 0; layer < 3; layer += 1) for (const o of [-1, 0, 1]) {
-    const log = box(4.1, 0.35, 0.42, cedar, layer % 2 ? o * 1.125 : 0, 0.2 + layer * 0.35, layer % 2 ? 0 : o * 1.125, fire);
-    if (layer % 2) log.rotation.y = Math.PI / 2;
-  }
-  const emberBed = box(3.6, 0.2, 3.6, glow("#ff5a1c"), 0, 1.225, 0, fire);
-  // Tongues of flame: smooth teardrop shapes around a bright heart (the faceted cones read as white spikes up close), each swaying to its own rhythm.
-  const tongue = (r, h) => {
-    const pts = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return new THREE.Vector2(r * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.9) * (1 - 0.2 * t), t * h - h / 2); });
-    return new THREE.LatheGeometry(pts, 12);
-  };
-  const flames = Array.from({ length: 14 }, (_, i) => {
-    const ring = i < 4 ? 0.25 : i < 8 ? 0.9375 : 1.5, a = i * 2.39, h = i < 4 ? 4.5 - i * 0.375 : i < 8 ? 3.125 : 2.4;
-    const fm = flame(["#ffe9a0", "#ffc94a", "#ff9a26", "#ff6a16"][i < 2 ? 0 : i < 4 ? 1 : i < 8 ? 2 : 3], 0.7);
-    const m = put(tongue(i < 4 ? 0.7 : 0.55, h), fm, Math.cos(a) * ring, 1.25 + h / 2, Math.sin(a) * ring, fire);
-    return { m, x: Math.cos(a) * ring, z: Math.sin(a) * ring, h, o: i * 1.7 };
-  });
-  const fireHalo = halo("#ff9440", 22.5, 0.9, fire);
-  fireHalo.position.y = 2.75;
-  // Smoke: soft sprites with no rim (spheres and discs read as a stack of grey coins from above), many small puffs that overlap into one column.
-  const smoke = Array.from({ length: 96 }, (_, i) => {
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture(), color: "#8a817a", opacity: 0.1, depthWrite: false, transparent: true }));
-    fire.add(m);
-    return { m, o: i / 96 };
-  });
-  const sparks = Array.from({ length: 22 }, (_, i) => ({ m: box(0.125, 0.125, 0.125, glow("#ffd27a"), 0, 0, 0, fire), o: i / 22, a: i * 2.4 }));
-  g.add(fire);
+  // Two pyres, a layered flame, embers and the column, on the life clock. altar-fire-mesh.js.
+  const fire = createAltarFire({ cedar, parent: g, at: [AX, TOP, AZ] });
+  const iron = new THREE.MeshStandardMaterial({ color: "#5c6166", metalness: 0.8, roughness: 0.42 });
+  tag("slaughter-place", buildSlaughterPlace({ iron, marble, cedar, floor: PF, parent: g }));
+  // The altar's south-west corner (Middot 3:2–3): two narrow holes at the foundation's foot, and in the pavement a marble
+  // slab a cubit square with its ring, lying shut. altar-drain.js. Measured on their own, so the altar's plan stays 32.
+  const drain = buildAltarDrain({ span, g, floor: PF, at: [AX, AZ], marble, dark, iron });
+  part("altar.drain-holes", drain.holes);
+  drain.holes.forEach((hole, i) => part(`altar.drain-hole-${i}`, hole));
+  part("altar.drain-slab", drain.slab);
+  part("altar.drain-ring", drain.ring[0]);
 
   // The laver and the wooden wheel beside it.
   const laver = new THREE.Group();
@@ -822,7 +865,7 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
 
   // The dark under the things that stand on a floor: inside the house the baked map does not reach, and by the laver it is
   // too soft to hold the foot of the basin.
-  const goldFloor = F + 0.025;
+  const goldFloor = UF + 0.025;
   patch(MX + 1.5, MZ, 1.5, goldFloor); // the stone with its three steps
   patch(MX + 1.5, AZ, 0.95, goldFloor); // the altar of incense
   patch(MX, TZ, 1.5, goldFloor); // the table with the bread
@@ -833,8 +876,12 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
 
   // Torches: a bracket, a flame and a glow.
   const torches = [];
-  const spots = [[7, 4.125, -62.875], [7, 4.125, -54.125], [11.5, 4.125, -62.875], [11.5, 4.125, -54.125], [FX + 1.125, 5.25, PZ0 - 3.25], [FX + 1.125, 5.25, PZ1 + 3.25]];
-  for (const x of [-85, -58.75, -11.25]) spots.push([x, 4.5, -98.125], [x, 4.5, -18.875]);
+  // The four at the Nicanor gate stand on its west and east faces (they hung half a metre out in the air).
+  const spots = [[NICANOR_WEST - 0.09, 4.125, -62.875], [NICANOR_WEST - 0.09, 4.125, -54.125], [NICANOR_EAST + 0.09, 4.125, -62.875], [NICANOR_EAST + 0.09, 4.125, -54.125], [FX + 0.09, 5.25, PZ0 - 3.25], [FX + 0.09, 5.25, PZ1 + 3.25]]; // the porch's two on its face, between the gate's frame and a pilaster (they hung a metre out from it)
+  // Six on the court's side walls, on the inner faces and clear of the gates, the hall and the chambers (three of them
+  // hung in gate openings, and all six stood inside the wall).
+  for (const x of [-97, -84, -20]) spots.push([x, 4.5, -98 + 0.09]);
+  for (const x of [-84, -57, -35]) spots.push([x, 4.5, -19 - 0.09]);
   for (const [x, y, z] of spots) {
     box(0.175, 1.375, 0.175, cedar, x, F + y - 0.875, z, g);
     const f = put(new THREE.ConeGeometry(0.3, 1, 5), flame("#ffb24a", 0.95), x, F + y + 0.25, z, g);
@@ -849,7 +896,13 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
 
   // Everything that moves or glows stays a separate object; the rest of the stonework is merged into one mesh per
   // material, which turns hundreds of draw calls into a handful.
-  const dynamic = new Set([...wallParts, menorah, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
+  // A moulded cornice on the court walls. It lives with the wall boxes, so the dressed bays (which carry their own crown) hide it when they load.
+  if (wallRuns.length) {
+    const crown = new THREE.Mesh(wallCorniceGeometry(wallRuns), wallBothSides);
+    crown.castShadow = true; crown.receiveShadow = true; g.add(crown);
+    wallParts.push(crown); tag("court-walls", crown);
+  }
+  const dynamic = new Set([...wallParts, menorah, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire.group, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
   // The foot bands and the contact patches: two meshes for the whole court, drawn after the floors they darken.
   if (skirts.length) g.add(flatMesh(skirts, footMaterial(), 1));
   if (patches.length) g.add(flatMesh(patches, contactMaterial(), 2));
@@ -878,7 +931,7 @@ export function buildTemple(layout, places, { fine = false, massing = "B" } = {}
   g.traverse((o) => {
     if (o.isMesh && o.material?.userData?.reconstruction) overridable.set(o.material.userData.reconstruction, [...(overridable.get(o.material.userData.reconstruction) ?? []), o]);
   });
-  return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, fire: { emberBed, flames, halo: fireHalo, smoke, sparks } };
+  return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
 /**

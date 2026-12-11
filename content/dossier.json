@@ -15,7 +15,7 @@
           }
         },
         "stretchMetres": {
-          "value": 7.0,
+          "value": 7,
           "imagined": true,
           "why": "a framing choice"
         },
@@ -34,11 +34,11 @@
         },
         "stoneLengthMetres": {
           "value": {
-            "min": 1.0,
-            "max": 3.0,
+            "min": 1,
+            "max": 3,
             "mostly": [
               1.5,
-              2.0
+              2
             ]
           },
           "imagined": true
@@ -271,7 +271,7 @@
         "stoaRoofs": {
           "decision": "stoa-roofs",
           "value": {
-            "south": "red-pitched",
+            "royalStoa": "red-pitched",
             "others": "white-flat"
           }
         },
@@ -336,16 +336,14 @@
     },
     {
       "id": "sanctuary-massing",
-      "what": "The Sanctuary front as massing: porch, wings, plinth, storeys, belts, reveal, columns, cornice, parapet and spikes, as seen from the court (tower over porch with wings, decided by the owner 2026-10-28)",
+      "what": "The Sanctuary front as massing: porch, wings, plinth, storeys, belts, reveal, cornice, parapet and spikes (no free-standing columns since 2026-12-10), as seen from the court (one flat front a hundred cubits wide and high, Middot 4:6-7; changed from the tower over a porch on 2026-11-26)",
       "tag": "texted",
       "fields": {
         "massingReading": {
           "decision": "sanctuary-front-massing",
           "value": {
-            "front": "tower-over-porch",
-            "heichalWidthCubits": 70,
-            "porchWidthCubits": 100,
-            "wingCubits": 15,
+            "front": "flat",
+            "widthCubits": 100,
             "heightCubits": 100
           }
         },
@@ -439,20 +437,8 @@
         "columns": {
           "decision": "sanctuary-porch-columns",
           "value": {
-            "columns": 2,
-            "capitals": "gold"
+            "columns": 0
           }
-        },
-        "columnSize": {
-          "value": {
-            "heightCubits": "about 40 to the capitals",
-            "diameterCubits": "about 3",
-            "flutes": 24,
-            "capital": "Corinthian after Herodian-period work, gold",
-            "shaft": "veined marble, rose-pink as in the Holyland model"
-          },
-          "imagined": true,
-          "why": "Middot is silent; the Institute names pillars only"
         },
         "cornice": {
           "value": {
@@ -532,6 +518,7 @@
               "garden with cypress and olive"
             ],
             "heightsMetres": "3.6 to 12, taller toward the old city",
+            "bounds": "inside the old wall on the west and south, clear of its line, its towers and Herod's palace",
             "colour": "warm limestone, seven tones, lighter flat roofs, small dark windows and a door",
             "draw": "five instanced meshes"
           },
@@ -561,26 +548,47 @@
           "value": "a little more haze by day so the city and hills fade by distance; smoke from the altar a column that leans in a light wind",
           "imagined": true
         },
+        "valleys": {
+          "value": {
+            "east": "the Kidron, a cleft between the east wall and the Mount of Anointing",
+            "west": "the Tyropoeon, a cleft west of the wall before the upper city climbs",
+            "olives": "a thinned grove on the eastern ridge"
+          },
+          "imagined": true,
+          "why": "Josephus (Antiquities 15.410, paraphrased) names the eastern and western valleys and a valley between the Temple and the city. Middot 2:4 names the Mount of Anointing. The depths, the olive trees and the squeeze of distance are staging (app/story/ground.js)"
+        },
+        "oldWall": {
+          "decision": "city-old-wall",
+          "value": {
+            "towers": 60,
+            "wallCubits": 20,
+            "wallAtTowersCubits": 30,
+            "hippicusCubits": 80,
+            "phasaelCubits": 90,
+            "mariamneCubits": 50,
+            "palaceWallCubits": 30
+          },
+          "fact": "josephus-bj-5-142-old-wall, josephus-bj-5-156-towers, josephus-bj-5-172-palace",
+          "why": "the course is measured from today's map and scaled from Robinson's Arch (app/world/city-plan.js); the wall's thickness, the places of Hippicus and Mariamne beside Phasael, the windows and the palace's wings, terraces, court and canal are ours (app/scene/city-walls.js)"
+        },
         "plaza": {
           "value": {
-            "paving": "panels of 18 m in four quiet tones, bands 1 m wide every 36 m, a border 2.4 m wide under the parapet",
-            "planters": "stone rings with olive trees along the border and the bands",
-            "benches": "timber slabs in pairs along the bands",
-            "basins": "four round basins 4.6 m across with water",
+            "paving": "one even paving of small stones in slightly different tones (Josephus, War 5.190-192, paraphrased: the open courts were laid with stones of all sorts)",
+            "furniture": "none: the planters, olives, benches, basins and pools were removed on 2026-12-10 (board review rows 8 and 9)",
             "where": "the Mount's platform outside the hel"
           },
           "imagined": true,
-          "why": "the sources give the Mount as a 500-cubit square and nothing of its open platform; staging only (app/scene/plaza.js)"
+          "why": "the sources give the Mount as a 500-cubit square and, of its open platform, only that it was paved; the size and tones of the stones are ours (app/scene/plaza.js)"
         },
         "stoaRoofs": {
           "decision": "stoa-roofs",
           "value": {
-            "south": "red-pitched",
+            "royalStoa": "red-pitched",
             "others": "white-flat"
           }
         },
         "cityVariety": {
-          "value": "some roofs of clay tile, plastered terraces, whiter and ochre walls",
+          "value": "plastered flat terraces (no clay-tile roofs since 2026-12-10), whiter and ochre walls",
           "imagined": true
         }
       },

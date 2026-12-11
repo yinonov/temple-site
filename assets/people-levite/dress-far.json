@@ -1,0 +1,28 @@
+{
+ "vertices": 302,
+ "triangles": 404,
+ "influences": 2,
+ "parts": {
+  "body": [
+   146,
+   "skin"
+  ],
+  "hair": [
+   22,
+   "hair"
+  ],
+  "dress.tunic": [
+   96,
+   "robe"
+  ],
+  "dress.mantle": [
+   124,
+   "sash"
+  ],
+  "hair.crown": [
+   18,
+   "hair"
+  ]
+ },
+ "format": "a skinned rest mesh; COLOR_0 says which part a vertex is; the browser fills a texture of bone matrices, one row for each of \"rows\", from motions.glb"
+}
