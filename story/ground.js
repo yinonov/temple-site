@@ -4,7 +4,7 @@
 // 15.410) and does not survey them: the depths, and how far the distances are squeezed, are staging.
 // The long drop to the plain, Jericho, and the goats' hill are a stage for the flight in beat 7.
 
-import { outsideBy, SOUTH_STREET } from "../world/mount.js";
+import { outsideBy, SOUTH_STREET, XYSTUS, inXystus } from "../world/mount.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
@@ -19,8 +19,10 @@ export const RIDGE = { x: 950, top: 74 };
 
 export function groundY(x, z) {
   const drop = sstep(1120, 1540, x);
-  // Kidron, east of the wall (the wall is near x 150), its bed about 150 m out. Narrow enough not to eat the wall's footing.
-  const kidron = -46 * Math.exp(-(((x - 300) / 50) ** 2));
+  // Kidron: from the east wall's foot (x 150) the ground falls to the bed, 135 m out and some 60 m down, then climbs.
+  const kidron = x < 285 ? -50 * sstep(150, 285, x) : -50 * Math.exp(-(((x - 285) / 60) ** 2));
+  // The wall's foot sinks toward the south-east corner, which stands highest.
+  const corner = -16 * sstep(-80, 236, Math.min(z, 236)) * sstep(60, 150, x) * (1 - sstep(236, 330, z)) * (1 - sstep(200, 320, x));
   // The ridge rises gently from the valley to its crest, as the Mount of Olives does seen from the Temple Mount.
   const ridge = 76 * Math.exp(-(((x - RIDGE.x) / (x < RIDGE.x ? 340 : 250)) ** 2)); // steeper down the far side, so the plain is flat by Jericho
   const flat = Math.max(bump(x, z, JERICHO[0], JERICHO[1], 170), bump(x, z, GOATS[0], GOATS[1], 60));
@@ -37,8 +39,10 @@ export function groundY(x, z) {
   // The Mount stands on a platform whose retaining wall shows on every side (scene/enclosure.js): outside the edge the ground falls
   // 14 m within 6 m (a cliff face under the wall), then climbs back to the city's level by about 200 m. Imagined staging; the sources give heights nobody can keep here.
   const moat = -14 * sstep(0, 6, dEdge) * (1 - sstep(30, 200, dEdge));
-  const y = (-1 + kidron + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
+  const y = (-1 + kidron + corner + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
   const S = SOUTH_STREET;
-  return x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1 ? Math.min(y, S.y - 0.5) : y;
+  if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
+  // The Xystus is cut into the slope (scene/city-walls.js).
+  return inXystus(x, z, 0.6) ? Math.min(y, XYSTUS.floor - 0.4) : y;
 }

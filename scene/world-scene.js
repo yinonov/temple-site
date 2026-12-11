@@ -40,6 +40,7 @@ import { buildPorticoes } from "./porticoes.js";
 import { buildRobinsonsArch } from "./robinsons-arch.js";
 import { buildHuldahGates } from "./huldah-gates.js";
 import { buildMountGates } from "./mount-gates.js";
+import { buildBridge } from "./bridge.js";
 import { buildAntonia } from "./antonia.js";
 import { buildFloorInlay } from "./floor-inlay.js";
 import { createSunShafts } from "./sunshafts.js";
@@ -305,6 +306,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     scene.add(gates); keepStill(gates);
     reconstruction.register("mount-parapet", gates);
   }
+  if (flag("bridge", true)) { // the bridge over the valley to the west portico (Antiquities 15.410; Wilson's Arch; inferred, with the wall)
+    const bridge = buildBridge({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
+    scene.add(bridge); keepStill(bridge);
+    reconstruction.register("mount-parapet", bridge);
+  }
   if (flag("antonia", true)) { // the fortress at the north-west corner, to the heights Josephus gives (War 5.238); its plan inferred
     const antonia = buildAntonia({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(antonia); keepStill(antonia);
@@ -350,8 +356,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   for (const who of cast) {
     if (who.look === "ox") {
       // The ox of the first fruits: horns covered with gold (Mishnah Bikkurim 3:3), a placeholder like every figure.
-      const ox = goat("#8a5a36", 1.9);
-      ox.head.traverse((o) => { if (o.isMesh && o.geometry.type === "ConeGeometry" && o.position.y > 0.4) o.material = new THREE.MeshStandardMaterial({ color: "#e0b040", emissive: "#3a2806", roughness: 0.35, metalness: 0.85 }); });
+      const ox = goat("#8a5a36", 1.9, { horns: new THREE.MeshStandardMaterial({ color: "#e0b040", emissive: "#3a2806", roughness: 0.35, metalness: 0.85 }) });
       ox.g.visible = false;
       figures[who.id] = { g: ox.g, ox: true };
       continue;
@@ -779,6 +784,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     life,
     /** The tier in force ("high", "medium", "low") and the settings the governor has left it with. */
     /** For measuring: how many objects the scene holds, and how many a matrix update walks. */
+    /** Draw calls per part in this view: each part hidden once, the scene drawn plainly, the calls it saved (profile.js). */
+    drawShare: () => {
+      const calls = () => { renderer.render(scene, camera); return renderer.info.render.calls; };
+      const base = calls(), out = [];
+      const groups = [["", scene], ["temple/", temple.g], ["land/", land.g]];
+      for (const [pre, root] of groups) root.children.forEach((c, i) => {
+        if (!c.visible || c === temple.g || c === land.g) return;
+        c.visible = false; const n = base - calls(); c.visible = true;
+        if (n >= 3) out.push([`${pre}${c.name || c.type}#${i}`, n]);
+      });
+      return { base, parts: out.sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}=${n}`) };
+    },
     census: () => { let all = 0, walked = 0; const walk = (o, on) => { all += 1; if (on) walked += 1; for (const c of o.children) walk(c, on && o.matrixWorldAutoUpdate); }; walk(scene, true); const parts = scene.children.map((c) => { let n = 0; c.traverse(() => { n += 1; }); return `${c.type}${c.name ? `:${c.name}` : ""}=${n}`; }).filter((x) => !/=1$/.test(x));
       // What can be drawn: shown meshes, points and sprites in each top-level part, and inside the temple each child (profile.js)
       const shownIn = (root) => { let n = 0; const walk = (o) => { if (!o.visible) return; if (o.isMesh || o.isPoints || o.isSprite || o.isLine) n += 1; for (const c of o.children) walk(c); }; walk(root); return n; };

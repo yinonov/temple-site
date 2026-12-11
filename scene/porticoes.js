@@ -1,17 +1,18 @@
 // The porticoes along the Mount's east, north and west edges. Josephus, War 5.190–192 (fact `josephus-bj-5-190-porticoes`,
 // paraphrased): all the porticoes were double; their columns were twenty-five cubits high, each of one stone, of white
-// marble; their ceilings were of cedar; they were thirty cubits broad; and no painter or carver had worked on them
+// marble; their ceilings were of cedar, finely carved; they were thirty cubits broad; and no painter or carver had worked on them
 // outside. Built: a back wall on the Mount's edge, two rows of white columns fifteen metres high, beams, a flat roof with
-// a brown ceiling under it, thirty cubits from the wall to the court face of the outer beam. Ours: that "double" is two
+// a coffered cedar ceiling under it, thirty cubits from the wall to the court face of the outer beam. Ours: that "double" is two
 // aisles, the column's order (the Royal Stoa's, scaled), the spacing, every height above the columns, the wall's
 // pilasters outside and its cornice. The wall is the drafted stone of the Mount's enclosure, on which it stands.
 // Boxes merged per material (the Royal Stoa's builder); the columns are three instanced meshes at the low detail.
 import * as THREE from "three";
-import { mat, pbrStone, herodianMaterial, stoneKit } from "./kit.js";
+import { mat, pbrStone, herodianMaterial, stoneKit, cedarMaterial } from "./kit.js";
 import { placeOrder, ORDER_H } from "./order.js";
 import { builder } from "./royal-stoa.js";
 import { PORTICO, porticoFeet } from "../world/plaza-layout.js";
 import { mountGateSpans } from "./mount-gates.js";
+import { BRIDGE_SPAN } from "../world/mount.js";
 
 export const PORTICO_HEIGHTS = { column: PORTICO.high, beam: PORTICO.high + 1.7, roof: PORTICO.high + 2.3, wall: PORTICO.high + 3.5 };
 const FLOOR = 0.05, WALL_T = 1.5, PILASTER_EVERY = 12;
@@ -50,7 +51,7 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
   const kit = fine ? stoneKit() : null;
   const stoneM = fine ? herodianMaterial("#f0e6d0") : mat("#e6dabd");
   const marbleM = fine ? pbrStone(kit.marble, "#fffdf8") : mat("#f6f1e6");
-  const ceilM = mat("#86694a", { roughness: 0.95 });
+  const ceilM = cedarMaterial(fine);
   const stone = builder(6.6), marble = builder(4.8), ceil = builder(4);
   const L = PORTICO.line, D = PORTICO.deep, S = PORTICO.south, H = PORTICO_HEIGHTS;
   const [r1, r2] = PORTICO.rows;
@@ -72,7 +73,8 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
     side.box(marble, north ? A0 - WALL_T - 0.6 : A0 + 0.3, north ? A1 + WALL_T + 0.6 : A1, H.wall - 0.9, H.wall, -WALL_T - 0.6, 0.3); // its cornice
     // The east gate (scene/mount-gates.js) opens in the east portico's back wall: no pilaster stands on it or its landing.
     // Its span is along the side's own direction, which on the east runs against z.
-    const gates = side.name === "east" ? mountGateSpans("east").map(([p, q]) => [-q, -p]) : []; // Kiponus and Taddi open low in the wall, below these
+    // On the west the bridge's doorway (scene/bridge.js) opens in the back wall at the deck's level.
+    const gates = side.name === "east" ? mountGateSpans("east").map(([p, q]) => [-q, -p]) : side.name === "west" ? [BRIDGE_SPAN] : []; // Kiponus and Taddi open low in the wall, below these
     const clear = (a) => !gates.some(([p, q]) => a + 1.1 > p - 0.5 && a - 1.1 < q + 0.5);
     for (let a = A0 - WALL_T + PILASTER_EVERY; a < (north ? A1 + WALL_T : A1) - 1.2; a += PILASTER_EVERY) if (clear(a)) side.box(stone, a - 1.1, a + 1.1, 0.25, H.wall - 0.9, -WALL_T - 0.5, -WALL_T); // pilasters outside, over the enclosure's
     // Beams over the two rows, each two metres wide; the north portico's run through the corners.

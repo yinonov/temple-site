@@ -38,6 +38,24 @@ export const onMount = (x, z, margin = 0) => outsideBy(x, z) < -margin;
  * here, its width and its stone edge are ours. `y` is the paving, `z0`/`z1` its north and south edges, `x0`/`x1` its ends.
  */
 export const SOUTH_STREET = { y: -16, z0: FACE.south, z1: FACE.south + 14, x0: FACE.west, x1: FACE.east };
+/**
+ * The bridge to the west portico (Ant 15.410). Its first arch survives as Wilson's Arch, 130 m north of Robinson's along
+ * the wall, spanning 13 m; both scaled with the Mount. Width, piers, tiers, parapets and the doorway (10 by 20 cubits,
+ * Middot 2:3) are ours. `z` middle, `w` width, `span` opening, `pier` thickness, `door` width and height.
+ */
+export const BRIDGE = Object.freeze({ z: MOUNT.south - 23 - 151, w: 14.6, span: 14.9, pier: 4.4, door: [6, 12] });
+/** The bridge's span along the west wall, [z0, z1], with its doorway's frame: where the wall's pilasters stand back. */
+export const BRIDGE_SPAN = Object.freeze([BRIDGE.z - BRIDGE.w / 2 - 1, BRIDGE.z + BRIDGE.w / 2 + 1]);
+
+/** The Xystus: below the Temple's western gates (War 6.325), the old wall's end (5.144), under the Hasmoneans' house
+ * (2.344), south of the bridge's west end. Size, floor and colonnades ours (docs/decisions-log.md). */
+export const XYSTUS = { x0: -352, x1: -302, z0: 78, z1: 122, floor: -3 };
+/** The Hasmoneans' house, on the slope over the Xystus to the west (War 2.344). Its size and form are ours. */
+export const HASMONEAN = { x0: -394, x1: -359, z0: 80, z1: 115 };
+/** The council house, on the old wall's line (War 5.144): the Herodian hall dug up by Wilson's Arch. Size ours. */
+export const COUNCIL = { x0: -224, x1: -200, z0: 74, z1: 96 };
+/** Whether (x, z) is in the Xystus's cut, `pad` metres past its edges. */
+export const inXystus = (x, z, pad = 0) => x > XYSTUS.x0 - pad && x < XYSTUS.x1 + pad && z > XYSTUS.z0 - pad && z < XYSTUS.z1 + pad;
 /** The Double Gate and the Triple Gate: their middles on the south wall (scaled with the Mount) and their doorways. */
 export const HULDAH = [
   { id: "double", x: -93, doors: 2 },

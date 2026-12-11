@@ -8,7 +8,8 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
-import { FIRST_WALL, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { FIRST_WALL, WALL_EAST, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { XYSTUS, HASMONEAN, COUNCIL } from "../world/mount.js";
 
 const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
 
@@ -58,8 +59,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
 
   // --- The wall, in pieces of up to nine metres, each with a level top that steps with the land.
   const segs = [];
-  for (let i = 0; i + 1 < FIRST_WALL.length; i += 1) {
-    const [ax, az] = FIRST_WALL[i], [bx, bz] = FIRST_WALL[i + 1];
+  for (const [n, line] of [FIRST_WALL, ...WALL_EAST].entries()) for (let j = 0; j + 1 < line.length; j += 1) {
+    const [ax, az] = line[j], [bx, bz] = line[j + 1], i = n * 100 + j;
     const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
     let nx = -dz, nz = dx; // a normal; turned to face out of the city
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -96,7 +97,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
 
   // --- Sixty towers, spaced evenly along the wall but for the stretch that carries Herod's three.
-  const open = segs.filter((s) => !herodStretch(s));
+  const open = segs.filter((s) => !herodStretch(s) && s.i < 200); // no tower between the council house and the Mount
   const run = open.reduce((t, s) => t + s.len, 0), every = run / WALL.towers;
   for (let i = 0; i < WALL.towers; i += 1) {
     let at = (i + 0.5) * every, s = open[0];
@@ -335,6 +336,69 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
   // The face of the step between the two terraces: a breastwork along the north terrace's edge.
   box(parts.stone, gx0, gx1, terraces[0].top - 0.05, terraces[0].top + 1.1, mid - 0.5, mid - 0.04);
+
+  // --- The Xystus (War 6.325, 2.344, 5.144): a court cut into the slope, walled round, porticoes on three sides. Form ours.
+  {
+    const X = XYSTUS, f = X.floor, T = 1.6;
+    box(parts.stone, X.x0 + 0.2, X.x1, lowest([[X.x0, X.z0], [X.x1, X.z0], [X.x0, X.z1], [X.x1, X.z1], [(X.x0 + X.x1) / 2, (X.z0 + X.z1) / 2]]) - 2, f, X.z0 + 0.2, X.z1 - 0.2);
+    const sides = [
+      { a: X.x0, b: X.x1, fix: X.z0, alongX: true, out: -1 }, { a: X.x0, b: X.x1, fix: X.z1, alongX: true, out: 1 },
+      { a: X.z0, b: X.z1, fix: X.x0, alongX: false, out: -1 }, { a: X.z0, b: X.z1, fix: X.x1, alongX: false, out: 1 },
+    ];
+    for (const [side, w] of sides.entries()) {
+      const n = Math.ceil((w.b - w.a) / 8);
+      for (let k = 0; k < n; k += 1) {
+        const a = w.a + ((w.b - w.a) * k) / n, b = w.a + ((w.b - w.a) * (k + 1)) / n;
+        const [i0, i1] = w.out < 0 ? [w.fix - T, w.fix + 0.25] : [w.fix - 0.25, w.fix + T];
+        const pts = [0, 1, 2.5, 4].flatMap((d) => [a, (a + b) / 2, b].map((t) => (w.alongX ? [t, w.fix + w.out * d] : [w.fix + w.out * d, t])));
+        const top = Math.max(f + 1.1, highest(pts) + 0.6) + (k % 2) * 0.03 + side * 0.013, bottom = Math.min(f - 0.5, lowest(pts) - 2);
+        if (w.alongX) box(parts.stone, a - (k === 0 ? T : 0), b + (k === n - 1 ? T : 0), bottom, top, i0, i1);
+        else box(parts.stone, i0, i1, bottom, top, a, b);
+      }
+    }
+    if (fine) {
+      const cyl = new THREE.CylinderGeometry(0.38, 0.44, 6, 10), D = 6;
+      const row = (x0, x1, z0, z1, alongX) => {
+        const L = alongX ? x1 - x0 : z1 - z0, n = Math.max(2, Math.round(L / 4));
+        for (let k = 0; k <= n; k += 1) { const p = (alongX ? x0 : z0) + (L * k) / n, c = cyl.clone(); c.translate(alongX ? p : x0, f + 3, alongX ? z0 : p); parts.stone.push(c); }
+      };
+      row(X.x0 + D, X.x1 - 2, X.z0 + D, 0, true); row(X.x0 + D, X.x1 - 2, X.z1 - D, 0, true); row(X.x0 + D, 0, X.z0 + D, X.z1 - D, false);
+      box(parts.stone, X.x0, X.x1 - 1.6, f + 6, f + 6.9, X.z0, X.z0 + D + 0.6); box(parts.tile, X.x0, X.x1 - 1.4, f + 6.9, f + 7.2, X.z0, X.z0 + D + 0.8);
+      box(parts.stone, X.x0, X.x1 - 1.6, f + 6, f + 6.9, X.z1 - D - 0.6, X.z1); box(parts.tile, X.x0, X.x1 - 1.4, f + 6.9, f + 7.2, X.z1 - D - 0.8, X.z1);
+      box(parts.stone, X.x0, X.x0 + D + 0.6, f + 6.01, f + 6.91, X.z0 + D, X.z1 - D); box(parts.tile, X.x0, X.x0 + D + 0.8, f + 6.91, f + 7.21, X.z0 + D, X.z1 - D);
+      cyl.dispose();
+    }
+  }
+  // --- The Hasmoneans' house over the Xystus (War 2.344): a hall on a terrace. Form ours.
+  {
+    const H = HASMONEAN, corners = [];
+    for (let x = H.x0; x <= H.x1; x += 5) for (let z = H.z0; z <= H.z1; z += 6) corners.push([x, z]);
+    const top = highest(corners) + 0.4, low = lowest(corners) - 2, h = 13;
+    box(parts.stone, H.x0, H.x1, low, top, H.z0, H.z1);
+    const x0 = H.x0 + 3, x1 = H.x1 - 5, z0 = H.z0 + 3, z1 = H.z1 - 3;
+    box(parts.stone, x0, x1, top - 0.1, top + h, z0, z1);
+    box(parts.stone, x0 - 0.4, x1 + 0.4, top + h - 0.05, top + h + 0.6, z0 - 0.4, z1 + 0.4);
+    parts.tile.push(hip(x0 - 0.6, x1 + 0.6, z0 - 0.6, z1 + 0.6, top + h + 0.6, 6));
+    box(parts.stone, H.x1 - 5, H.x1 - 0.2, top - 0.1, top + 1.1, H.z0 + 0.5, H.z0 + 1.1); // a breastwork on the terrace's edge
+    box(parts.stone, H.x1 - 0.8, H.x1 - 0.2, top - 0.1, top + 1.1, H.z0 + 0.5, H.z1 - 0.5);
+    if (fine) {
+      for (const wy of [top + 3, top + 8.6]) for (let p = z0 + 3; p < z1 - 2; p += 4.5) box(parts.dark, x1 - 0.04, x1 + 0.04, wy, wy + 2.2, p - 0.6, p + 0.6);
+      for (let p = x0 + 3; p < x1 - 2; p += 4.5) for (const zz of [z0, z1]) box(parts.dark, p - 0.6, p + 0.6, top + 8.6, top + 10.8, zz - 0.04, zz + 0.04);
+    }
+  }
+
+  // --- The council house in the valley (War 5.144): a hall with a pillared front on the north, to the bridge. Form ours.
+  {
+    const C = COUNCIL, pts = [];
+    for (let x = C.x0; x <= C.x1; x += 4) for (let z = C.z0; z <= C.z1; z += 4) pts.push([x, z]);
+    const f = highest(pts) + 0.3, h = 12, z0 = C.z0 + 4;
+    box(parts.stone, C.x0, C.x1, lowest(pts) - 2, f, C.z0, C.z1);
+    box(parts.stone, C.x0, C.x1, f - 0.1, f + h, z0, C.z1);
+    box(parts.stone, C.x0 - 0.4, C.x1 + 0.4, f + h - 0.05, f + h + 0.6, C.z0 - 0.4, C.z1 + 0.4);
+    parts.tile.push(hip(C.x0 - 0.6, C.x1 + 0.6, C.z0 - 0.6, C.z1 + 0.6, f + h + 0.6, 5));
+    for (let x = C.x0 + 1; x < C.x1; x += (C.x1 - C.x0 - 2) / 6) box(parts.stone, x - 0.5, x + 0.5, f, f + h, C.z0 + 0.5, C.z0 + 1.5);
+    if (fine) box(parts.dark, C.x0 + 9, C.x1 - 9, f, f + 5, z0 - 0.04, z0 + 0.04);
+  }
 
   const looks = {
     stone: gradeStone(mat("#e6d7b6", { roughness: 0.9 }), { blocks: [2.4, 1.2, 2.4], macro: 0.05, limestone: true }),

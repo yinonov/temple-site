@@ -114,7 +114,7 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
 }
 
 /** Merge indexed geometries that share the same attributes (position, normal, uv) into one. */
-function mergeBoxes(list) {
+export function mergeBoxes(list) {
   const pos = [], nor = [], uv = [], idx = [];
   for (const b of list) {
     const base = pos.length / 3;

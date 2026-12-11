@@ -12,7 +12,7 @@ import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
 import { tierName, gradeStone } from "./kit.js";
 import { loadTexture } from "./textures.js";
-import { FACE as MOUNT_FACE, HULDAH_SPANS } from "../world/mount.js";
+import { FACE as MOUNT_FACE, HULDAH_SPANS, BRIDGE_SPAN } from "../world/mount.js";
 import { mountGateSpans } from "./mount-gates.js";
 
 const PILASTER_EVERY = 12, PILASTER_W = 2.2, PILASTER_OUT = 1.0;
@@ -94,6 +94,7 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
     const gaps = [
       ...(k === 0 ? HULDAH_SPANS.map(([x0, x1]) => [x0 - CX - 1, x1 - CX + 1]) : []),
       ...mountGateSpans(name).map(([a, b]) => [a - along0 - 1, b - along0 + 1]),
+      ...(name === "west" ? [[BRIDGE_SPAN[0] - along0, BRIDGE_SPAN[1] - along0]] : []), // the bridge to the upper city (scene/bridge.js)
     ];
     const free = (sa, sb) => !gaps.some(([a, b]) => sb > a && sa < b);
     for (let s = -half + PILASTER_EVERY; s < half - PILASTER_EVERY / 2; s += PILASTER_EVERY) if (free(s - PILASTER_W / 2, s + PILASTER_W / 2)) pil(s, PILASTER_W, PILASTER_OUT);

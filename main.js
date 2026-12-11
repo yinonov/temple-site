@@ -655,6 +655,7 @@ window.__temple = {
   draw: (on) => scene.setDrawing(on), // profile.js only: false skips the drawing to time the rest of the frame
   figureList: () => scene.figureList(),
   census: () => scene.census(),
+  drawShare: () => scene.drawShare(),
   place: (x, z, yaw) => { walker.place(x, z, yaw); feel.snap(walker.me); },
   /** Where a point of the world is on the screen (tests). */
   project: (pos) => scene.project(pos, innerWidth, innerHeight),

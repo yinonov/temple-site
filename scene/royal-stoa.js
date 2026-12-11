@@ -7,7 +7,7 @@
 // Boxes are merged per material with UVs taken from world coordinates, so a stone course keeps its size whatever the box;
 // the columns are three instanced meshes. `detail` (0 to 1) thins the windows and the columns' facets on weaker tiers.
 import * as THREE from "three";
-import { mat, pbrStone, herodianMaterial, stoneKit, bakedMap } from "./kit.js";
+import { mat, pbrStone, herodianMaterial, stoneKit, bakedMap, cedarMaterial } from "./kit.js";
 import { placeOrder, STOA_PER_ROW, ORDER, ENTABLATURE } from "./order.js";
 import { STOA, STOA_LOCAL, STOA_SHIFT } from "../world/plaza-layout.js";
 
@@ -124,7 +124,7 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
   const floorContact = shadows ? STOA_FLOOR_LIGHT.contact : STOA_UNSHADOWED_CONTACT;
   const floorM = fine ? pbrStone(kit.marble, "#ebe2cc", { aoMap: bakedMap("masonry/stoa-floor-ao.jpg"), aoMapIntensity: STOA_FLOOR_LIGHT.aoMapIntensity }, { contact: floorContact, limestone: true, blocks: [4.8, 0.35, 4.8], macro: 0.05 }) : mat("#e8dcc0");
   const roofM = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tileTexture(), roughness: 0.78, side: THREE.DoubleSide });
-  const darkM = mat("#2a1f17", { roughness: 1 }), ceilM = mat("#86694a", { roughness: 0.95 });
+  const darkM = mat("#2a1f17", { roughness: 1 }), ceilM = cedarMaterial(fine);
   const cast = shadows && detail > 0.5;
   const { X, z0, z1, rows, wall } = STOA_LOCAL;
   const nCol = STOA_PER_ROW, colX = (i) => -X + (i + 0.5) * ((2 * X) / nCol);

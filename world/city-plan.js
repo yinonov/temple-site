@@ -12,7 +12,7 @@
 // 300/262.5 (decision `mount-outline`), so they keep their bearing and distance from the Temple in this world. The
 // positions were read from public coordinates on 2026-12-11 and are good to some tens of metres; the course between them,
 // Hippicus's and Mariamne's places beside Phasael, and the palace's width are ours.
-import { MOUNT } from "./mount.js";
+import { MOUNT, FACE, BRIDGE, XYSTUS, HASMONEAN, COUNCIL, inXystus } from "./mount.js";
 
 export const SCALE = 300 / 262.5;
 const REF = { lat: 31.775739, lon: 35.234719, x: MOUNT.west, z: MOUNT.south - 23 }; // Robinson's Arch, on the west wall
@@ -52,12 +52,13 @@ export const HEROD_TOWERS = [
 export const towerHeight = (t) => t.storeys.reduce((s, x) => s + x.h, 0);
 
 /**
- * The old wall, from the hill's edge above the Xystus round by the west and the south to the Temple's east portico. The
- * council house, the Xystus and the bridge to the Temple are not built, so the north line stops at the upper city's
- * edge, where the ground falls to the valley.
+ * The old wall, from the Xystus round by the west and the south to the Temple's east portico. Josephus runs its north
+ * line from Hippicus to the Xystus, then by the council house to the west portico (War 5.144): the council house is not
+ * built, so the line stops at the Xystus's corner (scene/city-walls.js), south of where the bridge to the Temple
+ * (scene/bridge.js) comes up onto the hill.
  */
 export const FIRST_WALL = [
-  [-322, 98], // the hill's edge above the Xystus
+  [XYSTUS.x0 - 2, XYSTUS.z1 + 2], // at the Xystus (War 5.144), its south-west corner
   [-560, 140],
   HEROD_TOWERS[2].at, // Mariamne
   HEROD_TOWERS[1].at, // Phasael
@@ -71,6 +72,9 @@ export const FIRST_WALL = [
   [118, 330], // the Ophel
   [MOUNT.east, MOUNT.south + 4], // at the Mount's south-east corner, under the east portico
 ];
+
+/** The old wall's last stretch, from the Xystus to the council house and from it to the west portico (War 5.144). */
+export const WALL_EAST = [[[XYSTUS.x1 + 1, 100], [COUNCIL.x0, 88]], [[COUNCIL.x1, 88], [FACE.west, 88]]];
 
 /**
  * The old wall's height, thickness and towers. Josephus gives the old wall no thickness and, but along the stretch that
@@ -96,8 +100,8 @@ export const PALACE = (() => {
 /** Distance from (x, z) to the old wall's line. */
 export function wallDistance(x, z) {
   let best = Infinity;
-  for (let i = 0; i + 1 < FIRST_WALL.length; i += 1) {
-    const [ax, az] = FIRST_WALL[i], [bx, bz] = FIRST_WALL[i + 1];
+  for (const line of [FIRST_WALL, ...WALL_EAST]) for (let i = 0; i + 1 < line.length; i += 1) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1];
     const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
     best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
@@ -119,10 +123,14 @@ export function outsideOldWall(x, z) {
   return z > HEROD_TOWERS[0].at[1] || x < HEROD_TOWERS[0].at[0];
 }
 
-/** Ground kept clear of houses: the wall's line and its towers, the three towers, and the palace. */
+/** Ground kept clear of houses: the wall's line and its towers, the three towers, the palace, and the bridge to the Mount. */
 export function reservedForMonuments(x, z, margin = 0) {
   if (wallDistance(x, z) < 17 + margin) return true; // the wall's six metres and the towers standing out from it
   for (const t of HEROD_TOWERS) if (Math.max(Math.abs(x - t.at[0]), Math.abs(z - t.at[1])) < t.side / 2 + 9 + margin) return true;
   if (x > PALACE.x0 - 4 - margin && x < PALACE.x1 + 4 + margin && z > PALACE.z0 - 30 - margin && z < PALACE.z1 + 4 + margin) return true;
+  if (x > MOUNT.west - 130 - margin && x < MOUNT.west && Math.abs(z - BRIDGE.z) < BRIDGE.w / 2 + 4 + margin) return true; // scene/bridge.js
+  if (inXystus(x, z, 6 + margin)) return true; // the Xystus and the walls round its cut (scene/city-walls.js)
+  if (x > COUNCIL.x0 - 5 - margin && x < COUNCIL.x1 + 5 + margin && z > COUNCIL.z0 - 5 - margin && z < COUNCIL.z1 + 5 + margin) return true;
+  if (x > HASMONEAN.x0 - 5 - margin && x < HASMONEAN.x1 + 5 + margin && z > HASMONEAN.z0 - 5 - margin && z < HASMONEAN.z1 + 5 + margin) return true;
   return false;
 }

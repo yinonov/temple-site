@@ -1425,7 +1425,7 @@
   },
   {
    "id": "josephus-aj-15-410-order",
-   "claim": "Josephus describes the royal cloister along the south of the Temple enclosure: four rows of columns, the last of them built into the wall; each shaft twenty-seven feet long, and thick enough that three men with their arms out could just meet hands around it; the capitals carved in the Corinthian manner. He counts 162 columns. He also gives the side walks as thirty feet wide and fifty feet high, and the middle walk wider and twice as high. This build uses the four rows, the shaft length, the girth and the Corinthian capital. It does not use those walk sizes, and it uses 160 columns so the four rows come out equal.",
+   "claim": "Josephus describes the royal cloister along the south of the Temple enclosure: four rows of columns, the last of them built into the wall; each shaft twenty-seven feet long, and thick enough that three men with their arms out could just meet hands around it; the capitals carved in the Corinthian manner. He counts 162 columns. He also gives the side walks as thirty feet wide and fifty feet high, and the middle walk wider and twice as high. He adds that the ceilings were deeply carved in wood with many sorts of figures. This build uses the four rows, the shaft length, the girth, the Corinthian capital and a carved wooden ceiling. It does not use those walk sizes, and it uses 160 columns so the four rows come out equal.",
    "locator": "Josephus, Antiquities 15.410 (Whiston 15.11.5)",
    "textId": "josephus-aj.en.whiston",
    "segment": "15.410",
@@ -1597,7 +1597,7 @@
    "quotes": [],
    "paraphrase": true,
    "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.2",
-   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The course is built from the modern map (world/city-plan.js); the Xystus, the council house and the bridge are not built, so the north stretch stops at the hill's edge. He gives the old wall no width or height except where Herod's towers stand (5.172); the third wall's ten and twenty are borrowed for it."
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The course is built from the modern map (world/city-plan.js); the Xystus and the council house are not built, so the north stretch stops at the hill's edge; the bridge is (scene/bridge.js). He gives the old wall no width or height except where Herod's towers stand (5.172); the third wall's ten and twenty are borrowed for it."
   },
   {
    "id": "josephus-bj-5-156-towers",
@@ -1729,7 +1729,7 @@
    "quotes": [],
    "paraphrase": true,
    "sefaria": "https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11.5",
-   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. War 5.136–141 tells the same two hills and names the valley between them; that stretch is not in the vendored War file, which begins at 5.184, so this fact follows Antiquities. The depths drawn, the houses, and the plan of the palace on the near hill are not in the passage."
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. War 5.136–141 tells the same two hills and names the valley between them; that stretch is not in the vendored War file, which begins at 5.184, so this fact follows Antiquities. The depths drawn, the houses, and the plan of the palace on the near hill are not in the passage. The passage over the valley is built as a bridge of arches (scene/bridge.js) where Wilson's Arch survives, the first arch of that bridge; its place and span are archaeology's, scaled with the Mount, and its width, piers, tiers and parapets are ours."
   },
   {
    "id": "josephus-bj-5-238-antonia",
@@ -1766,7 +1766,7 @@
   },
   {
    "id": "josephus-bj-5-190-porticoes",
-   "claim": "Josephus says all the porticoes of the outer court were double; their columns were twenty-five cubits high, each of a single stone of white marble; their ceilings were of cedar; they were thirty cubits broad; and no painter or carver had worked on their outside.",
+   "claim": "Josephus says all the porticoes of the outer court were double; their columns were twenty-five cubits high, each of a single stone of white marble; their ceilings were of cedar, finely carved; they were thirty cubits broad; and no painter or carver had worked on their outside.",
    "locator": "Josephus, War 5.190–192 (Whiston)",
    "textId": "josephus-bj.en.whiston",
    "segment": "5.190",
@@ -1774,6 +1774,28 @@
    "paraphrase": true,
    "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.2",
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Built on the east, the north and the west; the south is the Royal Stoa. Double is read as two aisles: a back wall and two rows of columns. The thirty cubits are measured from the back wall to the court face of the outer beam. The order of the column, the spacing, the beams, the flat roof, and the pilasters and cornice of the back wall are imagined. He does not say here how the Mount's gates passed through the porticoes, and none is drawn in them."
+  },
+  {
+   "id": "josephus-bj-2-344-xystus",
+   "claim": "Josephus tells that King Agrippa called the people together in the Xystus and set his sister Bernice where they could see her, in the house of the Hasmoneans. That house stood above the Xystus, at the passage to the upper city, where the bridge joined the Temple to the Xystus.",
+   "locator": "Josephus, War 2.344 (Whiston 2.16.3)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "2.342",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.2.16.3",
+   "note": "Paraphrased from the vendored Whiston text, where the Xystus is called a large gallery. No sentence of that file is reproduced. The passage gives no size, plan or height for the Xystus or the house; the court cut into the slope south of the bridge's west end, its porticoes, and the house's terrace and hall are imagined (scene/city-walls.js)."
+  },
+  {
+   "id": "josephus-bj-6-325-xystus-gates",
+   "claim": "Josephus says that on the western side of the Temple's outer court there were gates above the Xystus, and a bridge that joined the upper city to the Temple; Titus stood there to speak with the rebel leaders across that bridge.",
+   "locator": "Josephus, War 6.325 (Whiston 6.6.2)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "6.323",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.6.6.2",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. From it the Xystus lies below the Temple's western gates, so its floor is drawn under the platform's level; by how much is imagined."
   }
  ],
  "editorial": [

@@ -92,6 +92,37 @@ export const ashlarTexture = () => canvasTexture(256, (g, n) => {
   }
 });
 
+/** Carved cedar coffers with rosettes (War 5.190; Ant 15.410). The pattern is ours (docs/decisions-log.md). */
+const cedarTex = {};
+export const cedarTexture = (size = 512) => cedarTex[size] ?? (cedarTex[size] = canvasTexture(size, (g, n) => {
+  const r = rng(11), c = n / 2, beam = n * 0.07;
+  const wood = (k) => `rgb(${Math.round(132 * k)},${Math.round(90 * k)},${Math.round(58 * k)})`;
+  g.fillStyle = wood(1.06); g.fillRect(0, 0, n, n);
+  for (let i = 0; i < n; i += 3) { g.fillStyle = `rgba(70,40,20,${0.05 + r() * 0.06})`; g.fillRect(0, i, n, 1); } // grain along the beams
+  for (let cy = 0; cy < 2; cy += 1) for (let cx = 0; cx < 2; cx += 1) {
+    const x0 = cx * c + beam / 2, y0 = cy * c + beam / 2, w = c - beam;
+    const step = (inset, k) => {
+      const x = x0 + inset, y = y0 + inset, s = w - inset * 2;
+      g.fillStyle = wood(k); g.fillRect(x, y, s, s);
+      g.fillStyle = "rgba(255,226,180,.16)"; g.fillRect(x, y + s - 3, s, 3); g.fillRect(x + s - 3, y, 3, s); // the lit lips
+      g.fillStyle = "rgba(40,22,10,.32)"; g.fillRect(x, y, s, 3); g.fillRect(x, y, 3, s); // the shaded ones
+    };
+    step(0, 0.86); step(w * 0.09, 0.74); step(w * 0.19, 0.66);
+    const mx = x0 + w / 2, my = y0 + w / 2, R = w * 0.2;
+    for (let p = 0; p < 8; p += 1) {
+      const a = (p / 8) * Math.PI * 2;
+      g.save(); g.translate(mx, my); g.rotate(a);
+      g.fillStyle = wood(1.02); g.beginPath(); g.ellipse(R * 0.55, 0, R * 0.5, R * 0.2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(40,22,10,.35)"; g.beginPath(); g.ellipse(R * 0.6, R * 0.07, R * 0.38, R * 0.06, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.fillStyle = wood(1.12); g.beginPath(); g.arc(mx, my, R * 0.22, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(40,22,10,.4)"; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, R * 1.12, 0, Math.PI * 2); g.stroke();
+  }
+}));
+
+export const cedarMaterial = (fine = true) => mat("#ffffff", { map: cedarTexture(fine ? 512 : 256), roughness: 0.9 });
+
 /** A woven curtain, hanging in folds: deep blue with bands of purple, crimson and linen (colours imagined). */
 export const curtainTexture = () => canvasTexture(256, (g, n) => {
   g.fillStyle = "#34489a";
@@ -507,9 +538,9 @@ export function poseFigure(f, actor, time, dt) {
 }
 
 /** A goat, facing +x. Returns the parts the sneeze moves. */
-export function goat(color, scale = 1) {
+export function goat(color, scale = 1, { horns = null } = {}) {
   const g = new THREE.Group();
-  const coat = mat(color), dark = mat("#3c3028"), eye = glow("#1c140e");
+  const coat = mat(color), dark = mat("#3c3028"), eye = glow("#1c140e"), horn = horns ?? dark;
   const body = new THREE.Group();
   g.add(body);
   box(1.15, 0.62, 0.56, coat, 0, 0.82, 0, body);
@@ -528,10 +559,13 @@ export function goat(color, scale = 1) {
     put(new THREE.SphereGeometry(0.05, 6, 5), eye, 0.4, 0.24, s * 0.205, head);
     const ear = box(0.26, 0.1, 0.05, coat, 0.1, 0.22, s * 0.25, head);
     ear.rotation.set(s * 0.5, 0, -0.5);
-    put(new THREE.ConeGeometry(0.06, 0.42, 5), dark, 0.12, 0.52, s * 0.11, head).rotation.z = 0.6;
+    put(new THREE.ConeGeometry(0.06, 0.42, 5), horn, 0.12, 0.52, s * 0.11, head).rotation.z = 0.6;
   }
   put(new THREE.ConeGeometry(0.07, 0.26, 5), coat, 0.5, -0.16, 0, head).rotation.x = Math.PI;
   body.add(head);
+  // The head nods and the body rises on a sneeze, but nothing moves inside either: each is one mesh per colour (22 draws were 8).
+  foldStill(head.children.filter((o) => o.isMesh), head);
+  foldStill(body.children.filter((o) => o.isMesh), body);
   const puff = put(new THREE.SphereGeometry(1, 7, 5), glow("#ffffff", 0.75), 1.2, 1.2, 0, g);
   puff.visible = false;
   const shadow = contactPatch(2.1, 0.02); // the animal's own dark, so it stands on the ground and not above it

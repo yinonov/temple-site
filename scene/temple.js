@@ -919,6 +919,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   }
   Object.assign(measure, openings);
   mergeStatic(g, dynamic);
+  // What moves or hides moves and hides as a whole, with nothing loose inside it: each is folded into one mesh per material
+  // (the drawn laver 26 draws to 5, the menorah 12 to 1, each door leaf 3 to 2, the tall walls 17 to a few).
+  const loose = (list) => list.filter((o) => o.isMesh && !o.isInstancedMesh && !o.material.transparent && !Array.isArray(o.material) && o.geometry.attributes.uv && o.geometry.attributes.normal && o.matrixWorld.determinant() > 0);
+  foldInto(loose(laverStand.children), laverStand);
+  foldInto(loose(wheel.children), wheel);
+  foldInto(loose(menorah.children), menorah);
+  for (const { hinge } of doors) foldInto(loose(hinge.children), hinge);
+  const wallFolded = foldInto(loose(wallParts), g);
+  wallParts.splice(0, wallParts.length, ...wallParts.filter((o) => o.parent), ...wallFolded); // `?walls=1` still hides them all
   const altarDrawn = g.children.find((o) => o.isMesh && o.material === altarStone); // hidden when the altar model loads (hero-objects.js)
   g.traverse((o) => {
     if (!o.isMesh) return;
@@ -971,6 +980,20 @@ function mergeStatic(root, dynamic) {
     root.remove(o);
   }
   for (const [material, geos] of groups) root.add(new THREE.Mesh(foldGeometries(geos), material));
+}
+
+/** Meshes under `parent` folded into one mesh per material in `parent`'s frame; the originals leave the scene. */
+function foldInto(meshes, parent) {
+  if (meshes.length < 2) return [];
+  parent.updateMatrixWorld(true);
+  const inverse = parent.matrixWorld.clone().invert(), groups = new Map();
+  for (const o of meshes) {
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld.clone().premultiply(inverse));
+    if (!groups.has(o.material)) groups.set(o.material, []);
+    groups.get(o.material).push(geo);
+    o.parent.remove(o);
+  }
+  return [...groups].map(([material, geos]) => { const mesh = new THREE.Mesh(foldGeometries(geos), material); parent.add(mesh); return mesh; });
 }
 
 /** One geometry from many, unindexed, keeping position, normal, uv and (when all have it) uv1, which carries the baked court occlusion. */
