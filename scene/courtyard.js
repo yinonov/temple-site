@@ -34,7 +34,7 @@ export const COURTYARD = {
     { id: "basket-4", prop: "basket", at: [-7.375, -38], yaw: 4, imagined: true, note: "" },
     { id: "basket-5", prop: "basket", at: [-1.75, -27.5], yaw: 0.3, imagined: true, note: "near the south-east corner, where a visitor arrives" },
     // No benches: nobody sat in the court but the kings of David's house (the Bavli, Tamid 27a). No banners: decision
-    // `no-banners`. Both stood here until 2026-11-27.
+    // `no-banners`.
     // Lamp stands: either side of the east gate, along the ramp, and at the Ulam's corners.
     { id: "lamp-1", prop: "lamp-stand", at: [4.5, -67.5], yaw: 0, imagined: true, note: "lamp stands either side of the east gate" },
     { id: "lamp-2", prop: "lamp-stand", at: [4.5, -49.5], yaw: 0, imagined: true, note: "" },

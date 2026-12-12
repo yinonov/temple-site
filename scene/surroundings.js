@@ -1,14 +1,12 @@
 // The land a visitor sees from the wall and from above, beyond the houses in city.js: the olives on the Mount of
-// Anointing (Middot 2:4); the trees themselves are imagined. One instanced draw.
-// Until 2026-12-11 an imagined long house stood here on the near hill as "the king's palace" of Antiquities 15.410,
-// north of the old wall's line. That passage only says a western gate led toward the palace; Herod's palace now
-// stands by his three towers (scene/city-walls.js), so the stand-in went (docs/decisions-log.md).
-// Until the same day the olives were single balls, eight to sixteen metres across and half sunk in the slope: from the
-// air they read as green discs lying on the hill. They are now trees, a short trunk under a lumpy grey-green crown, set
-// in groves in loose rows, the way olives are planted on terraces (docs/decisions-log.md, "Olive groves on the ridge").
+// Anointing (Middot 2:4); the trees themselves are imagined. One instanced draw for the trees and one for the tombs.
+// Olive trees in groves in loose rows, as planted on terraces (docs/decisions-log.md, "Olive groves on the ridge").
+// Absalom's Pillar and Zechariah's tomb stand on the Kidron's east side.
 import * as THREE from "three";
 import { RIDGE } from "../story/ground.js";
 import { landY } from "./land-grid.js";
+import { mat, gradeStone } from "./kit.js";
+import { mergeBoxes } from "./robinsons-arch.js";
 
 const hash = (n) => {
   const h = Math.sin(n * 127.1) * 43758.5453;
@@ -94,6 +92,19 @@ export function buildSurroundings({ detail = 1, shadows = true } = {}) {
   trees.frustumCulled = false;
   trees.castShadow = shadows;
   g.add(trees);
-  g.userData.imagined = { olives: true, locatedBy: ["middot-2-4-anointing"] };
+  // The tombs, cut from the rock in the first century: Absalom's Pillar about 20 m high on a 6 m cube, its drum and
+  // concave cone of ashlar; Zechariah's a cube under a pyramid. Places along the valley and the parts' sizes are ours.
+  const parts = [];
+  for (const [z, w, h, pyramid] of [[110, 6.4, 6.4, 0], [160, 5.2, 5, 1]]) {
+    const x = 298, y = landY(x, z) - 0.5, add = (geo, yy) => parts.push(geo.translate(x, y + yy, z));
+    add(new THREE.BoxGeometry(w, h + 0.5, w), (h + 0.5) / 2);
+    add(new THREE.BoxGeometry(w + 0.7, 0.8, w + 0.7), h + 0.9);
+    if (pyramid) add(new THREE.ConeGeometry(w * 0.74, 4, 4).rotateY(Math.PI / 4), h + 3.3);
+    else { add(new THREE.BoxGeometry(w - 1.4, 2, w - 1.4), h + 2.3); add(new THREE.CylinderGeometry(2.3, 2.3, 1.6, 20), h + 4.1); add(new THREE.CylinderGeometry(0.3, 2.2, 7.5, 20), h + 8.6); }
+  }
+  const tombs = new THREE.Mesh(mergeBoxes(parts), gradeStone(mat("#dccaa4", { roughness: 0.92 }), { blocks: [1.4, 0.9, 1.4], macro: 0.06, limestone: true }));
+  tombs.name = "kidron-tombs"; tombs.castShadow = shadows; tombs.receiveShadow = true;
+  g.add(tombs);
+  g.userData.imagined = { olives: true, locatedBy: ["middot-2-4-anointing"], tombSizes: true };
   return g;
 }

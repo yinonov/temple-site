@@ -134,7 +134,7 @@ export const PLACES = {
   ulamSteps: { at: [-33.25, -58.5], spread: 1.3, face: [12.5, -58.5] },
   greatGate: { at: [-44, -58.5], spread: 1, face: [-50, -58.5] },
   wicket: { at: [-45.25, -63.25], spread: 0.8, face: [-50, -63.25] },
-  levitesPlatform: { at: [2.6, -58.5], spread: 1.1, face: [-37.5, -58.5], line: "z" }, // west of the gatehouse; the line used to stand in the opening
+  levitesPlatform: { at: [2.6, -58.5], spread: 1.1, face: [-37.5, -58.5], line: "z" }, // west of the gatehouse
   priestsCourt: { at: [-2.5, -50], spread: 2.4, face: [-13.75, -58.5] },
   courtNorth: { at: [-30, -86.5], spread: 3, face: [-27.5, -58.5] },
   slaughterRings: { at: [-13.8, -80.1], spread: 2, face: [-13.8, -58.5] },
@@ -212,8 +212,7 @@ export const faceOf = (placeId) => PLACES[placeId]?.face ?? null;
 const DOORS = {
   "heichal|court": [[-51.25, -58.5], [-42, -58.5]], // through the great gate and the porch
   "court|women": [[5.625, -58.5], [15, -58.5]],
-  // Each way runs the whole length of its stair, on its axis, and ends beyond its foot: people used to leave both stairs
-  // by their sides, part of the way down.
+  // Each way runs the whole length of its stair, on its axis, and ends beyond its foot.
   "women|hel": [[86.875, -58.5], [metres(HEL_STEPS.x1 + 0.6), -58.5]],
   "hel|mount": [[metres(MOUNT_STEPS.x0 - 0.8), metres((MOUNT_STEPS.z0 + MOUNT_STEPS.z1) / 2)], [metres(MOUNT_STEPS.x1 + 1.6), metres((MOUNT_STEPS.z0 + MOUNT_STEPS.z1) / 2)]], // through the soreg east of the women's court
 };
@@ -244,7 +243,7 @@ const BLOCKS = {
   women: BUILT_CHAMBERS.filter((c) => c.element === "womens-court-chambers").map((c) => padded(c.rect)),
   heichal: [],
   hel: [[-105.75, 92.5, -102, -15.25]],
-  mount: [[-111.25, metres(MOUNT_STEPS.x1 + 0.8), -107, -10]], // out to the foot of the Mount's steps, which stand out from the hel: people passing north and south used to cross the stair's sides
+  mount: [[-111.25, metres(MOUNT_STEPS.x1 + 0.8), -107, -10]], // out to the foot of the Mount's steps, which stand out from the hel
 };
 // The Chamber of the Hearth is walked around like a block, but it is not one of BLOCKS: people stand inside it. Its south
 // margin is 0.6 m and not 0.7, so the way along its face (z −89.6) stays north of the Sanctuary's block (z −89.5): the
@@ -274,7 +273,6 @@ function around(a, b, depth = 0) {
 }
 function aroundOne(BLOCK, a, b) {
   // The straight line is kept only when it misses the block, or both ends are already in its solid core.
-  // A point in the margin used to be treated as inside, and the line then cut the corner.
   const core = [BLOCK[0] + 0.55, BLOCK[1] - 0.55, BLOCK[2] + 0.55, BLOCK[3] - 0.55];
   if (!crosses(BLOCK, a, b) || (inside(core, ...a) && inside(core, ...b))) return [a, b];
   const [x0, x1, z0, z1] = BLOCK;
@@ -349,8 +347,7 @@ export function along(pts, d) {
 // (the altar's sides) are refused separately, so the altar is climbed only by its ramp.
 const runs = (pieces, z0, z1) => pieces.map(([a, b]) => [a, b, z0, z1]);
 // The court walls a route walks around. The seven gates and Nicanor's opening and wickets are the gaps.
-// They are the walls as scene/temple.js draws them: two metres thick about z −99 and −18, x −103.2 and 9 (they stood half
-// a metre off until 2026-11-27, so the walk went into the stone on one side and stopped short of it on the other).
+// They are the walls as scene/temple.js draws them: two metres thick about z −99 and −18, x −103.2 and 9.
 export const COURT_WALLS = { west: [-104.2, -102.2], east: [8, 10], north: [-100, -98], south: [-19, -17] };
 export const PERIMETER = [
   ...runs(splitRun(COURT_WALLS.west[0], COURT_WALLS.east[1], "north"), ...COURT_WALLS.north),

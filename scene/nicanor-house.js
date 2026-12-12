@@ -46,8 +46,8 @@ function addBox(geos, sx, sy, sz, x, y, z) {
 }
 
 /**
- * Panelled leaves with studs, standing open flat against the east face, one each side of the opening and clear of it
- * (they used to cover 0.9 m of the opening each, and the walk went through them). They stand on the top step of the
+ * Panelled leaves with studs, standing open flat against the east face, one each side of the opening and clear of it.
+ * They stand on the top step of the
  * fifteen, which is wide enough to carry them (world/semicircle.js). One mesh, plus one instanced stud mesh.
  */
 export function buildNicanorDoors({ parent, floor, axis }) {

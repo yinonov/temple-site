@@ -62,10 +62,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
       const stone = Math.floor(rand() * STONE.length);
       const kind = rand();
       const hh = 3.6 + rand() * 4.5 + (rand() < 0.2 ? 3.5 : 0) + tall * rand();
-      // Since 2026-12-11 a lot is built out to its lane, as the quarters are in the Holyland Model and in the excavated
-      // Upper City houses (rooms round a yard, wall against wall): each lot keeps a lane of LANE metres on its far sides,
-      // and its houses share walls. Until then each lot held one free-standing house, so from above the city read as boxes
-      // scattered on bare ground.
+      // A lot is built out to its lane, its houses sharing walls, as in the Holyland Model and the excavated Upper City houses.
       const inner = lot - LANE, part = (ox, oz, w, d, h) => { const [qx, qz] = rot(ox, oz, yaw); house(x + qx, z + qz, w, d, h, yaw, stone); };
       // On a weaker tier a lot thinned out is not left empty, which scattered the city: it stands as one block filling the
       // lot, so the quarters stay packed with a quarter of the pieces.
@@ -87,15 +84,15 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   district({ x0: -340, x1: -190, z0: -360, z1: 380, lot: 15, yaw: 0.18, fill: 0.96, tall: 5, garden: 0.05 });   // the upper city, across the valley to the west, near and tall
   district({ x0: -740, x1: -340, z0: -440, z1: 560, lot: 17, yaw: 0.22, fill: 0.9, tall: 8, garden: 0.08 }); // climbing the hill behind it
   district({ x0: -200, x1: 150, z0: 226, z1: 600, lot: 14, yaw: -0.15, fill: 0.92, tall: 1, garden: 0.08 }); // the lower city, south and down the slope
-  // Since 2026-12-11 the old wall closes the city (scene/city-walls.js): the hill fills out to the wall on the west, and the
-  // quarters run south to it over Mount Zion and down the lower city.
+  // The old wall closes the city (scene/city-walls.js): the quarters fill out to it on the west and the south.
   district({ x0: -955, x1: -740, z0: -60, z1: 560, lot: 17, yaw: 0.2, fill: 0.86, tall: 6, garden: 0.1 }); // the hill's top, up to the towers and round the palace
   district({ x0: -955, x1: -200, z0: 560, z1: 925, lot: 16, yaw: 0.16, fill: 0.86, tall: 3, garden: 0.1 }); // Mount Zion and the slope down to the lower valley
   district({ x0: -200, x1: 120, z0: 600, z1: 870, lot: 14, yaw: -0.15, fill: 0.88, tall: 0, garden: 0.1 }); // the lower city down to Siloam
   district({ x0: -190, x1: 130, z0: -520, z1: -301, lot: 18, yaw: 0.1, fill: 0.55, tall: 0, garden: 0.2 }); // a thinner north, with gardens
   // Olive and cypress along the valley's edge, and a grove on the slope.
-  for (let i = 0; i < 140; i += 1) { const x = -190 - rand() * 40, z = -360 + rand() * 700; tree(x, z, rand() < 0.4 ? 0 : 1); }
-  // The old wall, its towers, Herod's three towers and his palace, in place of the three blocks and the ridge wall that stood for them until 2026-12-11.
+  // Trees on the slope west of the street and its shops (WEST_STREET), clear of the bridge, the wall and the council house.
+  for (let i = 0; i < 140; i += 1) { const x = -207 - rand() * 33, z = -360 + rand() * 700, k = rand() < 0.4 ? 0 : 1; if (!reservedForMonuments(x, z)) tree(x, z, k); }
+  // The old wall, its towers, Herod's three towers and his palace.
   city.add(buildCityWalls({ detail, shadows }));
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();

@@ -690,8 +690,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   if (MB) { // gold spikes along the porch's and the wings' parapets as well
     for (const [za, zb, top] of [[-79.5, -37.5, PT], [FZ0, -79.5, WH], [-37.5, FZ1, WH]]) for (let z = za + 0.45; z <= zb - 0.4; z += 0.9) spikes.push([FX - 0.3, F + top + 1.75 + 0.3, z]);
   }
-  // A cubit high, as Middot 4:6 gives them (they were two and a half until 2026-11-26: "the look first", reversed by "sources first"
-  // on 2026-11-10). Plain bright gold; a small twinkle of sun glints on them, three groups pulsing out of phase (world-scene.js).
+  // A cubit high, as Middot 4:6 gives them. Plain bright gold; a small twinkle of sun glints on them, three groups pulsing out of phase (world-scene.js).
   const SPIKE = cubits(1);
   const spikeGold = new THREE.MeshStandardMaterial({ color: "#f0c24a", roughness: 0.25, metalness: 0.9 });
   const spikeMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.3, SPIKE, 4).rotateY(Math.PI / 4), spikeGold, spikes.length);

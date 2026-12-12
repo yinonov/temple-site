@@ -16,8 +16,7 @@ export const COURT_LINE = cubits(15);
 export const OPENING = cubits(10);
 /**
  * Top step, a half-disk. Diameter 21 cubits: the ten-cubit opening and the two open leaves, five cubits each, flat
- * against the gatehouse beside it, all stand on it, with half a cubit to spare each side. Imagined width (it was 11
- * cubits until 2026-11-26, and the leaves then hung over the lower steps).
+ * against the gatehouse beside it, all stand on it, with half a cubit to spare each side. Imagined width.
  */
 export const INNER = cubits(10.5);
 /** Fourteen rings of half a cubit outside the top step. */

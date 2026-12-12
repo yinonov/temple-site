@@ -9,7 +9,8 @@ import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { FIRST_WALL, WALL_EAST, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
-import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET } from "../world/mount.js";
+import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
+import { ARCH } from "./robinsons-arch.js";
 
 const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
 
@@ -400,8 +401,12 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     if (fine) box(parts.dark, C.x0 + 9, C.x1 - 9, f, f + 5, z0 - 0.04, z0 + 0.04);
   }
 
-  // --- The street along the west wall (WEST_STREET): paved, a curb on its west edge.
-  { const S = WEST_STREET, t = S.y + 0.15; box(parts.street, S.x0, S.x1, S.y - 1.5, t, S.z0, S.z1); box(parts.stone, S.x0 - 0.5, S.x0, t - 0.2, t + 0.25, S.z0, S.z1); }
+  // --- The street along the west wall (WEST_STREET): paved, a curb on its west edge, and shops facing it (size and doors ours).
+  { const S = WEST_STREET, t = S.y + 0.15, x = S.x0 - 0.5; box(parts.street, S.x0, S.x1, S.y - 1.5, t, S.z0, S.z1); box(parts.stone, x, S.x0, t - 0.2, t + 0.25, S.z0, S.z1);
+    for (const [a, b] of [[S.z0 + 6, BRIDGE_SPAN[0] - 6], [COUNCIL.z1 + 6, ARCH.ZC - ARCH.W / 2 - 3]]) {
+      box(parts.stone, x - 5, x, S.y - 1, t + 4, a, b); box(parts.stone, x - 5.3, x + 0.3, t + 4, t + 4.4, a - 0.3, b + 0.3);
+      if (fine) for (let z = a + 2.5; z < b - 1; z += 4.5) box(parts.dark, x - 0.04, x + 0.04, t + 0.2, t + 2.6, z - 0.9, z + 0.9);
+    } }
 
   const looks = {
     street: gradeStone(mat("#d8c9a8", { roughness: 0.92 }), { slabs: 1.0, macro: 0.05 }),

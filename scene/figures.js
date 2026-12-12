@@ -155,8 +155,7 @@ function skinLight(m) {
 \tvec3 shade = mix( vec3( 0.42, 0.34, 0.29 ), vec3( 1.15, 1.12, 1.10 ), sky );
 \treflectedLight.indirectDiffuse += irradiance * shade * BRDF_Lambert( material.diffuseColor );` ).replace(
       "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
-      // The wrap is short and the red is a thin band at the terminator. (Until 2026-11 the wrap reached 0.55 past the terminator and
-      // the band tinted everything in it by (1.25, 0.46, 0.30): a face with the sun behind it was orange all over.)
+      // The wrap is short and the red is a thin band at the terminator.
       `float wrapNL = clamp( ( dot( geometryNormal, directLight.direction ) + 0.25 ) / 1.25, 0.0, 1.0 );
 \tfloat band = smoothstep( 0.0, 0.16, wrapNL ) * ( 1.0 - smoothstep( 0.16, 0.36, wrapNL ) );
 \tvec3 scatter = mix( vec3( 1.0 ), vec3( 1.12, 0.74, 0.62 ), band );
@@ -377,9 +376,8 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       const t2 = performance.now();
       if (ik) {
         // The mixer writes a bone only when its value has changed, and the foot pin turns the leg bones after it. In a frame
-        // that repeats the last one (a still: `?still=1`, a paused clock) the mixer writes nothing, so the pin used to turn
-        // the legs it had already turned, a little further every frame: a still of a walker never settled, and showed a leg
-        // folded up behind him. (Unseen until 2026-12: every leg was inside a long tunic.) The legs are put back first.
+        // that repeats the last one (a still: `?still=1`, a paused clock) the mixer writes nothing, and the pin would turn the legs
+        // again every frame. The legs are put back first.
         const key = `${rig.id}|${rig.walkT}|${world.seconds}|${want}`;
         lv.legs ??= LEGS.map((n) => lv.root.getObjectByName(n)).filter(Boolean);
         if (dt === 0 && lv.legKey === key) lv.legs.forEach((b, i) => b.quaternion.copy(lv.legQ[i]));
