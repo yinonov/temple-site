@@ -79,6 +79,37 @@ export function huldahDoorways(gate) {
 export const HULDAH_SPANS = HULDAH.map((gate) => { const d = huldahDoorways(gate), m = HULDAH_DOOR.frame + 0.6; return [d[0][0] - m, d.at(-1)[1] + m]; });
 
 /**
+ * The stairs that came up from the lower ground south of the Mount to the street before each Huldah gate. Before the
+ * Double Gate they survive: some 61 m wide (here times 300 / 262.5, like the Mount), with risers of 7 to 10 inches and
+ * treads, long and short in turn, of 12 to 35 inches. Before the Triple Gate they are mostly gone, so that flight's width
+ * is ours. Thirty risers of 0.2 m, the long and short treads 0.9 and 0.35 m, the plaza at their foot and the low cheek
+ * walls are ours (docs/decisions-log.md, "The southern stairs"). `x0`/`x1` each flight's sides, `z0` its top (the street's
+ * south edge), `z1` its foot; `foot` the plaza's paving; `plaza` the paved ground at the foot, [x0, x1, z0, z1].
+ */
+export const SOUTH_STEPS = Object.freeze((() => {
+  const rise = 0.2, risers = 30, treads = Array.from({ length: risers - 1 }, (_, i) => (i % 2 ? 0.35 : 0.9));
+  const z0 = SOUTH_STREET.z1, z1 = z0 + treads.reduce((a, b) => a + b, 0), foot = SOUTH_STREET.y - risers * rise;
+  const flight = (id, x0, x1) => Object.freeze({ id, x0, x1, z0, z1, foot, plaza: Object.freeze([x0 - 8, x1 + 8, z1, z1 + 14]) });
+  const w = 61 * 300 / 262.5;
+  return { rise, risers, treads: Object.freeze(treads), cheek: 1.2, z0, z1, foot,
+    flights: Object.freeze([flight("double", -93 - w / 2, -93 + w / 2), flight("triple", 21 - 16, 21 + 16)]) };
+})());
+/** The height of the stairs' surface at `z` (the street above them, the plaza below). */
+export function southStepY(z) {
+  const S = SOUTH_STEPS;
+  if (z <= S.z0) return SOUTH_STREET.y;
+  let at = S.z0;
+  for (let i = 0; i < S.treads.length; i += 1) { at += S.treads[i]; if (z <= at) return SOUTH_STREET.y - (i + 1) * S.rise; }
+  return S.foot;
+}
+/** The flight whose stairs or cheek walls (x, z) is on, `pad` metres past their sides and ends, or null. */
+export const southFlightAt = (x, z, pad = 0) => SOUTH_STEPS.flights.find((f) => x > f.x0 - SOUTH_STEPS.cheek - pad && x < f.x1 + SOUTH_STEPS.cheek + pad && z > f.z0 - pad && z < f.z1 + pad) ?? null;
+/** The plaza whose paving (x, z) is on, `pad` metres past its edges, or null. */
+export const southPlazaAt = (x, z, pad = 0) => SOUTH_STEPS.flights.find(({ plaza: [x0, x1, z0, z1] }) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad) ?? null;
+/** Where the ground south of the street lies lower: the Ophel falling away below the gates, `[x0, x1]` with its ramps. */
+export const OPHEL = Object.freeze({ drop: 6.6, west: [-175, -140], east: [55, 100], ramp: 8 });
+
+/**
  * The Mount's three other gates (Middot 1:3): Kiponus on the west, Taddi on the north, and the east gate, on whose
  * front the city of Shushan was portrayed. Each opens in the enclosure wall's outer face as a dark doorway (the passage
  * behind it is not built), on a landing with a stair down to the ground beside it. `side` is the wall, `at` the gate's

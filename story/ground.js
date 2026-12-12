@@ -4,7 +4,7 @@
 // 15.410) and does not survey them: the depths, and how far the distances are squeezed, are staging.
 // The long drop to the plain, Jericho, and the goats' hill are a stage for the flight in beat 7.
 
-import { MOUNT, outsideBy, SOUTH_STREET, WEST_STREET, XYSTUS, inXystus } from "../world/mount.js";
+import { MOUNT, outsideBy, SOUTH_STREET, WEST_STREET, XYSTUS, inXystus, OPHEL, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
@@ -42,10 +42,16 @@ export function groundY(x, z) {
   const y0 = (-1 + kidron + corner + ridge - 96 * drop + rough + hill + tyropoeon + upper + south) * (1 - mount) + -1 * mount + moat;
   // West of the Mount the valley floor is no deeper than the street along the wall (WEST_STREET).
   const W = x < MOUNT.west + 5 ? sstep(MOUNT.north - 40, MOUNT.north, z) * (1 - sstep(MOUNT.south, MOUNT.south + 40, z)) : 0;
-  const y = y0 + W * (x > MOUNT.west - 20 ? WEST_STREET.y - y0 : Math.max(0, WEST_STREET.y - y0));
+  const S = SOUTH_STREET, O = OPHEL;
+  // South of the street, below the gates, the ground lies lower (the Ophel): the street stands on its own retaining wall,
+  // and the stairs come up to it from a paved plaza (world/mount.js, SOUTH_STEPS). The fall and its reach are ours.
+  const ophel = z > S.z1 ? O.drop * sstep(S.z1, S.z1 + O.ramp, z) * sstep(O.west[0], O.west[1], x) * (1 - sstep(O.east[0], O.east[1], x)) : 0;
+  const y = y0 - ophel + W * (x > MOUNT.west - 20 ? WEST_STREET.y - y0 : Math.max(0, WEST_STREET.y - y0));
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
-  const S = SOUTH_STREET;
   if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
+  // Under the stairs and their plazas, below their stone.
+  if (southFlightAt(x, z)) return Math.min(y, SOUTH_STEPS.foot - 0.6);
+  if (southPlazaAt(x, z)) return Math.min(y, SOUTH_STEPS.foot - 0.3);
   // The Xystus is cut into the slope (scene/city-walls.js).
   return inXystus(x, z, 0.6) ? Math.min(y, XYSTUS.floor - 0.4) : y;
 }

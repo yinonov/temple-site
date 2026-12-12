@@ -3,11 +3,14 @@
 // with a paved street and stairs below them; their passages rose under the Royal Stoa to the platform. Here they stand
 // where they stand in that wall, scaled with the Mount (world/mount.js, decision `mount-outline`), and open on a paved
 // street along the wall's foot. Inferred: the number of doorways and the places are archaeology's, while the doorways'
-// size, the frames, the relieving arches over them, the street's height and width and its stone edge are ours.
+// size, the frames, the relieving arches over them, the street's height and width and its stone edge are ours. From the
+// lower ground south of the street, stairs come up to each gate (world/mount.js, SOUTH_STEPS): long and short treads in
+// turn, as the surviving flight before the Double Gate has them, between low cheek walls, from a paved plaza.
 // The doorways are dark: the passages behind them are not built, and nothing can be walked through.
 import * as THREE from "three";
 import { mat, pbrStone, stoneKit } from "./kit.js";
-import { FACE, SOUTH_STREET, HULDAH, HULDAH_DOOR, huldahDoorways } from "../world/mount.js";
+import { FACE, SOUTH_STREET, HULDAH, HULDAH_DOOR, huldahDoorways, SOUTH_STEPS } from "../world/mount.js";
+import { landY } from "./land-grid.js";
 
 const DOOR = HULDAH_DOOR, doorways = huldahDoorways;
 
@@ -30,11 +33,33 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
     list.push(b);
   };
 
-  // The street: one solid course from its paving down below the ground, and a low stone edge on its south side.
-  const base = S.y - 6;
+  // The street: one solid course from its paving down below the ground (its south face is the retaining wall the street
+  // stands on over the lower ground), and a low stone edge on its south side, open where the stairs come up.
+  const T = SOUTH_STEPS;
+  let base = S.y - 6;
+  for (let x = S.x0; x <= S.x1; x += 4) base = Math.min(base, landY(x, S.z1 + 0.5) - 1.5);
   box(stone, S.x0, S.x1, base, S.y - 0.06, S.z0, S.z1);
   box(pave, S.x0, S.x1, S.y - 0.06, S.y, S.z0, S.z1 - 0.6);
-  box(stone, S.x0, S.x1, S.y - 0.06, S.y + 0.9, S.z1 - 0.6, S.z1);
+  let edge = S.x0;
+  for (const f of T.flights) { box(stone, edge, f.x0 - T.cheek, S.y - 0.06, S.y + 0.9, S.z1 - 0.6, S.z1); edge = f.x1 + T.cheek; }
+  box(stone, edge, S.x1, S.y - 0.06, S.y + 0.9, S.z1 - 0.6, S.z1);
+
+  // The stairs: each tread a solid stone from the plaza's foundation up, the cheek walls a stone course above them on both
+  // sides, and the plaza paved at the foot.
+  const deep = T.foot - 1.5;
+  for (const f of T.flights) {
+    let z = T.z0;
+    T.treads.forEach((t, i) => {
+      const top = S.y - (i + 1) * T.rise;
+      box(stone, f.x0, f.x1, deep, top, z, z + t);
+      box(stone, f.x0 - T.cheek, f.x0, deep, top + 0.9, z, z + t);
+      box(stone, f.x1, f.x1 + T.cheek, deep, top + 0.9, z, z + t);
+      z += t;
+    });
+    const [px0, px1, pz0, pz1] = f.plaza;
+    box(stone, px0, px1, deep, T.foot - 0.06, pz0, pz1);
+    box(pave, px0, px1, T.foot - 0.06, T.foot, pz0, pz1);
+  }
 
   // Each gate: its doorways dark, a frame round each, a lintel over it and a relieving arch above the lintel.
   const seg = detail > 0.5 ? 20 : 8;
