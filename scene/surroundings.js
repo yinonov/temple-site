@@ -1,9 +1,12 @@
 // The land a visitor sees from the wall and from above, beyond the houses in city.js: the olives on the Mount of
 // Anointing (Middot 2:4); the trees themselves are imagined. One instanced draw for the trees and one for the tombs.
 // Olive trees in groves in loose rows, as planted on terraces (docs/decisions-log.md, "Olive groves on the ridge").
-// Absalom's Pillar and Zechariah's tomb stand on the Kidron's east side.
+// Absalom's Pillar and Zechariah's tomb stand on the Kidron's east side. The slopes down to the Kidron are held in
+// terraces by dry-stone walls, with scrub below the east wall and olives on the east bank, and a footpath runs from the
+// east gate across the bed and up the ridge (docs/decisions-log.md, "The east slope").
 import * as THREE from "three";
-import { RIDGE } from "../story/ground.js";
+import { RIDGE, groundY } from "../story/ground.js";
+import { MOUNT, MOUNT_GATES } from "../world/mount.js";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { mergeBoxes } from "./robinsons-arch.js";
@@ -49,17 +52,58 @@ export function oliveGeometry() {
  * which half are planted near the valley and fewer up the hill, the trees in rows 9 m apart with a metre or two of play. Seeded, no chance:
  * thinning a tier drops trees and never moves one that remains.
  */
-const groveCell = (gx, gz) => gx >= 340 && gx < RIDGE.x + 80 && gz >= -420 && gz < 380 && hash(gx * 0.37 + gz * 1.91) >= 0.58 + 0.3 * (gx - 340) / (RIDGE.x - 260);
+// The footpath from the east gate, on the Sanctuary's axis, to the Mount of Anointing: the line the priest who burned the
+// heifer looked along (Middot 2:4). The tombs' plot is kept clear of trees and walls.
+export const EAST_PATH = Object.freeze({ z: MOUNT_GATES.find((g) => g.id === "shushan").at, half: 1.6 });
+export const TOMBS = Object.freeze([[298, 110], [298, 160]]);
+const clear = (x, z, pad = 0) => Math.abs(z - EAST_PATH.z) < EAST_PATH.half + 1 + pad || TOMBS.some(([tx, tz]) => Math.abs(x - tx) < 9 + pad && Math.abs(z - tz) < 9 + pad);
+// Terrace walls on the contours: below the east wall, every 4 m of fall from 19 m under the platform to the bed, and on the
+// east bank every 5 m of rise. A wall follows its contour, so it bends where the ground does. None within 15 m of the
+// wall, where the east gate's stairs come down.
+const LEVELS = [[-19, -23, -27, -31, -35, -39, -43, -47, -51].map((h) => [h, 167, 283]), [-50, -45, -40, -35, -30, -25].map((h) => [h, 287, 350])].flat();
+const TERRACE_Z = [MOUNT.north + 20, MOUNT.south - 18];
+/** Where the ground stands at height h along the line z, between x0 and x1 (the slope is one-way there), or null. */
+function contourX(h, z, x0, x1) {
+  const f = (x) => groundY(x, z) - h, s0 = Math.sign(f(x0));
+  if (s0 === Math.sign(f(x1))) return null;
+  for (let i = 0; i < 30; i += 1) { const m = (x0 + x1) / 2; if (Math.sign(f(m)) === s0) x0 = m; else x1 = m; }
+  return (x0 + x1) / 2;
+}
+/** The dry-stone walls, in 10 m stretches along their contours, broken where a wall has fallen or a way goes through. */
+export function terraceWalls() {
+  const out = [];
+  LEVELS.forEach(([h, lo, hi], k) => {
+    for (let z0 = TERRACE_Z[0]; z0 < TERRACE_Z[1]; z0 += 10) {
+      const z1 = z0 + 10, x0 = contourX(h, z0, lo, hi), x1 = contourX(h, z1, lo, hi);
+      if (x0 === null || x1 === null || hash(k * 41.7 + z0 * 0.13) < 0.1 || [[x0, z0], [x1, z1], [(x0 + x1) / 2, (z0 + z1) / 2]].some(([x, z]) => clear(x, z))) continue;
+      out.push({ x0, z0, x1, z1 });
+    }
+  });
+  return out;
+}
+/** Scrub on the slope below the east wall, between the terraces' walls. Seeded, thinned by tier like the olives. */
+export function scrubPlaces({ detail = 1 } = {}) {
+  const out = [];
+  for (let i = 0; i < 900; i += 1) {
+    const x = 166 + hash(i * 1.37 + 3) * 110, z = TERRACE_Z[0] + hash(i * 2.11 + 5) * (TERRACE_Z[1] - TERRACE_Z[0]);
+    if (hash(i * 4.9 + 2) > detail * 0.8 || clear(x, z, 1)) continue;
+    out.push({ x, y: landY(x, z) - 0.2, z, s: 0.9 + hash(i + 13) * 1.1, tone: hash(i + 17) });
+  }
+  return out;
+}
+
+// The groves: from the east bank (a garden across the Kidron, John 18:1), thick there, up the ridge, thinner as it climbs.
+const groveCell = (gx, gz) => gx === 290 ? hash(gx * 0.37 + gz * 1.91) >= 0.3 : gx >= 340 && gx < RIDGE.x + 80 && gz >= -420 && gz < 380 && hash(gx * 0.37 + gz * 1.91) >= 0.58 + 0.3 * (gx - 340) / (RIDGE.x - 260);
 /** 1 on a planted grove's plot, 0 on the bare hillside: the land under the trees is ploughed, darker red earth. */
 export function groveAt(x, z) {
   const gx = 340 + Math.floor((x - 340) / 50) * 50, gz = -420 + Math.floor((z + 420) / 50) * 50;
-  return groveCell(gx, gz) ? 1 : 0;
+  return groveCell(gx, gz) && !clear(x, z) ? 1 : 0;
 }
 
 export function olivePlaces({ detail = 1 } = {}) {
   const spots = [];
   let i = 0;
-  for (let gx = 340; gx < RIDGE.x + 80; gx += 50) {
+  for (let gx = 290; gx < RIDGE.x + 80; gx += 50) {
     for (let gz = -420; gz < 380; gz += 50) {
       if (!groveCell(gx, gz)) continue; // bare hillside between the groves, more of it up the hill
       const yaw = (hash(gx + gz * 0.5) - 0.5) * 0.5; // the rows follow the terrace a little off the grid
@@ -70,6 +114,7 @@ export function olivePlaces({ detail = 1 } = {}) {
           if (hash(i * 5.3 + 1) > detail) continue;
           const lx = a + (hash(i + 0.3) - 0.5) * 2.4, lz = b + (hash(i + 0.7) - 0.5) * 2.4;
           const x = gx + lx * Math.cos(yaw) - lz * Math.sin(yaw), z = gz + lx * Math.sin(yaw) + lz * Math.cos(yaw);
+          if (clear(x, z, 1) || x < 291) continue; // the path, the tombs' plot and the bed stay open
           spots.push({ x, y: landY(x, z) - 0.15, z, s: 0.85 + hash(i + 9) * 0.55, turn: hash(i + 4) * Math.PI * 2, tone: hash(i + 11) });
         }
       }
@@ -105,6 +150,38 @@ export function buildSurroundings({ detail = 1, shadows = true } = {}) {
   const tombs = new THREE.Mesh(mergeBoxes(parts), gradeStone(mat("#dccaa4", { roughness: 0.92 }), { blocks: [1.4, 0.9, 1.4], macro: 0.06, limestone: true }));
   tombs.name = "kidron-tombs"; tombs.castShadow = shadows; tombs.receiveShadow = true;
   g.add(tombs);
-  g.userData.imagined = { olives: true, locatedBy: ["middot-2-4-anointing"], tombSizes: true };
+  // The terrace walls: rubble fieldstone, weathered darker than the ashlar, a little under a metre over the lower side; one draw.
+  const stone = mergeBoxes(terraceWalls().map(({ x0, z0, x1, z1 }) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len * 0.15, uz = (z1 - z0) / len * 0.15, nx = uz * 3, nz = -ux * 3;
+    const lo = Math.min(...Array.from({ length: 7 }, (_, i) => [x0 - ux + (x1 - x0 + 2 * ux) * i / 6, z0 - uz + (z1 - z0 + 2 * uz) * i / 6]).flatMap(([x, z]) => [landY(x + nx, z + nz), landY(x - nx, z - nz)])) - 0.5;
+    const hi = Math.max(landY(x0, z0), landY(x1, z1)) + 0.8;
+    return new THREE.BoxGeometry(0.9, hi - lo, len + 0.3).rotateY(Math.atan2(x1 - x0, z1 - z0)).translate((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2);
+  }));
+  const terraces = new THREE.Mesh(stone, gradeStone(mat("#8c7a5e", { roughness: 0.98 }), { blocks: [0.5, 0.35, 0.6], macro: 0.18 }));
+  terraces.name = "terraces"; terraces.castShadow = shadows; terraces.receiveShadow = true;
+  g.add(terraces);
+  // Scrub: low grey-green bushes, a squashed twenty-faced lump each, one instanced draw.
+  const bushes = scrubPlaces({ detail }), bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 0.75, 1.3).translate(0, 0.45, 0), new THREE.MeshStandardMaterial({ color: "#7f7a52", roughness: 1, flatShading: true }), Math.max(1, bushes.length));
+  bushes.forEach(({ x, y, z, s, tone }, i) => {
+    bush.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, tone * 6.28), new THREE.Vector3(s, s * (0.8 + tone * 0.4), s)));
+    bush.setColorAt(i, tint.setScalar(0.78 + tone * 0.3));
+  });
+  bush.count = bushes.length; bush.name = "scrub"; bush.frustumCulled = false; bush.castShadow = shadows;
+  g.add(bush);
+  // The path: a ribbon of worn, paler earth laid on the drawn land, sampled every 2 m so it never dips under the mesh's
+  // folds (the land's own colours change only every 17.5 m, too coarse for a path 5 m wide).
+  const pos = [], idx = [], col = [], across = [-EAST_PATH.half, 0, EAST_PATH.half];
+  for (let x = 156, row = 0; x <= RIDGE.x; x += 2, row += 1) {
+    for (const dz of across) { pos.push(x, landY(x, EAST_PATH.z + dz) + 0.22, EAST_PATH.z + dz); col.push(...(dz ? [0.9, 0.86, 0.8] : [1, 0.97, 0.92])); }
+    if (row) for (let k = 0; k < 2; k += 1) { const a = (row - 1) * 3 + k, b = a + 3; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  const pathGeo = new THREE.BufferGeometry();
+  pathGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  pathGeo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  pathGeo.setIndex(idx); pathGeo.computeVertexNormals();
+  const path = new THREE.Mesh(pathGeo, new THREE.MeshStandardMaterial({ color: "#c9b48e", vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+  path.name = "east-path"; path.receiveShadow = true;
+  g.add(path);
+  g.userData.imagined = { olives: true, locatedBy: ["middot-2-4-anointing", "middot-1-3-mount-gates"], tombSizes: true, terraces: true, scrub: true, path: true };
   return g;
 }
