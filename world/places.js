@@ -7,7 +7,7 @@ import { AXIS, GATE_EAST, INNER, OUTER, onSteps, stepHeight } from "./semicircle
 import { slaughterLayout, slaughterWalls } from "./slaughter-layout.js";
 import { courtSurface, womenFloor, priestsFloor, porchFloor, laverPose } from "./court-levels.js";
 import { splitRun, nicanorWalls, nicanorTop, gateJambs, COURT_GATES, gateSpan } from "./court-gates.js";
-import { plazaStops, STOA, PORTICO } from "./plaza-layout.js";
+import { plazaStops, STOA, PORTICO, TRUMPET_PLACE } from "./plaza-layout.js";
 import { MOUNT as SIDES, FACE, MOUNT_GATES } from "./mount.js";
 import { ANTONIA } from "./antonia-plan.js";
 import { FOOTPRINT as HALL, HEARTH, DOOR_OUT, DOOR_IN, HEIGHT as HALL_HEIGHT, ROOF as HALL_ROOF, DRUM as HALL_DRUM, DOME_OUTER as HALL_DOME, inHall, hallWalls, hallObstacles } from "./beit-hamoked.js";
@@ -106,6 +106,8 @@ export function zoneOf(x, z) {
 /** Floor height under a point: courts, the fifteen steps, the two stairs of the terraces, the altar ramp and its top. */
 export function floorY(x, z) {
   if (x < ARCH_DECK.sill && x >= ARCH_DECK.x0 && z > ARCH_DECK.z0 && z < ARCH_DECK.z1) return ARCH_DECK.y;
+  const T = TRUMPET_PLACE.walk; // the roof on the south-west corner, outside the platform's walkable edge
+  if (x >= T.x0 && x < T.x1 && z > T.z0 && z <= T.z1) return TRUMPET_PLACE.y;
   if (onStair(HEL_STEPS, x, z)) return stairY(HEL_STEPS, x);
   if (onStair(MOUNT_STEPS, x, z)) return stairY(MOUNT_STEPS, x);
   const zone = zoneOf(x, z);
@@ -174,6 +176,7 @@ export const PLACES = {
   huldahEast: { at: [21, STOA.z0 - 4], spread: 1.5, face: [21, 0] },
   kiponus: { at: [SIDES.west + 7.5, KIPONUS_Z], spread: 1.5, face: [0, KIPONUS_Z] }, // over Barclay's Gate (world/mount.js MOUNT_GATES)
   taddi: { at: [-2.25, SIDES.north + 7.5], spread: 1.5, face: [-2.25, 0] },
+  trumpetPlace: { at: TRUMPET_PLACE.stand, face: [-240, 280] }, // on the south-west corner's roof, facing the lower city (the facing is ours)
   outerSouth: { at: [0, 87.5], spread: 6, face: [0, 0] },
   outerEast: { at: [118.75, 25], spread: 6, face: [0, 25] },
   outerWest: { at: [-118.75, 37.5], spread: 6, face: [0, 37.5] },
@@ -414,6 +417,7 @@ export const ROOFS = [
   [88, 92, -63.5, -53.5, WOMEN + cubits(25) + 2], // the women's court gate, to the wall's top
   [STOA.x0, STOA.x1, STOA.z0, STOA.z1, 36], // the Royal Stoa, to its ridge
   [SIDES.west - 2, SIDES.west + 2, ARCH_DECK.z0 - 0.5, ARCH_DECK.z1 + 0.5, 36], // its west doorway onto Robinson's Arch
+  [TRUMPET_PLACE.box.x0, TRUMPET_PLACE.box.x1, TRUMPET_PLACE.box.z0, TRUMPET_PLACE.box.z1, TRUMPET_PLACE.y + TRUMPET_PLACE.parapet.h + 0.5], // the roof on the south-west corner, to its parapet
   [ANTONIA.X0, ANTONIA.X1, ANTONIA.Z0, ANTONIA.Z1, ANTONIA.keep + 2.5], // the Antonia, to the top of its keep's merlons
   ...BUILT_CHAMBERS.map((c) => [...c.rect, c.element === "womens-court-chambers" ? WOMEN + 9 : F + 14]), // scene/chambers.js HEIGHT, and a little
   [HALL[0] - 0.5, HALL[1] + 0.5, HALL[2] - 0.5, HALL[3] + 0.5, metres(priestsFloor(F) + HALL_HEIGHT + HALL_ROOF + HALL_DRUM + HALL_DOME + 1)], // the Chamber of the Hearth, to the crown of its dome

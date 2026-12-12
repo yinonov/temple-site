@@ -20,6 +20,7 @@ export const CAST = [
   ...many("f", 96, "priest", { cls: "priest", rotation: "festival", role: "priest of the festival watches", away: true }), // on the pilgrim festivals, in the court
   ...many("b", 16, "villager", { cls: "israelite", role: "bringer of first fruits", away: true }), // on Shavuot
   ...many("v", 160, "villager", { cls: "israelite", role: "visitor of an ordinary day", away: true }), // the day-crowd routine (imagined numbers)
+  { id: "tp", look: "priest", cls: "priest", rotation: "watch", role: "priest who sounds the trumpet on the south-west corner (War 4.582)", away: true }, // at the coming in and going out of Shabbat
   ...many("y", 20, "priest", { cls: "priest", rotation: "watch", role: "priest at the altar on an ordinary day", away: true }), // the day-crowd routine (imagined numbers)
   // New in spec 008, no routines yet (the routines of the stories that need them fill them in).
   { id: "hp", look: "priest", cls: "high-priest", rotation: "permanent", post: "high-priest", sex: "m", ageBand: "elder", role: "the high priest", away: true },

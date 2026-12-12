@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { mat, pbrStone, herodianMaterial, stoneKit, bakedMap, cedarMaterial } from "./kit.js";
 import { placeOrder, STOA_PER_ROW, ORDER, ENTABLATURE } from "./order.js";
-import { STOA, STOA_LOCAL, STOA_SHIFT } from "../world/plaza-layout.js";
+import { STOA, STOA_LOCAL, STOA_SHIFT, TRUMPET_PLACE } from "../world/plaza-layout.js";
 
 /**
  * The footprint on the Mount (`STOA`), and in the stoa's own frame (`STOA_LOCAL`: x from -X to X, z as on the square Mount),
@@ -114,6 +114,39 @@ function tileTexture() {
   return t;
 }
 
+/**
+ * The coping stone found fallen below the south-west corner (Mazar's excavation, 1968): its two whole words, "to the place
+ * of trumpeting", and the broken start of a third, cut on the face toward the roof, so a priest coming up reads them. The
+ * letters are drawn in code in a square Hebrew hand; the stone's size follows the find (about 2.4 by 0.9 by 0.9 m), the
+ * face it stood on and its place in the parapet are ours.
+ */
+export const INSCRIBED = { len: 2.4, text: "לבית התקיעה לה" };
+function inscriptionTexture() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 192;
+  const g = c.getContext("2d");
+  g.fillStyle = "#e9dfc8"; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 900; i += 1) { // the stone's grain
+    const v = 200 + ((i * 97) % 40);
+    g.fillStyle = `rgba(${v},${v - 12},${v - 34},0.35)`; g.fillRect((i * 211) % c.width, (i * 137) % c.height, 2 + (i % 3), 2);
+  }
+  g.direction = "rtl"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "bold 58px 'Frank Ruehl CLM', 'David Libre', 'Noto Serif Hebrew', 'Times New Roman', serif";
+  g.fillStyle = "rgba(255,250,236,0.7)"; g.fillText(INSCRIBED.text, c.width / 2 + 2, c.height * 0.42 + 2); // the light lip of each cut
+  g.fillStyle = "#5c4d38"; g.fillText(INSCRIBED.text, c.width / 2, c.height * 0.42);
+  g.fillStyle = "#d4c7aa"; g.beginPath(); g.moveTo(0, c.height); g.lineTo(70, c.height * 0.55); g.lineTo(40, c.height * 0.2); g.lineTo(0, 0); g.fill(); // the broken end
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+function inscribedStone(x0, y, zOut, h, t, side) {
+  const geo = new THREE.BoxGeometry(INSCRIBED.len, h, t);
+  // BoxGeometry's groups: +x, -x, +y, -y, +z, -z. The roof lies toward -z of the stone (north), so the letters go there.
+  const face = new THREE.MeshStandardMaterial({ map: inscriptionTexture(), roughness: 0.9 });
+  const m = new THREE.Mesh(geo, [side, side, side, side, side, face]);
+  m.position.set(x0 + INSCRIBED.len / 2, y + h / 2, zOut - t / 2);
+  m.castShadow = true; m.receiveShadow = true; m.name = "trumpeting-stone";
+  return m;
+}
+
 export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {}) {
   const g = new THREE.Group();
   g.name = "royal-stoa";
@@ -189,6 +222,19 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
     stone.box(Math.min(xa, xb), Math.max(xa, xb), 0, 19.6, NAVE.z1, z1);
     stone.gable(sx * X, eaveZ[0], eaveZ[1], NAVE.eave, NAVE.ridge, sx);
   }
+  // The place of trumpeting on the south-west corner (world/plaza-layout.js TRUMPET_PLACE): the masonry of the corner
+  // carried up, flush with the Mount's two faces, to a flat roof level with the top of the stoa's west end, a parapet of
+  // large coping stones on the two outer sides and a low coping on the two inner ones. The inscribed stone is its own mesh
+  // below, set in the south parapet at the corner. Height, plan and coping are ours.
+  const T = TRUMPET_PLACE, L = { x0: T.box.x0 - STOA_SHIFT[0], x1: T.box.x1 - STOA_SHIFT[0], z0: T.box.z0 - STOA_SHIFT[1], z1: T.box.z1 - STOA_SHIFT[1] };
+  const PT = T.parapet.t, PH = T.parapet.h;
+  stone.box(L.x0, L.x1, 0, T.y, L.z0, L.z1);
+  marble.box(L.x0 - 0.15, L.x1 + 0.15, T.y - 0.35, T.y, L.z0 - 0.15, L.z1 + 0.15); // a cornice round the roof's edge
+  marble.box(L.x0, L.x0 + PT, T.y, T.y + PH, L.z0, L.z1); // the west parapet
+  marble.box(L.x0 + PT + INSCRIBED.len, L.x1, T.y, T.y + PH, L.z1 - PT, L.z1); // the south parapet, east of the inscribed stone
+  if (detail <= 0.5) marble.box(L.x0 + PT, L.x0 + PT + INSCRIBED.len, T.y, T.y + PH, L.z1 - PT, L.z1); // the inscribed stone, plain on the low tier
+  marble.box(L.x0 + PT, L.x1, T.y, T.y + T.coping, L.z0, L.z0 + 0.5); // the low coping on the inner sides
+  marble.box(L.x1 - 0.5, L.x1, T.y, T.y + T.coping, L.z0 + 0.5, L.z1 - PT);
   const floorMesh = floor.build(floorM, { cast: false });
   if (fine) {
     const p = floorMesh.geometry.attributes.position, uv = new Float32Array(p.count * 2), { x0, x1, z0: zA, z1: zB } = STOA_FLOOR_AO;
@@ -205,6 +251,7 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
   for (const z of rows) for (let i = 0; i < nCol; i += 1) feet.push([colX(i), COL.floor, z]);
   const placed = placeOrder(feet, { lod: detail < 0.5 ? "low" : "high", scale: 1, material: marbleM, shadows: cast });
   g.add(placed.group);
+  if (detail > 0.5) g.add(inscribedStone(L.x0 + PT, T.y, L.z1, PH, PT, marbleM)); // the inscribed coping stone, on the higher tiers
   g.position.set(STOA_SHIFT[0], 0, STOA_SHIFT[1]);
   g.userData.columns = feet.length;
   g.userData.feet = feet.map(([x, y, z]) => [x + STOA_SHIFT[0], y, z + STOA_SHIFT[1]]); // on the Mount, for the shadows under them

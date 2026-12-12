@@ -3,7 +3,7 @@
 // are gone (see `plazaLayout`). Kept here, with no drawing in it, so that the walking model can stop the visitor at what
 // the scene draws.
 
-import { MOUNT } from "./mount.js";
+import { MOUNT, FACE } from "./mount.js";
 
 const HEL = [-110, 97, -106, -11], EDGE = 5; // the free ground keeps this far in from the parapet's line
 
@@ -20,6 +20,19 @@ const sz = (z) => Math.round((z + STOA_SHIFT[1]) * 100) / 100;
 export const STOA = Object.freeze({
   X: STOA_LOCAL.X, x0: STOA_SHIFT[0] - STOA_LOCAL.X, x1: STOA_SHIFT[0] + STOA_LOCAL.X,
   z0: sz(STOA_LOCAL.z0), z1: sz(STOA_LOCAL.z1), rows: STOA_LOCAL.rows.map(sz), wall: STOA_LOCAL.wall.map(sz),
+});
+/**
+ * The place of trumpeting (decision "The place of trumpeting", 2026-12-12): a flat stone roof on the Mount's south-west
+ * corner, where the Royal Stoa's outer wall meets the west wall, behind a parapet of large coping stones, one of them the
+ * inscribed stone found fallen below this corner. `box` is its masonry in world metres (x east, z south); `y` its floor,
+ * level with the top of the stoa's west end; `walk` the part of that floor a figure may stand on, outside the platform's
+ * walkable edge so a visitor never steps up onto it; `stand` where the priest stands. Height and plan are ours.
+ */
+export const TRUMPET_PLACE = Object.freeze({
+  box: Object.freeze({ x0: FACE.west, x1: MOUNT.west + 4, z0: MOUNT.south - 4, z1: FACE.south }),
+  y: 19.6, parapet: Object.freeze({ h: 1.0, t: 0.9 }), coping: 0.45,
+  walk: Object.freeze({ x0: FACE.west + 0.9, x1: MOUNT.west + 2.5, z0: MOUNT.south - 2.5, z1: FACE.south - 0.9 }),
+  stand: Object.freeze([MOUNT.west + 2, MOUNT.south - 2]), // clear of the walls the walking model keeps along the Mount's edge
 });
 export const STOA_PER_ROW = 40;
 /** Half the side of a column's square plinth (scene/order.js: 1.28 of the shaft's bottom radius, 0.812). */

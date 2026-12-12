@@ -57,6 +57,17 @@ function songPauses(from, dur, bowing) {
   return steps;
 }
 
+/** The priest on the corner's roof, three blasts over the city, then down again. */
+function shabbatTrumpet(id, anchor, days) {
+  return {
+    id, anchor, days, note: "josephus-bj-4-582-trumpet",
+    steps: [
+      { who: "tp", at: 0, dur: 9, place: "trumpetPlace", pose: "stand", enter: "trumpetPlace", exit: "trumpetPlace" },
+      ...[2, 4.5, 7].flatMap((at) => [{ who: "tp", at, dur: 0.6, pose: "raise" }, { who: "tp", at: at + 0.05, dur: 0.4, sound: "trumpet" }]),
+    ],
+  };
+}
+
 /** The lottery, the search by torchlight, the lone priest at the altar (Tamid 1:2–2:1; Yoma 2:1–2). */
 function clearing(id, anchor, days, note, extra) {
   return {
@@ -303,6 +314,13 @@ export const ROUTINES = [
       { who: { group: "q", count: 8 }, at: 0, dur: 240, place: "courtSouth", pose: "stand", wander: 4 },
     ],
   },
+  // The priest on the south-west corner (Josephus, War 4.582, paraphrased; the corner is the inscribed stone's, see
+  // world/plaza-layout.js TRUMPET_PLACE): by custom he gave the people below notice with a trumpet at dusk as the seventh
+  // day came in, to stop work, and in the evening as it went out, to take it up again. He comes up and goes down by a stair
+  // inside the corner that is not drawn. The number of blasts and the minutes are ours.
+  shabbatTrumpet("shabbat-trumpet-in", { at: "sunset", min: -9 }, (cal) => cal.weekday === 5),
+  // Going out: anchored at nightfall, when the calendar already reads the next day; no notice to work when that day is holy.
+  shabbatTrumpet("shabbat-trumpet-out", { at: "nightfall", min: 0 }, (cal) => cal.weekday === 0 && !cal.holy),
   DAY_CROWD_ROUTINE,
   ...FESTIVAL_ROUTINES,
 ];
