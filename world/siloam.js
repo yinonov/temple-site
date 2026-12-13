@@ -46,11 +46,16 @@ export const STEPPED_STREET = Object.freeze({
     [-163, SILOAM.z0 - SILOAM.apron + 0.5],
   ].map((p) => Object.freeze(p))),
 });
-/** The distance from (x, z) to the street's middle line. */
+/**
+ * The street's other arm: the excavated street went on under Robinson's Arch along the Mount's west wall, so an arm
+ * leaves the stepped street below the plaza and climbs north-west to the south end of the street at the west wall's
+ * foot (world/mount.js, WEST_STREET). Its line is ours.
+ */
+export const STREET_ARM = Object.freeze([[-128, 330], [-168, 288], [-195, 237]].map((p) => Object.freeze(p)));
+/** The distance from (x, z) to the street's middle line, either arm. */
 export function steppedStreetDistance(x, z) {
   let best = Infinity;
-  const L = STEPPED_STREET.line;
-  for (let i = 0; i < L.length - 1; i += 1) {
+  for (const L of [STEPPED_STREET.line, STREET_ARM]) for (let i = 0; i < L.length - 1; i += 1) {
     const [ax, az] = L[i], [bx, bz] = L[i + 1], dx = bx - ax, dz = bz - az;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));

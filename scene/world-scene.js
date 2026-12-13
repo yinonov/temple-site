@@ -148,7 +148,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const device = readDevice(renderer), software = device.software;
   const chosen = selectTier(device);
   const pageQuery = new URLSearchParams(location.search);
-  const model = flag("model", false), MK = model ? { x: 0.7, s: 1.2, h: 0.5, e: 0.5 } : {}; // spike/model-look
+  // The model look (docs/decisions-log.md, 2026-12-13): the light of a photographed model, on by default; `?model=0` shows the old light, `?mx=` tries another exposure.
+  const model = flag("model", true), MK = model ? { x: Number(pageQuery.get("mx")) || 0.82, s: 1.2, h: 0.5, e: 0.5 } : {};
   const fixedTier = pageQuery.get("governor") === "0"; // tests and measurements only: hold the tier still
   // A touch device with no pinned tier starts stepping while the welcome still covers the court, on short windows,
   // so a slow phone finds its pixels before the visitor sees them. `?still=` keeps a screenshot on the tier it named.

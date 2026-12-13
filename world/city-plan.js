@@ -111,6 +111,16 @@ export const SECOND_WALL = [
   [-590, 143.2], [-612, -130], [-640, -400], [-655, -520], [-560, -545], [-430, -470], [-330, -400], [-236, -349], [ANTONIA.X0 - 9, ANTONIA.Z0 + 9],
 ];
 export const SECOND_WALL_TOWERS = 14;
+/**
+ * Two gates Josephus names in the old wall (War 5.145-146): the gate of the Essenes, where the wall turns from the west
+ * to the south, and Gennath, where the second wall began. `at` is a point on the wall's line; the opening (4 by 6 m) is
+ * ours, and so is each gate's exact place: the Essenes' gate near the gate dug up on Mount Zion's south-west slope,
+ * Gennath just west of the second wall's start.
+ */
+export const CITY_GATES = [
+  { id: "gennath", at: [-604, 144.6], w: 4, h: 6 },
+  { id: "essenes", at: [FIRST_WALL[6][0] + 62, FIRST_WALL[6][1] + (62 * (930 - FIRST_WALL[6][1])) / (-480 - FIRST_WALL[6][0])], w: 4, h: 6 },
+];
 const lineDistance = (lines, x, z) => {
   let best = Infinity;
   for (const line of lines) for (let i = 0; i + 1 < line.length; i += 1) {

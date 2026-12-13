@@ -8,11 +8,11 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
-import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
 import { addNorthPools } from "./north.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
-import { SILOAM, siloamInsets, STEPPED_STREET } from "../world/siloam.js";
+import { SILOAM, siloamInsets, STEPPED_STREET, STREET_ARM } from "../world/siloam.js";
 
 const INSIDE = [-500, 500], INSIDE_SECOND = [-400, -150]; // a point inside the old city and one inside the second wall, to tell a wall's outer face from its inner
 
@@ -98,6 +98,17 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       }
       turned(parts.stone, cx - s.nx * (T / 2 - 0.21), cz - s.nz * (T / 2 - 0.21), len - 0.02, 0.46, top - 0.05, top + 0.95, s.yaw);
     }
+  }
+
+  // --- The gates Josephus names in the old wall (world/city-plan.js): a dark opening through the wall, a stone head over it.
+  for (const gate of CITY_GATES) {
+    const [x, z] = gate.at;
+    let s = segs[0], best = Infinity;
+    for (const q of segs) { const t = Math.max(0, Math.min(q.len, (x - q.ax) * q.dx + (z - q.az) * q.dz)), d = Math.hypot(x - q.ax - q.dx * t, z - q.az - q.dz * t); if (d < best) { best = d; s = q; } }
+    const y = landY(x + s.nx * (T / 2 + 1), z + s.nz * (T / 2 + 1));
+    turned(parts.dark, x, z, gate.w, T + 0.16, y - 0.5, y + gate.h, s.yaw);
+    turned(parts.stone, x, z, gate.w + 2.4, T + 0.9, y + gate.h, y + gate.h + 1.1, s.yaw);
+    for (const u of [-1, 1]) turned(parts.stone, x + s.dx * u * (gate.w / 2 + 0.6), z + s.dz * u * (gate.w / 2 + 0.6), 1.2, T + 0.9, y - 1.5, y + gate.h, s.yaw);
   }
 
   // --- Sixty towers, spaced evenly along the wall but for the stretch that carries Herod's three.
@@ -436,8 +447,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   // --- The stepped street up from the pool to the plaza before the Double Gate: a paved step every few metres, each
   // level and solid down into the land, its top just over the land under it, so the street climbs in short flights.
   {
-    const S = STEPPED_STREET, L = S.line, half = S.w / 2;
-    for (let i = 0; i < L.length - 1; i += 1) {
+    const S = STEPPED_STREET, half = S.w / 2;
+    for (const L of [S.line, STREET_ARM]) for (let i = 0; i < L.length - 1; i += 1) {
       const [ax, az] = L[i], [bx, bz] = L[i + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / S.tread));
       const ux = (bx - ax) / len, uz = (bz - az) / len, yaw = Math.atan2(-uz, ux), step = len / n;
       for (let j = 0; j < n; j += 1) {

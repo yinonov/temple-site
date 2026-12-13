@@ -108,7 +108,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
     const mesh = new THREE.InstancedMesh(geo, material, Math.max(1, list.length));
     list.forEach((o, i) => { place(o, i); mesh.setMatrixAt(i, m); mesh.setColorAt(i, tint(o)); });
     mesh.count = list.length;
-    mesh.castShadow = shadows && /[?&]model=1/.test(globalThis.location?.search); // spike/model-look
+    mesh.castShadow = shadows && !/[?&]model=0/.test(globalThis.location?.search); // the houses cast shadows (the model look)
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     city.add(mesh);

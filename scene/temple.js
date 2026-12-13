@@ -649,7 +649,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     for (const z of [-78.7, -38.3]) { mouldings.push(span(BX, BX + 0.7, U0, U1, z - 0.8, z + 0.8, pilasterStone), span(BX, BX + 0.95, U1 - 3, U1, z - 1.05, z + 1.05, plate)); }
   } else crown(60, FRONT);
   // spike/model-look: belt and crown round the house (Middot 4:6)
-  const MODEL = flag("model", false) && !MB, B0 = -96.5;
+  const MODEL = flag("model", true) && !MB, B0 = -96.5;
   if (MODEL) for (const [a, b, p, mt = front] of [[27.6, 28.2, 0.3], [29.4, 30, 0.3], [30, 30.6, 0.7], [55.2, 56.1, 0.35], [56.1, 57.3, 0.2, plate], [57.3, 57.7, 0.5], [57.7, 58, 0.9], [58, 58.2, 1.25], [58.2, 59.7, 0.14, plate], [59.7, 60.08, 0.4, plate]])
     for (const [x0, x1, z0, z1] of [[B0 - p, BX + 0.02, -79.5 - p, -79.45], [B0 - p, BX + 0.02, -37.55, -37.5 + p], [B0 - p, B0 + 0.05, -79.5 - p, -37.5 + p]]) mouldings.push(span(x0, x1, F + a, F + b, z0, z1, mt));
   tag("front-mouldings", mouldings);

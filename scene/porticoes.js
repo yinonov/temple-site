@@ -76,7 +76,7 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
     // On the west the bridge's doorway (scene/bridge.js) opens in the back wall at the deck's level.
     const gates = side.name === "east" ? mountGateSpans("east").map(([p, q]) => [-q, -p]) : side.name === "west" ? [BRIDGE_SPAN] : []; // Kiponus and Taddi open low in the wall, below these
     const clear = (a) => !gates.some(([p, q]) => a + 1.1 > p - 0.5 && a - 1.1 < q + 0.5);
-    const [every, hw] = flag("model", false) ? [4, 0.75] : [PILASTER_EVERY, 1.1]; // spike/model-look
+    const [every, hw] = flag("model", true) ? [4, 0.75] : [PILASTER_EVERY, 1.1]; // spike/model-look
     for (let a = A0 - WALL_T + every; a < (north ? A1 + WALL_T : A1) - 1.2; a += every) if (clear(a)) side.box(stone, a - hw, a + hw, 0.25, H.wall - 0.9, -WALL_T - 0.5, -WALL_T); // pilasters outside, over the enclosure's
     // Beams over the two rows, each two metres wide; the north portico's run through the corners.
     side.box(marble, north ? from(r1) - 1 : from(r1) + 1, north ? to(r1) + 1 : to(r1), H.column, H.beam, r1 - 1, r1 + 1);
