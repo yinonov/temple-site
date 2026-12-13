@@ -2,15 +2,13 @@
 // the paving's edge (y = 0) down to the ground, which falls away at a different depth along each side (story/ground.js).
 // Dressed ashlar on the slice's own limestone tile, a string course and a cornice under the existing parapet (temple.js), and a
 // pilaster order every 12 m on the upper part of the wall only, standing on a plain moulding, as on the Herodian enclosure at
-// Hebron and in the pinned Holyland photographs; below it the wall is plain and goes straight down into the ground. Until
-// 2026-12-10 the pilasters ran to the foot and each 2.2 m course stood a little proud of the one above, so the wall read as a
-// grid of ledges (board review of 2026-12-10, rows 2 and 3). All of it is imagined staging: the sources give heights and no
-// dressing (evidence entry `mount-parapet`).
+// Hebron and in the pinned Holyland photographs; below it the wall is plain and goes straight down into the ground.
+// All of it is imagined staging: the sources give heights and no dressing (evidence entry `mount-parapet`).
 // One merged geometry for the whole wall, so one draw call. `detail` (0 to 1) coarsens the sampling on weaker tiers.
 import * as THREE from "three";
 import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
-import { tierName, gradeStone } from "./kit.js";
+import { tierName, gradeStone, flag } from "./kit.js";
 import { loadTexture } from "./textures.js";
 import { FACE as MOUNT_FACE, HULDAH_SPANS, BRIDGE_SPAN } from "../world/mount.js";
 import { mountGateSpans } from "./mount-gates.js";
@@ -97,7 +95,8 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
       ...(name === "west" ? [[BRIDGE_SPAN[0] - along0, BRIDGE_SPAN[1] - along0]] : []), // the bridge to the upper city (scene/bridge.js)
     ];
     const free = (sa, sb) => !gaps.some(([a, b]) => sb > a && sa < b);
-    for (let s = -half + PILASTER_EVERY; s < half - PILASTER_EVERY / 2; s += PILASTER_EVERY) if (free(s - PILASTER_W / 2, s + PILASTER_W / 2)) pil(s, PILASTER_W, PILASTER_OUT);
+    const [every, wide] = flag("model", false) ? [4, 1.5] : [PILASTER_EVERY, PILASTER_W]; // spike/model-look: closer; sizes ours
+    for (let s = -half + every; s < half - every / 2; s += every) if (free(s - wide / 2, s + wide / 2)) pil(s, wide, PILASTER_OUT);
     pil(-half + 1.4, 3.6, 1.8); pil(half - 1.4, 3.6, 1.8);
     // The string course and the cornice, each a front, an underside and a top; they run the whole side.
     const band = (yTop, h, out, holes = []) => {

@@ -1600,6 +1600,36 @@
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The course is built from the modern map (world/city-plan.js); the Xystus and the council house are not built, so the north stretch stops at the hill's edge; the bridge is (scene/bridge.js). He gives the old wall no width or height except where Herod's towers stand (5.172); the third wall's ten and twenty are borrowed for it."
   },
   {
+   "id": "josephus-bj-5-146-second-wall",
+   "claim": "Josephus says the second wall began at the gate called Gennath in the first wall, closed in the northern quarter of the city only, and went up to the Antonia. North of the Temple the city had grown past its walls onto a fourth hill, Bezetha, the new city, which lay bare of any wall until Agrippa began the third; and a deep ditch was cut on purpose between that hill and the Antonia.",
+   "locator": "Josephus, War 5.146-151 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.142",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.2",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The second wall's course is argued and is ours, after the prevailing models (world/city-plan.js); its size is the old wall's. The third wall is not built: this world shows the city before it. The three pools drawn north of the Mount (world/north.js) are archaeology's, not Josephus's here."
+  },
+  {
+   "id": "josephus-bj-5-158-middle-wall-towers",
+   "claim": "Josephus says the middle wall was divided into fourteen towers, the old wall into sixty and the third wall had ninety.",
+   "locator": "Josephus, War 5.158 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.158",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.3",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. Whiston's English gives the middle wall forty towers; the Greek's fourteen is followed. Where each stands on the wall is ours: they are spaced evenly.",
+   "alternatives": [
+    {
+     "reading": "Whiston's English translation gives the middle wall forty towers.",
+     "readingHe": "בתרגום האנגלי של ויסטון יש לחומה האמצעית ארבעים מגדלים.",
+     "locator": "Josephus, War 5.158 (Whiston)",
+     "source": "Whiston's translation, 1856 (Perseus)"
+    }
+   ]
+  },
+  {
    "id": "josephus-bj-5-156-towers",
    "claim": "Josephus says the old wall had sixty towers, and that Herod built three towers in it: Hippicus, twenty-five cubits square, solid to thirty, then a cistern twenty deep and a two-storey house twenty-five high, with battlements of two cubits and turrets of three, eighty in all; Phasael, forty cubits square and solid to forty, then a cloister ten high behind breastworks, and over it a tower of rooms and a bath, about ninety in all; and Mariamne, twenty cubits square and solid to twenty, with richer upper buildings, fifty in all. The third wall's towers, he says, were twenty cubits square and solid to twenty, with rooms over them.",
    "locator": "Josephus, War 5.156-171 (Whiston)",

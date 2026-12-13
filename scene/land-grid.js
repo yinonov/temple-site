@@ -3,6 +3,7 @@
 // between them, so on a steep slope the two differ by metres. What stands on the land stands on the mesh.
 import { groundY } from "../story/ground.js";
 import { SILOAM, inSiloam, onSiloamApron } from "../world/siloam.js";
+import { NORTH_POOLS, inRect } from "../world/north.js";
 import { MOUNT, outsideBy, underSouthStreet, SOUTH_STREET, WEST_STREET, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
 
 export const GRID = { w: 4200, d: 2600, nx: 240, nz: 148, cx: 900, cz: -60 };
@@ -20,6 +21,13 @@ export const cornerY = (x, z) => {
   // the paving.
   if (inSiloam(x, z, 17.6)) return Math.min(y, SILOAM.floor - 1.5);
   if (onSiloamApron(x, z, 17.6)) return Math.min(y, SILOAM.rim - 0.4);
+  // And round the pools north of the Mount (world/north.js).
+  let cap = Infinity;
+  for (const N of NORTH_POOLS) {
+    if (inRect(N.hole, x, z, 17.6)) cap = Math.min(cap, N.floor - 1.5);
+    else if (inRect(N.apron, x, z, 17.6)) cap = Math.min(cap, N.rim - 0.4);
+  }
+  if (cap < Infinity) return Math.min(y, cap);
   // So too along the west wall: the corners under the platform's west edge stay at the street's level.
   if (x > MOUNT.west - 3 && x < MOUNT.west + 18 && z > MOUNT.north && z < MOUNT.south) return Math.min(y, WEST_STREET.y);
   return outsideBy(x, z) < 3 ? Math.min(y, -1) : y;

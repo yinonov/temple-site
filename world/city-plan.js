@@ -14,6 +14,8 @@
 // Hippicus's and Mariamne's places beside Phasael, and the palace's width are ours.
 import { MOUNT, FACE, BRIDGE, XYSTUS, HASMONEAN, COUNCIL, inXystus, southFlightAt, southPlazaAt } from "./mount.js";
 import { onSiloamApron, onSteppedStreet } from "./siloam.js";
+import { onNorthPool } from "./north.js";
+import { ANTONIA } from "./antonia-plan.js";
 
 export const SCALE = 300 / 262.5;
 const REF = { lat: 31.775739, lon: 35.234719, x: MOUNT.west, z: MOUNT.south - 23 }; // Robinson's Arch, on the west wall
@@ -98,6 +100,55 @@ export const PALACE = (() => {
   return { x0, x1: x0 + 152, z0, z1: z0 + Math.round(300 * SCALE), wall: cubits(30), t: 3, towerEvery: 42, towerSide: 9, wing: 64 };
 })();
 
+/**
+ * The second wall (War 5.146, 5.158): from the gate Gennath in the old wall's north line, round the northern quarter
+ * only, to the Antonia; fourteen towers on it (Niese's Greek; Whiston's English has forty). Its course is argued. This
+ * follows the reading of the prevailing models: north along the valley east of Golgotha, which stayed outside it, to
+ * where the Damascus Gate stands (remains of it are reported there), then south-east to the Antonia. The gate's place
+ * on the old wall, every point between and the wall's size (the old wall's) are ours.
+ */
+export const SECOND_WALL = [
+  [-590, 143.2], [-612, -130], [-640, -400], [-655, -520], [-560, -545], [-430, -470], [-330, -400], [-236, -349], [ANTONIA.X0 - 9, ANTONIA.Z0 + 9],
+];
+export const SECOND_WALL_TOWERS = 14;
+const lineDistance = (lines, x, z) => {
+  let best = Infinity;
+  for (const line of lines) for (let i = 0; i + 1 < line.length; i += 1) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1];
+    const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
+  }
+  return best;
+};
+const inRing = (ring, x, z) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+};
+/** Distance from (x, z) to the second wall's line. */
+export const secondWallDistance = (x, z) => lineDistance([SECOND_WALL], x, z);
+/** Whether (x, z) is in the northern quarter the second wall closes: between it, the old wall's north line and the Mount. */
+export const insideSecondWall = (x, z) => inRing([...SECOND_WALL, [MOUNT.west, ANTONIA.Z0 + 9], [MOUNT.west, 95], FIRST_WALL[0], FIRST_WALL[1]], x, z);
+/** Whether (x, z) is north of the old wall's north line (from Hippicus to the Xystus and on to the Mount). */
+export function northOfOldWall(x, z) {
+  const L = [HEROD_TOWERS[0].at, HEROD_TOWERS[1].at, HEROD_TOWERS[2].at, FIRST_WALL[1], FIRST_WALL[0], [MOUNT.west, 95]];
+  if (x < L[0][0] || x > MOUNT.east) return false;
+  if (x >= MOUNT.west) return z < MOUNT.north;
+  for (let i = 0; i + 1 < L.length; i += 1) if (x <= L[i + 1][0]) return z < L[i][1] + ((x - L[i][0]) / (L[i + 1][0] - L[i][0])) * (L[i + 1][1] - L[i][1]);
+  return false;
+}
+/**
+ * Bezetha, the new city (War 5.148-151): the houses that had crept out north of the Temple and the Antonia, with no wall
+ * round them until Agrippa began one. This world shows the city before that wall. Its reach is ours.
+ */
+export const inNewCity = (x, z) => northOfOldWall(x, z) && !insideSecondWall(x, z) && x > -645 && z < -350 && z > -720 && x < 135;
+/** Whether houses stand at (x, z): inside the old wall, inside the second wall, or in the new city north of them. */
+export const builtUp = (x, z) => !outsideOldWall(x, z) && (!northOfOldWall(x, z) || insideSecondWall(x, z) || inNewCity(x, z));
+
 /** Distance from (x, z) to the old wall's line. */
 export function wallDistance(x, z) {
   let best = Infinity;
@@ -135,5 +186,6 @@ export function reservedForMonuments(x, z, margin = 0) {
   if (x > HASMONEAN.x0 - 5 - margin && x < HASMONEAN.x1 + 5 + margin && z > HASMONEAN.z0 - 5 - margin && z < HASMONEAN.z1 + 5 + margin) return true;
   if (southFlightAt(x, z, 6 + margin) || southPlazaAt(x, z, 6 + margin)) return true; // the southern stairs and their plazas
   if (onSiloamApron(x, z, 4 + margin) || onSteppedStreet(x, z, 3 + margin)) return true; // the pool of Siloam and the street up from it
+  if (secondWallDistance(x, z) < 17 + margin || onNorthPool(x, z, 4 + margin)) return true; // the second wall; the pools north of the Mount
   return false;
 }

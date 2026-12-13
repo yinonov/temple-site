@@ -6,14 +6,13 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { onMount } from "../world/mount.js";
-import { outsideOldWall, reservedForMonuments } from "../world/city-plan.js";
+import { builtUp, northOfOldWall, reservedForMonuments } from "../world/city-plan.js";
 import { buildCityWalls } from "./city-walls.js";
 import { oliveGeometry } from "./surroundings.js";
 
 const STONE = ["#e9dcc0", "#e0d1b2", "#efe3c9", "#d8c8a6", "#e6d3ad", "#dccbb0", "#d2bf9c", "#f4eee0", "#f6f0e4", "#d9b98c", "#cfae82"];
-// Plastered terraces only. Until 2026-12-10 one house in six had a red roof of clay tile; the pinned Holyland photographs show
-// the quarters flat-roofed and pale, with red tile on a few grand buildings only (board review of 2026-12-10, row 24). The three
-// later tones stand where the reds stood, so every house keeps its place and its draw from the seed.
+// Plastered terraces only (docs/decisions-log.md, the city's roofs). The three later tones stand where red tile once stood,
+// so every house keeps its place and its draw from the seed.
 const ROOF = ["#f0e6cf", "#e6dabe", "#f3ebd8", "#e9dfc6", "#ddd0b2", "#efe4cc"];
 const LANE = 2.6; // the lane between lots, in metres: wide enough for a laden donkey, as the excavated streets of the Upper City are
 const CYPRESS = ["#3d5236", "#46603d", "#35482f"], OLIVE_TINT = [0.95, 1.08, 0.86, 1.15];
@@ -55,7 +54,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
       const lx = (i - cols / 2) * lot, lz = (j - rows / 2) * lot;
       const [rx, rz] = rot(lx, lz, yaw), x = cx + rx, z = cz + rz;
       if (onMount(x, z, -28)) continue; // the Mount's own platform and the street that rings its wall (the ground falls away steeply there)
-      if (outsideOldWall(x, z) || reservedForMonuments(x, z, lot * 0.45)) continue; // beyond the old wall, or on its line, its towers or the palace
+      if (!builtUp(x, z) || reservedForMonuments(x, z, lot * 0.45)) continue; // beyond the walls, or on a wall's line, its towers, the palace or a pool
       const r = rand(), kept = keep();
       if (r > fill) continue;
       if (r < garden) { if (kept) for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k += 1) tree(x + (rand() - 0.5) * lot * 0.8, z + (rand() - 0.5) * lot * 0.8, rand() < 0.35 ? 0 : 1); continue; }
@@ -89,6 +88,13 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   district({ x0: -955, x1: -200, z0: 560, z1: 925, lot: 16, yaw: 0.16, fill: 0.86, tall: 3, garden: 0.1 }); // Mount Zion and the slope down to the lower valley
   district({ x0: -200, x1: 120, z0: 600, z1: 870, lot: 14, yaw: -0.15, fill: 0.88, tall: 0, garden: 0.1 }); // the lower city down to Siloam
   district({ x0: -190, x1: 130, z0: -520, z1: -301, lot: 18, yaw: 0.1, fill: 0.55, tall: 0, garden: 0.2 }); // a thinner north, with gardens
+  // The northern quarter inside the second wall, past the older districts' reach, and Bezetha, the new city beyond it
+  // and north of the Antonia, unwalled and thinner (world/city-plan.js).
+  district({ x0: -670, x1: -340, z0: -570, z1: -440, lot: 17, yaw: 0.22, fill: 0.9, tall: 5, garden: 0.08 });
+  district({ x0: -340, x1: -190, z0: -480, z1: -360, lot: 15, yaw: 0.18, fill: 0.85, tall: 2, garden: 0.1 });
+  district({ x0: -560, x1: 135, z0: -720, z1: -520, lot: 18, yaw: 0.12, fill: 0.5, tall: 0, garden: 0.22 });
+  // Outside the second wall on the west, north of the old wall: gardens and trees (the gate there was the Garden Gate).
+  for (let i = 0; i < 360; i += 1) { const x = -940 + rand() * 310, z = -520 + rand() * 640; if (builtUp(x, z) || !northOfOldWall(x, z) || reservedForMonuments(x, z, 4)) continue; tree(x, z, rand() < 0.3 ? 0 : 1); }
   // Olive and cypress along the valley's edge, and a grove on the slope.
   // Trees on the slope west of the street and its shops (WEST_STREET), clear of the bridge, the wall and the council house.
   for (let i = 0; i < 140; i += 1) { const x = -207 - rand() * 33, z = -360 + rand() * 700, k = rand() < 0.4 ? 0 : 1; if (!reservedForMonuments(x, z)) tree(x, z, k); }
@@ -102,6 +108,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
     const mesh = new THREE.InstancedMesh(geo, material, Math.max(1, list.length));
     list.forEach((o, i) => { place(o, i); mesh.setMatrixAt(i, m); mesh.setColorAt(i, tint(o)); });
     mesh.count = list.length;
+    mesh.castShadow = shadows && /[?&]model=1/.test(globalThis.location?.search); // spike/model-look
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     city.add(mesh);
@@ -119,7 +126,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
   instanced(cone, new THREE.MeshStandardMaterial({ roughness: 0.9 }), cypress, (o) => { m.compose(new THREE.Vector3(o.x, landY(o.x, o.z) - 0.2, o.z), q.identity(), new THREE.Vector3(o.s * 0.16, o.s, o.s * 0.16)); }, (o) => c.set(CYPRESS[o.tone % 3]));
   // The city's olives are the ridge's olive (scene/surroundings.js), a leaning trunk under a lumpy crown, a little larger in
-  // the yards; the round balls that stood for them read as green spheres floating over the houses (GPU stills, 2026-12-11).
+  // the yards; the round balls that stood for them read as green spheres floating over the houses.
   instanced(oliveGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), olives, (o) => { q.setFromAxisAngle(up, o.x * 1.7 + o.z); m.compose(new THREE.Vector3(o.x, landY(o.x, o.z) - 0.15, o.z), q, new THREE.Vector3(o.s / 3, o.s / 3.2, o.s / 3)); }, (o) => c.setScalar(OLIVE_TINT[o.tone]));
   return city;
 }

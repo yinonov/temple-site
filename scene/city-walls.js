@@ -8,12 +8,13 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
-import { FIRST_WALL, WALL_EAST, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { addNorthPools } from "./north.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
 import { SILOAM, siloamInsets, STEPPED_STREET } from "../world/siloam.js";
 
-const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
+const INSIDE = [-500, 500], INSIDE_SECOND = [-400, -150]; // a point inside the old city and one inside the second wall, to tell a wall's outer face from its inner
 
 /** Lowest drawn land under a footprint given by its corners and centre. */
 const lowest = (pts) => Math.min(...pts.map(([x, z]) => landY(x, z)));
@@ -61,12 +62,13 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
 
   // --- The wall, in pieces of up to nine metres, each with a level top that steps with the land.
   const segs = [];
-  for (const [n, line] of [FIRST_WALL, ...WALL_EAST].entries()) for (let j = 0; j + 1 < line.length; j += 1) {
+  for (const [n, line] of [FIRST_WALL, ...WALL_EAST, SECOND_WALL].entries()) for (let j = 0; j + 1 < line.length; j += 1) {
     const [ax, az] = line[j], [bx, bz] = line[j + 1], i = n * 100 + j;
     const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
     let nx = -dz, nz = dx; // a normal; turned to face out of the city
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-    if ((INSIDE[0] - mx) * nx + (INSIDE[1] - mz) * nz > 0) { nx = -nx; nz = -nz; }
+    const [ix, iz] = n === 3 ? INSIDE_SECOND : INSIDE;
+    if ((ix - mx) * nx + (iz - mz) * nz > 0) { nx = -nx; nz = -nz; }
     segs.push({ i, ax, az, bx, bz, len, dx, dz, nx, nz, yaw: Math.atan2(-dz, dx) });
   }
   const herodStretch = (s) => s.i === 2 || s.i === 3; // Mariamne to Phasael, Phasael to Hippicus
@@ -80,7 +82,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       const len = b - a, mid = (a + b) / 2, cx = s.ax + s.dx * mid, cz = s.az + s.dz * mid;
       const ends = [[s.ax + s.dx * a, s.az + s.dz * a], [s.ax + s.dx * b, s.az + s.dz * b], [cx, cz]];
       const foot = [...ends, ...ends.map(([x, z]) => [x + s.nx * T / 2, z + s.nz * T / 2]), ...ends.map(([x, z]) => [x - s.nx * T / 2, z - s.nz * T / 2])];
-      const ground = s.i >= 200 ? WEST_STREET.y + 6.5 : lowest(foot) - 2, crest = highest(ends); // over the street, a gate
+      const ground = s.i >= 200 && s.i < 300 ? WEST_STREET.y + 6.5 : lowest(foot) - 2, crest = highest(ends); // over the street, a gate
       let h = herodStretch(s) ? WALL.hTowers : WALL.h;
       if (palaceSide(cx, cz)) h = Math.max(h, PALACE.wall);
       // A tiny step per piece keeps neighbouring tops off one plane, where they would overlap at the corners.
@@ -99,9 +101,10 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
 
   // --- Sixty towers, spaced evenly along the wall but for the stretch that carries Herod's three.
-  const open = segs.filter((s) => !herodStretch(s) && s.i < 200); // no tower between the council house and the Mount
-  const run = open.reduce((t, s) => t + s.len, 0), every = run / WALL.towers;
-  for (let i = 0; i < WALL.towers; i += 1) {
+  // The second wall's fourteen (War 5.158) are spaced the same way along it.
+  for (const [open, count] of [[segs.filter((s) => !herodStretch(s) && s.i < 200), WALL.towers], [segs.filter((s) => s.i >= 300), SECOND_WALL_TOWERS]]) { // no tower between the council house and the Mount
+  const run = open.reduce((t, s) => t + s.len, 0), every = run / count;
+  for (let i = 0; i < count; i += 1) {
     let at = (i + 0.5) * every, s = open[0];
     for (const q of open) { if (at <= q.len) { s = q; break; } at -= q.len; }
     const cx = s.ax + s.dx * at, cz = s.az + s.dz * at, side = WALL.towerSide;
@@ -120,6 +123,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       const px = ox + s.dx * along + s.nx * (depth / 2 + 0.02), pz = oz + s.dz * along + s.nz * (depth / 2 + 0.02);
       turned(parts.dark, px, pz, 0.5, 0.06, top - 4.6, top - 2.4, s.yaw);
     }
+  }
   }
 
   // --- Herod's towers, square, each to Josephus's storeys. Seated on their highest ground, as on a hill; the footing below.
@@ -446,6 +450,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       }
     }
   }
+
+  addNorthPools(parts, box, fine);
 
   const looks = {
     street: gradeStone(mat("#d8c9a8", { roughness: 0.92 }), { slabs: 1.0, macro: 0.05 }),

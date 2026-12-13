@@ -148,6 +148,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const device = readDevice(renderer), software = device.software;
   const chosen = selectTier(device);
   const pageQuery = new URLSearchParams(location.search);
+  const model = flag("model", false), MK = model ? { x: 0.7, s: 1.2, h: 0.5, e: 0.5 } : {}; // spike/model-look
   const fixedTier = pageQuery.get("governor") === "0"; // tests and measurements only: hold the tier still
   // A touch device with no pinned tier starts stepping while the welcome still covers the court, on short windows,
   // so a slow phone finds its pixels before the visitor sees them. `?still=` keeps a screenshot on the tier it named.
@@ -268,10 +269,10 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   // carry the fire there. 9 m of reach holds it to the hall and the passage before its door.
   const hearthLight = tier.name === "low" ? null : new THREE.PointLight("#ff9a4a", 0, 9, 2.0);
   if (hearthLight) { hearthLight.position.set(...temple.hearthHall.lightAt); scene.add(hearthLight); }
-  if (flag("inlay", false)) scene.add(buildFloorInlay({ detail: tier.name === "low" ? 0.3 : 1 })); // the coloured-stone inlay in the two courts, imagined staging the Holyland photographs do not show: off since 2026-12-10 (board review row 14); `?inlay=1` for comparison
+  if (flag("inlay", false)) scene.add(buildFloorInlay({ detail: tier.name === "low" ? 0.3 : 1 })); // the courts' coloured-stone inlay, imagined staging: off; `?inlay=1` for comparison
   const plazaDetail = tier.name === "low" ? 0.3 : tier.name === "medium" ? 0.6 : 1;
-  setPlazaDetail(plazaDetail); // the walking model reads the same platform the scene draws (since 2026-12-10, nothing on it but columns)
-  if (flag("plaza", true)) keepStill(scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })).children.at(-1)); // the platform's even paving (Josephus, War 5.190–192); the imagined planters, benches, basins and pools went on 2026-12-10
+  setPlazaDetail(plazaDetail); // the walking model reads the same platform the scene draws
+  if (flag("plaza", true)) keepStill(scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })).children.at(-1)); // the platform's even paving (Josephus, War 5.190–192)
   if (flag("enclosure", true)) { // the retaining wall under the parapet on all four sides (imagined dressing; inferred in the view)
     const enclosure = buildEnclosure({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0 });
     scene.add(enclosure); keepStill(enclosure);
@@ -319,7 +320,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const lab = new URLSearchParams(location.search).get("lab"); // `?lab=lamp`: a single object on a plinth, in the real light
   if (lab) scene.add(buildLab(lab, places));
   // Dressed-stone bays (built in Blender) can stand in place of the plain tall walls: `?walls=1`. They are off by default on
-  // every tier: their stones are bossed with a drafted margin, and the courts' walls are fine white ashlar (run 2, item 1).
+  // every tier: their stones are bossed with a drafted margin, and the courts' walls are fine white ashlar.
   // Tiers without a shadow map get bays that cast none.
   if (flag("walls", false)) {
     loadWalls().then((bays) => {
@@ -412,7 +413,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     };
     ao._restoreVisibility = () => { baseShow(); for (const o of loose.splice(0)) o.visible = true; };
     if (new URLSearchParams(location.search).get("ao") === "1") composer.addPass(ao); // opt-in: it roughly halves the frame rate on an integrated GPU (see docs/fidelity-spike.md)
-    if (flag("shafts", true)) { shafts = createSunShafts(); composer.addPass(shafts.pass); } // sun shafts: rays past the silhouettes when the sun is low and in view
+    if (flag("shafts", !model)) { shafts = createSunShafts(); composer.addPass(shafts.pass); } // sun shafts: rays past the silhouettes when the sun is low and in view
     bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.4, 0.92);
     if (flag("bloom", true)) composer.addPass(bloom); // `?bloom=0` to compare the look without it
     composer.addPass(new OutputPass());
@@ -463,7 +464,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   let portrait = false;
   // The governor steps presentation down when frames run slow. It reads real frame times and changes nothing in the world.
   let frameCount = 0, shadowAbove = false;
-  const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || 2); // the map is drawn every other frame, which pays for its wider box (run 2, item 5); `?ss=1` for measurements
+  const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || 2); // the map is drawn every other frame, which pays for its wider box; `?ss=1` for measurements
   let started = performance.now(), lastFrame = started, frameMs = 16, frameAt = started;
   function applyGovernor(step) {
     if (!step) return;
@@ -514,7 +515,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     skyDir(moonDir, mp.altitude, mp.azimuth);
     setSkySun(sky.material, sunDir, sunDeg, dawn, moonDir);
     bakeEnv(dawn, sunDeg, azimuth);
-    scene.environmentIntensity = air.envIntensity;
+    const mk = model ? sstep(6, 22, sunDeg) : 0, K = (n) => lerp(1, MK[n] ?? 1, mk);
+    scene.environmentIntensity = air.envIntensity * K("e");
     sky.position.copy(camera.position);
     backdrop?.position.copy(camera.position);
     stars.position.copy(camera.position);
@@ -537,6 +539,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     scene.fog.color.setRGB(...air.fog.color.map((v, i) => lerp(v, air.haze.toward[i], air.haze.strength * facing * facing)), THREE.LinearSRGBColorSpace);
     scene.fog.density = air.fog.density * (flag("haze", true) ? 0.95 : 1) * (flight && !flight.arrival ? 0.4 : 1); // the far land stays clear in flight; the arrival glide keeps the court's own air
     const lit = tierLight(tier.name, air);
+    lit.exposure *= K("x"); lit.sun *= K("s"); lit.hemi *= K("h");
     hemi.color.setRGB(...air.hemi.color, THREE.LinearSRGBColorSpace);
     hemi.groundColor.setRGB(...air.hemi.ground, THREE.LinearSRGBColorSpace);
     hemi.intensity = lit.hemi;
@@ -553,7 +556,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (shadowDue) {
     shadowAbove = above;
     camera.getWorldDirection(tmp);
-    const sbox = shadowBox({ eye: [camera.position.x, camera.position.y, camera.position.z], dir: [tmp.x, tmp.y, tmp.z], sun: [sunDir.x, sunDir.y, sunDir.z], mapSize: sun.shadow.mapSize.x, mode: above ? "above" : flight || testCam.length ? "air" : "walk", target: above ? flight.target : null, reach: above ? null : shadowQuery.reach });
+    const sbox = shadowBox({ eye: [camera.position.x, camera.position.y, camera.position.z], dir: [tmp.x, tmp.y, tmp.z], sun: [sunDir.x, sunDir.y, sunDir.z], mapSize: sun.shadow.mapSize.x, mode: above ? "above" : flight || testCam.length ? "air" : "walk", target: above ? flight.target : null, reach: above ? (model ? shadowQuery.reach ?? 320 : null) : shadowQuery.reach });
     const reach = sbox.reach;
     if (sun.shadow.camera.right !== reach) { Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sun.shadow.camera.updateProjectionMatrix(); }
     // A low sun crosses a shadow texel of this box by more than the old 5 cm bias, so a flat paving queried itself as
@@ -575,11 +578,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     temple.glints.forEach((p, k) => { p.material.opacity = sunUp * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(time * (1.7 + k * 0.6) + k * 2.1), 3)) * lerp(0.45, 1, low); });
     if (shafts) shafts.update(camera, sunDir, 1);
     // The bloom takes only what is brighter than white stone in the light of the hour: flame, the gold's highlights, the sun.
-    // A fixed threshold (0.92) bloomed every sunlit wall at noon, a white veil over the frame on a real GPU (views, 2026-12-11).
+    // A fixed threshold (0.92) bloomed every sunlit wall at noon, a white veil over the frame on a real GPU.
     const lightLum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     if (bloom) {
       bloom.threshold = Math.max(0.92, 1.1 * (lightLum(sun.color) * sun.intensity + lightLum(hemi.color) * hemi.intensity));
-      bloom.strength = lerp(0.32, 0.4, low);
+      bloom.strength = model ? 0 : lerp(0.32, 0.4, low);
     }
     // Fire, embers, smoke and torches.
     const flick = 0.84 + 0.1 * Math.sin(time * 11) + 0.07 * Math.sin(time * 23.7);

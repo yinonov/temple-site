@@ -648,6 +648,10 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     }
     for (const z of [-78.7, -38.3]) { mouldings.push(span(BX, BX + 0.7, U0, U1, z - 0.8, z + 0.8, pilasterStone), span(BX, BX + 0.95, U1 - 3, U1, z - 1.05, z + 1.05, plate)); }
   } else crown(60, FRONT);
+  // spike/model-look: belt and crown round the house (Middot 4:6)
+  const MODEL = flag("model", false) && !MB, B0 = -96.5;
+  if (MODEL) for (const [a, b, p, mt = front] of [[27.6, 28.2, 0.3], [29.4, 30, 0.3], [30, 30.6, 0.7], [55.2, 56.1, 0.35], [56.1, 57.3, 0.2, plate], [57.3, 57.7, 0.5], [57.7, 58, 0.9], [58, 58.2, 1.25], [58.2, 59.7, 0.14, plate], [59.7, 60.08, 0.4, plate]])
+    for (const [x0, x1, z0, z1] of [[B0 - p, BX + 0.02, -79.5 - p, -79.45], [B0 - p, BX + 0.02, -37.55, -37.5 + p], [B0 - p, B0 + 0.05, -79.5 - p, -37.5 + p]]) mouldings.push(span(x0, x1, F + a, F + b, z0, z1, mt));
   tag("front-mouldings", mouldings);
   // Pilasters in the front ashlar from the plinth to the entablature, with gold plate capitals.
   // Each stands on a stepped base on the plinth and carries a gold capital under the architrave: a collar, a bell that widens in three
@@ -685,7 +689,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   // The parapet's gold spikes, a cubit high (Middot 4:6): a row along the front lip and one along the back, at the top of the coping.
   const spikes = [];
   const [sz0, sz1, sxs] = MB ? [-79.5, -37.5, [BX + 0.1, -96.0]] : [FZ0, FZ1, [FX + 0.1, BX + 0.3]];
-  for (let z = sz0 + 0.3; z <= sz1 - 0.25; z += 0.6) for (const x of sxs) spikes.push([x, ROOF + 0.3, z]);
+  for (let z = sz0 + 0.3; z <= sz1 - 0.25; z += 0.6) for (const x of sxs) if (!(MODEL && x === sxs[1] && z > -79.5 && z < -37.5)) spikes.push([x, ROOF + 0.3, z]);
+  if (MODEL) { for (let x = B0 + 0.3; x <= sxs[1]; x += 0.6) for (const z of [-79.4, -37.6]) spikes.push([x, ROOF + 0.3, z]); for (let z = -78.8; z <= -38.15; z += 0.6) spikes.push([B0 + 0.1, ROOF + 0.3, z]); }
   if (!MB) for (let x = sxs[1] + 0.6; x <= sxs[0] - 0.55; x += 0.6) for (const z of [sz0 + 0.1, sz1 - 0.1]) spikes.push([x, ROOF + 0.3, z]); // and down both sides: a crown, not two rows
   if (MB) { // gold spikes along the porch's and the wings' parapets as well
     for (const [za, zb, top] of [[-79.5, -37.5, PT], [FZ0, -79.5, WH], [-37.5, FZ1, WH]]) for (let z = za + 0.45; z <= zb - 0.4; z += 0.9) spikes.push([FX - 0.3, F + top + 1.75 + 0.3, z]);
@@ -702,7 +707,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     const geo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3));
     const points = new THREE.Points(geo, new THREE.PointsMaterial({ map: haloTexture(), color: "#fff0c0", size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     points.frustumCulled = false;
-    points.visible = false; // at a cubit high the spikes are too small to carry a glint: it read as a row of glowing dots (blind review, 2026-11-26)
+    points.visible = false; // at a cubit high the spikes are too small to carry a glint: it read as a row of glowing dots
     g.add(points);
     return points;
   });

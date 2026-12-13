@@ -6,6 +6,7 @@
 
 import { MOUNT, outsideBy, SOUTH_STREET, WEST_STREET, XYSTUS, inXystus, OPHEL, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
 import { SILOAM, inSiloam } from "../world/siloam.js";
+import { NORTH_POOLS, inRect, outsideRect } from "../world/north.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
@@ -52,7 +53,15 @@ export function groundY(x, z) {
   // some fifty metres beyond it, and inside the pool the ground stays under its stone.
   const P = SILOAM, A = P.apron;
   const dPool = Math.hypot(Math.max(P.x0 - A - x, x - P.x1 - A, 0), Math.max(P.z0 - A - z, z - P.z1 - A, 0));
-  const y = inSiloam(x, z, 0.5) ? Math.min(y1, P.floor - 1.5) : y1 + (P.rim - 0.4 - y1) * (1 - sstep(4, 50, dPool));
+  let y = inSiloam(x, z, 0.5) ? Math.min(y1, P.floor - 1.5) : y1 + (P.rim - 0.4 - y1) * (1 - sstep(4, 50, dPool));
+  // The pools north of the Mount (world/north.js): outside the platform the ground is cut down to each pool's paving,
+  // rising again within some forty metres (round the Struthion pool that cut is the Antonia's ditch), and stays under
+  // each pool's floor.
+  if (z < MOUNT.north + 20 && dEdge > 0) for (const N of NORTH_POOLS) {
+    if (inRect(N.hole, x, z, 0.5)) { y = Math.min(y, N.floor - 1.5); break; }
+    const d = outsideRect(N.apron, x, z);
+    if (d < 40) y = Math.min(y, N.rim - 0.4 + 26 * sstep(0, 40, d));
+  }
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
   if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
   // Under the stairs and their plazas, below their stone.
