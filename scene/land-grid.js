@@ -2,6 +2,7 @@
 // The ground's own shape (story/ground.js) is smooth; the mesh that draws it has a corner every 17.5 m and is flat
 // between them, so on a steep slope the two differ by metres. What stands on the land stands on the mesh.
 import { groundY } from "../story/ground.js";
+import { SILOAM, inSiloam, onSiloamApron } from "../world/siloam.js";
 import { MOUNT, outsideBy, underSouthStreet, SOUTH_STREET, WEST_STREET, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
 
 export const GRID = { w: 4200, d: 2600, nx: 240, nz: 148, cx: 900, cz: -60 };
@@ -15,6 +16,10 @@ export const cornerY = (x, z) => {
   // Round the southern stairs and their plazas, one corner's width out, the mesh stays under the plaza's paving, so its
   // long triangles do not cut up through the steps.
   if (southFlightAt(x, z, 17.6) || southPlazaAt(x, z, 17.6)) return Math.min(y, SOUTH_STEPS.foot - 0.6);
+  // So too round the pool of Siloam: under the pool and a corner's width round it, below its floor; round its paving, below
+  // the paving.
+  if (inSiloam(x, z, 17.6)) return Math.min(y, SILOAM.floor - 1.5);
+  if (onSiloamApron(x, z, 17.6)) return Math.min(y, SILOAM.rim - 0.4);
   // So too along the west wall: the corners under the platform's west edge stay at the street's level.
   if (x > MOUNT.west - 3 && x < MOUNT.west + 18 && z > MOUNT.north && z < MOUNT.south) return Math.min(y, WEST_STREET.y);
   return outsideBy(x, z) < 3 ? Math.min(y, -1) : y;

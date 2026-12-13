@@ -5,6 +5,7 @@
 // The long drop to the plain, Jericho, and the goats' hill are a stage for the flight in beat 7.
 
 import { MOUNT, outsideBy, SOUTH_STREET, WEST_STREET, XYSTUS, inXystus, OPHEL, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
+import { SILOAM, inSiloam } from "../world/siloam.js";
 
 const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / r ** 2);
@@ -46,7 +47,12 @@ export function groundY(x, z) {
   // South of the street, below the gates, the ground lies lower (the Ophel): the street stands on its own retaining wall,
   // and the stairs come up to it from a paved plaza (world/mount.js, SOUTH_STEPS). The fall and its reach are ours.
   const ophel = z > S.z1 ? O.drop * sstep(S.z1, S.z1 + O.ramp, z) * sstep(O.west[0], O.west[1], x) * (1 - sstep(O.east[0], O.east[1], x)) : 0;
-  const y = y0 - ophel + W * (x > MOUNT.west - 20 ? WEST_STREET.y - y0 : Math.max(0, WEST_STREET.y - y0));
+  const y1 = y0 - ophel + W * (x > MOUNT.west - 20 ? WEST_STREET.y - y0 : Math.max(0, WEST_STREET.y - y0));
+  // Round the pool of Siloam (world/siloam.js) the valley's floor is levelled to the paving round the pool, fading out
+  // some fifty metres beyond it, and inside the pool the ground stays under its stone.
+  const P = SILOAM, A = P.apron;
+  const dPool = Math.hypot(Math.max(P.x0 - A - x, x - P.x1 - A, 0), Math.max(P.z0 - A - z, z - P.z1 - A, 0));
+  const y = inSiloam(x, z, 0.5) ? Math.min(y1, P.floor - 1.5) : y1 + (P.rim - 0.4 - y1) * (1 - sstep(4, 50, dPool));
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
   if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
   // Under the stairs and their plazas, below their stone.

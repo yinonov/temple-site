@@ -13,6 +13,7 @@
 // positions were read from public coordinates on 2026-12-11 and are good to some tens of metres; the course between them,
 // Hippicus's and Mariamne's places beside Phasael, and the palace's width are ours.
 import { MOUNT, FACE, BRIDGE, XYSTUS, HASMONEAN, COUNCIL, inXystus, southFlightAt, southPlazaAt } from "./mount.js";
+import { onSiloamApron, onSteppedStreet } from "./siloam.js";
 
 export const SCALE = 300 / 262.5;
 const REF = { lat: 31.775739, lon: 35.234719, x: MOUNT.west, z: MOUNT.south - 23 }; // Robinson's Arch, on the west wall
@@ -133,5 +134,6 @@ export function reservedForMonuments(x, z, margin = 0) {
   if (x > COUNCIL.x0 - 5 - margin && x < COUNCIL.x1 + 5 + margin && z > COUNCIL.z0 - 5 - margin && z < COUNCIL.z1 + 5 + margin) return true;
   if (x > HASMONEAN.x0 - 5 - margin && x < HASMONEAN.x1 + 5 + margin && z > HASMONEAN.z0 - 5 - margin && z < HASMONEAN.z1 + 5 + margin) return true;
   if (southFlightAt(x, z, 6 + margin) || southPlazaAt(x, z, 6 + margin)) return true; // the southern stairs and their plazas
+  if (onSiloamApron(x, z, 4 + margin) || onSteppedStreet(x, z, 3 + margin)) return true; // the pool of Siloam and the street up from it
   return false;
 }

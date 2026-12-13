@@ -11,6 +11,7 @@ import { mat, gradeStone } from "./kit.js";
 import { FIRST_WALL, WALL_EAST, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
+import { SILOAM, siloamInsets, STEPPED_STREET } from "../world/siloam.js";
 
 const INSIDE = [-500, 500]; // a point inside the old city, to tell the wall's outer face from its inner
 
@@ -407,6 +408,44 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       box(parts.stone, x - 5, x, S.y - 1, t + 4, a, b); box(parts.stone, x - 5.3, x + 0.3, t + 4, t + 4.4, a - 0.3, b + 0.3);
       if (fine) for (let z = a + 2.5; z < b - 1; z += 4.5) box(parts.dark, x - 0.04, x + 0.04, t + 0.2, t + 2.6, z - 0.9, z + 0.9);
     } }
+
+  // --- The pool of Siloam (world/siloam.js): a paved surround at its rim, the steps coming down on the north, east and
+  // west in three sets of five with two landings, a straight wall on the south, water over the lowest steps. Each band of
+  // steps is solid stone from below the floor up to its tread.
+  {
+    const P = SILOAM, A = P.apron, deep = P.floor - 1.2, d = siloamInsets();
+    box(parts.stone, P.x0 - A, P.x1 + A, deep, P.rim - 0.06, P.z0 - A, P.z0); // the surround, north
+    box(parts.stone, P.x0 - A, P.x1 + A, deep, P.rim - 0.06, P.z1, P.z1 + A); // south
+    box(parts.stone, P.x0 - A, P.x0, deep, P.rim - 0.06, P.z0, P.z1); // west
+    box(parts.stone, P.x1, P.x1 + A, deep, P.rim - 0.06, P.z0, P.z1); // east
+    for (const [a, b, c, e] of [[P.x0 - A, P.x1 + A, P.z0 - A, P.z0], [P.x0 - A, P.x1 + A, P.z1, P.z1 + A], [P.x0 - A, P.x0, P.z0, P.z1], [P.x1, P.x1 + A, P.z0, P.z1]]) box(parts.street, a, b, P.rim - 0.06, P.rim, c, e);
+    for (let k = 0; k < P.treads.length; k += 1) {
+      const top = P.rim - (k + 1) * P.rise, a = d[k], b = d[k + 1];
+      box(parts.stone, P.x0 + a, P.x1 - a, deep, top, P.z0 + a, P.z0 + b); // the north band, the whole width left at this depth
+      box(parts.stone, P.x0 + a, P.x0 + b, deep, top, P.z0 + b, P.z1); // west
+      box(parts.stone, P.x1 - b, P.x1 - a, deep, top, P.z0 + b, P.z1); // east
+    }
+    const n = d.at(-1);
+    box(parts.stone, P.x0 + n, P.x1 - n, deep, P.floor, P.z0 + n, P.z1); // the floor
+    box(parts.water, P.x0 + 0.05, P.x1 - 0.05, P.water - 0.05, P.water, P.z0 + 0.05, P.z1 - 0.05);
+  }
+  // --- The stepped street up from the pool to the plaza before the Double Gate: a paved step every few metres, each
+  // level and solid down into the land, its top just over the land under it, so the street climbs in short flights.
+  {
+    const S = STEPPED_STREET, L = S.line, half = S.w / 2;
+    for (let i = 0; i < L.length - 1; i += 1) {
+      const [ax, az] = L[i], [bx, bz] = L[i + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / S.tread));
+      const ux = (bx - ax) / len, uz = (bz - az) / len, yaw = Math.atan2(-uz, ux), step = len / n;
+      for (let j = 0; j < n; j += 1) {
+        const m = (j + 0.5) * step, cx = ax + ux * m, cz = az + uz * m, hl = step / 2 + 0.02;
+        const pts = [];
+        for (const s of [-1, 0, 1]) for (const t of [-1, 0, 1]) pts.push(landY(cx + ux * s * hl - uz * t * half, cz + uz * s * hl + ux * t * half));
+        const top = Math.ceil((Math.max(...pts) + 0.15) / 0.2) * 0.2, foot = Math.min(...pts) - 1;
+        turned(parts.street, cx, cz, step + 0.04, S.w, foot, top, yaw);
+        turned(parts.stone, cx, cz, step + 0.04, S.w + 0.9, foot, top - 0.08, yaw); // the kerbs either side, just under the slabs
+      }
+    }
+  }
 
   const looks = {
     street: gradeStone(mat("#d8c9a8", { roughness: 0.92 }), { slabs: 1.0, macro: 0.05 }),
