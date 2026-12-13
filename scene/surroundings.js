@@ -137,7 +137,7 @@ export function buildSurroundings({ detail = 1, shadows = true } = {}) {
   trees.frustumCulled = false;
   trees.castShadow = shadows;
   g.add(trees);
-  // The tombs, cut from the rock in the first century: Absalom's Pillar about 20 m high on a 6 m cube, its drum and
+  // The tombs, cut from the rock: Absalom's Pillar about 20 m high on a 6 m cube, its drum and
   // concave cone of ashlar; Zechariah's a cube under a pyramid. Places along the valley and the parts' sizes are ours.
   const parts = [];
   for (const [z, w, h, pyramid] of [[110, 6.4, 6.4, 0], [160, 5.2, 5, 1]]) {
@@ -146,6 +146,15 @@ export function buildSurroundings({ detail = 1, shadows = true } = {}) {
     add(new THREE.BoxGeometry(w + 0.7, 0.8, w + 0.7), h + 0.9);
     if (pyramid) add(new THREE.ConeGeometry(w * 0.74, 4, 4).rotateY(Math.PI / 4), h + 3.3);
     else { add(new THREE.BoxGeometry(w - 1.4, 2, w - 1.4), h + 2.3); add(new THREE.CylinderGeometry(2.3, 2.3, 1.6, 20), h + 4.1); add(new THREE.CylinderGeometry(0.3, 2.2, 7.5, 20), h + 8.6); }
+  }
+  { // The tomb of the sons of Hezir, between the two: a porch cut in the cliff, two Doric columns between its side walls
+    // under a plain beam, open to the west. Its place along the valley and its sizes are ours.
+    const z = 150, x = 298, y = Math.min(landY(x - 2, z), landY(x, z)) - 0.5, add = (geo, dx, yy, dz = 0) => parts.push(geo.translate(x + dx, y + yy, z + dz));
+    add(new THREE.BoxGeometry(1.2, 5.6, 7.4), 2.2, 2.8); // the rock behind the porch
+    for (const side of [-1, 1]) add(new THREE.BoxGeometry(4.4, 5.6, 0.9), 0.4, 2.8, side * 3.25);
+    add(new THREE.BoxGeometry(4.6, 0.5, 7.4), 0.4, 0.25); // the porch's floor
+    add(new THREE.BoxGeometry(4.6, 1.3, 7.6), 0.4, 4.95); // the beam and the rock over it
+    for (const side of [-1, 1]) add(new THREE.CylinderGeometry(0.34, 0.4, 3.8, 12), -1.4, 2.4, side * 1.05);
   }
   const tombs = new THREE.Mesh(mergeBoxes(parts), gradeStone(mat("#dccaa4", { roughness: 0.92 }), { blocks: [1.4, 0.9, 1.4], macro: 0.06, limestone: true }));
   tombs.name = "kidron-tombs"; tombs.castShadow = shadows; tombs.receiveShadow = true;

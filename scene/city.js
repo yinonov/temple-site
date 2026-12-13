@@ -48,13 +48,16 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   const tree = (x, z, kind) => { (kind === 0 ? cypress : olives).push({ x, z, s: kind === 0 ? 7 + rand() * 6 : 3.2 + rand() * 2.2, tone: Math.floor(rand() * 4) }); };
   // A district: lots of `lot` metres on a lane grid turned by `yaw`, inside a rectangle (x0..x1, z0..z1), `fill` of them built on;
   // `tall` raises the houses toward the centre of the old city, which stands higher and closer.
-  const district = ({ x0, x1, z0, z1, lot = 15, yaw = 0.2, fill = 0.8, tall = 0, garden = 0.14 }) => {
+  const lots = []; // every lot laid out so far, built on or not: a district with `gap` takes only the ground no other district reached
+  const district = ({ x0, x1, z0, z1, lot = 15, yaw = 0.2, fill = 0.8, tall = 0, garden = 0.14, gap = false }) => {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, cols = Math.floor((x1 - x0) / lot), rows = Math.floor((z1 - z0) / lot);
     for (let i = 0; i < cols; i += 1) for (let j = 0; j < rows; j += 1) {
       const lx = (i - cols / 2) * lot, lz = (j - rows / 2) * lot;
       const [rx, rz] = rot(lx, lz, yaw), x = cx + rx, z = cz + rz;
       if (onMount(x, z, -28)) continue; // the Mount's own platform and the street that rings its wall (the ground falls away steeply there)
       if (!builtUp(x, z) || reservedForMonuments(x, z, lot * 0.45)) continue; // beyond the walls, or on a wall's line, its towers, the palace or a pool
+      if (gap && lots.some(([ox, oz]) => Math.abs(ox - x) < lot && Math.abs(oz - z) < lot)) continue;
+      lots.push([x, z]);
       const r = rand(), kept = keep();
       if (r > fill) continue;
       if (r < garden) { if (kept) for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k += 1) tree(x + (rand() - 0.5) * lot * 0.8, z + (rand() - 0.5) * lot * 0.8, rand() < 0.35 ? 0 : 1); continue; }
@@ -93,6 +96,7 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   district({ x0: -670, x1: -340, z0: -570, z1: -440, lot: 17, yaw: 0.22, fill: 0.9, tall: 5, garden: 0.08 });
   district({ x0: -340, x1: -190, z0: -480, z1: -360, lot: 15, yaw: 0.18, fill: 0.85, tall: 2, garden: 0.1 });
   district({ x0: -560, x1: 135, z0: -720, z1: -520, lot: 18, yaw: 0.12, fill: 0.5, tall: 0, garden: 0.22 });
+  district({ x0: -450, x1: -170, z0: 350, z1: 630, lot: 15, yaw: 0.18, fill: 0.92, tall: 3, garden: 0.06, gap: true }); // the corners the turned quarters leave bare, between the upper city and the lower
   // Outside the second wall on the west, north of the old wall: gardens and trees (the gate there was the Garden Gate).
   for (let i = 0; i < 360; i += 1) { const x = -940 + rand() * 310, z = -520 + rand() * 640; if (builtUp(x, z) || !northOfOldWall(x, z) || reservedForMonuments(x, z, 4)) continue; tree(x, z, rand() < 0.3 ? 0 : 1); }
   // Olive and cypress along the valley's edge, and a grove on the slope.
