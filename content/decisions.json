@@ -705,6 +705,48 @@
       "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
       "decidedOn": "2026-12-11",
       "drives": []
+    },
+    {
+      "id": "menorah-form",
+      "question": "What shape is the menorah: round or straight branches, three feet or the Arch of Titus base, and where are its ornaments?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "temple-institute",
+      "chosen": {
+        "reading": "Round branches, each a half-circle from its knob and straight up to the top, the seven lamps level and evenly spaced; three feet from a box-like hub; the ornaments where Bavli Menachot 28b puts them, three goblets, a knob and a flower on each branch",
+        "value": {
+          "branches": "round",
+          "feet": 3,
+          "lampSpacingMetres": 0.2,
+          "goblets": 22,
+          "knobs": 11,
+          "flowers": 9
+        }
+      },
+      "because": "Every ancient depiction has round branches and the traditional reading gives three feet (the Temple Institute's page on the archaeological evidence; Rashi on Exodus 25:31); the counts and the stem's layout are Bavli Menachot 28b. The width follows from the branches leaving the stem a handbreadth apart. Decided in the autonomous review on 2026-12-14 (docs/decisions-log.md).",
+      "source": {
+        "url": "https://templeinstitute.org/menorah-archeological-evidence/",
+        "dateRead": "2026-12-14"
+      },
+      "alternatives": [
+        {
+          "reading": "Straight diagonal branches",
+          "source": "Maimonides' drawing in his commentary on the Mishnah (Menachot 3:7); Rashi on Exodus 25:32 as some read him"
+        },
+        {
+          "reading": "A two-tiered hexagonal base without feet",
+          "source": "The Arch of Titus relief; widely held to be a Roman setting"
+        }
+      ],
+      "facts": [
+        "bavli-menachot-28b-13",
+        "bavli-menachot-28b-15",
+        "tamid-3-9-menorah"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-14",
+      "drives": []
     }
   ]
 }

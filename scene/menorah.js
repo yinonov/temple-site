@@ -1,7 +1,5 @@
 
 
-
-
 import * as THREE from "three";
 import { meshLoader } from "./textures.js";
 
@@ -27,13 +25,16 @@ export async function loadMenorah(temple, at, { shadows = true } = {}) {
   });
   temple.g.add(model);
   model.updateMatrixWorld(true);
+
   const lamps = [];
-  model.traverse((o) => { if (/^lamp_\d$/.test(o.name)) lamps.push(new THREE.Box3().setFromObject(o)); });
+  model.traverse((o) => { if (/^lamp_\d$/.test(o.name)) lamps.push({ box: new THREE.Box3().setFromObject(o), at: o.getWorldPosition(new THREE.Vector3()) }); });
   if (lamps.length !== temple.lamps.length) throw new Error(`menorah model has ${lamps.length} lamps, the scene ${temple.lamps.length} flames`);
-  lamps.sort((a, b) => a.min.x - b.min.x);
-  const c = new THREE.Vector3();
-  lamps.forEach((box, i) => { box.getCenter(c); temple.lamps[i].position.set(c.x, box.max.y + 0.05, c.z); });
-  temple.lampGlow.position.set(at[0], Math.max(...lamps.map((b) => b.max.y)) + 0.14, at[2]);
+  lamps.sort((a, b) => a.at.x - b.at.x);
+  lamps.forEach(({ box, at: p }, i) => {
+    const tip = box.max.x - p.x > p.x - box.min.x ? box.max.x - 0.008 : box.min.x + 0.008;
+    temple.lamps[i].position.set(tip, box.max.y + 0.06, p.z); // the flame cone's base at the spout
+  });
+  temple.lampGlow.position.set(at[0], Math.max(...lamps.map((l) => l.box.max.y)) + 0.14, at[2]);
   temple.menorah.visible = false;
   return model;
 }

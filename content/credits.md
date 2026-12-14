@@ -81,7 +81,7 @@ The walls' form (drafted margins, pilasters, cornice, merlons) is imagination. B
 
 | Files | Source | Licence | What we changed |
 | --- | --- | --- | --- |
-| `menorah.glb` (mesh, seven lamp meshes, one gold material with colour, normal and occlusion/roughness maps embedded) | Made for this project in Blender by script (an AI model's own build script, not kept in the repo; results of the 2026-10-24 model comparison are in `docs/fidelity-workplan.md`) | Project's own work, no third-party model, texture or generator | Counts and layout follow Bavli Menachot 28b (22 cups, 11 knobs, 9 flowers; 18 handbreadths, 1.80 m); round branches and three feet after the Arch of Titus relief, looked at only (Wikimedia Commons photographs, public domain or CC0, none copied into any texture). The ornaments' shapes, thickness, feet and hammered surface are imagination. Colour and occlusion maps were reduced to 1024 px and the normal map re-encoded as JPEG to fit the first-view budget. |
+| `menorah.glb` (one body mesh, seven lamp meshes, one plain gold material, no texture maps) | Made for this project by script, `app/scripts/blender/build_menorah.py` (python3 and numpy, 2026-12-14); it replaces the 2026-10-24 bake-off model | Project's own work, no third-party model, texture or generator | Counts and layout follow Bavli Menachot 28b (22 goblets, 11 knobs, 9 flowers; 18 handbreadths, 1.80 m); round branches and three feet after the Temple Institute's reading (its page read, its images not used) and the Arch of Titus relief (Wikimedia Commons, CC0 photograph, looked at only). The ornaments' profiles, thicknesses, hub, feet and lamps are imagination; choices in `docs/decisions-log.md`. |
 
 ## The laver and its wheel (`app/assets/props/laver/`)
 

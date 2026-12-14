@@ -251,13 +251,13 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   scene.add(hemi, sun, sun.target, moonLight, moonLight.target, altarLight, gateLight, torchLight);
 
 
-  const lampLight = new THREE.PointLight("#ffc46a", 6, 18, 1.6);
-  lampLight.position.set(-52.2, F + 2.2, -43.9);
+  const lampLight = new THREE.PointLight("#ffc46a", 6, 18, 1.6); // placed over the menorah once the temple is built
   scene.add(lampLight);
   initTextures(renderer);
   setLowTextures(tier.settings.textureSet === "1k" || software, { flatNormals: tier.name === "low" });
   const order = flag("order", true) ? (tier.name === "low" ? "low" : "high") : "off"; // `?order=0` keeps the plain cylinders
   const temple = buildTemple(layout, places, { fine: flag("stone", true), massing: new URLSearchParams(location.search).get("x") === "frontB" ? "B" : "A", order }); // `?stone=0` for the plain look
+  lampLight.position.copy(temple.lampGlow.position).y += 0.3; // over the lamps themselves (it had been left 15 m away, outside the hall)
   const blobFeet = [];
   for (const [x, y, z] of temple.columns) blobFeet.push([x, y - 3.825, z, 7.75]);
   const reconstruction = createReconstruction(temple.overridable);

@@ -118,8 +118,8 @@ export const ELEMENTS = [
   {
     id: "menorah",
     evidence: "evidenced",
-    reading: "The lampstand, eighteen handbreadths high (Bavli Menachot 28b), with its lamps along the length of the house (Tamid 3:9). Its width and the drawing of its branches are our own.",
-    readingHe: "המנורה, שמונה עשרה טפחים גובהה (בבלי מנחות כ״ח ע״ב), ונרותיה לאורך הבית (תמיד ג, ט). רוחבה וצורת קניה — שלנו.",
+    reading: "The lampstand, eighteen handbreadths high, its goblets, knobs and flowers where Bavli Menachot 28b puts them, with its lamps along the length of the house (Tamid 3:9). Round branches and three feet follow the usual reading; the width follows from the branches and is our own.",
+    readingHe: "המנורה, שמונה עשרה טפחים גובהה, וגביעיה, כפתוריה ופרחיה במקומם לפי בבלי מנחות כ״ח ע״ב, ונרותיה לאורך הבית (תמיד ג, ט). קנים עגולים ושלוש רגליים — כקריאה המקובלת; הרוחב נובע מן הקנים והוא שלנו.",
     facts: ["tamid-3-9-menorah", "bavli-menachot-28b-13", "bavli-menachot-28b-15"],
     cubitSize: { h: 18 },
     at: [-65.25, -54.875],

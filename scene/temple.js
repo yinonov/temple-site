@@ -515,12 +515,14 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   menorah.position.set(MX, UF, MZ);
   put(new THREE.CylinderGeometry(0.06, 0.06, hands(18), 8), gold, 0, hands(9), 0, menorah);
   put(new THREE.CylinderGeometry(0.12, 0.3, 0.22, 8), gold, 0, 0.11, 0, menorah);
-  for (const r of [0.18, 0.33, 0.48]) {
-    const arm = put(new THREE.TorusGeometry(r, 0.035, 5, 16, Math.PI), gold, 0, hands(18), 0, menorah);
+
+  for (const r of [0.2, 0.4, 0.6]) {
+    const arm = put(new THREE.TorusGeometry(r, 0.03, 5, 16, Math.PI), gold, 0, hands(14.5), 0, menorah);
     arm.rotation.z = Math.PI;
+    for (const s of [-1, 1]) put(new THREE.CylinderGeometry(0.03, 0.03, hands(3.5), 6), gold, s * r, hands(16.25), 0, menorah);
   }
   const lamps = [];
-  for (const dx of [-0.48, -0.33, -0.18, 0, 0.18, 0.33, 0.48]) {
+  for (const dx of [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6]) {
     put(new THREE.CylinderGeometry(0.05, 0.035, 0.06, 8), gold, dx, hands(18) - 0.03, 0, menorah);
     lamps.push(put(new THREE.ConeGeometry(0.035, 0.12, 5), flame("#ffc35a", 0.95), MX + dx, MY + 0.13, MZ, g));
   }
