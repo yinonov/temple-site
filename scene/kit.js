@@ -427,19 +427,24 @@ export const footMaterial = () => footMat ?? (footMat = new THREE.MeshBasicMater
   return geo;
 }
 
+// A stand-in figure's pieces have the same shapes on every figure: each shape is made once and shared, so some hundreds
+// of people are a dozen shapes to build and to send to the graphics chip, not some thousands. Nothing disposes them.
+const PARTS = new Map();
+const part = (key, make) => { let g = PARTS.get(key); if (!g) PARTS.set(key, (g = make())); return g; };
+
 const HEADWEAR = {
   turban(head, color) {
-    put(new THREE.SphereGeometry(0.3, 9, 6), mat(color), 0, 0.15, -0.01, head).scale.set(1, 0.62, 1);
-    put(new THREE.SphereGeometry(0.11, 6, 5), mat(color), 0, 0.36, 0, head);
+    put(part("SphereGeometry(0.3, 9, 6)", () => new THREE.SphereGeometry(0.3, 9, 6)), mat(color), 0, 0.15, -0.01, head).scale.set(1, 0.62, 1);
+    put(part("SphereGeometry(0.11, 6, 5)", () => new THREE.SphereGeometry(0.11, 6, 5)), mat(color), 0, 0.36, 0, head);
   },
-  cap(head, color) { put(new THREE.SphereGeometry(0.285, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat(color), 0, 0.03, 0, head); },
+  cap(head, color) { put(part("SphereGeometry(0.285, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2)", () => new THREE.SphereGeometry(0.285, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2)), mat(color), 0, 0.03, 0, head); },
   hair(head, color) {
-    put(new THREE.SphereGeometry(0.29, 9, 5, 0, Math.PI * 2, 0, Math.PI / 1.9), mat(color), 0, 0.02, -0.03, head);
-    put(new THREE.SphereGeometry(0.1, 6, 4), mat(color), 0.08, 0.2, 0.2, head);
+    put(part("SphereGeometry(0.29, 9, 5, 0, Math.PI * 2, 0, Math.PI / 1.9)", () => new THREE.SphereGeometry(0.29, 9, 5, 0, Math.PI * 2, 0, Math.PI / 1.9)), mat(color), 0, 0.02, -0.03, head);
+    put(part("SphereGeometry(0.1, 6, 4)", () => new THREE.SphereGeometry(0.1, 6, 4)), mat(color), 0.08, 0.2, 0.2, head);
   },
   scarf(head, color) {
-    put(new THREE.SphereGeometry(0.3, 9, 6), mat(color), 0, 0.04, -0.05, head).scale.set(1, 1, 0.95);
-    box(0.5, 0.42, 0.1, mat(color), 0, -0.3, -0.2, head);
+    put(part("SphereGeometry(0.3, 9, 6)", () => new THREE.SphereGeometry(0.3, 9, 6)), mat(color), 0, 0.04, -0.05, head).scale.set(1, 1, 0.95);
+    put(part("Box(0.5, 0.42, 0.1)", () => new THREE.BoxGeometry(0.5, 0.42, 0.1)), mat(color), 0, -0.3, -0.2, head);
   },
 };
 
@@ -452,17 +457,17 @@ export function figure({ robe = "#f6f1e4", sash = "#b23a48", skin = "#cf9f72", h
   const body = new THREE.Group();
   g.add(body);
   const robeMat = mat(robe), skinMat = mat(skin);
-  put(new THREE.CylinderGeometry(0.21, 0.5, 1.16, 9), robeMat, 0, 0.58, 0, body);
-  put(new THREE.CylinderGeometry(0.27, 0.3, 0.11, 9), mat(sash), 0, 0.84, 0, body);
-  box(0.09, 0.4, 0.05, mat(sash), 0.1, 0.62, 0.33, body).rotation.x = -0.25;
-  put(new THREE.SphereGeometry(0.24, 8, 5), robeMat, 0, 1.12, 0, body).scale.set(1.15, 0.6, 0.9);
+  put(part("CylinderGeometry(0.21, 0.5, 1.16, 9)", () => new THREE.CylinderGeometry(0.21, 0.5, 1.16, 9)), robeMat, 0, 0.58, 0, body);
+  put(part("CylinderGeometry(0.27, 0.3, 0.11, 9)", () => new THREE.CylinderGeometry(0.27, 0.3, 0.11, 9)), mat(sash), 0, 0.84, 0, body);
+  put(part("Box(0.09, 0.4, 0.05)", () => new THREE.BoxGeometry(0.09, 0.4, 0.05)), mat(sash), 0.1, 0.62, 0.33, body).rotation.x = -0.25;
+  put(part("SphereGeometry(0.24, 8, 5)", () => new THREE.SphereGeometry(0.24, 8, 5)), robeMat, 0, 1.12, 0, body).scale.set(1.15, 0.6, 0.9);
   const head = new THREE.Group();
   head.position.set(0, 1.43, 0);
-  put(new THREE.SphereGeometry(0.27, 10, 8), skinMat, 0, 0, 0, head);
+  put(part("SphereGeometry(0.27, 10, 8)", () => new THREE.SphereGeometry(0.27, 10, 8)), skinMat, 0, 0, 0, head);
   const eye = glow("#2a1c14");
-  for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.036, 6, 5), eye, s * 0.1, 0.02, 0.248, head);
+  for (const s of [-1, 1]) put(part("SphereGeometry(0.036, 6, 5)", () => new THREE.SphereGeometry(0.036, 6, 5)), eye, s * 0.1, 0.02, 0.248, head);
   if (beard) {
-    const b = put(new THREE.ConeGeometry(0.19, 0.36, 7), mat(beard), 0, -0.24, 0.13, head);
+    const b = put(part("ConeGeometry(0.19, 0.36, 7)", () => new THREE.ConeGeometry(0.19, 0.36, 7)), mat(beard), 0, -0.24, 0.13, head);
     b.rotation.x = Math.PI;
     b.scale.z = 0.7;
   }
@@ -471,8 +476,8 @@ export function figure({ robe = "#f6f1e4", sash = "#b23a48", skin = "#cf9f72", h
   const arms = [-1, 1].map((side) => {
     const pivot = new THREE.Group();
     pivot.position.set(side * 0.27, 1.13, 0);
-    put(new THREE.CylinderGeometry(0.075, 0.1, 0.56, 6), robeMat, 0, -0.27, 0, pivot);
-    put(new THREE.SphereGeometry(0.075, 6, 5), skinMat, 0, -0.6, 0, pivot);
+    put(part("CylinderGeometry(0.075, 0.1, 0.56, 6)", () => new THREE.CylinderGeometry(0.075, 0.1, 0.56, 6)), robeMat, 0, -0.27, 0, pivot);
+    put(part("SphereGeometry(0.075, 6, 5)", () => new THREE.SphereGeometry(0.075, 6, 5)), skinMat, 0, -0.6, 0, pivot);
     body.add(pivot);
     return pivot;
   });

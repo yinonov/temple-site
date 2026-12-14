@@ -262,12 +262,12 @@ function crosses(rect, a, b) {
   for (let k = 0.05; k < 1; k += 0.05) { const x = ax + (bx - ax) * k, z = az + (bz - az) * k; if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return true; }
   return false;
 }
+const BLOCK_LISTS = {};
 function around(a, b, depth = 0) {
   const zone = area(zoneOf(...a));
   // The big blocks of this area, then every wall (thin; its ends are where people turn the corner).
   // Outside the courts the big block already holds every court wall.
-  const walls = zone === "court" || zone === "women" ? ROUTING.map(([x0, x1, z0, z1]) => [x0 - 0.7, x1 + 0.7, z0 - 0.7, z1 + 0.7]) : [];
-  for (const block of [...(BLOCKS[zone] ?? []), ...(zone === "court" ? [HALL_BLOCK] : []), ...walls]) {
+  for (const block of (BLOCK_LISTS[zone] ??= [...(BLOCKS[zone] ?? []), ...(zone === "court" ? [HALL_BLOCK] : []), ...(zone === "court" || zone === "women" ? ROUTING.map(([x0, x1, z0, z1]) => [x0 - 0.7, x1 + 0.7, z0 - 0.7, z1 + 0.7]) : [])])) { // the list is the same for every walk in an area, so it is made once
     const pts = aroundOne(block, a, b);
     if (pts.length > 2) {
       if (depth > 3) return pts;
@@ -281,19 +281,23 @@ function around(a, b, depth = 0) {
 }
 function aroundOne(BLOCK, a, b) {
   // The straight line is kept only when it misses the block, or both ends are already in its solid core.
+  if (!crosses(BLOCK, a, b)) return [a, b];
   const core = [BLOCK[0] + 0.55, BLOCK[1] - 0.55, BLOCK[2] + 0.55, BLOCK[3] - 0.55];
-  if (!crosses(BLOCK, a, b) || (inside(core, ...a) && inside(core, ...b))) return [a, b];
+  if (inside(core, ...a) && inside(core, ...b)) return [a, b];
   const [x0, x1, z0, z1] = BLOCK;
   const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   const len = (pts) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
-  let best = null;
-  for (let i = 0; i < 4; i += 1) for (const dir of [1, -1]) for (let n = 1; n <= 3; n += 1) {
+  const inner = [x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1];
+  let best = null, bestLen = Infinity;
+  for (let i = 0; i < 4; i += 1) for (let dir = 1; dir >= -1; dir -= 2) for (let n = 1; n <= 3; n += 1) {
     const pts = [a];
     for (let k = 0; k < n; k += 1) pts.push(corners[(i + dir * k + 4) % 4]);
     pts.push(b);
     let ok = true;
-    for (let k = 1; k < pts.length; k += 1) if (crosses([x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1], pts[k - 1], pts[k])) ok = false;
-    if (ok && (!best || len(pts) < len(best))) best = pts;
+    for (let k = 1; ok && k < pts.length; k += 1) if (crosses(inner, pts[k - 1], pts[k])) ok = false;
+    if (!ok) continue;
+    const l = len(pts);
+    if (l < bestLen) { best = pts; bestLen = l; }
   }
   return best ?? [a, b];
 }
