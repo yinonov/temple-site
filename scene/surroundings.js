@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { RIDGE, groundY } from "../story/ground.js";
 import { MOUNT, MOUNT_GATES } from "../world/mount.js";
-import { ROADS } from "../world/city-plan.js";
+import { ROADS, builtUp, reservedForMonuments, wallDistance } from "../world/city-plan.js";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { mergeBoxes } from "./robinsons-arch.js";
@@ -90,14 +90,26 @@ export function scrubPlaces({ detail = 1 } = {}) {
     if (hash(i * 4.9 + 2) > detail * 0.8 || clear(x, z, 1)) continue;
     out.push({ x, y: landY(x, z) - 0.2, z, s: 0.9 + hash(i + 13) * 1.1, tone: hash(i + 17) });
   }
+  // And on the hills round the rest of the city, thin.
+  for (let i = 0; i < 1000; i += 1) {
+    const [x0, x1, z0, z1] = OUTER[i % 3], x = x0 + hash(i * 1.71 + 23) * (x1 - x0), z = z0 + hash(i * 2.93 + 29) * (z1 - z0);
+    if (hash(i * 4.9 + 31) > detail * 0.8 || !outerOpen(x, z, 1)) continue;
+    out.push({ x, y: landY(x, z) - 0.2, z, s: 0.9 + hash(i + 13) * 1.1, tone: hash(i + 17) });
+  }
   return out;
 }
 
 // The groves: from the east bank (a garden across the Kidron, John 18:1), thick there, up the ridge, thinner as it climbs.
 const groveCell = (gx, gz) => gx === 290 ? hash(gx * 0.37 + gz * 1.91) >= 0.3 : gx >= 340 && gx < RIDGE.x + 80 && gz >= -420 && gz < 380 && hash(gx * 0.37 + gz * 1.91) >= 0.58 + 0.3 * (gx - 340) / (RIDGE.x - 260);
+// The hills round the rest of the city, outside the walls: groves here and there on the west, the north beyond the new
+// city and the south across the valley, thinner than on the Mount of Olives. Seeded; which plots are planted is ours.
+const OUTER = [[-1200, -960, -700, 1200], [-960, 250, -1300, -760], [-960, 100, 990, 1200]]; // x0, x1, z0, z1
+const outerOpen = (x, z, pad = 0) => !builtUp(x, z) && wallDistance(x, z) > 45 + pad && !reservedForMonuments(x, z, 3 + pad);
+const outerCell = (gx, gz) => OUTER.some(([x0, x1, z0, z1]) => gx >= x0 && gx < x1 && gz >= z0 && gz < z1) && hash(gx * 0.53 + gz * 1.37 + 9) >= 0.93 && outerOpen(gx + 25, gz + 25, 20);
 /** 1 on a planted grove's plot, 0 on the bare hillside: the land under the trees is ploughed, darker red earth. */
 export function groveAt(x, z) {
   const gx = 340 + Math.floor((x - 340) / 50) * 50, gz = -420 + Math.floor((z + 420) / 50) * 50;
+  if (x < 280) { const ox = Math.floor(x / 50) * 50, oz = Math.floor(z / 50) * 50; return outerCell(ox, oz) && outerOpen(x, z) ? 1 : 0; }
   return groveCell(gx, gz) && !clear(x, z) ? 1 : 0;
 }
 
@@ -119,6 +131,18 @@ export function olivePlaces({ detail = 1 } = {}) {
           spots.push({ x, y: landY(x, z) - 0.15, z, s: 0.85 + hash(i + 9) * 0.55, turn: hash(i + 4) * Math.PI * 2, tone: hash(i + 11) });
         }
       }
+    }
+  }
+  for (const [x0, x1, z0, z1] of OUTER) for (let gx = x0; gx < x1; gx += 50) for (let gz = z0; gz < z1; gz += 50) {
+    if (!outerCell(gx, gz)) continue;
+    const yaw = (hash(gx * 0.7 + gz * 0.3) - 0.5) * 0.5;
+    for (let a = 5; a < 50; a += 10) for (let b = 4; b < 50; b += 9) {
+      i += 1;
+      if (hash(i * 3.1 + 7) < 0.15 || hash(i * 5.3 + 1) > detail) continue;
+      const lx = a + (hash(i + 0.3) - 0.5) * 2.4, lz = b + (hash(i + 0.7) - 0.5) * 2.4;
+      const x = gx + lx * Math.cos(yaw) - lz * Math.sin(yaw), z = gz + lx * Math.sin(yaw) + lz * Math.cos(yaw);
+      if (!outerOpen(x, z, 1)) continue;
+      spots.push({ x, y: landY(x, z) - 0.15, z, s: 0.85 + hash(i + 9) * 0.55, turn: hash(i + 4) * Math.PI * 2, tone: hash(i + 11) });
     }
   }
   return spots;
