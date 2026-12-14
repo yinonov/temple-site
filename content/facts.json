@@ -1806,6 +1806,25 @@
    "sefaria": "https://www.sefaria.org/Mishnah_Middot.2.4?lang=he"
   },
   {
+   "id": "josephus-aj-15-410-four-gates",
+   "claim": "Josephus says four gates stood in the western side of the Temple's enclosure: one led to the king's palace over the valley between, two led to the suburb, and the last led to the other part of the city by many steps down into the valley and up again.",
+   "locator": "Josephus, Antiquities 15.410 (Niese)",
+   "textId": "josephus-aj.grc.niese",
+   "segment": "15.410",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11.5",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. Mishnah Middot 1:3 counts one gate on the west, Kiponus (fact middot-1-3-mount-gates); the world draws the Mount as Herod left it and follows Josephus and the surviving wall here. That the four are the bridge at Wilson's Arch, the stair at Robinson's Arch, Barclay's Gate and Warren's Gate is the common identification from the remains, not Josephus's statement; the second suburb gate stands where Warren's Gate survives, and its size and sill are ours (world/mount.js).",
+   "alternatives": [
+    {
+     "reading": "Mishnah Middot 1:3 counts one gate on the west of the Temple Mount, Kiponus.",
+     "readingHe": "משנה מידות א, ג מונה שער אחד במערב הר הבית, קיפונוס.",
+     "locator": "Mishnah Middot 1:3",
+     "source": "Vilna 1913 edition"
+    }
+   ]
+  },
+  {
    "id": "josephus-aj-15-410-valleys",
    "claim": "Josephus says the city lay opposite the Temple like a theatre, with a deep valley along its south side. One western gate led to the king's palace by a passage over the valley between the Temple and the city, and another road went down into that valley and up again. The royal cloister ran from the eastern valley to the western one, and the valley was deep enough that its bottom was lost from above.",
    "locator": "Josephus, Antiquities 15.410 (Whiston 15.11.5)",

@@ -119,6 +119,10 @@ export const OPHEL = Object.freeze({ drop: 6.6, west: [-175, -140], east: [55, 1
  *   by twenty as Middot 2:3 gives the gates there; its picture of Shushan is not drawn, since nothing says what it showed.
  * - Kiponus: where Barclay's Gate survives in the west wall, about 80 m north of the south-west corner (scaled with the
  *   Mount, as Robinson's Arch is), low in the wall, at its 5.6 m width; the sill's height and the opening's are ours.
+ * - The second western gate to the suburb (Josephus, Antiquities 15.410: four gates on the west, two of them to the
+ *   suburb): where Warren's Gate survives in the west wall, about 46 m north of Wilson's Arch (scaled with the Mount),
+ *   Kiponus's twin in size; its sill, two metres higher than Kiponus's as the surviving sills are, is ours in its
+ *   exact height. Middot counts one gate on the west; this one is Josephus's and the wall's.
  * - Taddi: on the north wall, under two stones leaning on each other (Middot 2:3), which is the one gate there without
  *   a lintel. Its place on that wall and its size are ours; it stands a step above the ground there, as it "served for nothing".
  */
@@ -126,6 +130,7 @@ export const MOUNT_GATES = Object.freeze([
   Object.freeze({ id: "shushan", side: "east", at: -58.5, sill: 0.12, w: 6, h: 12, head: "lintel", lintel: 1.5, stair: 0 }),
   Object.freeze({ id: "kiponus", side: "west", at: MOUNT.south - 91, sill: -14, w: 5.6, h: 8.4, head: "lintel", lintel: 2.1, stair: -1 }),
   Object.freeze({ id: "taddi", side: "north", at: -2.25, sill: -10.5, w: 4.2, h: 4.5, head: "gable", stair: 0 }),
+  Object.freeze({ id: "warren", side: "west", at: BRIDGE.z - 46 * (300 / 262.5), sill: -12, w: 5.6, h: 8.4, head: "lintel", lintel: 2.1, stair: -1 }),
 ]);
 /** A Mount gate's frame round its opening, how proud the frame stands, and its landing's depth out from the wall. Ours. */
 export const MOUNT_GATE_FRAME = Object.freeze({ f: 0.8, out: 0.5, landing: 4, step: { rise: 0.3, run: 0.45 } });

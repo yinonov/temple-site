@@ -340,6 +340,11 @@ export const NOTES = [
     en: "The valley of the cheesemakers. According to Josephus, in our own words, the valley called the valley of the cheesemakers parts the hill of the upper city from the lower hill and runs down as far as Siloam, a sweet and plentiful spring.",
   },
   {
+    id: "west-gates", at: [-181, 9.4], radius: 9, facts: ["josephus-aj-15-410-four-gates", "middot-1-3-mount-gates"],
+    he: `שערי המערב. לפי יוספוס, בניסוח שלנו, ארבעה שערים עמדו בצד המערבי של המתחם: אחד אל ארמון המלך מעל הגיא, שניים אל הפרוור, והאחרון אל שאר העיר במדרגות רבות היורדות אל הגיא ועולות ממנו. ${alternative("josephus-aj-15-410-four-gates", "he")} מתחת למקום הזה, בכותל המערבי, שרד שער שמקובל לזהותו עם אחד משני שערי הפרוור; מידותיו וגובה ספו כאן הם שלנו.`,
+    en: `The western gates. According to Josephus, in our own words, four gates stood in the western side of the enclosure: one to the king's palace over the valley, two to the suburb, and the last to the rest of the city by many steps down into the valley and up again. ${alternative("josephus-aj-15-410-four-gates")} Below this spot a gate survives in the western wall, commonly taken for one of the two to the suburb; its size and its sill's height here are ours.`,
+  },
+  {
     id: "southern-stairs", at: [-93, 262], radius: 14, facts: ["middot-1-3-mount-gates"],
     he: "המדרגות הדרומיות. לפי משנה מידות א, ג, שני שערי חולדה שבדרום שימשו לכניסה וליציאה. לפני השער הכפול נחשף גרם מדרגות רחב, כשישים מטר, ומדרגותיו ארוכות וקצרות לסירוגין; לפני השער המשולש נהרסו רובן. כאן הקרקע שמדרום לרחוב נמוכה, והמדרגות עולות אל הרחוב מרחבה מרוצפת. מספר המדרגות, מידותיהן המדויקות, רוחב הגרם שלפני השער המשולש, הקירות שבצדדים והרחבה — שלנו.",
     en: "The southern stairs. According to Mishnah Middot 1:3 the two gates of Huldah on the south were for going in and coming out. Before the Double Gate a broad flight has been dug up, some sixty metres wide, its treads long and short in turn; before the Triple Gate most of the steps are gone. Here the ground south of the street lies lower, and the stairs come up to the street from a paved plaza. The number of steps, their exact sizes, the width of the flight before the Triple Gate, the walls at their sides and the plaza are ours.",
