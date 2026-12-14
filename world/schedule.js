@@ -1,12 +1,11 @@
 
 
-
-
 import { solarDay, dayKey, atHour } from "./sky.js";
 import { calendarAt } from "./calendar.js";
 import { ROUTINES } from "./routines.js";
 import { CAST, CAST_BY_ID, who } from "./cast.js";
 import { taskKind } from "./tasks.js";
+import { passerAt } from "./passers.js";
 import { spot, faceOf, route, routeLength, along, floorY, PLACES, standable, zoneOf, area, inSanctuary } from "./places.js";
 
 export const WALK = 1.15; // metres per second
@@ -30,7 +29,6 @@ function anchorTime(anchor, key) {
 const resolvePlace = (place, i, n) => (Array.isArray(place) ? place : spot(place, i, n));
 
 
-
 function pilgrimSteps(key, cal) {
 
   const slots = cal.pilgrimage ? 160 : cal.festivals.some((f) => f.id === "yom-kippur") ? 130 : cal.shabbat || cal.festivals.length ? 96 : 64;
@@ -52,7 +50,11 @@ function pilgrimSteps(key, cal) {
       for (let m = 0; m < size; m += 1) {
         const id = `g${i + m}`, dx = (m % 2 ? 1 : -1) * 0.9 * Math.ceil(m / 2), dz = (m % 3) * 0.6;
         steps.push({ who: id, at: t + m * 0.15, dur: stayA, place: [ax + dx, az + dz], pose: r(30 + m) < 0.3 ? "point" : "stand", wander: 2, enter });
-        steps.push({ who: id, at: t + stayA + 6, dur: stayB, place: [bx + dx, bz + dz], pose: r(40 + m) < 0.3 ? "ask" : "stand", wander: 2, exit });
+
+        const ring = size > 1, ang = (m / size) * Math.PI * 2 + r(50) * 6, rad = 0.45 + 0.18 * size;
+        steps.push(ring
+          ? { who: id, at: t + stayA + 6, dur: stayB, place: [bx + Math.cos(ang) * rad, bz + Math.sin(ang) * rad], face: [bx, bz], pose: r(40 + m) < 0.15 ? "ask" : "chat", chat: { g: `party:${key}:${party}:${visit}`, c: [bx, bz] }, exit }
+          : { who: id, at: t + stayA + 6, dur: stayB, place: [bx + dx, bz + dz], pose: r(40 + m) < 0.3 ? "ask" : "stand", wander: 2, exit });
       }
 
       t += stayA + 6 + stayB + 14 + r(12) * 20;
@@ -96,8 +98,8 @@ export function compileDay(key) {
           if (!claims.has(id)) throw new Error(`routine ${routine.id}: unknown cast member ${id}`);
           if (step.place !== undefined) {
             const [x, z] = resolvePlace(step.place, i, ids.length);
-            claims.get(id).push({ id, start: from, end: to, x, z, pose: step.pose ?? "stand", face: step.face ?? (Array.isArray(step.place) ? null : faceOf(step.place)), wander: step.wander ?? 0, hidden: Boolean(step.hidden), routine: routine.id, enter: step.enter, exit: step.exit, kind: taskKind(step) });
-          } else overlays.get(id).push({ start: from, end: to, pose: step.pose, say: step.say, routine: routine.id });
+            claims.get(id).push({ id, start: from, end: to, x, z, pose: step.pose ?? "stand", face: step.face ?? (Array.isArray(step.place) ? null : faceOf(step.place)), wander: step.wander ?? 0, hidden: Boolean(step.hidden), routine: routine.id, enter: step.enter, exit: step.exit, kind: taskKind(step), chat: step.chat, straight: step.straight });
+          } else overlays.get(id).push({ start: from, end: to, pose: step.pose, say: step.say, routine: routine.id, face: step.face, lag: step.pose ? hash(id, "lag") * (step.lag ?? 0) : 0 });
           if (step.sound && i === 0) sounds.push({ t: from, id: step.sound, who: id, routine: routine.id, dur: to - from });
         });
       }
@@ -118,7 +120,7 @@ export function compileDay(key) {
       if (prev) prev.leave = fresh;
       const from = fresh ? (c.enter ? PLACES[c.enter].at : exitOf(c.x, c.z)) : prev ? [prev.x, prev.z] : person.home ? homeOf(id) : [c.x, c.z];
       c.fresh = fresh;
-      c.route = route(from, [c.x, c.z]);
+      c.route = c.straight && prev && !fresh ? [from, [c.x, c.z]] : route(from, [c.x, c.z]); // `straight`: a step across open paving, from the one before
       c.walk = (routeLength(c.route) / WALK) * 1000;
       c.walkStart = prev && !fresh ? Math.max(prev.end, c.start - c.walk) : c.start - c.walk;
       const arrive = c.walkStart + c.walk;
@@ -132,17 +134,30 @@ export function compileDay(key) {
       c.exitWalk = (routeLength(c.exitRoute) / WALK) * 1000;
     }
   }
+
+  const groups = new Map();
+  for (const list of claims.values()) for (const c of list) if (c.chat) { if (!groups.has(c.chat.g)) groups.set(c.chat.g, []); groups.get(c.chat.g).push(c); }
   sounds.sort((a, b) => a.t - b.t);
   marks.sort((a, b) => a.t - b.t);
-  const day = { key, claims, overlays, sounds, marks, active };
+  const day = { key, claims, overlays, sounds, marks, active, groups, turns: new Map() };
   if (compiled.size > 8) compiled.clear();
   compiled.set(key, day);
   return day;
 }
 
+/** Who of talking group `g` has the word at t (spec 023): a hashed turn every few seconds, now and then nobody (null). */
+export function talkerAt(day, g, t) {
+  const SLOT = 3500 + hash(g, "slot") * 5000, s = Math.floor((t + hash(g, "phase") * SLOT) / SLOT), k = `${g}|${s}`;
+  if (day.turns.has(k)) return day.turns.get(k);
+  let best = null, top = 0.2; // a lull when every hash is low
+  for (const c of day.groups.get(g) ?? []) if (c.start <= t && t < c.end) { const h = hash(g, s, c.id); if (h > top) { top = h; best = c.id; } }
+  if (day.turns.size > 2000) day.turns.clear();
+  day.turns.set(k, best);
+  return best;
+}
+
 
 const STROLL = 0.45; // metres per second
-
 
 const strolls = new WeakMap(); // claim -> { SLOT, phase, zone, plans: Map(slot -> plan) }
 function strollPlan(c, id, slot, S) {
@@ -183,14 +198,12 @@ function wanderAt(c, t, id) {
   return { ...along(pts, walked), moving: true };
 }
 
-/**
- * Where one person is and what they are doing at instant t: position (x, y, z), heading, pose, whether they are
- * walking, whether they are on the Mount at all, and what they are saying.
- */
+/** Where one person is at t and what they do: position, heading, pose, moving, visible, say, kind, chat, since. */
 export function personAt(id, t) {
+  const person = CAST_BY_ID.get(id);
+  if (person.passer) return passerAt(id, t);
   const day = compileDay(dayKey(t));
   const list = day.claims.get(id);
-  const person = CAST_BY_ID.get(id);
   let i = list.findIndex((c) => c.end > t);
   if (i < 0) i = list.length;
   const prev = list[i - 1] ?? null, next = list[i] ?? null;
@@ -203,7 +216,7 @@ export function personAt(id, t) {
       const p = along(pts, ((t - next.walkStart) / next.walk) * routeLength(pts));
       state = { ...p, moving: true, visible: !(next.hidden && inSanctuary(p.x, p.z)) };
     }
-    else state = { ...wanderAt(next, t, id), visible: !next.hidden, pose: next.pose, face: next.face, kind: next.kind };
+    else state = { ...wanderAt(next, t, id), visible: !next.hidden, pose: next.pose, face: next.face, kind: next.kind, chat: next.chat };
   } else if (prev?.leave) {
     const k = t - prev.end;
     state = k < prev.exitWalk ? { ...along(prev.exitRoute, (k / 1000) * WALK), moving: true, visible: true } : { x: prev.exitRoute.at(-1)[0], z: prev.exitRoute.at(-1)[1], visible: false };
@@ -212,14 +225,16 @@ export function personAt(id, t) {
   else if (!person.away && person.home) { const [x, z] = homeOf(id); state = { x, z, moving: false, visible: true, pose: "stand" }; }
   else state = { x: next?.route[0][0] ?? 0, z: next?.route[0][1] ?? 0, visible: false };
 
-  let pose = state.moving ? "walk" : state.pose ?? "stand", say = null;
+  let pose = state.moving ? "walk" : state.pose ?? "stand", say = null, since = null;
   for (const o of day.overlays.get(id)) {
     if (o.start <= t && t < o.end) {
-      if (o.pose && !state.moving) { pose = o.pose; state.kind = taskKind({ pose: o.pose }); }
+      if (o.pose && !state.moving) { pose = o.pose; since = o.start / 1000 + o.lag; state.kind = taskKind({ pose: o.pose }); if (o.face) state.face = o.face; }
       if (o.say && state.visible) say = o.say;
     }
   }
   let heading = state.heading ?? null;
   if (!state.moving && state.face) heading = Math.atan2(state.face[0] - state.x, state.face[1] - state.z);
-  return { id, pos: [state.x, floorY(state.x, state.z), state.z], heading, pose, moving: Boolean(state.moving), visible: state.visible !== false, say, kind: state.moving ? null : state.kind ?? null };
+
+  const chat = state.chat && !state.moving && since === null ? { g: state.chat.g, c: state.chat.c, talk: talkerAt(day, state.chat.g, t) === id } : null;
+  return { id, pos: [state.x, floorY(state.x, state.z), state.z], heading, pose, moving: Boolean(state.moving), visible: state.visible !== false, say, kind: state.moving ? null : state.kind ?? null, chat, since };
 }

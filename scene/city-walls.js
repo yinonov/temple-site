@@ -4,15 +4,14 @@
 
 
 
-
 import * as THREE from "three";
-import { landY } from "./land-grid.js";
+import { landY, streetSteps } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, SECOND_WALL_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE, UPPER_MARKET, MANSION } from "../world/city-plan.js";
 import { addNorthPools } from "./north.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN, SOUTH_STEPS, SOUTH_BATHS } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
-import { SILOAM, siloamInsets, STEPPED_STREET, STREET_ARM } from "../world/siloam.js";
+import { SILOAM, siloamInsets, STEPPED_STREET } from "../world/siloam.js";
 
 const INSIDE = [-500, 500], INSIDE_SECOND = [-400, -150]; // a point inside the old city and one inside the second wall, to tell a wall's outer face from its inner
 
@@ -511,21 +510,11 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
 
 
-  {
-    const S = STEPPED_STREET, half = S.w / 2;
-    for (const L of [S.line, STREET_ARM]) for (let i = 0; i < L.length - 1; i += 1) {
-      const [ax, az] = L[i], [bx, bz] = L[i + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / S.tread));
-      const ux = (bx - ax) / len, uz = (bz - az) / len, yaw = Math.atan2(-uz, ux), step = len / n;
-      for (let j = 0; j < n; j += 1) {
-        const m = (j + 0.5) * step, cx = ax + ux * m, cz = az + uz * m, hl = step / 2 + 0.02;
-        const pts = [];
-        for (const s of [-1, 0, 1]) for (const t of [-1, 0, 1]) pts.push(landY(cx + ux * s * hl - uz * t * half, cz + uz * s * hl + ux * t * half));
-        const top = Math.ceil((Math.max(...pts) + 0.15) / 0.2) * 0.2, foot = Math.min(...pts) - 1;
-        turned(parts.street, cx, cz, step + 0.04, S.w, foot, top, yaw);
-        turned(parts.stone, cx, cz, step + 0.04, S.w + 0.9, foot, top - 0.08, yaw); // the kerbs either side, just under the slabs
-      }
-    }
-  }
+  streetSteps((cx, cz, ux, uz, step, top, foot) => {
+    const yaw = Math.atan2(-uz, ux);
+    turned(parts.street, cx, cz, step + 0.04, STEPPED_STREET.w, foot, top, yaw);
+    turned(parts.stone, cx, cz, step + 0.04, STEPPED_STREET.w + 0.9, foot, top - 0.08, yaw); // the kerbs either side, just under the slabs
+  });
 
   addNorthPools(parts, box, fine);
 

@@ -1,6 +1,4 @@
 
-
-
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -63,14 +61,8 @@ const skyDir = (v, alt, az) => v.set(Math.sin(az * DEG) * Math.cos(alt * DEG), M
 
 const RECONSTRUCTION_TINT = { inferred: "#8fa9c9", unsettled: "#c9a06a" };
 
-/**
- * The reconstruction view: a material override over the registry, never a change to geometry, assets or the visitor's
- * place. `parts` is the build's map of element id to the meshes that carry that element's own material (temple.js keeps
- * an inferred element's stone apart at build time, because `mergeStatic` folds everything else by material).
- *
- * Off is byte-for-byte the ordinary scene: no material is touched until the view is first switched on, and switching it
- * off puts every original material back. No storage: the setting lives for this visit only.
- */
+/** The reconstruction view: a material override only (`parts`: element id to the meshes with its own material, kept apart by
+ * temple.js). Off is the ordinary scene byte for byte; switching off restores every material; nothing is stored. */
 function createReconstruction(parts = new Map()) {
   const entries = new Map(); // element id → { kind, roots }
   for (const e of ELEMENTS) {
@@ -363,6 +355,10 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       figures[who.id] = { g: ox.g, ox: true };
       continue;
     }
+    if (who.passer) { figures[who.id] = { look: who.look, lazy: who }; continue; } // made when first drawn as a stand-in (below)
+    figures[who.id] = standIn(who);
+  }
+  function standIn(who) {
     const look = placeholderLook(who); // the stand-in's colours come from the same seed palettes as the figure it stands in for
     let h = 7;
     for (const ch of who.id) h = (h * 31 + ch.charCodeAt(0)) % 9973;
@@ -370,12 +366,12 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     f.g.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) o.castShadow = tier.settings.shadowMap > 0; });
     f.g.visible = false;
     f.look = who.look;
-    figures[who.id] = f;
+    return f;
   }
 
 
-  const mountFigure = (f) => { if (!f.g.parent) scene.add(f.g); };
-  const unmountFigure = (f) => { f.g.visible = false; f.g.matrixWorldAutoUpdate = false; if (f.g.parent) f.g.parent.remove(f.g); };
+  const mountFigure = (f) => { if (f.lazy) { Object.assign(f, standIn(f.lazy), { lazy: null }); } if (!f.g.parent) scene.add(f.g); };
+  const unmountFigure = (f) => { if (!f.g) return; f.g.visible = false; f.g.matrixWorldAutoUpdate = false; if (f.g.parent) f.g.parent.remove(f.g); };
 
 
 
@@ -479,7 +475,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (on) sun.shadow.mapSize.set(s.shadowMap, s.shadowMap);
       sun.shadow.map?.dispose(); sun.shadow.map = null;
       shadowAbove = null; // the next frame draws the new map
-      for (const f of Object.values(figures)) f.g.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) o.castShadow = on; });
+      for (const f of Object.values(figures)) f.g?.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) o.castShadow = on; });
     }
   }
   let size = [1, 1];
@@ -696,7 +692,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     frameCount += 1;
     for (const [id, f] of Object.entries(figures)) {
       const p = world.people[id];
-      if (!f.g.visible || !f.g.matrixWorldAutoUpdate) continue;
+      if (!f.g?.visible || !f.g.matrixWorldAutoUpdate) continue;
       if (f.ox) { f.g.position.set(...p.pos); if (p.heading !== null) f.g.rotation.y = p.heading - Math.PI / 2; continue; }
       if (f.hero) poseHero(f, p, world.t / 1000, dt); else poseFigure(f, p, time, dt);
       if (f.held?.userData.flames) for (const fl of f.held.userData.flames) fl.visible = dawn < 0.6;

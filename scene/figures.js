@@ -3,12 +3,6 @@
 
 
 
-
-
-
-
-
-
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { meshLoader, loadTexture } from "./textures.js";
@@ -20,6 +14,8 @@ import { FAMILY_DIR, MOTIONS_DIR, DRESS_DIRS } from "./figure-family.js";
 import { stepWalk } from "./walk-phase.js";
 import { chooseLevel, LOD, FIGURE_HEIGHT, rigDuty } from "./lod.js";
 import { contactPatch } from "./kit.js";
+import { bodyIntent, BONES } from "./body-intent.js";
+import { applyBody } from "./body-language.js";
 
 export { chooseLevel, LOD, rigDuty } from "./lod.js";
 
@@ -34,7 +30,7 @@ const FADE_RIG = 0.3; // seconds for the far figure to hand a person over (the r
 
 /** The clip a pose (and walking) calls for. */
 
-const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold: "idle", listen: "idle", peek: "idle", sleep: "idle", rake: "work-a", push: "work-a", crank: "work-a", wash: "work-a", trim: "work-b", bow: "bow", raise: "pray" };
+const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold: "idle", listen: "idle", peek: "idle", sleep: "idle", chat: "idle", wash: "idle", rake: "work-a", push: "work-a", crank: "work-a", trim: "work-b", bow: "bow", raise: "pray" };
 
 export const clipFor = (actor) => (actor.pose === "carry" || (actor.pose === "play" && !actor.moving) ? "carry" : actor.moving ? "walk" : CLIP_OF[actor.pose] ?? "idle");
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -56,12 +52,8 @@ export async function loadFigureFamily() {
 }
 
 const dresses = new Map();
-/**
- * A dress (figure-family.js DRESS_DIRS), loaded the first time someone wears it: its two levels, its parts' material hints, its
- * textures and the family's parts it hides. A part may use the family's own textures (dress-parts.json "shared"): they are the
- * family's texture objects, not loaded twice. `held` is what its wearer can hold (dress-held.glb: plain meshes by name).
- * Resolves to null if it cannot be loaded; the person is then drawn in the family's own garments.
- */
+/** A dress (DRESS_DIRS), loaded when first worn: levels, material hints, textures (dress-parts.json "shared" reuses the
+ * family's), the parts it hides and `held` (dress-held.glb). Null if it fails: the family's own garments are drawn. */
 export function loadDress(name, family = null) {
   if (!dresses.has(name)) {
     let loading;
@@ -83,10 +75,7 @@ export function loadDress(name, family = null) {
 
 const partName = (o) => o.userData?.name ?? o.name;
 
-/**
- * The parts of a dress for one level of one rig: each skinned mesh of the dress, bound to the level's own skeleton. Bones are
- * matched by name, so the dress file need not list its joints in the family's order.
- */
+/** A dress's skinned meshes for one level of one rig, bound to its skeleton by bone name. */
 function dressLevel(level, template, dress, materials) {
   const host = Object.values(level.parts)[0], skeleton = host.skeleton, index = new Map(skeleton.bones.map((b, i) => [b.name, i]));
   const out = {};
@@ -142,13 +131,11 @@ function makeLevel(template, family, materials) {
 
 
 
-
 const SKIN_LIT = typeof location === "undefined" || new URLSearchParams(location.search).get("skin") !== "0";
 function skinLight(m) {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       "reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
-
 
       `float up = clamp( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz == vec3( 0.0 ) ? 0.0 : dot( geometryNormal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), -1.0, 1.0 );
 \tfloat sky = 0.5 + 0.5 * up;
@@ -160,7 +147,6 @@ function skinLight(m) {
 \tfloat band = smoothstep( 0.0, 0.16, wrapNL ) * ( 1.0 - smoothstep( 0.16, 0.36, wrapNL ) );
 \tvec3 scatter = mix( vec3( 1.0 ), vec3( 1.12, 0.74, 0.62 ), band );
 \treflectedLight.directDiffuse += directLight.color * wrapNL * scatter * BRDF_Lambert( material.diffuseColor );`));
-
 
     shader.fragmentShader = shader.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(
       "float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;",
@@ -179,7 +165,6 @@ function partMaterial(family, name) {
     map: t.map ? family.textures[t.map] : null, normalMap: t.normalMap ? family.textures[t.normalMap] : null, aoMap: t.aoMap ? family.textures[t.aoMap] : null,
     roughness: cfg.roughness ?? 0.8, metalness: cfg.metalness ?? 0, side: cfg.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
 
-
     alphaTest: cfg.alphaTest ?? 0, alphaHash: cfg.alpha === "hash",
     transparent: false,
   });
@@ -189,12 +174,8 @@ function partMaterial(family, name) {
   return m;
 }
 
-/**
- * A pool of `size` rigs. `setShadows(on)` follows the tier. `place(candidates, ...)` is called every frame, nearest first:
- * `{ id, look, actor, d, dayKey, walkT? }`. Returns a Map of the people it drew to how fully (0 to 1: the rig is drawn whole
- * at once, and the value is the hand-over — how much of the person the rig now holds, the rest being the far figure's), so
- * that the caller can hand each person over to the far figure or the placeholder in step.
- */
+/** A pool of `size` rigs. `place(candidates, ...)` each frame, nearest first (`{ id, look, actor, d, dayKey, walkT? }`), returns
+ * a Map of who it drew to the hand-over (0 to 1: how much the rig holds, the rest the far figure's). */
 export function createFigureRigs(scene, family, { size, shadows = true }) {
   const rigs = [];
   for (let i = 0; i < size; i += 1) {
@@ -205,7 +186,6 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     const near = makeLevel(family.near, family, mats), mid = makeLevel(family.mid, family, matsMid);
     group.add(near.root, mid.root);
 
-
     group.add(contactPatch(0.95, 0.008)); // low: the toes of a bare foot are under 2 cm high, and a patch above them darkened them
 
     const wood = new THREE.MeshStandardMaterial({ color: "#7a5532", roughness: 0.9 }), logs = new THREE.MeshStandardMaterial({ color: "#a47a4c", roughness: 0.95 });
@@ -215,15 +195,21 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     for (let k = -3; k <= 3; k += 1) { const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.12, 0.018), wood); tooth.position.set(k * 0.065, -0.04, 0); rake.add(tooth); }
     const bundle = new THREE.Group();
     for (const [x, y] of [[-0.1, 0], [0.1, 0], [0, 0.17], [-0.2, 0.17], [0.2, 0.17]]) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.62, 7).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), logs); log.position.set(x, y, 0); bundle.add(log); }
-    rake.visible = bundle.visible = false;
-    rake.matrixWorldAutoUpdate = bundle.matrixWorldAutoUpdate = false;
-    group.add(rake, bundle);
+
+    const wicker = new THREE.MeshStandardMaterial({ color: "#a8834f", roughness: 0.95, side: THREE.DoubleSide }), basket = new THREE.Group();
+    basket.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.24, 12, 1, true).translate(0, 0.12, 0), wicker), new THREE.Mesh(new THREE.CircleGeometry(0.17, 12).rotateX(-Math.PI / 2).translate(0, 0.005, 0), wicker), new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.018, 4, 14).rotateX(Math.PI / 2).translate(0, 0.24, 0), wicker));
+    rake.visible = bundle.visible = basket.visible = false;
+    rake.matrixWorldAutoUpdate = bundle.matrixWorldAutoUpdate = basket.matrixWorldAutoUpdate = false;
+    group.add(rake, bundle, basket);
     group.visible = false;
     group.matrixWorldAutoUpdate = false; // a rig that is not drawn is not walked over by the scene's matrix update either
     scene.add(group);
-    rigs.push({ group, near, mid, rake, bundle, mats, matsMid, id: null, seed: null, level: 0, since: LOD.cooldown, coverage: 0, appear: 0, leaving: false, weights: Object.fromEntries(family.clips.map((c) => [c.name, 0])), clip: "idle", walkT: 0, last: null, speed: 0, turn: 0, frame: i });
+    rigs.push({ group, near, mid, rake, bundle, basket, mats, matsMid, id: null, seed: null, level: 0, since: LOD.cooldown, coverage: 0, appear: 0, leaving: false, weights: Object.fromEntries(family.clips.map((c) => [c.name, 0])), clip: "idle", walkT: 0, last: null, speed: 0, turn: 0, frame: i });
   }
   const byId = new Map();
+
+  const talkers = new Map();
+  const focusOf = (a) => { const p = a.chat && !a.chat.talk ? talkers.get(a.chat.g) : null; return p ? [p[0], p[1] + 1.55, p[2]] : null; };
   const switchLog = []; // `?lodlog=1` only: every level change, with the numbers it was decided on (review, tests)
   const cost = { speed: 0, mixer: 0, ik: 0, props: 0 }, acc = { speed: 0, mixer: 0, ik: 0, props: 0 }; // milliseconds a frame (smoothed), for measuring only
   const clipDuration = Object.fromEntries(family.clips.map((c) => [c.name, c.duration]));
@@ -246,10 +232,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
 
     for (const set of [rig.mats, rig.matsMid]) set["beard.stub"]?.color.copy(greyed).lerp(stubSkin.set(seed.body.skinTone), 0.45);
 
-
-
     for (const lv of [rig.near, rig.mid]) lv.root.getObjectByName("head")?.scale.setScalar(seed.ageBand === "child" && seed.dress !== "child" ? 1.3 : 1);
-
 
     if (seed.face) for (const lv of [rig.near, rig.mid]) for (const part of Object.values(lv.parts)) {
       const morphs = part.morphTargetInfluences;
@@ -262,7 +245,6 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     for (const lv of [rig.near, rig.mid]) for (const m of [...Object.values(lv.parts), ...Object.values(lv.dress ?? {})]) { m.castShadow = on && lv === rig.near; m.receiveShadow = true; }
     if (rig.instrument) rig.instrument.castShadow = on;
   };
-
 
 
   function wear(rig, name = null) {
@@ -314,7 +296,6 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   function pose(rig, actor, world, dt, switchedTo = null, alive = "near") {
     const want = clipFor(actor), seed = rig.seed, v = seed.motionVariant;
 
-
     rig.last = [actor.pos[0], actor.pos[2]];
     const tS = performance.now();
     const t = world.seconds * 1000, a = actor.speed === undefined ? personAt(rig.id, t - 250) : null, b = a ? personAt(rig.id, t + 250) : null;
@@ -343,8 +324,13 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       d = Math.atan2(Math.sin(d), Math.cos(d));
       rig.group.rotation.y += d * (dt ? Math.min(1, dt * 8) : 1);
     }
-    const duty = rigDuty({ alive, frame: world.frame, slot: rig.frame, dt, locomotion, justSwitched: Boolean(switchedTo) });
 
+    const it = bodyIntent(actor, world.seconds, seed.motionVariant.phase * 37, focusOf(actor), rig.group.rotation.y), bs = rig.bls ??= { yaw: 0, pitch: 0, lean: 0, wR: 0, wL: 0, R: [0, -0.5, 0.1], L: [0, -0.5, 0.1] };
+    const ke = dt ? Math.min(1, dt * 4) : 1, kh = dt ? Math.min(1, dt * 14) : 1;
+    for (const k of ["yaw", "pitch", "lean", "wR", "wL"]) bs[k] += (it[k] - bs[k]) * ke;
+    for (const s of ["R", "L"]) if (it[s]) for (let i = 0; i < 3; i += 1) bs[s][i] += (it[s][i] - bs[s][i]) * (bs[`w${s}`] < 0.05 ? 1 : kh);
+    rig.pose = actor.pose;
+    const duty = rigDuty({ alive, frame: world.frame, slot: rig.frame, dt, locomotion, justSwitched: Boolean(switchedTo) });
 
     if (!duty.pose) {
 
@@ -365,18 +351,25 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         a.weight = w;
         const dur = clipDuration[name];
         const t = name === "walk" || name === "carry" ? rig.walkT / (family.meta[name].duration || dur) : world.seconds * v.rate / dur + v.phase;
-        a.time = (((t % 1) + 1) % 1) * dur;
+        a.time = name === "bow" && actor.since !== null && actor.since !== undefined ? clamp(world.seconds - actor.since, 0, dur - 1e-3) : (((t % 1) + 1) % 1) * dur; // a bow with the others is once, from its start
       }
       const t1 = performance.now();
+
+      lv.bl ??= Object.fromEntries(BONES.map((n) => [n, lv.root.getObjectByName(n)]));
+      const bl = Object.values(lv.bl);
+      if (lv.blQ && lv.blDirty) bl.forEach((b, i) => b.quaternion.copy(lv.blQ[i]));
       lv.mixer.update(0);
+      lv.blQ ??= bl.map((b) => b.quaternion.clone());
+      bl.forEach((b, i) => lv.blQ[i].copy(b.quaternion));
+      const wb = clamp(rig.weights.idle + rig.weights.walk);
+      lv.blDirty = wb > 0.01 && bl.every(Boolean);
+      if (lv.blDirty) applyBody(lv, lv.bl, rig.group, bs, wb);
       if (rig.playing) { // standing with an instrument: the arms are the carry clip's, the legs stand
         const k = clamp(rig.weights.carry);
         for (const s of lv.stance) { s.bone.quaternion.slerp(s.q, k); if (s.bone.name === "hips") s.bone.position.lerp(s.p, k); }
       }
       const t2 = performance.now();
       if (ik) {
-
-
 
         const key = `${rig.id}|${rig.walkT}|${world.seconds}|${want}`;
         lv.legs ??= LEGS.map((n) => lv.root.getObjectByName(n)).filter(Boolean);
@@ -389,16 +382,16 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       acc.mixer += t2 - t1; acc.ik += t3 - t2; acc.props += performance.now() - t3;
     };
 
-
     for (const lv of levels) evaluate(lv, duty.pose, duty.ik && lv === rig.near);
   }
 
   const hr = new THREE.Vector3(), hl = new THREE.Vector3(), axis = new THREE.Vector3(), mid = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   function holdProps(rig, lv) {
     const carrying = rig.weights.carry > 0.5, play = carrying && rig.playing && Boolean(rig.instrument);
-    const rake = rig.weights["work-a"] > 0.5, load = carrying && !rig.playing;
-    rig.rake.visible = rake; rig.bundle.visible = load;
-    rig.rake.matrixWorldAutoUpdate = rake; rig.bundle.matrixWorldAutoUpdate = load; // held things only cost when held
+
+    const rake = rig.weights["work-a"] > 0.5 && rig.pose === "rake", load = carrying && !rig.playing, basket = load && rig.look === "villager";
+    rig.rake.visible = rake; rig.bundle.visible = load && !basket; rig.basket.visible = basket;
+    rig.rake.matrixWorldAutoUpdate = rake; rig.bundle.matrixWorldAutoUpdate = load && !basket; rig.basket.matrixWorldAutoUpdate = basket; // held things only cost when held
     if (rig.instrument) rig.instrument.visible = rig.instrument.matrixWorldAutoUpdate = play;
     if (!rake && !load && !play) return;
     const L = lv.root.getObjectByName("handL"), R = lv.root.getObjectByName("handR");
@@ -421,11 +414,11 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       rig.instrument.position.copy(rig.group.worldToLocal(mid.clone()));
       rig.instrument.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
     } else {
-      rig.bundle.position.copy(rig.group.worldToLocal(mid.clone().add(new THREE.Vector3(0, 0.1, 0))));
-      rig.bundle.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
+      const held = basket ? rig.basket : rig.bundle;
+      held.position.copy(rig.group.worldToLocal(mid.clone().add(new THREE.Vector3(0, basket ? 0.02 : 0.1, 0))));
+      held.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
     }
   }
-
 
 
   const A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3(), T = new THREE.Vector3(), N = new THREE.Vector3(), P = new THREE.Vector3(), Bn = new THREE.Vector3(), Fw = new THREE.Vector3();
@@ -482,11 +475,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     /** The governor lowers how many people are drawn as animated figures. */
     setLimit(n) { limit = n; },
     setShadows(on) { shadowsOn = on; setShadowsAll(); for (const r of rigs) r.cast = undefined; },
-    /**
-     * Warm-up (`world-scene.js`, before the pool is published): draw one rig with both levels at `pos`, so that the
-     * driver compiles the pool's programs behind the arrival screen instead of on the visitor's first glance. The rig
-     * stays in the pool, hidden, holding the geometry and the materials the programs belong to.
-     */
+    /** Warm-up: draw one rig's two levels at `pos` so the programs compile behind the arrival screen; it stays, hidden. */
     park(pos) {
       const r = rigs[0];
       r.group.position.set(pos[0], pos[1], pos[2]);
@@ -500,11 +489,11 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     place(candidates, world, dt, lod) {
       for (const k of Object.keys(acc)) acc[k] = 0;
 
-
       const perMetre = 1 / (2 * Math.tan((((lod.fovY ?? 62) * Math.PI) / 180) / 2));
       const all = new Map(candidates.map((c) => [c.id, c]));
+      talkers.clear();
+      for (const c of candidates) if (c.actor.chat?.talk) talkers.set(c.actor.chat.g, c.actor.pos);
       const wanted = candidates.filter((c) => c.d < lod.mid).slice(0, Math.min(size, limit)), ids = new Set(wanted.map((c) => c.id));
-
 
       for (const [id, rig] of byId) if (!ids.has(id)) rig.leaving = true;
       const free = rigs.filter((r) => r.id === null);
@@ -516,7 +505,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         if (!rig) {
           rig = free.pop();
           if (!rig) continue;
-          rig.id = c.id; byId.set(c.id, rig);
+          rig.id = c.id; byId.set(c.id, rig); rig.look = c.look; rig.bls = null;
           rig.seed = personSeed(c.id, c.dayKey, c.look); rig.dayKey = c.dayKey;
           tint(rig, rig.seed);
           rig.near.pins = rig.mid.pins = null;
@@ -529,7 +518,6 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         if (rig.dayKey !== c.dayKey) { rig.seed = personSeed(c.id, c.dayKey, c.look); rig.dayKey = c.dayKey; tint(rig, rig.seed); } // the solar day turned while they were in view
         rig.appear += clamp((rig.leaving ? 0 : 1) - rig.appear, -dt / FADE_RIG, dt / FADE_RIG);
         if (dt === 0) rig.appear = rig.leaving ? 0 : 1; // a still frame is drawn complete
-
 
         const height = FIGURE_HEIGHT * rig.seed.body.height;
         const coverage = (height * perMetre) / Math.max(c.d, 1e-4);

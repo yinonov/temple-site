@@ -21,14 +21,17 @@ export function familyCentre(k) {
 }
 
 const steps = [];
-const place = (who, k, i, wander, poses) => {
+const place = (who, k, i, wander, poses, talk) => {
   const [cx, cz] = familyCentre(k), a = u(`${who}a`) * Math.PI * 2, rad = 0.6 + u(`${who}r`) * 1.4, p = u(`${who}p`);
+  const pose = p < poses[0] ? "raise" : p < poses[1] ? "bow" : "stand";
+
+  const chat = talk && pose === "stand";
   steps.push({
-    who, at: u(`${who}t`) * 40, dur: "until", enter: "womensGate", place: [cx + Math.cos(a) * rad, cz + Math.sin(a) * rad], face: FACE_FRONT,
-    pose: p < poses[0] ? "raise" : p < poses[1] ? "bow" : "stand", wander: wander + u(`${who}w`) * 0.8, sourced: "imagined",
+    who, at: u(`${who}t`) * 40, dur: "until", enter: "womensGate", place: chat ? [cx + Math.cos(a) * 1.1, cz + Math.sin(a) * 1.1] : [cx + Math.cos(a) * rad, cz + Math.sin(a) * rad],
+    face: chat ? [cx, cz] : FACE_FRONT, pose: chat ? "chat" : pose, wander: chat ? 0 : wander + u(`${who}w`) * 0.8, sourced: "imagined", ...(chat ? { chat: { g: `family:${k}`, c: [cx, cz] } } : {}),
   });
 };
-for (let i = 0; i < WOMEN; i += 1) place(`wm${i}`, i % FAMILIES, i, 0.5, [0.12, 0.2]);
+for (let i = 0; i < WOMEN; i += 1) place(`wm${i}`, i % FAMILIES, i, 0.5, [0.12, 0.2], true);
 for (let i = 0; i < CHILDREN; i += 1) place(`ch${i}`, i % FAMILIES, i, 1.4, [0, 0.04]);
 
 export const WOMENS_COURT_ROUTINE = {

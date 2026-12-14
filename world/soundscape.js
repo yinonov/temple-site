@@ -102,7 +102,7 @@ export function soundscapeAt(world, me) {
   const walkers = [];
   for (const p of Object.values(people)) {
     if (!p.visible || !human(p.id)) continue;
-    present += 1;
+    if (!CAST_BY_ID.get(p.id).passer) present += 1; // the Mount's own crowd; passers below it are the city's
     const d = dist(p.pos, me);
     if (p.moving && d < 18) walkers.push({ id: p.id, pos: p.pos, d });
     if (d > 70) continue;

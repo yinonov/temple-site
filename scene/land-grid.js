@@ -1,8 +1,7 @@
 
 
-
 import { groundY } from "../story/ground.js";
-import { SILOAM, inSiloam, onSiloamApron } from "../world/siloam.js";
+import { SILOAM, inSiloam, onSiloamApron, STEPPED_STREET, STREET_ARM } from "../world/siloam.js";
 import { NORTH_POOLS, inRect } from "../world/north.js";
 import { MOUNT, outsideBy, underSouthStreet, SOUTH_STREET, WEST_STREET, SOUTH_STEPS, southFlightAt, southPlazaAt } from "../world/mount.js";
 
@@ -47,4 +46,27 @@ export function landY(x, z) {
   const at = cornerAt;
   const a = at(ix, iz), b = at(ix, iz + 1), c = at(ix + 1, iz + 1), d = at(ix + 1, iz);
   return fx + fz <= 1 ? a + fx * (d - a) + fz * (b - a) : c + (1 - fx) * (b - c) + (1 - fz) * (d - c);
+}
+/** The stepped street's level steps: `each(cx, cz, ux, uz, step, top, foot)`; streetY(x, z) is the step top there, or null. */
+export function streetSteps(each) {
+  const S = STEPPED_STREET, half = S.w / 2;
+  for (const L of [S.line, STREET_ARM]) for (let i = 0; i < L.length - 1; i += 1) {
+    const [ax, az] = L[i], [bx, bz] = L[i + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / S.tread));
+    const ux = (bx - ax) / len, uz = (bz - az) / len, step = len / n;
+    for (let j = 0; j < n; j += 1) {
+      const m = (j + 0.5) * step, cx = ax + ux * m, cz = az + uz * m, hl = step / 2 + 0.02, pts = [];
+      for (const s of [-1, 0, 1]) for (const t of [-1, 0, 1]) pts.push(landY(cx + ux * s * hl - uz * t * half, cz + uz * s * hl + ux * t * half));
+      each(cx, cz, ux, uz, step, Math.ceil((Math.max(...pts) + 0.15) / 0.2) * 0.2, Math.min(...pts) - 1);
+    }
+  }
+}
+let stepTops = null;
+export function streetY(x, z) {
+  if (!stepTops) { stepTops = []; streetSteps((cx, cz, ux, uz, step, top) => stepTops.push([cx, cz, ux, uz, step / 2, top])); }
+  let best = null, d = Infinity;
+  for (const [cx, cz, ux, uz, hl, top] of stepTops) {
+    const a = (x - cx) * ux + (z - cz) * uz, b = Math.abs((x - cx) * -uz + (z - cz) * ux);
+    if (Math.abs(a) <= hl + 0.05 && b <= STEPPED_STREET.w / 2 + 0.5) { const e = Math.abs(a) + b * 0.01; if (e < d) { d = e; best = top; } }
+  }
+  return best;
 }

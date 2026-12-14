@@ -2,11 +2,6 @@
 
 
 
-
-
-
-
-
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { meshLoader } from "./textures.js";
@@ -19,10 +14,7 @@ import { FAMILY_DIR, DRESS_DIRS, DRESS_FAR } from "./figure-family.js";
 
 const dirUrl = (dir) => new URL(`../assets/${dir}/`, import.meta.url).href;
 
-/**
- * The bone matrices of every row: for each clip of `rows` ({ row, count, duration }), `count` poses spread over its length.
- * Returns the texture (4 texels a bone, one row a pose), and the bones' names in the texture's order.
- */
+/** The bone texture: `count` poses over each clip of `rows`, 4 texels a bone; and the bones' names in order. */
 export function boneRows(family, rows) {
   const root = cloneSkinned(family.mid);
   let host = null;
@@ -85,10 +77,7 @@ function farGeometry(gltf, names) {
   return geometry;
 }
 
-/**
- * Loads the far figures (the family's, and each dress's that has one), the table of rows, and fills the bone texture from the
- * family's clips. `family` is what loadFigureFamily() resolved to.
- */
+/** Loads the far figures and the table of rows, and fills the bone texture from `family`'s clips. */
 export async function loadFar(family) {
   const loader = meshLoader(), base = dirUrl(FAMILY_DIR);
   const [gltf, info, ...dressed] = await Promise.all([
@@ -166,12 +155,8 @@ function farMaterial(far, tints) {
 /** Which far figure draws a person: their dress's, if it has one; otherwise the family's own. */
 export const farClass = (seed, classes) => (seed.dress && classes[seed.dress] ? seed.dress : "");
 
-/**
- * `capacity` instances at most, of each class. `place(list, ctx)` is called every frame with every person who could be drawn as a
- * figure, nearest first: `{ id, look, actor, d, dayKey, fade }` where `fade` (0 to 1) is how much of the person the far level draws
- * (1 when no rig has them; a rig's appearing and leaving take the rest of the cross-fade). `ctx`: { seconds, dt, meta (the clips'
- * durations and speeds), cap }.
- */
+/** `capacity` instances of each class. `place(list, ctx)` each frame, nearest first: `{ id, look, actor, d, dayKey, fade }`, `fade`
+ * the far level's share (1 when no rig has them); `ctx`: { seconds, dt, meta, cap }. */
 export function createFarCrowd(scene, far, { capacity = 200, shadows = false } = {}) {
   const sets = {};
   for (const [name, cls] of Object.entries(far.classes)) {
@@ -251,7 +236,7 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
         set.mesh.setMatrixAt(k, m4.compose(pos, quat, scale));
         const f = c.fade > 0.6 ? 0.95 * scale.z : 0;
         feet.setMatrixAt(n, m4.compose(pos.setY(pos.y + 0.02), quat, sFeet.set(f, 1, f)));
-        const num = instanceNumbers(p.st, { seconds, variant: v, meta, rows });
+        const num = instanceNumbers(p.st, { seconds, variant: v, meta, rows, since: c.actor.since });
         attrs.iA.setXYZW(k, num.a[0], num.a[1], num.a[2], 0);
         attrs.iB.setXYZW(k, num.b[0], num.b[1], num.b[2], num.w);
         const t = p.rgb; // skin, robe, headwear, sash, hair: worked out once

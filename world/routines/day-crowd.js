@@ -1,12 +1,6 @@
 
 
 
-
-
-
-
-
-
 import { hash } from "../figure-seed.js";
 
 export const DAY_CROWD = 160;
@@ -41,16 +35,32 @@ function cluster(a, k) {
   return [x0 + ((c + 0.5 + (u(`${name}cx${k}`) - 0.5) * 0.6) / cols) * (x1 - x0), z0 + ((r + 0.5 + (u(`${name}cz${k}`) - 0.5) * 0.6) / rows) * (z1 - z0)];
 }
 
+
+
+const TALK_AREAS = new Set(["platform-north", "platform-south"]);
+const ring = (name, i, j, [cx, cz]) => { const a = u(`${name}g${i}:${j}`) * Math.PI * 2, r = 0.95 + u(`${name}gr${i}:${j}`) * 0.5; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; };
 const steps = [];
 let id = 0;
 for (const a of AREAS) {
   const [name, , , , , people, clusters, face] = a;
   for (let i = 0; i < people; i += 1, id += 1) {
-    const k = i % clusters, [cx, cz] = cluster(a, k);
+    const k = i % clusters, [cx, cz] = cluster(a, k), who = `v${id}`, at = u(`${name}t${i}`) * 40;
+    if (TALK_AREAS.has(name)) {
+      for (let j = 0, t = at, kk = k; t < 560; j += 1) {
+        const dur = 20 + u(`${name}d${i}:${j}`) * 20, c = cluster(a, kk);
+        steps.push({ who, at: t, dur: t + dur >= 560 ? "until" : dur, ...(j ? {} : { enter: "eastGate" }), place: ring(name, i, j, c), face: c, pose: "chat", chat: { g: `${name}:${kk}`, c }, straight: true });
+        t += dur; kk = (kk + 1 + Math.floor(u(`${name}k${i}:${j}`) * 3)) % clusters; // on to a group near by in the grid's order
+      }
+      continue;
+    }
+    if (name === "womens-court" && k % 3 === 0) {
+      steps.push({ who, at, dur: "until", enter: "eastGate", place: ring(name, i, 0, [cx, cz]), face: [cx, cz], pose: "chat", chat: { g: `${name}:${k}`, c: [cx, cz] } });
+      continue;
+    }
     const ang = u(`${name}a${i}`) * Math.PI * 2, rad = 0.7 + u(`${name}r${i}`) * 1.6;
     const p = u(`${name}p${i}`);
     steps.push({
-      who: `v${id}`, at: u(`${name}t${i}`) * 40, dur: "until", enter: "eastGate",
+      who, at, dur: "until", enter: "eastGate",
       place: [cx + Math.cos(ang) * rad, cz + Math.sin(ang) * rad], ...(face ? { face } : {}),
       pose: p < 0.1 ? "raise" : p < 0.16 ? "bow" : "stand", wander: 0.6 + u(`${name}w${i}`) * 1.2,
     });

@@ -1,9 +1,6 @@
 
 
 
-
-
-
 import { POSTS, PLACES } from "./places.js";
 import { CAST } from "./cast.js";
 import { FESTIVAL_ROUTINES } from "./festivals.js";
@@ -43,16 +40,16 @@ const pesachEve = (cal) => cal.month === 1 && cal.day === 14;
 
 const notYomKippur = (cal) => !cal.festivals.some((f) => f.id === "yom-kippur");
 
-/**
- * What Mishnah Tamid 7:3 gives the song: Ben Arza strikes the cymbal and the Levites sing; at each section of the song
- * a trumpet sounds and the people bow. `from` is when the song begins (minutes from the anchor) and `dur` how long it
- * runs; the pauses fall where the music rests (song.js). Which of us bows for "the people" is imagination.
- */
+
+
+
+const PEOPLE = [...CAST.filter((c) => /^(v([0-9]|[1-6][0-9]|7[0-3])|wm\d+|ch\d+|y\d+)$/.test(c.id)).map((c) => c.id)];
+const SANCTUARY = [-60, -58.5];
 function songPauses(from, dur, bowing) {
   const steps = [{ who: "s0", at: from - 0.03, dur: 0.1, sound: "cymbal" }];
   for (let k = 0; (k * CYCLE_S + SECTION_S + 1) / 60 < dur - 0.2; k += 1) {
     const at = from + (k * CYCLE_S + SECTION_S + 0.35) / 60;
-    steps.push({ who: "p13", at, dur: 0.1, sound: "blast" }, { who: bowing, at: at + 0.005, dur: 0.1, pose: "bow" });
+    steps.push({ who: "p13", at, dur: 0.1, sound: "blast" }, { who: bowing, at: at + 0.005, dur: 0.1, pose: "bow" }, { who: PEOPLE, at: at + 0.005, dur: 0.075, pose: "bow", face: SANCTUARY, lag: 0.8 });
   }
   return steps;
 }
