@@ -25,7 +25,8 @@ const LIFE = ["all", "reduced", "minimal"];
  * `override` (from `?tier=`) is for tests and screenshots only.
  * A phone (a coarse pointer and a short side under 500) starts low. Safari does not report device memory, so waiting
  * on that number left every phone on medium. A tablet, or a small screen without a coarse pointer, starts medium unless
- * it is short of memory, already slow, saving data, or has four cores or fewer. A desktop is not pulled down by those.
+ * it is short of memory, already slow, saving data, or has four cores or fewer. A desktop is not pulled down by those;
+ * one drawing on a laptop's mid-range chip or on Intel's plain integrated graphics starts medium.
  */
 export function selectTier({ software = false, touch = false, minScreenSide = 1000, deviceMemoryGB, cores, saveData = false, probeFrameMs, override, gpu = "", dpr = 1 } = {}) {
   const pick = (name) => ({ name, settings: structuredClone(TIERS[name]) });
@@ -37,6 +38,11 @@ export function selectTier({ software = false, touch = false, minScreenSide = 10
     return pick(tight ? "low" : "medium");
   }
   // A laptop's integrated or mid-range GPU behind a Retina screen draws four times the pixels it can shade (a 2019 MacBook Pro: 15 fps on high).
+  // A laptop's mid-range chip cannot hold the high tier even on a plain screen: an AMD Radeon Pro 555X at 1440 by 900
+  // shed the bloom, the rings and the pixel ratio below one in every scene within twelve seconds, at 8 to 20 frames a
+  // second meanwhile (temple-box, runs 49223160306 and 49251436028). Such a chip starts where it ended up. Intel's plain
+  // integrated graphics (UHD and HD Graphics) are weaker than that chip and start there too.
+  if (/\b(uhd|hd) graphics\b|radeon pro \d{3}/i.test(gpu)) return pick("medium");
   if (dpr >= 1.5 && /intel|uhd|iris|hd graphics|radeon pro \d{3}|radeon pro vega|geforce (mx|gt)/i.test(gpu)) return pick("medium");
   return pick(probeFrameMs > 25 ? "medium" : "high");
 }
