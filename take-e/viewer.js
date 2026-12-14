@@ -1,5 +1,5 @@
-// Take E: the second thin renderer. It reads the same world as the three.js app (worldAt, notesAt, clockText) and draws a
-// pre-baked panorama of one instant instead of the scene. All world logic is imported, none is written here.
+
+
 import * as THREE from "three";
 import { worldAt } from "../world/world.js";
 import { notesAt } from "../world/notes.js";
@@ -25,7 +25,7 @@ let loaded = 0;
 await Promise.all(man.tiles.map((tile) => new Promise((res) => loader.load(`${base}/${tile.file}`, (tex) => {
   tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * half, 2 * half), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, depthTest: false, depthWrite: false }));
-  // The tile looked along (-sin yaw cos p, sin p, -cos yaw cos p); put its quad one unit that way, facing the origin.
+
   m.position.set(-Math.sin(tile.yaw) * Math.cos(tile.pitch), Math.sin(tile.pitch), -Math.cos(tile.yaw) * Math.cos(tile.pitch));
   m.rotation.order = "YXZ"; m.rotation.set(tile.pitch, tile.yaw, 0);
   m.renderOrder = Math.abs(tile.pitch) > 0.1 ? 0 : 1; // the level row wins where tiles overlap
@@ -49,7 +49,7 @@ function draw() {
   const note = notesAt(px, pz, w.routines)[0];
   $("note").hidden = !note;
   if (note) { $("note").innerHTML = `<small>${note.imagined ? "Imagined" : "Source"}</small>`; $("note").append(note.en); }
-  // Speech: lines from the world, placed over the speaker's world position through the viewer's own camera.
+
   const holder = $("bubbles"); holder.textContent = "";
   for (const p of Object.values(w.people)) {
     if (!p.say || !p.visible) continue;

@@ -1,6 +1,6 @@
-// Lab placements for judging single objects in the real scene's light (fidelity work, flag only: `?lab=lamp` or `?lab=props`).
-// Stone plinths near the east gate carry the objects, so the real sun, sky light and grade apply. Hand-built in Blender
-// with app/scripts/blender/; sizes are true (metres).
+
+
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mat } from "./kit.js";
@@ -9,7 +9,7 @@ const BASE = new URL("../assets/props/", import.meta.url).href;
 const textures = new THREE.TextureLoader(), loader = new GLTFLoader();
 const map = (url, srgb) => { const t = textures.load(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 16; return t; };
 
-// name, folder, files, metalness
+
 const PROPS = {
   lamp: { dir: "lamp-a", glb: "lamp-a.glb", color: "lamp-color.jpg", normal: "lamp-normal.jpg", orm: "lamp-orm.jpg", metal: 0 },
   cup: { dir: "stone-cup", glb: "stone-cup.glb", color: "color.jpg", normal: "normal.jpg", orm: "orm.jpg", metal: 0 },

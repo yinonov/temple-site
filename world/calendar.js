@@ -1,6 +1,6 @@
-// The Hebrew calendar for any instant in Jerusalem: date, weekday, Shabbat and the festivals. Arithmetic from
-// Reingold and Dershowitz, "Calendrical Calculations" (fixed dates count days from 1 January of year 1, Gregorian).
-// The fixed arithmetic calendar is a modern stand-in for the observed months of Temple times; facts.json says so.
+
+
+
 import { dayKey, solarDay } from "./sky.js";
 
 const EPOCH = -1373427; // fixed date of 1 Tishrei, year 1
@@ -71,8 +71,8 @@ export function monthName(m, y, lang = "en") {
   return (lang === "he" ? MONTHS_HE : MONTHS)[m];
 }
 
-// Festivals as kept in the Land of Israel in Temple times (one day, except Rosh Hashanah). Purim follows walled
-// Jerusalem (15 Adar). Shavuot is fixed at 6 Sivan, the reckoning of the Mishnah; the Boethusians counted otherwise.
+
+
 const FESTIVALS = [
   { id: "rosh-hashanah", m: 7, from: 1, to: 2, holy: true },
   { id: "yom-kippur", m: 7, from: 10, to: 10, holy: true },
@@ -114,7 +114,7 @@ export function calendarAt(ms) {
   const fixed = ms >= sun.sunset ? civil + 1 : civil; // the Hebrew day that is running now
   const date = hebrewFromFixed(fixed);
   const dow = weekday(fixed);
-  // Between sunset and nightfall the day that is ending still counts as holy for Shabbat and festivals.
+
   const lingering = ms >= sun.sunset && ms < sun.nightfall ? fixed - 1 : null;
   const holyDay = (f) => weekday(f) === 6 || festivalsOn(f).some((x) => x.holy);
   const festivals = festivalsOn(fixed);
@@ -128,7 +128,7 @@ export function calendarAt(ms) {
     festivals,
     holy: holyDay(fixed) || (lingering !== null && holyDay(lingering)),
     pilgrimage: festivals.some((f) => PILGRIM_FESTIVALS.has(f.id)),
-    // The moon is new at the start of the month and full at mid-month.
+
     moon: (date.day - 1) / 29.53,
   };
 }

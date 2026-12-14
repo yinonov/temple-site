@@ -1,7 +1,7 @@
-// The altar's column of smoke, as numbers. No three.js: the shader in altar-plume.js repeats these expressions, and a test
-// can hold them to the render rules. The clock is lifeClock (seconds within the minute). Every period divides 60, so the
-// wrap is invisible. Mishnah Avot 5:5: the wind did not overcome the column. It leans as one body. Around that one axis
-// the puffs spread, and the spread grows with height, so the column thickens as it rises. The lean and the width are ours.
+
+
+
+
 
 export const COLUMN_PERIOD = 15; // seconds; four cycles a minute
 export const SPARK_PERIOD = 10;

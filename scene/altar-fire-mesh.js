@@ -1,6 +1,6 @@
-// The hearth's two fires: one merged pile of logs, crossed sheets of flame, embers, a halo and the column.
-// The sheets and the embers are a function of lifeClock. Fewer of each on the lower tiers. One draw for the
-// sheets and one for the embers. The shader's flicker is the same three sines as flameFlicker (life-clock.js).
+
+
+
 import * as THREE from "three";
 import { createAltarColumn } from "./altar-plume.js";
 import { halo } from "./kit.js";

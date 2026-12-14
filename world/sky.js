@@ -1,6 +1,6 @@
-// The sky over the Temple Mount for any instant: the sun's position and the day's solar events, computed for
-// Jerusalem (31.778 N, 35.235 E, sea-level horizon) with the NOAA solar equations. Temple time is reckoned by the
-// sun, so the wall clock, time zones and daylight saving never enter.
+
+
+
 
 export const JERUSALEM = { lat: 31.778, lon: 35.235 };
 const RAD = Math.PI / 180;

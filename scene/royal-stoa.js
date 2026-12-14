@@ -1,11 +1,11 @@
-// The Royal Stoa (spec 006 richness round 4): the long basilica along the Mount's south edge, behind the parapet. Four rows of
-// columns (the first engaged in the outer wall) make a high nave between two aisles; the nave's walls carry a row of windows and
-// a red pitched roof, the aisles shed lower red roofs, and the outer wall stands on the enclosure wall (scene/enclosure.js).
-// The column order is Josephus's (Antiquities 15.410, paraphrased): four rows, a 27-foot shaft, the girth, Corinthian capitals.
-// He gives 162 columns; four equal rows are 40 each (160). The building's width, the nave's height and the red pitched roof
-// stay as they were (decision `stoa-roofs`); his aisle and nave sizes are not applied. The north side is open toward the courts.
-// Boxes are merged per material with UVs taken from world coordinates, so a stone course keeps its size whatever the box;
-// the columns are three instanced meshes. `detail` (0 to 1) thins the windows and the columns' facets on weaker tiers.
+
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { mat, pbrStone, herodianMaterial, stoneKit, bakedMap, cedarMaterial } from "./kit.js";
 import { placeOrder, STOA_PER_ROW, ORDER, ENTABLATURE } from "./order.js";
@@ -64,7 +64,7 @@ export function builder(tile) {
         const [ya, oa] = profile[i], [yb, ob] = profile[i + 1];
         const za = z + dir * oa, zb = z + dir * ob;
         const ny = (oa - ob) * dir, nz = yb - ya, nlen = Math.hypot(ny, nz) || 1;
-        // Wound to face the way it is proud: toward -z the order turns round, or the strip shows its back and is not drawn.
+
         const [xa, xb] = dir > 0 ? [x0, x1] : [x1, x0];
         face([[xa, y0 + ya, za], [xb, y0 + ya, za], [xb, y0 + yb, zb], [xa, y0 + yb, zb]], [0, ny / nlen, (nz / nlen) * dir], fx);
       }
@@ -139,7 +139,7 @@ function inscriptionTexture() {
 }
 function inscribedStone(x0, y, zOut, h, t, side) {
   const geo = new THREE.BoxGeometry(INSCRIBED.len, h, t);
-  // BoxGeometry's groups: +x, -x, +y, -y, +z, -z. The roof lies toward -z of the stone (north), so the letters go there.
+
   const face = new THREE.MeshStandardMaterial({ map: inscriptionTexture(), roughness: 0.9 });
   const m = new THREE.Mesh(geo, [side, side, side, side, side, face]);
   m.position.set(x0 + INSCRIBED.len / 2, y + h / 2, zOut - t / 2);
@@ -166,7 +166,7 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
 
   floor.box(-X, X, 0, COL.floor, z0 - 0.4, z1);
   back.box(-X, X, 0.25, 14.8, wall[0] - 0.18, wall[0] - 0.04); // a skin on the inner face of the outer wall
-  // The outer wall, 15 m high, with a cornice; windows in every bay (dark panels; the wall has no real openings).
+
   stone.box(-X, X, 0, 15, wall[0], wall[1]);
   marble.box(-X, X, 15, AISLE_WALL_TOP, wall[0] - 0.2, wall[1] + 0.9);
   for (let i = 0; i < nCol - 1 && detail > 0.5; i += 1) {
@@ -174,22 +174,22 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
     dark.box(cx - 1.1, cx + 1.1, 6, 11.2, wall[1] - 0.02, wall[1] + 0.08);
     dark.box(cx - 1.1, cx + 1.1, 6, 11.2, wall[0] - 0.08, wall[0] + 0.02);
   }
-  // Architraves over the three free rows, and the attic that closes the north aisle toward the courts.
+
   for (const z of rows.slice(1)) marble.box(-X, X, BEAM.y0, BEAM.y1, z - 1.2, z + 1.2);
   marble.mould(-X, X, rows[3] - 1.2, BEAM.y0, -1); // the court face of the north row: fascia, corona, cyma (the profile is imagined)
   marble.box(-X, X, BEAM.y1, BEAM.y1 + 0.5, rows[3] - 1.1, rows[3] + 1.1);
   stone.box(-X, X, BEAM.y1 + 0.5, AISLE_WALL_TOP - 0.9, rows[3] - 0.6, rows[3] + 0.6);
   marble.box(-X, X, AISLE_WALL_TOP - 0.9, AISLE_WALL_TOP, rows[3] - 1.3, rows[3] + 1.3);
-  // The nave: two limestone walls, a window in every bay, a cornice, the ceiling. The darker skin is the nave side only.
+
   for (const zc of [rows[1], rows[2]]) {
     const north = zc === rows[2];
     const zExt = north ? zc - 0.6 : zc + 0.6, zInt = north ? zc + 0.6 : zc - 0.6;
     stone.box(-X, X, NAVE.base, NAVE.eave, Math.min(zExt, zInt), Math.max(zExt, zInt));
     const skin = north ? [zInt, zInt + 0.06] : [zInt - 0.06, zInt];
     back.box(-X, X, NAVE.base + 0.05, NAVE.eave - 1.05, skin[0], skin[1]);
-    // The cornice runs out under the roof's eave (0.8 m beyond the wall): it stopped at the wall's face, and between it
-    // and the eave a slot half a metre high was left open all along the nave, through which the eye saw into the roof
-    // space and out by the far gable's back, as sky.
+
+
+
     marble.box(-X, X, NAVE.eave - 1.0, NAVE.eave, Math.min(zExt, zInt) - (north ? 0.85 : 0.7), Math.max(zExt, zInt) + (north ? 0.7 : 0.85));
     for (let i = 0; i < nCol - 1 && detail > 0.5; i += 1) {
       const cx = (colX(i) + colX(i + 1)) / 2;
@@ -199,13 +199,13 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
   ceil.sheet(-X, X, NAVE.eave - 1.03, NAVE.z0 + 0.6, NAVE.z1 - 0.6, false); // just under the cornice's underside, which it shared
   ceil.sheet(-X, X, AISLE_WALL_TOP - 1.7, rows[1] + 0.6, wall[0], false);
   ceil.sheet(-X, X, AISLE_WALL_TOP - 1.7, rows[3] - 0.6, rows[2] - 0.6, false);
-  // Roofs: the nave's pitched pair, and one shed on each aisle rising to the nave wall.
+
   const eaveZ = [NAVE.z0 - 0.8, NAVE.z1 + 0.8], ridgeZ = (NAVE.z0 + NAVE.z1) / 2;
   roof.slope(-X, X, eaveZ[0], NAVE.eave, ridgeZ, NAVE.ridge);
   roof.slope(-X, X, eaveZ[1], NAVE.eave, ridgeZ, NAVE.ridge);
   roof.slope(-X, X, wall[1] + 0.9, AISLE_WALL_TOP, NAVE.z1 + 0.6, 19.6);
   roof.slope(-X, X, rows[3] - 1.3, AISLE_WALL_TOP, NAVE.z0 - 0.6, 19.4);
-  // The two ends: slabs closing the aisles and the nave, and a gable over the nave.
+
   for (const sx of [-1, 1]) {
     const xa = sx * (X + 0.06), xb = sx * (X - 0.8); // a little proud of the long walls' ends, which lay in its outer face
     stone.box(Math.min(xa, xb), Math.max(xa, xb), 0, 19.6, z0 - 0.2, NAVE.z0);
@@ -215,17 +215,17 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
       stone.box(lo, hi, 0, NAVE.eave, GATE.z1, NAVE.z1);
       stone.box(lo, hi, GATE.h, NAVE.eave, GATE.z0, GATE.z1);
       marble.box(lo - 0.1, hi + 0.1, GATE.h - 0.5, GATE.h, GATE.z0 - 0.4, GATE.z1 + 0.4); // the lintel
-      // The sill between the arch's deck and the stoa's floor, across the gap the Mount's parapet leaves (the deck's width):
-      // nothing was drawn there, and the eye saw down to the arch's cornice.
+
+
       stone.box(-(X + 1.75), lo, -0.4, 0.02, 119.5, 134.5);
     } else stone.box(lo, hi, 0, NAVE.eave, NAVE.z0, NAVE.z1);
     stone.box(Math.min(xa, xb), Math.max(xa, xb), 0, 19.6, NAVE.z1, z1);
     stone.gable(sx * X, eaveZ[0], eaveZ[1], NAVE.eave, NAVE.ridge, sx);
   }
-  // The place of trumpeting on the south-west corner (world/plaza-layout.js TRUMPET_PLACE): the masonry of the corner
-  // carried up, flush with the Mount's two faces, to a flat roof level with the top of the stoa's west end, a parapet of
-  // large coping stones on the two outer sides and a low coping on the two inner ones. The inscribed stone is its own mesh
-  // below, set in the south parapet at the corner. Height, plan and coping are ours.
+
+
+
+
   const T = TRUMPET_PLACE, L = { x0: T.box.x0 - STOA_SHIFT[0], x1: T.box.x1 - STOA_SHIFT[0], z0: T.box.z0 - STOA_SHIFT[1], z1: T.box.z1 - STOA_SHIFT[1] };
   const PT = T.parapet.t, PH = T.parapet.h;
   stone.box(L.x0, L.x1, 0, T.y, L.z0, L.z1);
@@ -246,7 +246,7 @@ export function buildRoyalStoa({ detail = 1, shadows = true, fine = true } = {})
   for (const b of [stone, marble, back]) g.add(b.build(b === stone ? stoneM : b === marble ? marbleM : backM, { cast }));
   g.add(roof.build(roofM, { cast }), dark.build(darkM, { cast: false }), ceil.build(ceilM, { cast: false }));
 
-  // Four rows, forty columns each (160). Josephus gives 162, which does not divide into four equal rows; 162 is recorded on the fact.
+
   const feet = [];
   for (const z of rows) for (let i = 0; i < nCol; i += 1) feet.push([colX(i), COL.floor, z]);
   const placed = placeOrder(feet, { lod: detail < 0.5 ? "low" : "high", scale: 1, material: marbleM, shadows: cast });

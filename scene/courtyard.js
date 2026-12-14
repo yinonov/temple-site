@@ -1,25 +1,25 @@
-// The courtyard quality slice: the east half of the Court of the Priests (Azarah), as data. Which baked modules it uses,
-// what stands about (set dressing), and where to look from. Nothing here is drawn; dressing.js turns it into meshes, and
-// courtyard.test.js holds it to the truth rule (a placement that is not imagination names a fact), the licence rule (every
-// shipped file has a credits line) and the exclusion zones (nothing in the slaughter area or the Holy of Holies).
+
+
+
+
 export const COURTYARD = {
   id: "azarah-east",
-  // The east half of the inner court (layout.json geo-azarah); the court's floor is at F = 11.70.
+
   bounds: { x0: -46.75, x1: 9.25, z0: -99.5, z1: -17.5 },
   zone: "courtyard",
-  // Baked light and stone, each a file under app/assets/ (a credits line for each).
+
   modules: [
     { id: "ground-ao", file: "courtyard/courtyard-ground-ao.jpg", note: "skylight and contact occlusion of the court floor (bake_courtyard.py)" },
     { id: "wall-bays", file: "walls/wall_bay_1.glb", note: "dressed-stone wall bays, four layouts (build_wall_bay.py)" },
   ],
-  // `prop` is an id of app/assets/props/dressing/dressing.json or an older prop folder; `at` is [x, z] on the court floor.
-  // Forms and places are imagination unless a `fact` is named.
+
+
   dressing: [
-    // By the laver (its place is sourced, Middot 3:6; the jars are imagination).
+
     { id: "laver-jar-1", prop: "water-vessel", at: [-25.25, -42], yaw: 0.4, imagined: true, note: "water for the priests' washing, by the laver" },
     { id: "laver-jar-2", prop: "water-vessel", at: [-30.75, -47.875], yaw: 2.1, imagined: true, note: "" },
     { id: "laver-jar-3", prop: "water-vessel", at: [-24.25, -48.625], yaw: 3.6, imagined: true, note: "" },
-    // The altar's wood store and ash work, west and south of it.
+
     { id: "wood-1", prop: "wood-stack", at: [-30, -68], yaw: 0.05, imagined: true, note: "wood for the altar fire, stacked west of the altar" },
     { id: "wood-2", prop: "wood-stack", at: [-33.625, -67.5], yaw: -0.08, imagined: true, note: "" },
     { id: "wood-3", prop: "wood-stack", at: [-31.75, -50.5], yaw: 1.57, imagined: true, note: "" },
@@ -33,9 +33,9 @@ export const COURTYARD = {
     { id: "basket-3", prop: "basket", at: [-20.25, -34.5], yaw: 1.1, imagined: true, note: "" },
     { id: "basket-4", prop: "basket", at: [-7.375, -38], yaw: 4, imagined: true, note: "" },
     { id: "basket-5", prop: "basket", at: [-1.75, -27.5], yaw: 0.3, imagined: true, note: "near the south-east corner, where a visitor arrives" },
-    // No benches: nobody sat in the court but the kings of David's house (the Bavli, Tamid 27a). No banners: decision
-    // `no-banners`.
-    // Lamp stands: either side of the east gate, along the ramp, and at the Ulam's corners.
+
+
+
     { id: "lamp-1", prop: "lamp-stand", at: [4.5, -67.5], yaw: 0, imagined: true, note: "lamp stands either side of the east gate" },
     { id: "lamp-2", prop: "lamp-stand", at: [4.5, -49.5], yaw: 0, imagined: true, note: "" },
     { id: "lamp-3", prop: "lamp-stand", at: [-34.25, -75], yaw: 1.57, imagined: true, note: "by the Ulam's north corner" },
@@ -43,7 +43,7 @@ export const COURTYARD = {
     { id: "lamp-5", prop: "lamp-stand", at: [-20.25, -32.9], yaw: 0, imagined: true, note: "either side of the ramp's foot" },
     { id: "lamp-6", prop: "lamp-stand", at: [-7.25, -32.9], yaw: 0, imagined: true, note: "" },
   ],
-  // Where tests and screenshots stand: [x, z, yaw] (yaw 0 faces north; `?pos=x,z,yaw`).
+
   viewpoints: {
     dawn: { pos: [-7.5, -52.5, -1.82], note: "the dawn eye-level start used by perf:app and the stills of the fidelity spike" },
     court: { pos: [2.5, -27.5, 0.482], note: "the south-east corner, looking across the court to the altar, its ramp and the Heichal" },

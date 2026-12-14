@@ -1,16 +1,16 @@
-// The Temple Mount's outline (decision `mount-outline`, 2026-12-10; docs/decisions-log.md). Pure numbers, no drawing.
-//
-// The Mishnah gives the Mount as five hundred cubits square (Middot 2:1). The platform Herod built round it is an oblong,
-// longer north to south, whose walls still stand: about 280 m on the south, 315 m on the north, 485 m on the west and
-// 470 m on the east. Following Ritmeyer, the square is the older Mount inside Herod's: its east side is on the east wall,
-// its south-east corner at the slight bend Warren recorded in that wall some 75 m north of the south-east angle.
-// Here the square keeps its five hundred cubits of 0.6 m (300 m, as everything in the Temple is built in that cubit), and
-// the oblong is drawn at the same proportion to it as the real walls bear to Ritmeyer's square of 262.5 m: every length
-// times 300 / 262.5. The oblong's walls are drawn square to each other (the real west wall leans out to the north); a
-// simplification, recorded in the decisions log.
-//
-// Coordinates: metres, x east, z south, the paving at y 0. Each side is the centre line of the parapet that runs along the
-// platform's edge (scene/temple.js), 1.5 m wide; the enclosure wall's face is 0.75 m further out (scene/enclosure.js).
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** The five-hundred-cubit square of Middot 2:1, the older Mount. The courts are placed in it (world/places.js). */
 export const SQUARE = Object.freeze({ west: -150, east: 150, north: -150, south: 150 });
@@ -91,8 +91,21 @@ export const SOUTH_STEPS = Object.freeze((() => {
   const z0 = SOUTH_STREET.z1, z1 = z0 + treads.reduce((a, b) => a + b, 0), foot = SOUTH_STREET.y - risers * rise;
   const flight = (id, x0, x1) => Object.freeze({ id, x0, x1, z0, z1, foot, plaza: Object.freeze([x0 - 8, x1 + 8, z1, z1 + 14]) });
   const w = 61 * 300 / 262.5;
-  return { rise, risers, treads: Object.freeze(treads), cheek: 1.2, z0, z1, foot,
-    flights: Object.freeze([flight("double", -93 - w / 2, -93 + w / 2), flight("triple", 21 - 16, 21 + 16)]) };
+  const flights = Object.freeze([flight("double", -93 - w / 2, -93 + w / 2), flight("triple", 21 - 16, 21 + 16)]);
+
+  const court = Object.freeze([flights[0].plaza[1], flights[1].plaza[0], z0, z1 + 14]);
+  return { rise, risers, treads: Object.freeze(treads), cheek: 1.2, z0, z1, foot, flights, court };
+})());
+/**
+ * The ritual baths between the two flights. Stepped immersion pools cut in the rock were dug up between and round
+ * the southern stairs (B. Mazar's excavations, 1968-78; R. Reich on the city's ritual baths; both recalled, not
+ * re-read). Drawn: a low bathhouse against the street's wall and three open stepped pools before it on the court.
+ * Their number, places and sizes are ours. `house` and each pool are [x0, x1, z0, z1]; `h` the house's height.
+ */
+export const SOUTH_BATHS = Object.freeze((() => {
+  const z = SOUTH_STEPS.z0, mid = (SOUTH_STEPS.court[0] + SOUTH_STEPS.court[1]) / 2;
+  return { house: Object.freeze([mid - 17, mid + 17, z + 0.2, z + 9]), h: 4.2,
+    pools: Object.freeze([-11.5, 0, 11.5].map((dx) => Object.freeze([mid + dx - 3, mid + dx + 3, z + 20, z + 27]))) };
 })());
 /** The height of the stairs' surface at `z` (the street above them, the plaza below). */
 export function southStepY(z) {
@@ -104,8 +117,11 @@ export function southStepY(z) {
 }
 /** The flight whose stairs or cheek walls (x, z) is on, `pad` metres past their sides and ends, or null. */
 export const southFlightAt = (x, z, pad = 0) => SOUTH_STEPS.flights.find((f) => x > f.x0 - SOUTH_STEPS.cheek - pad && x < f.x1 + SOUTH_STEPS.cheek + pad && z > f.z0 - pad && z < f.z1 + pad) ?? null;
-/** The plaza whose paving (x, z) is on, `pad` metres past its edges, or null. */
-export const southPlazaAt = (x, z, pad = 0) => SOUTH_STEPS.flights.find(({ plaza: [x0, x1, z0, z1] }) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad) ?? null;
+/** The plaza whose paving (x, z) is on, `pad` metres past its edges, or null. The court between the two counts as the Double Gate's. */
+export const southPlazaAt = (x, z, pad = 0) => {
+  const on = ([x0, x1, z0, z1]) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad;
+  return SOUTH_STEPS.flights.find((f) => on(f.plaza)) ?? (on(SOUTH_STEPS.court) ? SOUTH_STEPS.flights[0] : null);
+};
 /** Where the ground south of the street lies lower: the Ophel falling away below the gates, `[x0, x1]` with its ramps. */
 export const OPHEL = Object.freeze({ drop: 6.6, west: [-175, -140], east: [55, 100], ramp: 8 });
 

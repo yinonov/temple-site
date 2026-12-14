@@ -1,10 +1,10 @@
-// Robinson's Arch and the western stair (spec 006 richness round 5, gap 3 of docs/qa/006/research/openbible-compare.md): a stacked
-// arcade that strides out from the Mount's west wall near the south-west corner, carrying a deck at the level of the paving, with a
-// long stair running down its outer side to the valley street. The tiers are as many as the drop needs (the enclosure falls about
-// 40 m here), each a half-round arch with a short leg, one above the other with a band of masonry between.
-// Imagined staging: the sources we vendor give no span, tiers or stair; the single arch and its stair are what archaeology shows at
-// that corner, drawn here large because the wall is. It is not a gate, and nothing opens into the Mount through it yet.
-// One extruded profile for the arcade, one merged mesh for the stair, one for the parapets. `detail` (0 to 1) thins the arc facets.
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { groundY } from "../story/ground.js";
 import { mat, pbrStone, stoneKit } from "./kit.js";
@@ -23,11 +23,11 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
   const { ZC, W, face, reach, span, deck, crown, band, leg } = ARCH;
   const wx = (xo) => -(face + xo); // outward distance from the wall face -> world x (the west wall is x = -face)
   const z0 = ZC - W / 2, z1 = ZC + W / 2;
-  // The lowest ground under the arcade and the stair, so no tier hovers.
+
   const lowest = (x0, x1, za, zb) => { let m = 1e9; for (let x = x0; x <= x1; x += 4) for (let z = za; z <= zb; z += 4) m = Math.min(m, groundY(x, z)); return m; };
   const foot = lowest(wx(reach) - 1, wx(0), z0, z1) - 2;
 
-  // The profile in the (world x, y) plane: the deck on top, a pier at the outer end, and the arch openings stacked in between.
+
   const x0 = wx(-0.6), x1 = wx(reach), r = span / 2, cx = wx(1.5 + r);
   const shape = new THREE.Shape();
   shape.moveTo(x0, deck); shape.lineTo(x1, deck); shape.lineTo(x1, foot); shape.lineTo(x0, foot); shape.lineTo(x0, deck);
@@ -54,7 +54,7 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
   arcadeMesh.castShadow = cast; arcadeMesh.receiveShadow = true; arcadeMesh.frustumCulled = false; arcadeMesh.name = "arch-arcade";
   g.add(arcadeMesh);
 
-  // Parapets along both edges of the deck, and a cornice course under it.
+
   const boxes = [];
   const box = (xa, xb, ya, yb, za, zb) => {
     const b = new THREE.BoxGeometry(Math.abs(xb - xa), yb - ya, zb - za);
@@ -66,8 +66,8 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
   box(x1, x0, deck, deck + 1.0, z0, z0 + 0.5); box(x1, x0, deck, deck + 1.0, z1 - 0.5, z1);
   box(x1 - 0.5, x1, deck, deck + 1.0, z0, z1);
   box(x1 - 0.6, x0, deck - 0.5, deck, z0 - 0.5, z1 + 0.5); // the cornice under the deck, a little proud
-  // The deck is paved like the Mount (since 2026-12-11): the arcade's own top took the wall's ashlar, and from the deck it
-  // read as a bare sandy floor between the parapets. A thin slab of the Mount's paving lies on it, its joints in world metres.
+
+
   if (fine) {
     const slab = new THREE.BoxGeometry(Math.abs(x0 - (x1 + 0.5)), 0.04, W - 1);
     slab.translate((x0 + x1 + 0.5) / 2, deck + 0.02, ZC);
@@ -78,7 +78,7 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
     g.add(paving);
   }
 
-  // The stair: from the deck's south end, along the pier's outer face, solid blocks down to the ground, as long as the drop needs.
+
   let y = deck, z = z1;
   const nosing = []; // a pale line on every other tread edge, so the flight reads as steps from far off
   const sx0 = x1 - STAIR.w, sx1 = x1;

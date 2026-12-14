@@ -1,10 +1,10 @@
-// Place notes: what a visitor learns depends on where they stand and what is going on there. Every sourced note says
-// where it comes from in its own words and points at fact ids; an imagined note says it is imagined. Notes never look
-// like speech bubbles.
-// `at` and `radius` (metres) say where a note can be read; `during` limits it to a running routine.
-//
-// Where the sources disagree, the competing reading is not written here: it is read out of `content/facts.json`'s
-// `alternatives[]` — the one copy — so a note and the reconstruction view can never say different things.
+
+
+
+
+
+
+
 import { zoneOf } from "./places.js";
 import factsFile from "../content/facts.json" with { type: "json" };
 
@@ -83,7 +83,7 @@ export const NOTES = [
     en: "On the gate axis. In summer, when the rising sun stands directly in the east, its light comes in along the line of the gates and lights the front of the Sanctuary. In winter the sun rises south of east and the axis stays in shadow. That the axis lies exactly east–west is our choice.",
   },
   {
-    // Read inside the hall and in the passage before its door (world/beit-hamoked.js; spec 021).
+
     id: "hearth", at: [-57.9, -94.1], radius: 9, facts: ["middot-1-5-north-gates", "middot-1-8-hearth", "middot-1-8-ledges", "middot-1-6-rooms", "middot-1-7-gates", "middot-1-9-keys", "middot-1-9-way-down", "tamid-1-1-fire"],
     he: `בית המוקד. לפי משנה מידות א, ה, הוא השלישי בשערי הצפון, אחרי שער הנצוץ ושער הקרבן. לפי מידות א, ח, כיפה היה ובית גדול, מוקף רובדין של אבן; זקני בית אב ישנו בו ומפתחות העזרה בידם, ופרחי הכהונה על הארץ. בערב הרים הכהן את טבלת השיש בטבעת, נטל את המפתחות ונעל. לפי מידות א, ו, ארבע לשכות נפתחו אליו כקיטונות לטרקלין, שתיים בקודש ושתיים בחול, וראשי פספסין הבדילו ביניהן. לפי מידות א, ז, שני שערים היו לו, אחד לחיל ואחד לעזרה. ${alternative("middot-1-7-gates", "he")} הפשפש אינו בנוי, והשער שלחיל סגור. לפי מידות א, ט, מקום היה שם, אמה על אמה, וטבלה של שיש וטבעת קבועה בה, ותחתיה השלשלת שהמפתחות תלויים בה; ומן הלשכה הצפונית־מערבית ירדו במסיבה, והנרות דולקים מכאן ומכאן, אל בית הטבילה. ${alternative("middot-1-9-way-down", "he")} המקורות חלוקים; כאן בנוי רק ראש הירידה. לפי משנה תמיד א, א, המדורה הייתה אצל בית הטבילה; האש שתחת הכיפה היא הנחה שלנו, על שם הבית. מקומו לאורך הכותל, בתא שממזרח לשער הקרבן, וכל מידה חוץ מן האמה של הטבלה — שלנו. הבית בנוי כולו בתוך כותל העזרה.`,
     en: `The Chamber of the Hearth. According to Mishnah Middot 1:5 it was the third of the north gates, after the Gate of the Spark and the Sacrifice Gate. According to Middot 1:8 it was a dome, a large house ringed with ledges of stone; the elders of the priestly family slept here with the keys of the court, and the young priests on the ground. At evening a priest lifted the marble slab by its ring, took the keys and locked up. According to Middot 1:6 four chambers opened onto it like alcoves onto a hall, two in the holy and two in the profane, and the ends of flagstones marked the line between them. According to Middot 1:7 it had two gates, one to the hel and one to the court. ${alternative("middot-1-7-gates")} The wicket is not built, and the gate to the hel is shut. According to Middot 1:9 there was a place here a cubit by a cubit, with a marble slab and a ring fixed in it, and under it the chain the keys hung on; and from the north-western chamber a winding way went down, lamps burning on either side, to the immersion room. ${alternative("middot-1-9-way-down")} The sources differ; only the head of the way down is built here. According to Mishnah Tamid 1:1 the fire was by the immersion room; the fire under the dome is our own placement, from the house's name. Where the house stands along the wall, in the bay east of the Sacrifice Gate, and every size but the slab's cubit, are our own. It is built whole inside the court's wall.`,
@@ -143,7 +143,7 @@ export const NOTES = [
     he: "שבת: מחליפים את לחם הפנים. לפי משנה מנחות יא, ז, ארבעה כהנים נכנסים, שניים ובידם שני הסדרים ושניים ובידם שני הבזיכים, וארבעה מקדימים לפניהם ליטול את הישנים. השעה כאן משוערת.",
     en: "Shabbat: the bread of the table is changed. According to Mishnah Menachot 11:7, four priests go in, two carrying the two rows and two the two cups of frankincense, and four go ahead of them to take the old away. The hour here is a guess.",
   },
-  // Festivals.
+
   ...["before-dawn-festival", "festival-crowd"].map((during) => ({
     id: during, during, at: [-13.75, -58.5], radius: 62.5, facts: ["yoma-1-8-hours"],
     he: "לילה של רגל. לפי משנה יומא א, ח, בכל יום תרמו את המזבח בקריאת הגבר, וברגלים כבר מן האשמורה הראשונה; ועוד לפני שקרא הגבר הייתה העזרה מלאה מישראל.",
@@ -421,9 +421,9 @@ const inside = (x, z) => zoneOf(x, z) === "heichal";
 /** Notes readable at (x, z) at a moment when `routines` are running, nearest first. */
 export function notesAt(x, z, routines = []) {
   const running = new Set(routines.map((r) => r.id));
-  // A note about the court does not reach into the Sanctuary, nor one about the Sanctuary out into the court.
+
   const sameSide = (n) => n.radius > 60 || inside(...n.at) === inside(x, z);
-  // Closer and more specific first: a note for what is happening here now beats a note about the whole Mount.
+
   const score = (n) => Math.hypot(n.at[0] - x, n.at[1] - z) / n.radius + (n.radius > 60 ? 0.8 : 0) - (n.during ? 0.25 : 0);
   return NOTES.filter((n) => sameSide(n) && (!n.during || [].concat(n.during).some((d) => running.has(d))) && Math.hypot(n.at[0] - x, n.at[1] - z) <= n.radius)
     .sort((a, b) => score(a) - score(b));

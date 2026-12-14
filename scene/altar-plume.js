@@ -1,5 +1,5 @@
-// The altar's column, drawn. Two instanced draws, parented to the fire (so positions are metres above the hearth).
-// The vertex math is columnPuff / columnSpark in altar-column.js; the shaders repeat it. lifeClock drives uClock.
+
+
 import * as THREE from "three";
 import { COLUMN_COUNTS, SPARK_COUNTS } from "./altar-column.js";
 

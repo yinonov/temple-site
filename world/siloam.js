@@ -1,16 +1,16 @@
-// The pool of Siloam and the stepped street that came up from it to the Temple. Pure numbers, no drawing.
-//
-// The pool found in 2004 at the south end of the City of David (Shukron and Reich): about 225 feet (69 m) along its
-// north side, a soft trapezoid, with steps on at least three sides in three sets of five, the first two sets each ending
-// on a landing before the bottom; coins in its plaster put its rebuilding no earlier than Alexander Jannaeus. From it a
-// street paved in large slabs, at least 8 m wide, climbs about 600 m north toward the Temple Mount; coins under its paving
-// date it to about 31 CE, under Pilate. Josephus has the old wall bend above the spring of Siloam (War 5.145).
-//
-// Here the pool stands inside the old wall where it bends above the spring (world/city-plan.js), its north side 69 m
-// times 300 / 262.5 like the Mount, and the street climbs from it to the plaza at the foot of the stairs before the
-// Double Gate (world/mount.js, SOUTH_STEPS). Ours: the pool drawn square-cornered, its depth from north to south, the
-// height of each step and the depth of each tread and landing, the paved surround, the water's level, the street's line
-// and where it ends (it is thought to have reached the Mount's south-west corner as well), its width scaled, and its steps.
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { SOUTH_STEPS } from "./mount.js";
 
 const SCALE = 300 / 262.5;

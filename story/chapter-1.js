@@ -1,8 +1,8 @@
-// Chapter 1, the slice: beats 4 to 7 of "Morning in the Temple" as plain data.
-// Positions are metres in the declared frame (x east, y up, z south; 0.60 m the cubit): the chapter was written
-// at the old 0.48 m/cubit and lifted here — horizontal metres ×1.25, heights ×1.25 + 3.00. Times are seconds.
-// Every narration line is either `imagined` or carries `facts` (ids in app/content/facts.json).
-// Timing, routes, poses, camera work and the guide are imagination; the title screen says so.
+
+
+
+
+
 import { groundY, JERICHO, GOATS } from "./ground.js";
 import { F as FLOOR, ALTAR, floorY, LAVER } from "../world/places.js";
 import { israelWest } from "../world/court-levels.js";
@@ -19,7 +19,7 @@ export const places = { F, TOP, ALTAR: [AX, TOP, AZ], LAVER };
 const LIFT = cubits(2.5);
 const lift = ([x, y, z]) => (y < 30 && x < israelWest() ? [x, y + LIFT, z] : [x, y, z]);
 
-// Camera shots: [from, to, position at start, position at end, look at start, look at end]. A new shot is a cut.
+
 const shots = [
   [0, 8, [1.5, 13.062, -57.375], [2.375, 12.938, -57.25], [7, 12.75, -56.875], [7, 12.75, -56.875]], // Yonatan at the gate
   [8, 17, [-30, 13.625, -90.625], [-33.125, 13.375, -80], [-16.375, 14.5, -72.875], [-21.25, 15, -59.875]], // alone, by firelight
@@ -40,15 +40,15 @@ for (const [from, to, p0, p1, l0, l1] of shots) {
   camera.pos.push([from, lift(p0)], [to - 0.01, lift(p1)]);
   camera.look.push([from, lift(l0)], [to - 0.01, lift(l1)]);
 }
-// Beat 7 is one long flight ("flow" keys are joined by a smooth curve), with two places to rest.
+
 const jerichoCam = [JX - 72, JY + 2.8, JZ + 55], goatsCam = [GX - 6.6, GY + 2, GZ + 6.4];
-// The ridge stands at its distance (story/ground.js).
+
 camera.pos.push([130, [25, 58, AZ]], [133, [330, 60, -40], "flow"], [136, [960, 128, -18], "flow"], [139, [1290, 40, 25], "flow"], [142, jerichoCam, "flow"],
   [168.5, [JX - 68, JY + 3, JZ + 57]], [172, [1680, -40, -40], "flow"], [175.5, [1850, -20, -190], "flow"], [178.5, goatsCam, "flow"], [196, [GX - 6, GY + 1.8, GZ + 5.8]]);
 camera.look.push([130, [600, 60, -40]], [133, [1000, 80, -30], "flow"], [136, [1400, -30, 10], "flow"], [139, [1580, -80, 40], "flow"], [142, [JX, JY + 6, JZ], "flow"],
   [168.5, [JX, JY + 6, JZ]], [172, [1900, -30, -230], "flow"], [175.5, [GX, GY + 1, GZ], "flow"], [178.5, [GX + 0.3, GY + 0.85, GZ + 0.4], "flow"], [196, [GX + 0.3, GY + 0.85, GZ + 0.4]]);
 
-// The sounds the Mishnah lists as heard from Jericho, in its order. `t` is when each one arrives over the town.
+
 const ripples = [
   { id: "gate", t: 138.5, he: "קול השער הגדול", en: "The great gate" },
   { id: "magrefa", t: 143, he: "המגרפה", en: "The magrefa" },
@@ -86,18 +86,18 @@ export const chapter = {
     zoom: [[0, 1.25], [7.99, 1.25], [8, 1], [178.4, 1], [178.5, 1.7], [196, 1.85]], // a longer lens on wide screens
   },
   camera,
-  // What each figure looks like is the scene's business; `ground` snaps a figure to the land outside the Mount.
+
   cast: {
     yonatan: { look: "boy" }, father: { look: "levite", prop: "torch" },
     ashPriest: { look: "priest", prop: "pan" }, officer: { look: "officer" }, lookout: { look: "priest" }, gatePriest: { look: "priest" },
     ...Object.fromEntries(waiting.map((_, i) => [`waiting${i}`, { look: "priest" }])),
     ...Object.fromEntries(villagers.map((_, i) => [`villager${i}`, { look: "villager", ground: true }])),
   },
-  // Keys: [time, position, pose once arrived, heading while standing]. Between keys a figure walks.
+
   actors: {
     yonatan: [[0, [6.25, F, -56.25], "peek", -1.45], [58, [6.25, F, -56.25], "peek", 1.2]],
     father: [[0, [6.75, F, -61.125], "hold", W], [58, [6.75, F, -61.125], "hold", 1.9]],
-    // The priest who won the clearing of the altar. The jump at 33 happens on a cut.
+
     ashPriest: [[0, [-11.25, F, -91.25], "stand", S], [4, [-11.25, F, -91.25], "stand", S], [12.7, [-26.25, F, -72.5]], [21.4, [-28.125, F, -48.625], "crank", S],
       [27, [-28.125, F, -48.625], "wash", S], [31.5, [-28.125, F, -48.625], "carry", S], [32.99, [-24.25, F, -47.625], "carry"],
       [33, [-24.375, F, -25], "carry", E], [36.9, [-13.75, F, -28.75], "carry"], [45.3, [-13.75, TOP, -50.125], "carry"], [47.2, [-13.75, TOP, -55.75], "rake", -0.1],
@@ -106,7 +106,7 @@ export const chapter = {
       [61, [-1.875, F, -61.875], "stand", E], [71.5, [-1.875, F, -61.875], "ask", E], [79, [-1.875, F, -61.875], "stand", E]],
     lookout: [[0, [-4.25, F, -92], "listen", -0.5], [24.2, [-4.25, F, -92], "stand", -0.5], [43.4, [-4.25, F, -92], "stand", -0.5], [54.9, [-0.75, F, -59.25], "stand", E],
       [57, [-0.75, F, -59.25], "stand", E], [60.2, [7.5, F, AZ], "stand", E], [62.4, [7.5, F, AZ], "raise", E], [70, [7.5, F, AZ], "stand", E], [72.3, [7.5, F, AZ], "raise", E], [80, [7.5, F, AZ], "stand", E]],
-    // He goes in by the small wicket on the north and opens the great gate from inside.
+
     gatePriest: [[0, [-17, F, -92.5], "listen", -0.5], [24.2, [-17, F, -92.5], "stand", -0.5], [93.5, [-17, F, -92.5], "stand", -0.5], [101.6, [-30, F, -72.5]], [108, [-47.375, F, -63.125]],
       [108.3, [-47.375, F, -63.125], "stand", W], [108.31, [-50.75, F, AZ], "stand", E], [119.5, [-50.75, F, AZ], "raise", E], [123, [-50.75, F, AZ], "stand", E], [125.4, [-44, F, AZ], "stand", E]],
     ...Object.fromEntries(waiting.map(([x, z], i) => [`waiting${i}`, [[0, [x, F, z], "listen", -0.5 + (i % 3) * 0.12], [24.2 + i * 0.15, [x, F, z], i % 2 ? "point" : "raise", -0.5 + (i % 3) * 0.12], [28, [x, F, z], "stand", -0.5 + (i % 3) * 0.12]]])),
@@ -140,7 +140,7 @@ export const chapter = {
     { t: 179.6, d: 8.6, facts: ["tamid-3-8-goats"], he: "…והמשנה ממשיכה: הן היו מתעטשות מריח הקטורת! לבריאות, עיזים!", en: "…and, the Mishnah goes on, they would sneeze from the smell of the incense! Bless you, goats!" },
     { t: 189.4, d: 6.2, imagined: true, he: "זה היה הבוקר שלי. בפעם הבאה אראה לכם עוד.", en: "That was my morning. Next time I'll show you more." },
   ],
-  // Glowing things to tap. `spans` are the shots in which each one is in view.
+
   hotspots: [
     { id: "fire", spans: [[8.6, 16.8], [47.3, 54], [82.4, 102]], pos: [AX, TOP + 3, AZ], sound: "crackle", facts: ["tamid-1-4-firelight"], he: "המערכה, האש שעל המזבח. המשנה אומרת שרק לאורה הוא הולך.", en: "The altar's fire. The Mishnah says its light is all he walks by." },
     { id: "laver", spans: [[24.8, 32.8]], pos: [LAVER[0], LAVER[1] + 3, LAVER[2]], sound: "wheel", facts: ["tamid-1-4-wheel"], he: "הכיור, והגלגל שעשה לו בן קטין. כך במשנה. הקשיבו לחריקה!", en: "The laver, and the wheel Ben Katin made for it, as the Mishnah says. Listen to it creak!" },

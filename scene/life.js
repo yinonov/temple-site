@@ -1,8 +1,8 @@
-// The courtyard's life: lamp flames and their smoke, cloth that sways, dust turning in the low sun, birds over the court.
-// Everything is drawn by shaders from `clock` (life-clock.js: the instant's seconds within its minute) and per-emitter seeds,
-// so there is no particle state to accumulate and the same instant looks the same to every visitor. The JS side only sets
-// uniforms and a few per-instance switches once a frame. Amounts follow the quality tier (`lifeEffects`), and a visitor who
-// asked for reduced motion gets flicker and sway at a tenth of their size.
+
+
+
+
+
 import * as THREE from "three";
 import { EMITTERS, contextOf } from "../world/emitters.js";
 import { lifeClock, lifeAmounts, flameFlicker, swayAmount, birdLoop, amplitude, WRAP, LIFE_LEVELS, MOTE_VOLUMES } from "./life-clock.js";
@@ -15,7 +15,7 @@ const FLOCK = EMITTERS.find((e) => e.kind === "bird");
 const MAX_SMOKE_PER_LAMP = 5, MAX_BIRDS = 7, MAX_DUST = 320, MAX_MOTES = LIFE_LEVELS.all.motes;
 const DUST_BOX = [18, 7, 18];
 
-// A small seeded generator for fixed layouts (dust positions): the same every run, never `Math.random()`.
+
 function seeded(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 
 /** Attribute `sway` on a banner's geometry: 0 on the pole and bar, growing with the height below the bar on the cloth (squared, as it drapes). */
@@ -23,8 +23,8 @@ export function addSwayWeights(geometry) {
   const pos = geometry.getAttribute("position"), n = pos.count;
   let top = -Infinity, bottom = Infinity;
   for (let i = 0; i < n; i += 1) { top = Math.max(top, pos.getY(i)); bottom = Math.min(bottom, pos.getY(i)); }
-  // The pole runs the whole height, the cloth hangs in front of it (build_dressing.py): tell them apart by depth, using the
-  // pole's top (above the bar there is only pole) and the cloth's middle (well below the bar, away from the pole's axis).
+
+
   let poleZ = -Infinity, clothZ = Infinity, barY = -Infinity;
   for (let i = 0; i < n; i += 1) if (pos.getY(i) > top - 0.06) poleZ = Math.max(poleZ, pos.getZ(i));
   for (let i = 0; i < n; i += 1) if (pos.getY(i) < top * 0.8 && Math.abs(pos.getX(i)) > 0.2) clothZ = Math.min(clothZ, pos.getZ(i));
@@ -49,7 +49,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
   group.name = "life";
   scene.add(group);
 
-  // ---- lamp flames: one draw, a billboarded teardrop per lit lamp ---------------------------------------------------
+
   const flameGeo = new THREE.InstancedBufferGeometry();
   const quad = new THREE.PlaneGeometry(1, 1, 1, 3);
   quad.translate(0, 0.5, 0);
@@ -70,7 +70,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
       attribute vec3 iPos; attribute float iSeed; attribute float iOn;
       uniform float uClock; uniform float uCalm;
       varying vec2 vUv; varying float vF;
-      // The same three sines as flameFlicker() in life-clock.js (whole cycles per minute).
+
       float flicker(float c, float s) { return 0.6 + (0.2 * sin(TAU * 97.0 * c / 60.0 + s * TAU) + 0.12 * sin(TAU * 143.0 * c / 60.0 + s * 12.9) + 0.08 * sin(TAU * 211.0 * c / 60.0 + s * 4.1)) * mix(1.0, 0.1, uCalm); }
       void main() {
         vUv = uv;
@@ -96,14 +96,14 @@ export function createLife({ scene, calm = false, level = "all" }) {
   flames.renderOrder = 6;
   group.add(flames);
 
-  // A single small light that stands at the nearest lit lamp (high tier only: a light in the scene costs every lit surface).
+
   let lampLight = null;
   if (amounts.lampLight) {
     lampLight = new THREE.PointLight("#ffa04a", 0, 18, 1.6);
     scene.add(lampLight);
   }
 
-  // ---- smoke: instanced soft quads rising from each lit lamp --------------------------------------------------------
+
   const smokeCount = SMOKES.length * MAX_SMOKE_PER_LAMP;
   const smokeGeo = new THREE.InstancedBufferGeometry();
   const sq = new THREE.PlaneGeometry(1, 1);
@@ -156,7 +156,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
   smoke.renderOrder = 5;
   group.add(smoke);
 
-  // ---- dust in the shaft: points in a box that follows the eye ----------------------------------------------------
+
   const dustGeo = new THREE.BufferGeometry();
   const dustSeed = new Float32Array(MAX_DUST * 4), rnd = seeded(DUST?.seed ?? 1);
   for (let i = 0; i < dustSeed.length; i += 1) dustSeed[i] = rnd();
@@ -171,7 +171,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
       uniform float uClock; uniform vec3 uCam; uniform vec3 uSun; uniform float uLit; uniform vec3 uBox; uniform float uPx;
       varying float vA;
       void main() {
-        // One box a minute along each axis, so the wrap of the clock is a whole number of boxes: no jump.
+
         vec3 drift = uBox / 60.0 * vec3(1.0, 1.0, -1.0);
         vec3 wander = vec3(sin(TAU * 11.0 * uClock / 60.0 + aSeed.w * 40.0), 0.5 * sin(TAU * 7.0 * uClock / 60.0 + aSeed.w * 71.0), cos(TAU * 13.0 * uClock / 60.0 + aSeed.w * 23.0)) * 0.35;
         vec3 q = aSeed.xyz * uBox + drift * uClock + wander;
@@ -196,8 +196,8 @@ export function createLife({ scene, calm = false, level = "all" }) {
   dust.renderOrder = 7;
   group.add(dust);
 
-  // Dust in the colonnade sunbeams. Points ride a box on the camera and only show inside a colonnade or the stoa
-  // (MOTE_VOLUMES). High and medium only: the low tier's count is 0. Imagination.
+
+
   const moteGeo = new THREE.BufferGeometry();
   const moteSeed = new Float32Array(MAX_MOTES * 4), moteRnd = seeded((DUST?.seed ?? 1) ^ 0x51ed);
   for (let i = 0; i < moteSeed.length; i += 1) moteSeed[i] = moteRnd();
@@ -241,9 +241,9 @@ export function createLife({ scene, calm = false, level = "all" }) {
   motes.name = "colonnade-motes";
   group.add(motes);
 
-  // ---- birds: flat silhouettes on seeded loops, wings beating ------------------------------------------------------
+
   const birdGeo = new THREE.InstancedBufferGeometry();
-  // a body and two swept wings, a gull-like M in profile when the wings are raised
+
   const birdVerts = new Float32Array([0, 0, 0.2, 0, 0, -0.14, -0.16, 0, 0.02, -0.44, 0, -0.1, 0.16, 0, 0.02, 0.44, 0, -0.1]);
   birdGeo.setAttribute("position", new THREE.BufferAttribute(birdVerts, 3));
   birdGeo.setIndex([0, 1, 2, 2, 1, 3, 0, 4, 1, 4, 5, 1]);

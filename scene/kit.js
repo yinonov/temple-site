@@ -1,5 +1,5 @@
-// Building blocks for the look: materials, code-drawn textures, glows, robed figures and goats.
-// Everything here is imagination: faces, robes, colours and proportions are picture-book choices.
+
+
 import * as THREE from "three";
 import { loadTexture } from "./textures.js";
 
@@ -158,12 +158,12 @@ export const flagstoneTexture = () => canvasTexture(1024, (g, n) => {
   }
 });
 
-// Fidelity spike: real photographic-scale stone (ambientCG CC0, see credits.md), shared by every material that
-// asks for them. Textures load in the background; the materials show plain colour until they arrive.
-// Small screens and software renderers get half-resolution copies (-1k) of the big maps: a quarter of the memory, half the download.
+
+
+
 const HALF = new Set(["walls/stone-normal.jpg", "walls/wall-ao-1.jpg", "walls/wall-ao-2.jpg", "walls/wall-ao-3.jpg", "walls/wall-ao-4.jpg", "stone/marble-color.jpg", "masonry/front-color.jpg", "masonry/paving-color.jpg", "masonry/wall-surface-color.jpg", "courtyard/courtyard-ground-ao.jpg"]);
-// The three largest normal maps. The low tier leaves them off: the colour and the roughness still read, and the
-// Herodian ashlar normal (the courses a visitor stands beside) stays. High and medium ask for them as before.
+
+
 const FLAT_ON_LOW = new Set(["masonry/front-normal.jpg", "masonry/paving-normal.jpg", "masonry/wall-surface-normal.jpg"]);
 let lowTextures = false, flatNormals = false;
 export const setLowTextures = (low, { flatNormals: flat = false } = {}) => { lowTextures = low; flatNormals = Boolean(low && flat); };
@@ -179,12 +179,12 @@ let stoneSets = null;
 /** Texture sets, each with the metres one repeat covers (`tile`). */
 export const stoneKit = () => stoneSets ?? (stoneSets = {
   marble: { name: "marble", map: asset("stone/marble-color.jpg", true), normalMap: asset("walls/stone-normal.jpg"), roughnessMap: asset("walls/stone-rough.jpg"), tile: 4.8 },
-  // The ashlar set is the slice's limestone tile now (2 m to the repeat); the old Tiles144 colour map loads only for `?stone=0` bays.
+
   ashlar: { name: "ashlar", map: asset("masonry/wall-surface-color.jpg", true), normalMap: asset("masonry/wall-surface-normal.jpg"), roughnessMap: asset("masonry/wall-surface-rough.jpg"), tile: 2 },
-  // The slice's own maps (build_masonry.py): the Sanctuary front's white ashlar (6 m to the repeat) and the court's slabs (7.2 m).
+
   front: { name: "front", map: asset("masonry/front-color.jpg", true), normalMap: asset("masonry/front-normal.jpg"), roughnessMap: asset("masonry/front-rough.jpg"), tile: 6 },
   paving: { name: "paving", map: asset("masonry/paving-color.jpg", true), normalMap: asset("masonry/paving-normal.jpg"), roughnessMap: asset("masonry/paving-rough.jpg"), tile: 7.2 },
-  // Court and enclosure walls (spec 014). One 6.6 m tile is exactly three courses of 2.2 m, so it lines up with the enclosure's ledges. The margin, the boss and the course height are imagined.
+
   herodian: { name: "herodian", map: asset("masonry/herodian-color.jpg", true), normalMap: asset("masonry/herodian-normal.jpg", false), roughnessMap: asset("masonry/herodian-rough.jpg", false), aoMap: asset("masonry/herodian-ao.jpg", false), tile: 6.6 },
 });
 /**
@@ -195,25 +195,25 @@ export const stoneKit = () => stoneSets ?? (stoneSets = {
  */
 export const GRADE = { shade: { value: new THREE.Color(1, 1, 1) }, light: { value: new THREE.Color(1, 1, 1) }, amount: { value: 0 } };
 export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false, minRough = 0, blocks = null, floors = null, limestone = false, slabs = 0 } = {}) {
-  // Optional world-space terms, all deterministic (a hash of the position, never a random draw): `macro` breaks the repeat of a
-  // tiling map with large soft patches of tone; `ageY` is one floor's height, from which damp darkens the base of a wall;
-  // `floors` is the same darkening against each terrace that wall actually stands on; `streaks` runs faint rain-streaks down a
-  // face, stronger under each imagined 8 m lip; `blocks` tints and roughens each ashlar cell (`[tileX, courseY, tileZ]` metres) and wears the nosing of an upward face; `wear` is a
-  // list of [x0, z0, x1, z1, halfWidth] paths over a floor, where feet have polished the stone a little darker and smoother.
-  // `minRough` keeps a face matte. `limestone` pulls a dark floor toward warm limestone: the hour's shade grade is a cool
-  // sky colour, and on a shadowed paving that read as blue-grey. The grime, the streaks and the per-block tint are imagination.
+
+
+
+
+
+
+
   const world = macro > 0 || ageY !== null || streaks > 0 || wear || blocks || floors?.length || slabs > 0;
   const wearGlsl = wear ? wear.map(([x0, z0, x1, z1, w]) => `wearW = max( wearW, 1.0 - smoothstep( ${(w * 0.4).toFixed(2)}, ${w.toFixed(2)}, segDist( vWp.xz, vec2( ${x0}, ${z0} ), vec2( ${x1}, ${z1} ) ) ) );`).join("\n") : "";
   const bSize = blocks ? blocks.map((n) => Number(n).toFixed(2)).join(", ") : "";
-  // Each ashlar a little lighter or darker, and a little rougher or smoother. The hash is the cell, so a course does not crawl.
+
   const blockGlsl = blocks ? `vec3 bCell = floor( vWp / vec3( ${bSize} ) ); diffuseColor.rgb *= 0.90 + 0.16 * h21( bCell.xy + bCell.z * 19.0 );` : "";
   const blockRough = blocks ? `roughnessFactor *= 0.84 + 0.28 * h21( floor( vWp / vec3( ${bSize} ) ).xy + floor( vWp.z / ${Number(blocks[2]).toFixed(2)} ) * 19.0 );` : "";
-  // The edge of an upward face (a tread, a threshold) is a little darker and smoother, as if feet had worn the nosing.
+
   const nosingGlsl = blocks ? `{ vec3 cell = fract( vWp / vec3( ${bSize} ) ); float edge = 1.0 - smoothstep( 0.02, 0.16, min( min( cell.x, 1.0 - cell.x ), min( cell.z, 1.0 - cell.z ) ) ); wearW = max( wearW, edge * smoothstep( 0.72, 0.95, vWn.y ) * 0.85 ); }` : "";
   const floorGlsl = floors?.length ? `float grime = 0.0; ${floors.map((y) => { const h = Number(y).toFixed(2); return `grime = max( grime, step( 0.0, vWp.y - ${h} ) * ( 1.0 - smoothstep( 0.0, 2.6, vWp.y - ${h} ) ) );`; }).join(" ")} diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.74, 0.69, 0.60 ), grime * 0.62 );` : "";
   const streakGlsl = streaks > 0 ? `float band = fract( vWp.y / 8.0 ); float line = smoothstep( 0.72, 0.94, h21( vec2( floor( ( vWp.x + vWp.z ) * 2.1 ), 2.0 ) ) ); diffuseColor.rgb *= 1.0 - ${Number(streaks).toFixed(3)} * line * ( 0.35 + 0.65 * smoothstep( 0.2, 0.95, band ) );` : "";
-  // `slabs`: a floor of slabs in rows that wide (m) along x, each row its own length, set off and tone; a thin joint
-  // and a fine grain near the eye, faded out where a pixel covers more than a few centimetres.
+
+
   const slabGlsl = slabs > 0 ? `{ float sw = ${Number(slabs).toFixed(2)}, r = floor( vWp.z / sw ), L = 0.9 + 0.9 * h21( vec2( r, 3.0 ) ), sx = vWp.x / L + h21( vec2( r, 7.0 ) );
     vec2 f = vec2( fract( sx ) * L, fract( vWp.z / sw ) * sw ); float d = min( min( f.x, L - f.x ), min( f.y, sw - f.y ) ), fw = max( fwidth( vWp.x ), fwidth( vWp.z ) ), nr = 1.0 - smoothstep( 0.03, 0.12, fw );
     diffuseColor.rgb *= ( 0.9 + 0.16 * h21( vec2( floor( sx ), r ) + 11.0 ) ) * ( 1.0 - nr * ( 0.38 * ( 1.0 - smoothstep( 0.006, 0.006 + 1.5 * fw, d ) ) + 0.06 * ( vn( vWp.xz * 7.0 ) - 0.5 ) ) ); }` : "";
@@ -261,7 +261,7 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
       shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>${floorRough}`);
     }
     if (boss) {
-      // The wall bays' vertex alpha is 1 on a stone's boss and 0 on its margin band: the margin is dressed smooth, the boss pecked.
+
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <normal_fragment_maps>", THREE.ShaderChunk.normal_fragment_maps.replace("mapN.xy *= normalScale;", "mapN.xy *= normalScale * mix( 0.25, 1.0, vColor.a );"))
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n          roughnessFactor *= mix( 0.86, 1.0, vColor.a );");
@@ -271,14 +271,14 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
       .replace("#include <opaque_fragment>", `
         ${contact > 0 && material.aoMap ? `outgoingLight *= mix( 1.0, texture2D( aoMap, vAoMapUv ).r, ${contact.toFixed(3)} );` : ""}
         float gradeLum = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
-        // A floor stays on the warm side of the grade. The cool sky shade is what turned a shadowed paving blue-grey;
-        // at this sun a paving is not bright enough for the warm end of the mix, and not dark enough to count as shade.
+
+
         vec3 gradeTint = mix( ${limestone ? "vec3( 1.0, 0.76, 0.48 )" : "gradeShade"}, gradeLight, smoothstep( 0.02, 0.6, gradeLum ) );
         vec3 gradeOut = outgoingLight * mix( vec3( 1.0 ), gradeTint, gradeAmount );
         outgoingLight = gradeOut * ( gradeLum / max( dot( gradeOut, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) );
         ${limestone ? `vec3 lime = vec3( 1.0, 0.85, 0.64 );
         float keep = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
-        // By day a pale paving in open shade is still bright under the sky: the shade is lifted with the day's grade (none at night).
+
         outgoingLight = mix( outgoingLight, lime * ( keep / max( dot( lime, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) ), 0.88 ) * ( 1.0 + 1.3 * gradeAmount * ( 1.0 - smoothstep( 0.04, 0.5, keep ) ) );` : ""}
         #include <opaque_fragment>`);
   };
@@ -301,7 +301,7 @@ export function plateMaterial() {
 /** The Mount's enclosure and the Royal Stoa: the Herodian tile, with its baked occlusion also softening the direct light. (The courts' walls are fine white ashlar, temple.js.) */
 export function herodianMaterial(color = "#efe6d2") {
   const set = stoneKit().herodian;
-  // Floors are the Mount paving, the hel, the women's court and the inner court. A fragment below a floor is not darkened by it.
+
   return pbrStone(set, color, { aoMap: set.aoMap, aoMapIntensity: 1.35, normalScale: new THREE.Vector2(2.2, 2.2) }, { contact: 0.8, macro: 0.07, streaks: 0.12, blocks: [6.6, 2.2, 6.6], floors: [0, 3.6, 7.2, 11.7] });
 }
 export const pbrStone = (set, color = "#ffffff", extra = {}, grade = {}) => {
@@ -427,8 +427,8 @@ export const footMaterial = () => footMat ?? (footMat = new THREE.MeshBasicMater
   return geo;
 }
 
-// A stand-in figure's pieces have the same shapes on every figure: each shape is made once and shared, so some hundreds
-// of people are a dozen shapes to build and to send to the graphics chip, not some thousands. Nothing disposes them.
+
+
 const PARTS = new Map();
 const part = (key, make) => { let g = PARTS.get(key); if (!g) PARTS.set(key, (g = make())); return g; };
 
@@ -495,7 +495,7 @@ export function figure({ robe = "#f6f1e4", sash = "#b23a48", skin = "#cf9f72", h
 }
 
 const POSES = {
-  // [left x, left z, right x, right z, lean, head tilt]
+
   stand: [0.06, -0.14, 0.06, 0.14, 0, 0],
   listen: [0.06, -0.14, -2.7, -0.42, 0.07, 0.2],
   point: [0.06, -0.14, -1.55, 0.1, 0, 0],
@@ -574,7 +574,7 @@ export function goat(color, scale = 1, { horns = null } = {}) {
   }
   put(new THREE.ConeGeometry(0.07, 0.26, 5), coat, 0.5, -0.16, 0, head).rotation.x = Math.PI;
   body.add(head);
-  // The head nods and the body rises on a sneeze, but nothing moves inside either: each is one mesh per colour (22 draws were 8).
+
   foldStill(head.children.filter((o) => o.isMesh), head);
   foldStill(body.children.filter((o) => o.isMesh), body);
   const puff = put(new THREE.SphereGeometry(1, 7, 5), glow("#ffffff", 0.75), 1.2, 1.2, 0, g);

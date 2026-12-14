@@ -1,9 +1,9 @@
-// The altar's south-west corner (Mishnah Middot 3:2–3): two holes like two thin nostrils, and below in the pavement a
-// place a cubit by a cubit with a marble slab and a ring fixed in it. Facts middot-3-2-holes and middot-3-3-slab.
-// Everything here is in the altar's own frame: metres from its centre, x east and z south, as the model's is.
-// Sourced: two holes, narrow, at this corner; the slab's cubit by a cubit, its marble, its ring.
-// Ours: the holes' size and where on the corner they open, where at the corner the slab lies, the ring's metal and size.
-// Never built: the pit under the slab, the channel, and anything that ran down the holes.
+
+
+
+
+
+
 import { cubits } from "./units.js";
 
 /** The foundation's outer south-west corner: 16 cubits west and 16 south of the altar's centre. */

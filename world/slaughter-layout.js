@@ -1,6 +1,6 @@
-// The furniture north of the altar (Middot 3:5, 5:2). Distances are the cubits the Mishnah states, measured
-// from edge to edge, northward from the altar's north face. Heights, the ring's size, and the count of
-// tables (one beside each of the eight pillars) are imagined. Six rows of four, not four of six.
+
+
+
 import { cubits } from "./units.js";
 
 const TABLE_DEPTH = cubits(2); // imagined

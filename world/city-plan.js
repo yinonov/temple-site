@@ -1,17 +1,17 @@
-// The city's walls, Herod's three towers and his palace, as a plan in the world's metres.
-//
-// Josephus describes them (War 5.142–183, vendored): the old wall began at the tower Hippicus on the north and ran east to
-// the Xystus and the council house and so to the Temple's west portico; from Hippicus it also ran west and south past the
-// gate of the Essenes, bent above the spring of Siloam and again at Solomon's pool, and came up to the place called Ophlas,
-// where it met the Temple's east portico. Sixty towers stood on it. Herod's three towers, Hippicus, Phasael and Mariamne,
-// stood in it on the north, and his palace was built against them on the inside.
-//
-// Where they stood is archaeology's and approximate. The plan takes a handful of places from the modern map (Robinson's
-// Arch, the north-east tower of the Citadel, which keeps Phasael's base, the old city's south-west corner, the first
-// wall's south-west corner on Mount Zion, the Siloam pool), measured from Robinson's Arch and scaled like the Mount by
-// 300/262.5 (decision `mount-outline`), so they keep their bearing and distance from the Temple in this world. The
-// positions were read from public coordinates on 2026-12-11 and are good to some tens of metres; the course between them,
-// Hippicus's and Mariamne's places beside Phasael, and the palace's width are ours.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { MOUNT, FACE, BRIDGE, XYSTUS, HASMONEAN, COUNCIL, inXystus, southFlightAt, southPlazaAt } from "./mount.js";
 import { onSiloamApron, onSteppedStreet } from "./siloam.js";
 import { onNorthPool } from "./north.js";
@@ -38,17 +38,17 @@ const PHASAEL_AT = fromMap(31.776083, 35.228036); // the Citadel's north-east to
 export const HEROD_TOWERS = [
   {
     id: "hippicus", at: [PHASAEL_AT[0] - 52, PHASAEL_AT[1] - 10], side: cubits(25),
-    // Solid thirty, a cistern twenty deep, a house of two storeys twenty-five high, battlements two and turrets three.
+
     storeys: [{ kind: "solid", h: cubits(30) }, { kind: "cistern", h: cubits(20) }, { kind: "house", h: cubits(25) }, { kind: "crown", h: cubits(5) }],
   },
   {
     id: "phasael", at: PHASAEL_AT, side: cubits(40),
-    // Solid forty, a walk ten high round it behind breastworks, and over it a tower of rooms to about ninety in all.
+
     storeys: [{ kind: "solid", h: cubits(40) }, { kind: "walk", h: cubits(10) }, { kind: "upper", h: cubits(35), inset: cubits(6) }, { kind: "crown", h: cubits(5), inset: cubits(6) }],
   },
   {
     id: "mariamne", at: [PHASAEL_AT[0] + 57, PHASAEL_AT[1] + 2], side: cubits(20),
-    // Solid twenty, and upper buildings to fifty in all, richer than the others'.
+
     storeys: [{ kind: "solid", h: cubits(20) }, { kind: "house", h: cubits(25) }, { kind: "crown", h: cubits(5) }],
   },
 ];
@@ -95,7 +95,7 @@ export const WALL = { h: cubits(20), hTowers: cubits(30), t: cubits(10), merlon:
  * the Holyland Model's reading.
  */
 export const PALACE = (() => {
-  // Its west side is the city's wall, raised there to the palace's height; its own walls close the north, east and south.
+
   const x0 = -962, z0 = PHASAEL_AT[1] + cubits(20) + 6;
   return { x0, x1: x0 + 152, z0, z1: z0 + Math.round(300 * SCALE), wall: cubits(30), t: 3, towerEvery: 42, towerSide: 9, wing: 64 };
 })();
@@ -164,8 +164,11 @@ export function northOfOldWall(x, z) {
  * round them until Agrippa began one. This world shows the city before that wall. Its reach is ours.
  */
 export const inNewCity = (x, z) => northOfOldWall(x, z) && !insideSecondWall(x, z) && x > -645 && z < -350 && z > -720 && x < 135;
-/** Whether houses stand at (x, z): inside the old wall, inside the second wall, or in the new city north of them. */
-export const builtUp = (x, z) => !outsideOldWall(x, z) && (!northOfOldWall(x, z) || insideSecondWall(x, z) || inNewCity(x, z));
+/**
+ * Whether houses stand at (x, z): inside the old wall, inside the second wall, or in the new city north of them.
+ * Never east of the Mount: its east wall is the city's edge over the Kidron.
+ */
+export const builtUp = (x, z) => !(x > MOUNT.east && z < MOUNT.south) && !outsideOldWall(x, z) && (!northOfOldWall(x, z) || insideSecondWall(x, z) || inNewCity(x, z));
 
 /** Distance from (x, z) to the old wall's line. */
 export function wallDistance(x, z) {
@@ -181,7 +184,7 @@ export function wallDistance(x, z) {
 
 /** Whether (x, z) lies outside the old wall on the west or the south: west of its west line, or south of its south line. */
 export function outsideOldWall(x, z) {
-  // The wall from Hippicus round to the Mount is a closed line with the Mount's south wall; test the point against that ring.
+
   const ring = [...FIRST_WALL.slice(4), [MOUNT.west, MOUNT.south], [MOUNT.west, HEROD_TOWERS[0].at[1]]];
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
@@ -189,7 +192,7 @@ export function outsideOldWall(x, z) {
     if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   if (inside) return false;
-  // North of Hippicus's line, or east of the Mount, the ring says nothing: the north is the second wall's, not built.
+
   return z > HEROD_TOWERS[0].at[1] || x < HEROD_TOWERS[0].at[0];
 }
 

@@ -1,9 +1,9 @@
-// The Nicanor gatehouse. The opening is the Mishnah's ten by twenty (Middot 2:3). The building is fifty
-// cubits from the women's court floor, Josephus's height for this gate (War 5.205). The forty-cubit doors
-// are not built. Two wickets, one in each pier (Middot 2:6): each is a shut door on the court's side, let half a metre
-// into the pier; their size is imagined, and the Mishnah does not say where they led. The leaves are bronze, panelled,
-// with studs, and stand open against the passage's two sides. No inscription and no gold plate. The house stands on a
-// base down to the women's court floor. Its front toward the women's court is `buildNicanorFront`, imagined throughout.
+
+
+
+
+
+
 import * as THREE from "three";
 import { cubits, metres } from "../world/units.js";
 import { NICANOR_EAST, NICANOR_WEST, NICANOR_OPEN, NICANOR_PIERS, NICANOR_CHAMBERS, WICKET, wicketGaps } from "../world/court-gates.js";
@@ -100,8 +100,8 @@ export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = 
       span(W + RECESS - 0.08, W + RECESS, floor, floor + WICKET.h, g0, g1, door), // its shut leaf
     );
   });
-  // The base: from the women's court floor up to the inner court's, under the whole house, so its east face is stone
-  // down to the ground and not a gap under the piers.
+
+
   if (base < floor) meshes.push(span(W, E, base, floor - 0.05, NICANOR_CHAMBERS[0][0], NICANOR_CHAMBERS[1][1], wall)); // a little under the floors that lie on it
   meshes.push(
     span(W, E, lintelTop, top, oz0, oz1, wall), // the wall over the opening, from the lintel up (the lintel fills the rest)
@@ -111,7 +111,7 @@ export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = 
   for (const [z0, z1] of NICANOR_CHAMBERS) {
     const zc = (z0 + z1) / 2, dw = cubits(1.5), roofUnder = chamberTop - 0.45;
     meshes.push(
-      // Four walls that meet at their ends and stop under the roof slab, so no two of them share a face.
+
       span(W, W + t, floor, roofUnder, z0, z1, wall),
       span(W + t, E - t, floor, roofUnder, z0, z0 + t, wall),
       span(W + t, E - t, floor, roofUnder, z1 - t, z1, wall),
@@ -142,12 +142,12 @@ export function buildNicanorFront({ span, trim, dark, parent, floor, base = floo
   const [t0, t1] = [NICANOR_PIERS[0][0], NICANOR_PIERS[1][1]];
   const lintelTop = floor + cubits(20) + cubits(2.5);
   const CAP = floor + 18, ENT = CAP + 2.2; // the capitals' top and the entablature's
-  // Each pilaster stands on a pedestal that rises from the women's court floor to the gate's own floor, so the fifteen
-  // steps die against a pier and the pilaster's foot is seen above them (the shafts ran down into the steps: blind review).
+
+
   for (const z of [t0 + 0.7, t0 + 2.6, t1 - 2.6, t1 - 0.7]) {
     meshes.push(
-      // The pedestal and the foot are one plain pier, no prouder than 0.32 m and with no overhang: the visitor climbs the
-      // steps beside it, and the walk is stopped 0.375 m from the wall (a prouder pier with a cap was walked into: walk check).
+
+
       span(E, E + 0.32, base, floor + 0.6, z - 0.58, z + 0.58, trim),
       span(E, E + 0.24, floor + 0.6, CAP - 1.3, z - 0.45, z + 0.45, trim), // the shaft
       span(E, E + 0.36, CAP - 1.3, CAP - 1.1, z - 0.5, z + 0.5, bronze), // a collar
@@ -162,7 +162,7 @@ export function buildNicanorFront({ span, trim, dark, parent, floor, base = floo
     span(E, E + 0.75, CAP + 1.5, CAP + 2.0, t0 + 0.05, t1 - 0.05, trim), // cornice
     span(E, E + 0.95, CAP + 2.0, ENT, t0 + 0.05, t1 - 0.05, trim),
   );
-  // The arch: eleven voussoirs on a half circle over the lintel, and a bronze fan inside it.
+
   const R0 = 3.0, R1 = 3.7, RC = (R0 + R1) / 2, N = 11;
   const own = (mesh) => { parent.add(mesh); meshes.push(mesh); return mesh; };
   for (let k = 0; k < N; k += 1) {
@@ -180,7 +180,7 @@ export function buildNicanorFront({ span, trim, dark, parent, floor, base = floo
     bar.position.set(E + 0.1, lintelTop + (R0 / 2 + 0.2) * Math.sin(a), cz + (R0 / 2 + 0.2) * Math.cos(a));
     bar.rotation.x = Math.PI / 2 - a;
   }
-  // Small windows above the entablature, with a sill and a head.
+
   for (const z of [t0 + 3.2, t0 + 7.2, t1 - 7.2, t1 - 3.2]) {
     const y = ENT + 1.6;
     meshes.push(

@@ -1,22 +1,22 @@
-// The view from above (spec 011): the whole Mount seen from a fixed height on a circle around its middle. The visitor
-// rises to it from where they stand, turns it by dragging, and comes down to where they stood (or to a place they pick).
-// Pure arithmetic, no three.js and no clock: main.js holds the mode and hands these poses to the scene the way it hands
-// it the Jericho flight's.
-//
-// Two rules keep it out of every building, and above all out of the Sanctuary. The camera only travels sideways once it
-// is higher than the highest roof plus a margin, so it rises straight up from the visitor and never crosses a roof on the
-// way. And where the visitor stands under a roof, the rise is not flown at all: the screen goes dark, and the view opens
-// already above that roof (the owner's decision, 2026-11-12).
+
+
+
+
+
+
+
+
+
 import { ROOFS, underRoof, stopsVisitor as blocked, floorY } from "../world/places.js";
 import { MOUNT, onMount } from "../world/mount.js";
 
 const MARGIN = 10;
 export const OVERVIEW = {
   centre: [-25, -32], // near the middle of Herod's oblong Mount (mount.js), a little toward the arch, so all of it stays in frame
-  // The whole Mount in frame at 1440×900 with a margin, from any side (overview-camera.test.js), aimed a little short of
-  // the middle so the near corner does not crowd the bottom of the frame. Herod's Mount is long (537 m north to south),
-  // so the lens is barely longer than the walker's: a longer lens would need a circle so wide that the flight to it
-  // from the far end of the Mount, in the rise's three seconds, would run faster than the camera may move.
+
+
+
+
   height: 320, radius: 480, aim: 70, zoom: 1.1,
   minHeight: Math.ceil(Math.max(...ROOFS.map((r) => r[4])) + MARGIN), // 82 m: the Sanctuary's roof and ten metres
   margin: MARGIN,
@@ -46,15 +46,15 @@ export function eyePose({ x, y, z, yaw, pitch }) {
   return { pos: [x, y, z], look: [x - Math.sin(yaw) * Math.cos(pitch) * 10, y + Math.sin(pitch) * 10, z - Math.cos(yaw) * Math.cos(pitch) * 10] };
 }
 
-// The path between the eye (k = 0) and the circle (k = 1): the height eases all the way; the sideways travel waits until
-// the camera is above `minHeight`.
+
+
 function along(k, home, angle, scale) {
   const from = eyePose(home), to = orbitPose(angle, scale), e = ease(clamp01(k));
   const y = from.pos[1] + (to.pos[1] - from.pos[1]) * e;
   const h = clamp01((y - OVERVIEW.minHeight) / (to.pos[1] - OVERVIEW.minHeight)), side = h * h * (3 - 2 * h);
   return { pos: [from.pos[0] + (to.pos[0] - from.pos[0]) * side, y, from.pos[2] + (to.pos[2] - from.pos[2]) * side], look: mix(from.look, to.look, e), zoom: 1 + (OVERVIEW.zoom - 1) * e };
 }
-// How far along the path the camera first stands at `minHeight`.
+
 function clearFrom(home, angle, scale) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i += 1) { const mid = (lo + hi) / 2; if (along(mid, home, angle, scale).pos[1] >= OVERVIEW.minHeight) hi = mid; else lo = mid; }

@@ -1,6 +1,6 @@
-// Where WebGL is missing: the same moment, in words. It says only what the app already says elsewhere: the clock line and
-// the place notes (each marked as from the sources, or as imagined) of what is running now. Nothing new is claimed, and
-// nothing about what comes next.
+
+
+
 import { worldAt } from "./world/world.js";
 import { NOTES } from "./world/notes.js";
 import { UI, clockText } from "./ui-text.js";

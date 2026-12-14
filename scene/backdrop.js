@@ -1,7 +1,7 @@
-// Take B (spec 005): the hills around the Mount, rendered once in Cycles (app/scripts/blender/build_backdrop.py) and drawn on the sky
-// dome. Only with `?x=backdrop`; the default look is untouched. The render holds the land lit by an even sky (so it carries
-// ambient occlusion and no sun) and a data map with distance and normal; the sun, the hour, the haze and the grade are the
-// engine's, applied here, so one render serves every instant. Imagination: the land beyond the engine's own is not a survey.
+
+
+
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
@@ -34,7 +34,7 @@ export function buildBackdrop({ raise = 0 } = {}) {
     side: THREE.FrontSide, transparent: true, depthWrite: false, fog: false, vertexShader, fragmentShader,
     uniforms: { tColor: { value: null }, tData: { value: null }, uSunDir: { value: new THREE.Vector3(1, 0, 0) }, uHemi: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector3() }, uHaze: { value: 1 } },
   });
-  // the sphere is drawn after the sky, the sun, the moon and the stars (renderOrder -2), before everything else that is see-through
+
   const tex = new THREE.TextureLoader(), glb = new GLTFLoader();
   const load = (f, srgb) => tex.loadAsync(DIR + f).then((t) => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
   Promise.all([glb.loadAsync(DIR + "backdrop-olives.glb"), load("color.webp", true), load("data.webp", false)]).then(([g, color, data]) => {

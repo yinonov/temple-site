@@ -1,7 +1,7 @@
-// Quality tiers: what this device draws (contracts/quality-tiers.md). The tier is a pure function of what the device
-// reports; the governor then steps presentation down, never up, when frames run slow. Neither touches the world: figure
-// count in a routine, sound content and every world value stay the same on every device. (`seen` is how far, in metres, people are
-// drawn at all: beyond it a person is a speck, and the scene's matrix walk over hundreds of them is what a phone cannot afford.)
+
+
+
+
 
 /** The settings each tier names (data-model.md, Quality tier). Starting values, tuned from bench reports. */
 export const TIERS = {
@@ -37,11 +37,11 @@ export function selectTier({ software = false, touch = false, minScreenSide = 10
     const tight = (deviceMemoryGB !== undefined && deviceMemoryGB <= 2) || probeFrameMs > 40 || saveData || (cores !== undefined && cores <= 4);
     return pick(tight ? "low" : "medium");
   }
-  // A laptop's integrated or mid-range GPU behind a Retina screen draws four times the pixels it can shade (a 2019 MacBook Pro: 15 fps on high).
-  // A laptop's mid-range chip cannot hold the high tier even on a plain screen: an AMD Radeon Pro 555X at 1440 by 900
-  // shed the bloom, the rings and the pixel ratio below one in every scene within twelve seconds, at 8 to 20 frames a
-  // second meanwhile (temple-box, runs 49223160306 and 49251436028). Such a chip starts where it ended up. Intel's plain
-  // integrated graphics (UHD and HD Graphics) are weaker than that chip and start there too.
+
+
+
+
+
   if (/\b(uhd|hd) graphics\b|radeon pro \d{3}/i.test(gpu)) return pick("medium");
   if (dpr >= 1.5 && /intel|uhd|iris|hd graphics|radeon pro \d{3}|radeon pro vega|geforce (mx|gt)/i.test(gpu)) return pick("medium");
   return pick(probeFrameMs > 25 ? "medium" : "high");
@@ -72,14 +72,14 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
   let stage = 0, windowStart = warmupMs, samples = [], settling = false, quiet = false;
   const record = (what, from, to) => { const s = { what, from, to }; state.steps.push(s); return s; };
   const STAGES = [
-    // the rings, before anything that changes the picture up close: shrink how far people are fully alive
+
     (s) => {
       const floor = 0.55, from = s.aliveRadius ?? 1;
       if (from <= floor + 1e-9) return null;
       s.aliveRadius = Math.max(floor, +(from * 0.8).toFixed(4));
       return record("radius", from, s.aliveRadius);
     },
-    // the post pass: a half-float multisampled target and a bloom, the costliest thing on a laptop
+
     (s) => { if (s.post === "none") return null; const from = s.post; s.post = "none"; return record("post", from, "none"); },
     (s) => { // pixel ratio, down to just over half of the tier's own
       const floor = Math.max(0.6, 0.55 * TIERS[state.name].pixelRatioMax), next = Math.max(floor, s.pixelRatioMax * 0.85);
@@ -91,7 +91,7 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
       const from = s.shadowMap; s.shadowMap = from > 512 ? from / 2 : 0; return record("shadowMap", from, s.shadowMap);
     },
     (s) => { if (s.figureLod.near <= 4) return null; const from = { ...s.figureLod }; s.figureLod = { near: from.near * 0.75, mid: from.mid * 0.75 }; return record("figureLod", from, s.figureLod); },
-    // how many people are drawn as animated figures (the rest as placeholders): the CPU cost the pixel ratio does not touch
+
     (s) => { if (s.maxFigures <= 6) return null; const from = s.maxFigures; s.maxFigures = Math.max(6, Math.floor(from * 0.75)); return record("rigs", from, s.maxFigures); },
     (s) => { const i = LIFE.indexOf(s.lifeEffects); if (i >= LIFE.length - 1) return null; const from = s.lifeEffects; s.lifeEffects = LIFE[i + 1]; return record("lifeEffects", from, s.lifeEffects); },
     (s) => {
@@ -100,7 +100,7 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
       if (i >= ORDER.length - 1) return null;
       const from = state.name, lower = TIERS[ORDER[i + 1]];
       state.name = ORDER[i + 1];
-      // Take the lower tier's value wherever it is lower; never raise anything.
+
       s.pixelRatioMax = Math.min(s.pixelRatioMax, lower.pixelRatioMax);
       s.pixelBudgetMP = Math.min(s.pixelBudgetMP, lower.pixelBudgetMP);
       s.shadowMap = Math.min(s.shadowMap, lower.shadowMap);
@@ -139,7 +139,7 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
       if (!calibrating && settling) { settling = false; return null; }
       if (m <= slowMs) return null;
       settling = !calibrating;
-      // The slower, the bigger the jump: twice the allowed time is two steps, three times is three.
+
       const n = calibrating ? Math.min(3, Math.max(1, Math.floor(m / slowMs))) : 1, taken = [];
       for (let k = 0; k < n; k += 1) { const t = step(); if (!t) break; taken.push(t); }
       return taken.length ? taken : null;

@@ -1,16 +1,16 @@
-// The old wall round the city, its sixty towers, Herod's three towers in it and his palace inside them (Josephus, War
-// 5.142–183, paraphrased; facts josephus-bj-5-142-old-wall, josephus-bj-5-156-towers, josephus-bj-5-172-palace). The plan,
-// and what in it is Josephus's and what is ours, is in world/city-plan.js. Every piece stands on the drawn land
-// (scene/land-grid.js), seated at the lowest ground under it, so no corner hangs over a slope.
-//
-// Merged into a few meshes, one per material: stone, the dark of slits and doors, the palace's red tile, its lawns, its
-// water and its trees. `detail` below one half drops the battlements, the slits and the trees; nothing moves.
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, SECOND_WALL_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE, UPPER_MARKET, MANSION } from "../world/city-plan.js";
 import { addNorthPools } from "./north.js";
-import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
+import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN, SOUTH_STEPS, SOUTH_BATHS } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
 import { SILOAM, siloamInsets, STEPPED_STREET, STREET_ARM } from "../world/siloam.js";
 
@@ -46,13 +46,13 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   g.name = "city-walls";
   const fine = detail >= 0.5;
   const parts = { stone: [], dark: [], tile: [], lawn: [], water: [], cypress: [], olive: [], street: [] };
-  // An axis-aligned box from (x0, y0, z0) to (x1, y1, z1).
+
   const box = (list, x0, x1, y0, y1, z0, z1) => {
     const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
     b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     list.push(b);
   };
-  // A box turned by `yaw` about its centre: `len` along the turned x, `dep` across it.
+
   const turned = (list, cx, cz, len, dep, y0, y1, yaw) => {
     const b = new THREE.BoxGeometry(len, y1 - y0, dep);
     b.rotateY(yaw);
@@ -60,7 +60,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     list.push(b);
   };
 
-  // --- The wall, in pieces of up to nine metres, each with a level top that steps with the land.
+
   const segs = [];
   for (const [n, line] of [FIRST_WALL, ...WALL_EAST, SECOND_WALL].entries()) for (let j = 0; j + 1 < line.length; j += 1) {
     const [ax, az] = line[j], [bx, bz] = line[j + 1], i = n * 100 + j;
@@ -77,7 +77,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   for (const s of segs) {
     const n = Math.max(1, Math.ceil(s.len / 9));
     for (let k = 0; k < n; k += 1) {
-      // The first and last piece of a stretch run on half the wall's width, to close the corner with the next.
+
       const a = k / n * s.len - (k === 0 ? T / 2 : 0), b = (k + 1) / n * s.len + (k === n - 1 ? T / 2 : 0);
       const len = b - a, mid = (a + b) / 2, cx = s.ax + s.dx * mid, cz = s.az + s.dz * mid;
       const ends = [[s.ax + s.dx * a, s.az + s.dz * a], [s.ax + s.dx * b, s.az + s.dz * b], [cx, cz]];
@@ -85,11 +85,11 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       const ground = s.i >= 200 && s.i < 300 ? WEST_STREET.y + 6.5 : lowest(foot) - 2, crest = highest(ends); // over the street, a gate
       let h = herodStretch(s) ? WALL.hTowers : WALL.h;
       if (palaceSide(cx, cz)) h = Math.max(h, PALACE.wall);
-      // A tiny step per piece keeps neighbouring tops off one plane, where they would overlap at the corners.
+
       const top = crest + h + (k % 2) * 0.03;
       turned(parts.stone, cx, cz, len, T, ground, top, s.yaw);
       if (!fine) continue;
-      // Battlements on the outer edge, a low breastwork on the inner.
+
       const count = Math.max(1, Math.floor(len / 2.4));
       for (let j = 0; j < count; j += 1) {
         const along = mid - len / 2 + (j + 0.5) * (len / count) - mid;
@@ -100,7 +100,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     }
   }
 
-  // --- The gates Josephus names in the old wall (world/city-plan.js): a dark opening through the wall, a stone head over it.
+
   for (const gate of [...CITY_GATES, ...SECOND_WALL_GATES]) { // and the two openings in the second wall
     const [x, z] = gate.at;
     let s = segs[0], best = Infinity;
@@ -111,8 +111,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     for (const u of [-1, 1]) turned(parts.stone, x + s.dx * u * (gate.w / 2 + 0.6), z + s.dz * u * (gate.w / 2 + 0.6), 1.2, T + 0.9, y - 1.5, y + gate.h, s.yaw);
   }
 
-  // --- Sixty towers, spaced evenly along the wall but for the stretch that carries Herod's three.
-  // The second wall's fourteen (War 5.158) are spaced the same way along it.
+
+
   for (const [open, count] of [[segs.filter((s) => !herodStretch(s) && s.i < 200), WALL.towers], [segs.filter((s) => s.i >= 300), SECOND_WALL_TOWERS]]) { // no tower between the council house and the Mount
   const run = open.reduce((t, s) => t + s.len, 0), every = run / count;
   for (let i = 0; i < count; i += 1) {
@@ -137,7 +137,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
   }
 
-  // --- Herod's towers, square, each to Josephus's storeys. Seated on their highest ground, as on a hill; the footing below.
+
   for (const t of HEROD_TOWERS) {
     const [x, z] = t.at, r = t.side / 2;
     const foot = [[x - r, z - r], [x + r, z - r], [x - r, z + r], [x + r, z + r], [x, z]];
@@ -150,7 +150,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     for (const st of t.storeys) {
       const s2 = sideAt(st) / 2, top = y0 + st.h;
       if (st.kind === "walk") {
-        // Phasael's cloister: piers round the edge under a roof, a breastwork between them; the upper tower rises through it.
+
         const ring = r - 0.55;
         for (let k = 0; k <= 8; k += 1) {
           const p = -ring + (k * ring) / 4, rows = [[x + p, z - ring], [x + p, z + ring]];
@@ -160,7 +160,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
         for (const [x0, x1, z0, z1] of [[x - r, x + r, z - r, z - r + 0.45], [x - r, x + r, z + r - 0.45, z + r], [x - r, x - r + 0.45, z - r + 0.46, z + r - 0.46], [x + r - 0.45, x + r, z - r + 0.46, z + r - 0.46]]) {
           box(parts.stone, x0 + 0.02, x1 - 0.02, y0 - 0.1, y0 + 1.3, z0 + 0.02, z1 - 0.02); // breastwork, a hair inside the shaft's faces
         }
-        // The cloister's roof, a ring from the edge to the upper tower.
+
         const inner = sideAt(t.storeys.find((q) => q.kind === "upper")) / 2 - 0.25; // reaching into the upper tower
         for (const [x0, x1, z0, z1] of [[x - r - 0.3, x + r + 0.3, z - r - 0.3, z - inner], [x - r - 0.3, x + r + 0.3, z + inner, z + r + 0.3], [x - r - 0.3, x - inner, z - inner + 0.01, z + inner - 0.01], [x + inner, x + r + 0.3, z - inner + 0.01, z + inner - 0.01]]) {
           box(parts.stone, x0, x1, top - 0.6, top, z0, z1);
@@ -170,7 +170,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
         continue;
       }
       if (st.kind === "crown") {
-        // Battlements of two cubits round the top, and a turret of three more at each corner.
+
         const c = shaftTop;
         box(parts.stone, x - shaftSide / 2 - 0.35, x + shaftSide / 2 + 0.35, c - 0.7, c - 0.1, z - shaftSide / 2 - 0.35, z + shaftSide / 2 + 0.35);
         if (fine) {
@@ -188,9 +188,9 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
         y0 = top;
         continue;
       }
-      // A storey of the shaft: solid, cistern, house or upper rooms. One box per storey where the side changes; a band at each storey's head.
+
       if (shaft !== null && s2 * 2 === shaftSide) {
-        // The same side as below: lengthen the shaft rather than stack a box on it (two faces on one plane would shimmer).
+
         const last = parts.stone[shaft];
         last.computeBoundingBox();
         const bb = last.boundingBox, longer = [];
@@ -203,7 +203,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       }
       box(parts.stone, x - s2 - 0.3, x + s2 + 0.3, top - 0.5, top - 0.05, z - s2 - 0.3, z + s2 + 0.3);
       if (fine && st.kind !== "solid") {
-        // Windows in the rooms: a row on each face at the storey's middle (Josephus gives none; ours).
+
         const n = Math.max(2, Math.floor(s2 * 2 / 3.2)), wy = y0 + st.h * 0.45;
         for (let j = 0; j < n; j += 1) {
           const p = -s2 + (j + 0.5) * (2 * s2 / n);
@@ -218,8 +218,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     if (Math.abs(y0 - (y + total)) > 0.01) throw new Error(`tower ${t.id} built to ${y0 - y} m, not ${total}`);
   }
 
-  // --- Herod's palace: two terraces inside walls of thirty cubits, a wing at each end, a green court between with
-  // porticoes on its long sides, a canal down its middle and trees along it (War 5.176–181, paraphrased; the layout is ours).
+
+
   const P = PALACE, mid = (P.z0 + P.z1) / 2;
   const terrace = (z0, z1) => {
     let top = -Infinity, low = Infinity;
@@ -230,7 +230,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   terraces[1].top -= 0.07; // never level with the north terrace, so their faces never meet on one plane
   for (const tr of terraces) box(parts.stone, P.x0 + 0.3, P.x1 - 0.5, tr.low, tr.top, Math.max(tr.z0, P.z0 + 0.5), Math.min(tr.z1, P.z1 - 0.5)); // inside the enclosure, its faces hidden
   const floorAt = (z) => (z < mid ? terraces[0].top : terraces[1].top);
-  // The enclosure on the north, east and south, in pieces that step with the land; towers at equal distances.
+
   const wallTop = (pts, z) => Math.max(highest(pts) + P.wall, floorAt(z) + 7);
   const run2 = [
     { x0: P.x0, x1: P.x1, z0: P.z0, z1: P.z0 + P.t, out: [0, -1] },
@@ -252,7 +252,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
         else box(parts.stone, w.x1 - 0.58, w.x1 + 0.02, top - 0.05, top + 1.2, p - 0.6, p + 0.6);
       }
     }
-    // Towers along it, standing out from its face.
+
     const m = Math.max(1, Math.round(L / P.towerEvery));
     for (let k = 0; k <= m; k += 1) {
       const p = (alongX ? w.x0 : w.z0) + (k / m) * L;
@@ -267,9 +267,9 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       if (fine) for (const [px, pz] of [[x0 + 0.6, z0 + 0.6], [x1 - 0.6, z0 + 0.6], [x0 + 0.6, z1 - 0.6], [x1 - 0.6, z1 - 0.6]]) box(parts.stone, px - 0.6, px + 0.6, top - 0.05, top + 1.2, pz - 0.6, pz + 0.6);
     }
   }
-  // The two wings: long halls of two storeys under red tile, one at each end.
+
   const hip = (x0, x1, z0, z1, y, rise) => {
-    // A hipped roof: a ridge along x, four sloping faces. Plain triangles, each with its own normal.
+
     const inset = Math.min(rise * 1.6, (z1 - z0) / 2), cz = (z0 + z1) / 2;
     const A = [x0, y, z0], B = [x1, y, z0], C = [x1, y, z1], D = [x0, y, z1], E = [x0 + inset, y + rise, cz], F = [x1 - inset, y + rise, cz];
     const tris = [[A, E, F], [A, F, B], [D, C, F], [D, F, E], [A, D, E], [B, F, C]];
@@ -278,7 +278,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.computeVertexNormals();
-    // Faces wound outward and upward: flip any whose normal points down.
+
     const nrm = geo.attributes.normal;
     for (let i = 0; i < nrm.count; i += 3) if (nrm.getY(i) < 0) {
       for (const k of [0, 1, 2]) nrm.setXYZ(i + k, -nrm.getX(i + k), -nrm.getY(i + k), -nrm.getZ(i + k));
@@ -294,7 +294,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     box(parts.stone, x0 - 0.4, x1 + 0.4, y + h - 0.05, y + h + 0.6, z0 - 0.4, z1 + 0.4); // cornice
     parts.tile.push(hip(x0 - 0.6, x1 + 0.6, z0 - 0.6, z1 + 0.6, y + h + 0.6, 7));
     if (fine) {
-      // Two rows of windows on the long faces, and a colonnade along the face to the garden.
+
       const facing = z0 < mid ? z1 : z0, out = z0 < mid ? 1 : -1;
       for (const wy of [y + 3.2, y + 9.4]) for (let p = x0 + 4; p < x1 - 3; p += 6) {
         for (const zz of [z0, z1]) box(parts.dark, p - 0.6, p + 0.6, wy, wy + 2.2, zz - 0.04, zz + 0.04);
@@ -306,7 +306,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       box(parts.stone, x0 + 1, x1 - 1, y + 8, y + 8.9, pz0, pz1);
     }
   }
-  // The green court between the wings, a canal down its middle with a curb each side, a pool on each terrace.
+
   const gx0 = P.x0 + 14, gx1 = P.x1 - P.t - 12, gc = (gx0 + gx1) / 2;
   for (const tr of terraces) {
     const z0 = Math.max(tr.z0, wings[0][1] + 8) + 2, z1 = Math.min(tr.z1, wings[1][0] - 8) - 2, y = tr.top;
@@ -325,7 +325,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       box(parts.water, e, f, y - 0.08, y - 0.03, pz - 6.2, pz + 6.2);
     }
     box(parts.water, gc - 1.4, gc + 1.4, y - 0.1, y - 0.02, z0, z1);
-    // Porticoes along both long sides of the court: columns under a roof against the wall behind.
+
     if (fine) {
       const cyl = new THREE.CylinderGeometry(0.4, 0.45, 6.5, 10);
       for (const [colX, rx0, rx1] of [[P.x0 + 10, P.x0 + 0.5, P.x0 + 10.6], [P.x1 - P.t - 6, P.x1 - P.t - 6.6, P.x1 - P.t + 0.4]]) {
@@ -334,7 +334,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
         box(parts.tile, rx0 - 0.2, rx1 + 0.2, y + 7.3, y + 7.6, z0 - 0.2, z1 + 0.2);
       }
       cyl.dispose();
-      // Cypress in rows along the canal, olives in the lawns: a seeded scatter, no chance.
+
       const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
       const crown = new THREE.IcosahedronGeometry(1, 1); crown.translate(0, 0.9, 0);
       let seed = Math.round(z0 * 7) >>> 0;
@@ -351,10 +351,10 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       cone.dispose(); crown.dispose();
     }
   }
-  // The face of the step between the two terraces: a breastwork along the north terrace's edge.
+
   box(parts.stone, gx0, gx1, terraces[0].top - 0.05, terraces[0].top + 1.1, mid - 0.5, mid - 0.04);
 
-  // --- The Xystus (War 6.325, 2.344, 5.144): a court cut into the slope, walled round, porticoes on three sides. Form ours.
+
   {
     const X = XYSTUS, f = X.floor, T = 1.6;
     box(parts.stone, X.x0 + 0.2, X.x1, lowest([[X.x0, X.z0], [X.x1, X.z0], [X.x0, X.z1], [X.x1, X.z1], [(X.x0 + X.x1) / 2, (X.z0 + X.z1) / 2]]) - 2, f, X.z0 + 0.2, X.z1 - 0.2);
@@ -386,7 +386,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       cyl.dispose();
     }
   }
-  // --- The Hasmoneans' house over the Xystus (War 2.344): a hall on a terrace. Form ours.
+
   {
     const H = HASMONEAN, corners = [];
     for (let x = H.x0; x <= H.x1; x += 5) for (let z = H.z0; z <= H.z1; z += 6) corners.push([x, z]);
@@ -404,7 +404,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     }
   }
 
-  // --- The council house in the valley (War 5.144): a hall with a pillared front on the north, to the bridge. Form ours.
+
   {
     const C = COUNCIL, pts = [];
     for (let x = C.x0; x <= C.x1; x += 4) for (let z = C.z0; z <= C.z1; z += 4) pts.push([x, z]);
@@ -417,7 +417,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     if (fine) box(parts.dark, C.x0 + 9, C.x1 - 9, f, f + 5, z0 - 0.04, z0 + 0.04);
   }
 
-  // --- The upper market (War 5.137): a paved square on the hill, a row of shops and a portico on each long side. Form ours.
+
   {
     const U = UPPER_MARKET, pts = [];
     for (let x = U.x0; x <= U.x1; x += 8) for (let z = U.z0; z <= U.z1; z += 8) pts.push([x, z]);
@@ -436,8 +436,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
       } else box(parts.stone, U.x0, U.x1, f, f + h, edge - dir * 0.4 - 0.3, edge - dir * 0.4 + 0.3);
     }
   }
-  // --- The great house on the slope (world/city-plan.js MANSION): wings round a paved court, the west wing a tall hall,
-  // the east wing two storeys with a lower storey showing where the ground falls. Heights and roofs ours.
+
+
   {
     const H = MANSION, x0 = H.x - H.w / 2, x1 = H.x + H.w / 2, z0 = H.z - H.d / 2, z1 = H.z + H.d / 2, pts = [];
     for (let x = x0; x <= x1; x += 4) for (let z = z0; z <= z1; z += 4.33) pts.push([x, z]);
@@ -456,16 +456,42 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     }
   }
 
-  // --- The street along the west wall (WEST_STREET): paved, a curb on its west edge, and shops facing it (size and doors ours).
+
+
+  {
+    const [cx0, cx1, cz0, cz1] = SOUTH_STEPS.court, f = SOUTH_STEPS.foot, B = SOUTH_BATHS, [hx0, hx1, hz0, hz1] = B.house;
+    const pz0 = B.pools[0][2], pz1 = B.pools[0][3];
+    box(parts.stone, cx0, cx1, f - 3, f - 0.6, cz0, cz1);
+    box(parts.street, cx0, cx1, f - 0.6, f, cz0, pz0);
+    box(parts.street, cx0, cx1, f - 0.6, f, pz1, cz1);
+    let edge = cx0;
+    for (const [x0, x1] of B.pools) { box(parts.street, edge, x0, f - 0.6, f, pz0, pz1); edge = x1; }
+    box(parts.street, edge, cx1, f - 0.6, f, pz0, pz1);
+    for (const [x0, x1, z0, z1] of B.pools) {
+      box(parts.water, x0, x1, f - 0.5, f - 0.42, z0, z1);
+      if (!fine) continue;
+      for (let i = 0; i < 3; i += 1) box(parts.stone, x0, x1, f - 0.6, f - 0.1 - i * 0.11, z0 + i * 0.6, z0 + (i + 1) * 0.6); // the steps going down into the water
+      box(parts.stone, (x0 + x1) / 2 - 0.12, (x0 + x1) / 2 + 0.12, f - 0.6, f + 0.25, z0, z0 + 2.4); // one side down, the other up
+      for (const [a, b, c, d] of [[x0 - 0.3, x0, z0, z1], [x1, x1 + 0.3, z0, z1], [x0 - 0.3, x1 + 0.3, z1, z1 + 0.3]]) box(parts.stone, a, b, f - 0.06, f + 0.3, c, d);
+    }
+    box(parts.stone, hx0, hx1, f - 0.06, f + B.h, hz0, hz1);
+    box(parts.stone, hx0 - 0.25, hx1 + 0.25, f + B.h, f + B.h + 0.45, hz0, hz1 + 0.25);
+    if (fine) for (let x = hx0 + 3.4; x < hx1 - 2; x += 6.8) {
+      box(parts.dark, x - 0.8, x + 0.8, f, f + 2.4, hz1 - 0.04, hz1 + 0.04);
+      box(parts.dark, x + 2.2, x + 2.8, f + 2.6, f + 3.3, hz1 - 0.04, hz1 + 0.04);
+    }
+  }
+
+
   { const S = WEST_STREET, t = S.y + 0.15, x = S.x0 - 0.5; box(parts.street, S.x0, S.x1, S.y - 1.5, t, S.z0, S.z1); box(parts.stone, x, S.x0, t - 0.2, t + 0.25, S.z0, S.z1);
     for (const [a, b] of [[S.z0 + 6, BRIDGE_SPAN[0] - 6], [COUNCIL.z1 + 6, ARCH.ZC - ARCH.W / 2 - 3]]) {
       box(parts.stone, x - 5, x, S.y - 1, t + 4, a, b); box(parts.stone, x - 5.3, x + 0.3, t + 4, t + 4.4, a - 0.3, b + 0.3);
       if (fine) for (let z = a + 2.5; z < b - 1; z += 4.5) box(parts.dark, x - 0.04, x + 0.04, t + 0.2, t + 2.6, z - 0.9, z + 0.9);
     } }
 
-  // --- The pool of Siloam (world/siloam.js): a paved surround at its rim, the steps coming down on the north, east and
-  // west in three sets of five with two landings, a straight wall on the south, water over the lowest steps. Each band of
-  // steps is solid stone from below the floor up to its tread.
+
+
+
   {
     const P = SILOAM, A = P.apron, deep = P.floor - 1.2, d = siloamInsets();
     box(parts.stone, P.x0 - A, P.x1 + A, deep, P.rim - 0.06, P.z0 - A, P.z0); // the surround, north
@@ -483,8 +509,8 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     box(parts.stone, P.x0 + n, P.x1 - n, deep, P.floor, P.z0 + n, P.z1); // the floor
     box(parts.water, P.x0 + 0.05, P.x1 - 0.05, P.water - 0.05, P.water, P.z0 + 0.05, P.z1 - 0.05);
   }
-  // --- The stepped street up from the pool to the plaza before the Double Gate: a paved step every few metres, each
-  // level and solid down into the land, its top just over the land under it, so the street climbs in short flights.
+
+
   {
     const S = STEPPED_STREET, half = S.w / 2;
     for (const L of [S.line, STREET_ARM]) for (let i = 0; i < L.length - 1; i += 1) {

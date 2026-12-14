@@ -1,9 +1,9 @@
-// Where the sun's one shadow map lies (run 2, item 5). Pure numbers: no three.js, no clock.
-//
-// The map is a square box on the ground, `2 × reach` metres on a side, seen from the sun. Walking, it reaches from just
-// behind the visitor to what stands ahead of them. A camera in the air (a still's `?cam=`, a flight) gets a box round the
-// ground it looks at, wider the further off that ground is. From above the box covers the Mount. The centre moves in
-// whole texels of the map as the sun sees it, so a shadow's edge does not crawl when the visitor walks.
+
+
+
+
+
+
 
 /** Half the box's side, metres. `walk` was 36 until item 5: a wall or the Sanctuary across a court cast nothing. */
 export const SHADOW_REACH = { walk: 64, above: 180 };
@@ -20,12 +20,12 @@ export function shadowBox({ eye, dir, sun, mapSize, mode = "walk", target = null
   let reach, at;
   if (mode === "above") { reach = SHADOW_REACH.above; at = [target[0], 0, target[1]]; }
   else if (mode === "air" && dir[1] < -0.02 && eye[1] > 0) {
-    // The ground the camera looks at, no further than 400 m off; the box grows with the distance to it.
+
     const d = Math.min(400, eye[1] / -dir[1]);
     reach = Math.min(SHADOW_REACH.above, Math.max(SHADOW_REACH.walk, d * 0.75));
     at = [eye[0] + dir[0] * d, 0, eye[2] + dir[2] * d];
   } else {
-    // Walking (or a level camera): the box starts a little behind the eye and lies along the view.
+
     reach = SHADOW_REACH.walk;
     const h = Math.hypot(dir[0], dir[2]) || 1, ahead = reach * 0.7;
     at = [eye[0] + (dir[0] / h) * ahead, 0, eye[2] + (dir[2] / h) * ahead];

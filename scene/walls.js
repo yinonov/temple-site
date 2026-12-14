@@ -1,7 +1,7 @@
-// Dressed-stone wall bays (fidelity spike). Each 8 m bay is built from individual blocks in Blender (scripts kept with the
-// spike's notes), with margin-drafted bosses, a cornice, merlons and half-pilasters at the ends that hide the joins.
-// Geometry carries two UV sets: UV0 samples one stone of the texture per block, UV1 holds the baked ambient occlusion.
-// The stone texture is the slice's own limestone tile (build_masonry.py; CC0 ambientCG luminance), see app/content/credits.md.
+
+
+
+
 import * as THREE from "three";
 import { tierName, gradeStone, flag } from "./kit.js";
 import { loadTexture, meshLoader, meshGeometry } from "./textures.js";
@@ -11,10 +11,10 @@ const BAY = 8, BODY = 7.57, VARIANTS = 4; // bay length, height of the body up t
 
 export async function loadWalls() {
   const loader = meshLoader();
-  // Colour and occlusion arrive as KTX2 where the manifest lists them; `flipY: false` is the glTF-style UV convention.
+
   const load = (name, srgb, channel = 0) => new Promise((done, fail) => { loadTexture(tierName(`walls/${name}`), { srgb, flipY: false, anisotropy: 8, channel, onLoad: done, onError: fail }); });
-  // The bays' stone is the slice's own limestone tile (masonry/wall-surface-*, build_masonry.py), repeating every 2 m; the geometry
-  // gives each stone its patch of it, and the vertex colour its tone, its base ageing and (alpha) boss against margin.
+
+
   const tiled = (n, srgb) => new Promise((done, fail) => { loadTexture(tierName(`masonry/${n}`), { srgb, flipY: false, wrap: true, anisotropy: 8, onLoad: done, onError: fail }); });
   const [map, normalMap, roughnessMap] = await Promise.all([tiled("wall-surface-color.jpg", true), tiled("wall-surface-normal.jpg", false), tiled("wall-surface-rough.jpg", false)]);
   const bays = await Promise.all(Array.from({ length: VARIANTS }, async (_, i) => {

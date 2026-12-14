@@ -1,12 +1,12 @@
-// The Huldah gates and the street below them. Middot 1:3 gives the Mount two gates on the south, the gates of Huldah,
-// used for coming in and going out. Their doorways survive in the south wall as the Double Gate and the Triple Gate,
-// with a paved street and stairs below them; their passages rose under the Royal Stoa to the platform. Here they stand
-// where they stand in that wall, scaled with the Mount (world/mount.js, decision `mount-outline`), and open on a paved
-// street along the wall's foot. Inferred: the number of doorways and the places are archaeology's, while the doorways'
-// size, the frames, the relieving arches over them, the street's height and width and its stone edge are ours. From the
-// lower ground south of the street, stairs come up to each gate (world/mount.js, SOUTH_STEPS): long and short treads in
-// turn, as the surviving flight before the Double Gate has them, between low cheek walls, from a paved plaza.
-// The doorways are dark: the passages behind them are not built, and nothing can be walked through.
+
+
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { mat, pbrStone, stoneKit } from "./kit.js";
 import { FACE, SOUTH_STREET, HULDAH, HULDAH_DOOR, huldahDoorways, SOUTH_STEPS } from "../world/mount.js";
@@ -33,8 +33,8 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
     list.push(b);
   };
 
-  // The street: one solid course from its paving down below the ground (its south face is the retaining wall the street
-  // stands on over the lower ground), and a low stone edge on its south side, open where the stairs come up.
+
+
   const T = SOUTH_STEPS;
   let base = S.y - 6;
   for (let x = S.x0; x <= S.x1; x += 4) base = Math.min(base, landY(x, S.z1 + 0.5) - 1.5);
@@ -44,8 +44,8 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
   for (const f of T.flights) { box(stone, edge, f.x0 - T.cheek, S.y - 0.06, S.y + 0.9, S.z1 - 0.6, S.z1); edge = f.x1 + T.cheek; }
   box(stone, edge, S.x1, S.y - 0.06, S.y + 0.9, S.z1 - 0.6, S.z1);
 
-  // The stairs: each tread a solid stone from the plaza's foundation up, the cheek walls a stone course above them on both
-  // sides, and the plaza paved at the foot.
+
+
   const deep = T.foot - 1.5;
   for (const f of T.flights) {
     let z = T.z0;
@@ -61,7 +61,7 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
     box(pave, px0, px1, T.foot - 0.06, T.foot, pz0, pz1);
   }
 
-  // Each gate: its doorways dark, a frame round each, a lintel over it and a relieving arch above the lintel.
+
   const seg = detail > 0.5 ? 20 : 8;
   const arches = [];
   for (const gate of HULDAH) {
@@ -71,7 +71,7 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
       box(stone, x0 - f, x0, S.y, top, face, face + o); // the jambs
       box(stone, x1, x1 + f, S.y, top, face, face + o);
       box(stone, x0 - f - 0.2, x1 + f + 0.2, top, top + 1.1, face, face + o + 0.1); // the lintel, one long stone
-      // The relieving arch: a half ring of voussoirs standing on the lintel, a little less proud than the frame.
+
       const r = (x1 - x0) / 2 + f, ring = 0.75, cx = (x0 + x1) / 2, cy = top + 1.1;
       const shape = new THREE.Shape();
       shape.moveTo(cx + r, cy);
@@ -84,9 +84,9 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
       const u = a.attributes.uv;
       for (let i = 0; i < u.count; i += 1) u.setXY(i, u.getX(i) / tile, u.getY(i) / tile);
       arches.push(a);
-      // Under the arch the wall is filled flush: the tympanum is the wall's own face, so nothing more is drawn there.
+
     }
-    // A threshold step in front of the gate, the width of its doorways and frames.
+
     const [[first], last] = [doorways(gate)[0], doorways(gate).at(-1)];
     box(stone, first - DOOR.frame - 0.6, last[1] + DOOR.frame + 0.6, S.y, S.y + 0.25, face, face + 2.2);
   }

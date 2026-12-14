@@ -1,7 +1,7 @@
-// What the visitor hears at an instant, standing where they stand: wind, fire, the crowd, footsteps, animals, birds
-// and the city beyond the walls. Like the world, it is a pure function of the instant (and the listener's spot):
-// every bed and every call is seeded from the day, so two visitors at the same moment hear the same Mount.
-// `app/audio.js` only renders it. All of it is imagination: no sound here states a fact, so none carries a fact id.
+
+
+
+
 import { dayKey, solarDay, atHour } from "./sky.js";
 import { compileDay, hash } from "./schedule.js";
 import { CAST_BY_ID } from "./cast.js";
@@ -14,8 +14,8 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const near = (d, ref) => clamp(ref / Math.max(ref, d)); // 1 within `ref` metres, then falling off as 1/d
 const dist = (a, me) => Math.hypot(a[0] - me.x, a[2] - me.z);
 
-// Where the unseen things are. The pens are beyond the north wall and never in the court; the doves nest in the
-// colonnades; swifts wheel over the Sanctuary roof; jackals cry from the Mount of Olives; the city lies to the west.
+
+
 const PENS = [[-40, 2, -301], [35, 2, -297]]; // by the north wall of Herod's oblong (world/mount.js)
 const DOVES = [[-60, 12, 199], [60, 12, 199], [113, 12, -40], [-153, 12, 40]]; // the Royal Stoa's north row, the east and west porticoes
 const ROOF = [[-50, 46, -40], [-36, 50, -54], [-46, 44, -58]]; // over the Sanctuary, never over the Holy of Holies
@@ -36,7 +36,7 @@ export function animalsStill(t, cal) {
   if (cal.festivals.some((f) => f.id === "yom-kippur")) return true;
   const key = dayKey(t), day = solarDay(key);
   if (cal.month === 1 && cal.day === 14 && t >= atHour(day, 5)) return true;
-  // The day's own instances (a compiled day also holds the evening before and the morning after).
+
   const active = compileDay(key).active.filter((r) => r.start >= day.dawn - 3 * 3600000 && r.start < day.sunset);
   const morning = active.find((r) => r.id === "morning-service")?.start ?? day.sunrise;
   const festive = cal.holy || cal.festivals.length > 0;
@@ -52,7 +52,7 @@ export function animalsStill(t, cal) {
  */
 export const CALLS = [
   { id: "bleat", ground: true, sites: PENS, every: 9, chance: 0.3, level: 0.55, ref: 25, when: (c) => !c.still && !c.hush },
-  // The ox lows on its way up with the first fruits, out on the Mount (it only walks on Shavuot morning).
+
   { id: "low", ground: true, sites: "ox", every: 12, chance: 0.35, level: 0.8, ref: 10, when: () => true },
   { id: "coo", sites: DOVES, every: 7, chance: 0.25, level: 0.5, ref: 18, when: (c) => c.day && c.hour > 0.3 && c.hour < 11.5 },
   { id: "swift", sites: ROOF, every: 5, chance: 0.45, level: 0.45, ref: 30, when: (c) => c.day && SWIFTS.has(c.month) && (c.hour < 2.5 || c.hour > 9) },
@@ -74,14 +74,14 @@ const human = (id) => { const look = CAST_BY_ID.get(id)?.look; return look && lo
 export function soundscapeAt(world, me) {
   const { env, calendar: cal, time, people } = world;
   const day = time.part === "day";
-  // Wind: calm at night and dawn, rising through the afternoon, rougher in winter; each day has its own temper (emitters.js).
+
   const wind = windLevel(world, me.y);
-  // The city works on weekdays by day; on Shabbat and festival days it is still.
+
   const city = day && !cal.holy ? 0.16 * env.dawn : 0;
   const crickets = !day && CRICKETS.has(cal.month) ? 0.14 : 0;
 
-  // Fires: the altar's (brighter when the ashes have just been cleared), the officer's torch on his rounds, and the
-  // great lamps of the water-drawing.
+
+
   const fires = [{ pos: [ALTAR.x, ALTAR.top + 1, ALTAR.z], level: env.embers }];
   const officer = people.officer;
   if (officer?.visible && world.routines.some((r) => r.id === "officer-rounds")) fires.push({ pos: [officer.pos[0], officer.pos[1] + 2, officer.pos[2]], level: 0.35 });
@@ -91,8 +91,8 @@ export function soundscapeAt(world, me) {
   }
   const fire = fires.map((f) => ({ pos: f.pos, level: clamp(f.level * near(dist(f.pos, me), 6)) }));
 
-  // The crowd: people within 70 m, counted in 14 m cells; the three loudest cells speak. On Yom Kippur and at night
-  // talk falls to a murmur.
+
+
   const cells = new Map();
   let present = 0;
   const walkers = [];
@@ -112,11 +112,11 @@ export function soundscapeAt(world, me) {
     .map((c) => { const pos = [c.x / c.n, c.y / c.n + 1.6, c.z / c.n]; return { pos, n: c.n, level: clamp(talk * 0.22 * c.n ** 0.6 * near(dist(pos, me), 8)) }; })
     .sort((a, b) => b.level - a.level)
     .slice(0, 3);
-  // Footsteps: the three nearest walkers. Priests serve barefoot; everyone else wears sandals.
+
   const steps = walkers.sort((a, b) => a.d - b.d).slice(0, 3)
     .map((w) => ({ pos: w.pos, level: clamp(0.5 * near(w.d, 2)), bare: CAST_BY_ID.get(w.id).look === "priest" }));
 
-  // And the whole Mount at once, far and diffuse: a thin hum on an ordinary day, a roar on the pilgrim festivals.
+
   const throng = clamp(talk * 0.3 * (present / 170) ** 1.3);
   const total = crowd.reduce((s, c) => s + c.level, 0);
   return {
@@ -136,7 +136,7 @@ export function soundscapeAt(world, me) {
   };
 }
 
-// ---- The courtyard's emitters -------------------------------------------------------------------------------------
+
 /**
  * The positioned sound sources at an instant, as { id, voice, at, seed, refDistance, rolloff, level } with `level` 0 to 1
  * for the sound being on at all (not for distance: the listener's panners attenuate by `refDistance` and `rolloff`, see
@@ -161,11 +161,11 @@ export function emittersAt(world, me, { radius = Infinity } = {}) {
   return out;
 }
 
-// ---- The Levites' song -------------------------------------------------------------------------------------------
-// Wordless, so it never carries a text, a psalm or a name. The tune, the mode and the tempo are imagination; the
-// instruments (singers with lyres and harps, and a cymbal elsewhere) follow the sources only in kind. The flute is
-// not heard in the daily song. Like the calls, every note comes from the absolute instant: a visitor who arrives
-// mid-song lands mid-phrase, and the same instant always gives the same notes.
+
+
+
+
+
 const MODE = [0, 1, 4, 5, 7, 8, 10]; // semitones above the tonic: the "Phrygian dominant" colour
 const TONIC = 146.83; // D3
 const pitch = (d, up = 0) => TONIC * 2 ** ((12 * Math.floor(d / 7) + MODE[((d % 7) + 7) % 7] + 12 * up) / 12);
@@ -230,7 +230,7 @@ export function musicBetween(a, b, world, me) {
         if (t > a && t <= b && t < w.to) out.push({ t, voice, freq: +pitch(d, up).toFixed(2), dur: +(len * BEAT / 1000).toFixed(2), level: +(level * gain).toFixed(3), pos });
       };
       for (const n of tune(beats, (j) => r(j))) emit(n.beat, "choir", n.d, 0, n.len, 1);
-      // The lyre keeps to the chord notes of the mode, two beats at a time; the harp holds the tonic and the fifth.
+
       for (let beat = 0; beat < beats - 2; beat += 2) emit(beat, "kinnor", [0, 2, 4, 7][Math.floor(r(100 + beat) * 4)], 1, 2, 0.55);
       for (let beat = 0; beat < beats - 2; beat += 8) emit(beat, "nevel", beat % 16 ? 4 : 0, -1, 8, 0.8);
     }

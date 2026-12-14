@@ -1,9 +1,9 @@
-// The Antonia: the fortress at the Mount's north-west corner, as Josephus tells it (War 5.238-246, paraphrased): a rock
-// faced in smooth stone, a low wall of three cubits at its edge, then the building itself forty cubits high, laid out
-// inside like a palace around courts, with a tower at each corner, three of fifty cubits and the south-east one, toward
-// the courts, seventy. Its footprint, the one open court, the windows and the crenellations are inferred.
-// One merged mesh for the stone, one for the dark openings. `detail` (0 to 1) drops the crenellations and the openings
-// on weaker tiers.
+
+
+
+
+
+
 import * as THREE from "three";
 import { groundY } from "../story/ground.js";
 import { mat, pbrStone, stoneKit } from "./kit.js";
@@ -30,8 +30,8 @@ export function buildAntonia({ detail = 1, shadows = true, fine = true } = {}) {
     for (let i = 0; i < u.count; i += 1) u.setXY(i, (p.getX(i) + p.getZ(i)) / tile, p.getY(i) / tile);
     parts[list].push(b);
   };
-  // The rock: a scarped plinth in steps, each set back, from the lowest ground up to the paving level, faced smooth.
-  // Its top runs LEDGE beyond the building on the three open sides, behind the low wall Josephus puts before it.
+
+
   const steps = 4, LEDGE = 2.5;
   for (let i = 0; i < steps; i += 1) {
     const y0 = foot + ((0 - foot) * i) / steps, y1 = foot + ((0 - foot) * (i + 1)) / steps, m = LEDGE + 2.2 * (steps - 1 - i);
@@ -41,13 +41,13 @@ export function buildAntonia({ detail = 1, shadows = true, fine = true } = {}) {
   box("stone", X0 - LEDGE, X0 - LEDGE + t, 0, lowWall, Z0 - LEDGE, Z1);
   box("stone", X1 + LEDGE - t, X1 + LEDGE, 0, lowWall, Z0 - LEDGE, Z1);
   box("stone", X0 - LEDGE + t, X1 + LEDGE - t, 0, lowWall, Z0 - LEDGE, Z0 - LEDGE + t);
-  // The building: four wings around one open court, the court's floor the rock's top.
+
   const W = 11, cx0 = X0 + W, cx1 = X1 - W, cz0 = Z0 + W, cz1 = Z1 - W;
   box("stone", X0, X1, 0, body, Z0, cz0); // north wing
   box("stone", X0, X1, 0, body, cz1, Z1); // south wing, against the Mount
   box("stone", X0, cx0, 0, body, cz0, cz1); // west wing
   box("stone", cx1, X1, 0, body, cz0, cz1); // east wing
-  // The cornice band on the outer edge, and a lower one round the court.
+
   const ring = (xa, xb, za, zb, ya, yb, w) => {
     box("stone", xa, xb, ya, yb, za, za + w); box("stone", xa, xb, ya, yb, zb - w, zb);
     box("stone", xa, xa + w, ya, yb, za + w, zb - w); box("stone", xb - w, xb, ya, yb, za + w, zb - w);
@@ -62,7 +62,7 @@ export function buildAntonia({ detail = 1, shadows = true, fine = true } = {}) {
     }
   };
   merlons(X0, X1, Z0 - 0.1, Z1 - 0.4, body + 0.8);
-  // Openings: two rows of windows high on the outer faces, a row of doorways and one of windows round the court.
+
   const opening = (axis, at, from, to, side, y, w, h, every) => {
     if (detail <= 0.5) return;
     const n = Math.floor((to - from) / every);
@@ -83,8 +83,8 @@ export function buildAntonia({ detail = 1, shadows = true, fine = true } = {}) {
     opening("z", cx0, cz0 + 1, cz1 - 1, 1, y, w, h, 4.2);
     opening("z", cx1, cz0 + 1, cz1 - 1, -1, y, w, h, 4.2);
   }
-  // Four towers, square, each a little proud of the block, a cornice and merlons; the south-east (toward the courts) the
-  // tallest, from which the whole Temple could be seen.
+
+
   const tw = 9;
   const corners = [[X0, Z0, tower], [X1 - tw, Z0, tower], [X0, Z1 - tw, tower], [X1 - tw, Z1 - tw, keep]];
   for (const [x, z, h] of corners) {

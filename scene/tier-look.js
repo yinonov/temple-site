@@ -1,8 +1,8 @@
-// The three tiers draw one hour. High is the reference: its exposure, sun and fill are the bands in look.json.
-// Medium keeps the shadow map and drops the occlusion pass, so the same sun runs a little hot. Low has no shadow
-// map, so a roofed hall would sit in full daylight; the stoa floor's bake darkens that direct light (royal-stoa.js),
-// and the sun here is pulled back so the open courts do not go brighter than high. The fill comes up so open shade
-// stays the same grey. The numbers are a pure function of the tier name. Nothing here reads a clock or a frame.
+
+
+
+
+
 
 /** Scales on the high tier's light. High is 1. */
 export const TIER_LIGHT = {

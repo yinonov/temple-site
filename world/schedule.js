@@ -1,7 +1,7 @@
-// From routines to everyone's day. For a solar day the routines become claims (who is where, from when to when,
-// doing what) and overlays (a pose, a line said aloud, a sound). Between claims people walk at a steady pace along
-// real routes; when they have nothing to do they idle where they are, or leave the Mount. Everything is a closed-form
-// function of the instant, seeded only by the day and the person's id, so every visitor sees the same world.
+
+
+
+
 import { solarDay, dayKey, atHour } from "./sky.js";
 import { calendarAt } from "./calendar.js";
 import { ROUTINES } from "./routines.js";
@@ -29,10 +29,10 @@ function anchorTime(anchor, key) {
 
 const resolvePlace = (place, i, n) => (Array.isArray(place) ? place : spot(place, i, n));
 
-// Pilgrims come in small parties: they enter by a gate of the Mount, linger in one or two courts, and leave. Each
-// cast member stands for a stream of visitors: when one party leaves, another arrives later in the same slot.
+
+
 function pilgrimSteps(key, cal) {
-  // More people on Shabbat and on the days of the calendar, many more on the pilgrim festivals (imagined numbers).
+
   const slots = cal.pilgrimage ? 160 : cal.festivals.some((f) => f.id === "yom-kippur") ? 130 : cal.shabbat || cal.festivals.length ? 96 : 64;
   const day = solarDay(key);
   const end = (day.sunset - day.sunrise) / MIN - 90; // minutes after the anchor when the last visit must be over
@@ -54,7 +54,7 @@ function pilgrimSteps(key, cal) {
         steps.push({ who: id, at: t + m * 0.15, dur: stayA, place: [ax + dx, az + dz], pose: r(30 + m) < 0.3 ? "point" : "stand", wander: 2, enter });
         steps.push({ who: id, at: t + stayA + 6, dur: stayB, place: [bx + dx, bz + dz], pose: r(40 + m) < 0.3 ? "ask" : "stand", wander: 2, exit });
       }
-      // Time to leave, and for the next party to come in from a gate.
+
       t += stayA + 6 + stayB + 14 + r(12) * 20;
     }
     i += size;
@@ -107,10 +107,10 @@ export function compileDay(key) {
   }
   for (const [id, list] of claims) {
     list.sort((a, b) => a.start - b.start);
-    // A later claim cuts short the one before it.
+
     for (let i = 0; i + 1 < list.length; i += 1) if (list[i].end > list[i + 1].start) list[i].end = list[i + 1].start;
-    // Make the day walkable: if someone cannot reach a place in time, they arrive late and everything after shifts.
-    // People who come and go (pilgrims, Levites off duty) enter by a gate and leave by one when they have a long gap.
+
+
     const person = CAST_BY_ID.get(id);
     for (let i = 0; i < list.length; i += 1) {
       const c = list[i], prev = list[i - 1];
@@ -140,10 +140,10 @@ export function compileDay(key) {
   return day;
 }
 
-// Milling about: every few seconds a person strolls to a new spot near their place, never leaving its area.
+
 const STROLL = 0.45; // metres per second
-// The plan of one stroll (its two ends, the path and its length) depends only on the claim, the person and the slot, so it is worked
-// out once and kept; a frame then only walks along it. Same answers as working it out every time, a few dozen times cheaper.
+
+
 const strolls = new WeakMap(); // claim -> { SLOT, phase, zone, plans: Map(slot -> plan) }
 function strollPlan(c, id, slot, S) {
   let plan = S.plans.get(slot);
@@ -160,7 +160,7 @@ function strollPlan(c, id, slot, S) {
   };
   const [ax, az] = target(slot - 1), [bx, bz] = target(slot);
   const clear = (f) => standable(ax + (bx - ax) * f, az + (bz - az) * f, zone) && !inSanctuary(ax + (bx - ax) * f, az + (bz - az) * f);
-  // Strolls go straight, or by way of the place's centre if the straight line would cut a corner.
+
   const pts = [0.2, 0.4, 0.6, 0.8].every(clear) ? [[ax, az], [bx, bz]] : [[ax, az], [c.x, c.z], [bx, bz]];
   const len = routeLength(pts);
   plan = { bx, bz, pts, len, speed: Math.max(STROLL, len / (0.85 * SLOT / 1000)) }; // every stroll ends within its slot
@@ -197,7 +197,7 @@ export function personAt(id, t) {
   let state;
   if (next && t >= next.walkStart) {
     if (t < next.walkStart + next.walk) {
-      // Set off from wherever the last stroll left them, a little briskly so as to arrive on time.
+
       const lead = prev && !next.fresh && prev.wander ? wanderAt(prev, prev.end, id) : null;
       const pts = lead ? [[lead.x, lead.z], ...next.route.slice(1)] : next.route;
       const p = along(pts, ((t - next.walkStart) / next.walk) * routeLength(pts));
@@ -211,7 +211,7 @@ export function personAt(id, t) {
   else if (next && !next.fresh) state = { x: next.route[0][0], z: next.route[0][1], moving: false, visible: true, pose: "stand" };
   else if (!person.away && person.home) { const [x, z] = homeOf(id); state = { x, z, moving: false, visible: true, pose: "stand" }; }
   else state = { x: next?.route[0][0] ?? 0, z: next?.route[0][1] ?? 0, visible: false };
-  // Overlays: a pose held for a while, a line said aloud.
+
   let pose = state.moving ? "walk" : state.pose ?? "stand", say = null;
   for (const o of day.overlays.get(id)) {
     if (o.start <= t && t < o.end) {

@@ -1,12 +1,12 @@
-// How the visitor's eyes move: a critically damped follower of the walker's true position and heading, a small vertical bob
-// tied to the distance walked, and a fixed step so uneven frames do not show as judder. The walker (controls.js) stays the
-// truth: collision, sound, notes and tests read `walker.me`; only the camera takes the smoothed `eye`. Pure and
-// deterministic: the same inputs at the same frame times give the same eye (no clock, no random).
-//
-// A second-order follower chasing a visitor who walks at a steady speed always trails them by `2 · speed · tau` — 30 cm at
-// a cruise of 2 m/s and a time constant of 75 ms. That trail is invisible while walking, and then shows as the view
-// gliding on for 30 cm after the visitor has stopped. The eye therefore leads by exactly that much, taken from the walker's
-// own frame-to-frame velocity (see `step`): the smoothing stays, the trail does not.
+
+
+
+
+
+
+
+
+
 import { ME } from "../controls.js";
 
 const TAU = Math.PI * 2;
@@ -42,7 +42,7 @@ export function createCameraFeel({ calm = false, tau = 0.075, dt = 1 / 120, maxS
       vel[k] += (w * w * (target[k] - cur[k]) - 2 * w * vel[k]) * dt;
       cur[k] += vel[k] * dt;
     }
-    // The bob's strength follows whether the visitor is walking, through the same kind of spring, so it fades rather than cuts.
+
     const want = calm || !moving ? 0 : 1;
     ampVel += (w * w * 0.6 * (want - amp) - 2 * w * 0.8 * ampVel) * dt;
     amp = Math.max(0, amp + ampVel * dt);
@@ -59,8 +59,8 @@ export function createCameraFeel({ calm = false, tau = 0.075, dt = 1 / 120, maxS
       if (!started || Math.hypot(t.x - cur.x, t.z - cur.z) > snapDistance) reset(t);
       const fdt = Math.max(frameDt, 1e-6);
       const moved = Math.hypot(t.x - last[0], t.z - last[2]);
-      // The lead: the trail this follower would otherwise have at the speed the walker is actually going. Horizontal only —
-      // a doorway is a step, not a run — and bounded, so a long frame cannot throw the eye.
+
+
       const vx = (t.x - last[0]) / fdt, vz = (t.z - last[2]) / fdt;
       lead = { x: clamp(vx * 2 * tauEff, leadMax), z: clamp(vz * 2 * tauEff, leadMax) };
       last = [t.x, t.y, t.z];

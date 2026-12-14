@@ -1,5 +1,5 @@
-// Twelve steps between the porch and the altar, and the step up from the court of Israel.
-// The numbers are Middot 3:6 and 2:6. The flight's width, and the duchan's depth, are imagined.
+
+
 import { cubits, metres } from "../world/units.js";
 import { STEP_PARTS, porchSteps, priestsFloor, israelWest, DUCHAN_PLATFORM, DUCHAN_TREAD, OPEN_NORTH, OPEN_SOUTH, WALK_STEP_COUNT } from "../world/court-levels.js";
 
@@ -32,7 +32,7 @@ export function buildPorchSteps({ span, wall, court }) {
   }
   for (let level = 1; level <= 12; level += 1) {
     const d0 = (12 - level) * TREAD, d1 = d0 + TREAD;
-    // Level 7 is the height of the plinth's top moulding, which stands 0.65 m out from the porch's face: start beside it.
+
     const west = level === 7 ? metres(s.west + 0.65) : s.west;
     for (const [z0, z1] of [[s.z0 - d1, s.z0 - d0], [s.z1 + d0, s.z1 + d1]]) meshes.push(span(west, reach.get(level), PF, metres(PF + level * RISE), metres(z0), metres(z1), wall));
   }
@@ -59,14 +59,14 @@ export function buildDuchan({ span, wall, court }) {
 export function buildPriestsSlab({ span, wall, steps = wall, court, paving = null }) {
   const PF = priestsFloor(court);
   const edge = metres(israelWest() - DUCHAN_PLATFORM - 3 * DUCHAN_TREAD);
-  // The slab's body is the walks' stone; what is walked on is paving like the court's (ours), a skin two centimetres thick.
-  // In the wall's drafted blocks the floor read as a dark wall laid flat.
+
+
   const SKIN = paving ? 0.02 : 0;
   const meshes = [[-102, edge, -98, -18.5], [edge, 8, -98, OPEN_NORTH], [edge, 8, OPEN_SOUTH, -18.5]].flatMap(([x0, x1, z0, z1]) => [
     span(x0, x1, court, PF - SKIN, z0, z1, wall),
     ...(paving ? [span(x0, x1, PF - SKIN, PF, z0, z1, paving)] : []),
   ]);
-  // The steps from the two walks down into the court of Israel (world/court-levels.js `walkSteps`; ours).
+
   const tread = cubits(0.5);
   for (let k = 1; k < WALK_STEP_COUNT; k += 1) {
     const top = metres(PF - k * tread), a = (k - 1) * tread, b = k * tread;

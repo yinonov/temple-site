@@ -1,29 +1,29 @@
-// The visitors of an ordinary day, as data (spec 006, the richness pass). The Mount was a place people came to, and from above the
-// court and the platforms read as empty without them. The sources give no census of an ordinary day, so every number, rect and hour
-// here is imagination (the title screen says so once); this routine carries no quoted speech and no fact claims. People stand in
-// small groups, face the altar or the Sanctuary where there is one, and drift a little. It stops well short of the slaughter: no
-// rect touches app/content/exclusions.json's zones, nobody is near the ramp or the Holy of Holies, and no pose is forbidden
-// (day-crowd.test.js holds it to that).
-//
-// Everything that varies is a hash of the cluster or the person (never chance), so the crowd is the same for everyone at the same
-// instant. Cast: 160 visitors (v0 to v159, look "villager", so garments and colours come from figure-seed.js), all away at night.
+
+
+
+
+
+
+
+
+
 import { hash } from "../figure-seed.js";
 
 export const DAY_CROWD = 160;
 const FACE_ALTAR = [-13.75, -58.5], FACE_FRONT = [-44, -58.5];
-// [name, x0, x1, z0, z1, people, clusters, facing] in metres in the layout frame.
+
 const AREAS = [
-  // Israel's court is the eleven cubits inside the Nicanor gate (Middot 2:6), x 1.4 to 8, and the gatehouse stands in
-  // most of it: a lay visitor goes no further (Kelim 1:8-9). On 2026-11-27 the groups that stood north of the altar, in
-  // the north colonnade and on the duchan were moved: two stand in the open ends of Israel's court, the rest joined
-  // those coming and going on the platform.
+
+
+
+
   ["court-north-east", 3, 6.4, -86.5, -81, 7, 2, FACE_ALTAR],
   ["court-south-east", 3, 6.4, -36, -30.5, 7, 2, FACE_ALTAR],
-  // STILL A DEPARTURE: these two groups stand south of the altar and under the south colonnade, in the priests' court.
-  // Moving them fails courts-morning.test.js ("arrival favours the busy view", which must win over four fifths of the
-  // morning): without their sixteen the women's court outweighs the morning's work from about fifty minutes after
-  // sunrise, and the arrival sets the visitor down there. docs/run-log.md, 2026-11-27, has the numbers and the choice
-  // that is the owner's to make.
+
+
+
+
+
   ["court-south", -34, -22, -41, -24, 12, 4, FACE_ALTAR],
   ["colonnade-south", -33, 5, -29, -24, 4, 2, null],
   ["womens-court", 38, 62, -86, -31, 44, 11, FACE_FRONT],
@@ -56,8 +56,8 @@ for (const a of AREAS) {
     });
   }
 }
-// Priests in white about the altar's south-east, standing and a few at prayer: twenty of the festival watches' cast (f0 to f19), who are away on ordinary
-// days otherwise. Imagined; they keep out of the ramp (x -19 to -8) and of the slaughter zone north of the altar.
+
+
 export const DAY_PRIESTS = 20;
 for (let i = 0; i < DAY_PRIESTS; i += 1) {
   const k = i % 5, cx = -9 + (k % 3) * 2.4 + (u(`pk${k}`) - 0.5) * 1.2, cz = -64 + Math.floor(k / 3) * 7 + (u(`pz${k}`) - 0.5) * 3;

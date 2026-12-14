@@ -1,7 +1,7 @@
-// Where textures and meshes come from. Colour and occlusion maps ship as KTX2 (compressed on the GPU: a quarter of the
-// memory and no JPEG decode on a phone) when assets/manifest.json lists them, and as plain images otherwise (a dev
-// checkout before `compress-assets.js`, or a file that is smaller as a JPEG). Meshes may be Meshopt-compressed.
-// `loadTexture` returns a texture at once and fills it when the data arrives, as three's TextureLoader does.
+
+
+
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";

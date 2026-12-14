@@ -1,11 +1,11 @@
-// The porticoes along the Mount's east, north and west edges. Josephus, War 5.190–192 (fact `josephus-bj-5-190-porticoes`,
-// paraphrased): all the porticoes were double; their columns were twenty-five cubits high, each of one stone, of white
-// marble; their ceilings were of cedar, finely carved; they were thirty cubits broad; and no painter or carver had worked on them
-// outside. Built: a back wall on the Mount's edge, two rows of white columns fifteen metres high, beams, a flat roof with
-// a coffered cedar ceiling under it, thirty cubits from the wall to the court face of the outer beam. Ours: that "double" is two
-// aisles, the column's order (the Royal Stoa's, scaled), the spacing, every height above the columns, the wall's
-// pilasters outside and its cornice. The wall is the drafted stone of the Mount's enclosure, on which it stands.
-// Boxes merged per material (the Royal Stoa's builder); the columns are three instanced meshes at the low detail.
+
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { mat, pbrStone, herodianMaterial, stoneKit, cedarMaterial, flag } from "./kit.js";
 import { placeOrder, ORDER_H } from "./order.js";
@@ -55,9 +55,9 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
   const stone = builder(6.6), marble = builder(4.8), ceil = builder(4);
   const L = PORTICO.line, D = PORTICO.deep, S = PORTICO.south, H = PORTICO_HEIGHTS;
   const [r1, r2] = PORTICO.rows;
-  // A side takes a box given along the wall (a0..a1) and by depth from the wall's inner face toward the court (d0..d1;
-  // negative is behind the face, through the wall and outside it). `A0` and `A1` are where the side's wall face runs
-  // from and to along it: the north portico runs corner to corner, the east and west from the north one to `S`.
+
+
+
   const sides = [
     { name: "north", north: true, A0: L.west, A1: L.east, box: (b, a0, a1, y0, y1, d0, d1) => b.box(a0, a1, y0, y1, L.north + d0, L.north + d1), sheet: (a0, a1, y, d0, d1) => ceil.sheet(a0, a1, y, L.north + d0, L.north + d1, false) },
     ...[[L.east, -1, "east"], [L.west, 1, "west"]].map(([line, s, name]) => ({
@@ -71,20 +71,20 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
     const from = (d) => A0 + d, to = (d) => (north ? A1 - d : A1); // the east and west run on to the Royal Stoa whatever the depth
     side.box(stone, north ? A0 - WALL_T : A0, north ? A1 + WALL_T : A1, 0, H.wall - 0.9, -WALL_T, 0); // the back wall
     side.box(marble, north ? A0 - WALL_T - 0.6 : A0 + 0.3, north ? A1 + WALL_T + 0.6 : A1, H.wall - 0.9, H.wall, -WALL_T - 0.6, 0.3); // its cornice
-    // The east gate (scene/mount-gates.js) opens in the east portico's back wall: no pilaster stands on it or its landing.
-    // Its span is along the side's own direction, which on the east runs against z.
-    // On the west the bridge's doorway (scene/bridge.js) opens in the back wall at the deck's level.
+
+
+
     const gates = side.name === "east" ? mountGateSpans("east").map(([p, q]) => [-q, -p]) : side.name === "west" ? [BRIDGE_SPAN] : []; // Kiponus and Taddi open low in the wall, below these
     const clear = (a) => !gates.some(([p, q]) => a + 1.1 > p - 0.5 && a - 1.1 < q + 0.5);
     const [every, hw] = flag("model", true) ? [4, 0.75] : [PILASTER_EVERY, 1.1]; // spike/model-look
     for (let a = A0 - WALL_T + every; a < (north ? A1 + WALL_T : A1) - 1.2; a += every) if (clear(a)) side.box(stone, a - hw, a + hw, 0.25, H.wall - 0.9, -WALL_T - 0.5, -WALL_T); // pilasters outside, over the enclosure's
-    // Beams over the two rows, each two metres wide; the north portico's run through the corners.
+
     side.box(marble, north ? from(r1) - 1 : from(r1) + 1, north ? to(r1) + 1 : to(r1), H.column, H.beam, r1 - 1, r1 + 1);
     side.box(marble, north ? from(r2) - 1 : from(r2) + 1, north ? to(r2) + 1 : to(r2), H.column, H.beam, r2 - 1, D);
-    // The roof: a flat slab from the wall to half a metre past the beam, with a lip.
+
     side.box(marble, north ? A0 : from(D + 0.5), north ? A1 : A1, H.beam, H.roof, 0, D + 0.5);
     side.box(marble, north ? from(D) - 0.8 : from(D + 0.8), north ? to(D) + 0.8 : A1, H.roof - 0.3, H.roof, D + 0.5, D + 0.8);
-    // The cedar ceiling, a finger under the slab, in the two aisles.
+
     side.sheet(north ? A0 : from(r1 - 1), A1, H.beam - 0.02, 0, r1 - 1);
     side.sheet(north ? from(r1) + 1 : from(r2 - 1), north ? to(r1) - 1 : A1, H.beam - 0.02, r1 + 1, r2 - 1);
   }

@@ -1,10 +1,10 @@
-// The air and light of the Mount, band by band. `content/look.json` holds ten judged moments of the day; the sun's altitude
-// chooses the two bands it stands between and the light between them is a smoothstep of that one number, colours mixed in
-// linear RGB. Nothing here reads a clock, keeps state or touches the DOM: the same instant gives the same air for every
-// visitor. Colours are linear RGB triples; the scene turns them into three.js colours.
-//
-// The bands are content, so the file is checked as it is read: a hand edit that reorders them, or leaves a field out, fails
-// loudly at load rather than making the day run backwards in the middle of a visit.
+
+
+
+
+
+
+
 import look from "../content/look.json" with { type: "json" };
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -37,7 +37,7 @@ export const HAZE_FALLOFF = BANDS[0].haze.falloff;
  * carry the whole curve, so the light is a function of the sun's height alone.
  */
 export function atmosphereAt({ sun: sunDeg }) {
-  // The band at or below the sun, and the one above it; below the first or above the last the nearer end holds.
+
   let lo = 0, hi = LAST;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (BANDS[mid].at <= sunDeg) lo = mid; else hi = mid - 1; }
   const a = BANDS[lo], b = lo === LAST ? a : BANDS[lo + 1];
@@ -45,8 +45,8 @@ export function atmosphereAt({ sun: sunDeg }) {
   return {
     fog: { color: mix(a.fog.color, b.fog.color, k), density: lerp(a.fog.density, b.fog.density, k) },
     hemi: { color: mix(a.hemi.color, b.hemi.color, k), ground: mix(a.hemi.ground, b.hemi.ground, k), intensity: lerp(a.hemi.intensity, b.hemi.intensity, k) },
-    // `lit` is a switch rather than a look — the shadow map is rebuilt only while the disc is up — so it is computed from
-    // the altitude and not carried in the file.
+
+
     sun: { color: mix(a.sun.color, b.sun.color, k), intensity: lerp(a.sun.intensity, b.sun.intensity, k), lit: sstep(0.2, 2.4, sunDeg) },
     exposure: lerp(a.exposure, b.exposure, k),
     envIntensity: lerp(a.envIntensity, b.envIntensity, k),

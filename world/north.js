@@ -1,22 +1,22 @@
-// The three pools north of the Mount, and the pool of the towers in the west. Pure numbers, no drawing (docs/decisions-log.md, "The north").
-//
-// - Bethesda: two basins side by side from north to south with a wall between them, dug up by St Anne's church. The
-//   north basin, about 53 by 40 m, held rain water; the south one, about 47 by 52 m, had broad steps with landings; the
-//   wall between them is about 6.5 m wide (the excavation's preliminary report, read 2026-12-13). Four porticoes round
-//   the two and a fifth on the wall between make the five of John 5:2.
-// - The pool of Israel: against the Mount's north wall at its north-east corner, some 110 m long and 34 to 38 m wide.
-//   Whether Herod's builders or later ones made it is argued; it is built here, as the prevailing models show it.
-// - The Struthion pool: about 52 by 14 m, open to the sky in Herod's day, in the ditch at the Antonia's foot (Josephus,
-//   War 5.149 and 5.467, has a deep ditch cut between the Antonia and the hill Bezetha, and the pool by the Antonia).
-//
-// - The pool of the towers: the reservoir known today as Hezekiah's Pool, about 73 m from north to south and 44 m
-//   across, some 150 m north of the palace's towers; Josephus names a pool Amygdalon where the tenth legion raised a
-//   bank against the upper city (War 5.468). Its place is from the modern map, its levels ours.
-//
-// Every length is times 300 / 262.5, like the Mount. Ours: each pool drawn square-cornered and square to the Mount, its
-// place to within some tens of metres, every level (rim, floor, water), the depth shown, the paving round each, the
-// steps in Bethesda's south basin and the side they come down, and the Struthion pool lying along the Antonia's north
-// side (it runs north-west from the corner).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { FACE } from "./mount.js";
 
 const S = 300 / 262.5;

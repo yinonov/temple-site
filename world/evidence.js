@@ -1,13 +1,13 @@
-// What is built, why it is there, and how sure we are.
-//
-// One entry per element `scene/temple.js` builds, no more and no less: `world/evidence.test.js` compares the two sets,
-// so an element cannot be added to the scene without saying here what it rests on. `evidenced` names the facts in
-// `content/facts.json` that carry the dimension or the thing itself; `inferred` is a placement, a proportion or a
-// treatment nobody states; `unsettled` is a thing the sources name but do not describe enough to build. The
-// reconstruction view (app/main.js) tints the last two and leaves the first alone.
-//
-// Where the sources disagree, `alternativeFact` names the fact whose `alternatives[]` records the other reading, and
-// `note` names the place note where the visitor reads it on site. The competing reading is never retyped here.
+
+
+
+
+
+
+
+
+
+
 export const ELEMENTS = [
   {
     id: "geo-temple-mount",

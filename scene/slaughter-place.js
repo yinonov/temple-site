@@ -1,5 +1,5 @@
-// Rings in the floor, eight short pillars, one cedar beam, empty iron hooks, eight empty marble tables.
-// Nothing hangs on the hooks. No animal, no blood. Places come from world/slaughter-layout.js.
+
+
 import * as THREE from "three";
 import { slaughterLayout, PILLAR_HEIGHT, TABLE_HEIGHT, RING_RADIUS } from "../world/slaughter-layout.js";
 import { ALTAR } from "../world/places.js";

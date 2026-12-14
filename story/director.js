@@ -1,5 +1,5 @@
-// The director: a pure function from (chapter, time) to scene state. No DOM, no Three.js, no clock.
-// Tracks are arrays of [time, value] keys (value: number or number[]), sorted by time.
+
+
 
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -45,8 +45,8 @@ export function beatAt(chapter, t) {
 }
 
 function actorAt(keys, t) {
-  // keys: [time, [x, y, z], pose?, heading?]. Position is linear. A walking figure faces where it goes; a standing
-  // one takes the heading of its last key, or else keeps the way it was walking.
+
+
   const pos = sampleTrack(keys, t, false);
   let i = keys.findIndex((k) => k[0] > t);
   if (i < 0) i = keys.length;
@@ -63,7 +63,7 @@ function actorAt(keys, t) {
     const az = keys[j][1][2] - keys[j - 1][1][2];
     if (Math.hypot(ax, az) > 0.01) heading = Math.atan2(ax, az);
   }
-  // Someone carrying something keeps carrying it while walking.
+
   return { pos, moving, heading, pose: moving ? (prev[2] === "carry" ? "carry" : "walk") : prev[2] ?? "stand" };
 }
 

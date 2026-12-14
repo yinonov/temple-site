@@ -1,17 +1,17 @@
-// A festival day in the court: on the pilgrim festivals the courtyard fills with priests of every watch, who stand in
-// rows about the ramp and the altar's south and east while the morning service goes on. The sources say that on the
-// festivals every watch has a share in the offerings; the vendored text carries no passage for how many stood where, so the
-// numbers, the rows and the hour are imagination (the title screen says so once), and this routine carries no quoted
-// speech and no fact claims. It stops well short of the slaughter: nobody stands in app/content/exclusions.json's zones, the
-// rows keep clear of the ramp and of the laver's lane, and no step names a forbidden pose (courtyard-festival.test.js).
-//
-// Cast: ninety-six priests of the festival watches (f0 to f95), all away on ordinary days. Three blocks, each facing the altar:
-// the south-west of the court (east of the Sanctuary), the south-east, and the east strip north of the gate.
+
+
+
+
+
+
+
+
+
 import { hash } from "../figure-seed.js";
 
 export const FESTIVAL_CROWD = 96;
 const FACE = [-13.75, -55];
-// [x0, x1, z0, z1, count] in metres: kept inside the slice (courtyard.js bounds) and out of the ramp (x -18.6 to -9), the laver's lane and the slaughter area.
+
 const BLOCKS = [
   [-34, -21.875, -41.25, -23.75, 40],
   [-5.75, 6.5, -37.5, -23.75, 28],

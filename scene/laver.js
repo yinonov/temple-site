@@ -1,14 +1,14 @@
-// The laver and Ben Katin's wheel as Blender made them (`docs/assets/laver.md`, built by `app/scripts/blender/build_laver.py`):
-// a hammered bronze basin with its twelve spouts (Yoma 3:10), and the wooden frame and wheel (Tamid 1:4). The drawn stand in
-// temple.js stays in the build; this model hides it once it has loaded, and if it fails to load the drawn one is simply what
-// stays. The water is not modelled: the stand's water disc is kept and moved to the model's water line.
+
+
+
+
 import * as THREE from "three";
 import { loadTexture, meshLoader } from "./textures.js";
 
 const DIR = "props/laver/";
 const URL_GLB = new URL(`../assets/${DIR}laver.glb`, import.meta.url).href;
 const WATER_Y = 0.95, WATER_R = 0.88; // a little inside the rim, so the bronze edge shows
-// The wheel's face turns toward the north, where the figure who cranks it stands (routines, pose `crank`).
+
 const YAW = -Math.PI / 2;
 
 const maps = (set, metalness) => {
@@ -42,7 +42,7 @@ export async function loadLaver(temple, at, { shadows = true } = {}) {
   const wheel = model.getObjectByName("wheel");
   if (!wheel) throw new Error("laver model has no wheel node");
   temple.laverStand.visible = false;
-  // The drawn water is unlit and saturated beside bronze: a dark, glossy, lit surface for as long as the model stands.
+
   temple.laverWater.material = new THREE.MeshStandardMaterial({ color: "#26414f", roughness: 0.1, metalness: 0.2 });
   temple.laverWater.position.y = WATER_Y;
   temple.laverWater.scale.set(WATER_R / temple.laverWater.geometry.parameters.radiusTop, 1, WATER_R / temple.laverWater.geometry.parameters.radiusTop);

@@ -1,7 +1,7 @@
-// The lampstand as Blender made it (`docs/fidelity-workplan.md`, the model bake-off of 2026-10-24): 22 cups, 11 knobs and 9
-// flowers as Bavli Menachot 28b counts them, round branches, three feet, 1.80 m. The drawn stand in temple.js stays in the
-// build, which is what the measurements read; this model hides it once it has loaded, and if it fails to load the drawn
-// one is simply what stays. The seven lamp meshes of the file are the places the flames are moved to.
+
+
+
+
 import * as THREE from "three";
 import { meshLoader } from "./textures.js";
 
@@ -15,8 +15,8 @@ export async function loadMenorah(temple, at, { shadows = true } = {}) {
   const gltf = await meshLoader().loadAsync(URL_GLB);
   const model = gltf.scene;
   model.position.set(at[0], at[1], at[2]);
-  // Indoors a fully metallic gold mirrors the grey sky map and goes pale: a warm emissive floor, a tinted colour and a
-  // little less metal keep it gold (the drawn stand does the same with its own material).
+
+
   model.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = shadows;

@@ -1,11 +1,11 @@
-// The visitor's body: walking on the floors of the Mount at eye height, turning and looking, stopped by walls and by
-// anything more than a step high. Input comes from keys, mouse, or touch (see main.js).
-//
-// The pace is calibrated against the size of the place: the Mount is about 300 m across, and at 2 m/s the owner found the
-// walk slow (2026-11-10, spec 011). At 3 m/s it is crossed in a hundred seconds and at the hurry in fifty; the hurry is
-// Shift on a keyboard and a full push of the stick on touch. The pace is a *state*, not a switch: the
-// speed ramps up at `accel` and down at `decel`, so the visitor feels the start and the stop, and `me.speed` — which the
-// footfalls, the sound and the camera's bob all read — is that ramped value.
+
+
+
+
+
+
+
+
 import { floorY, stopsVisitor, zoneOf } from "./world/places.js";
 
 export const EYE = 1.6;
@@ -60,9 +60,9 @@ export function createWalker({ x = 0, z = -37.5, yaw = Math.PI / 2, pitch = -0.0
       const wants = Math.hypot(move.forward, move.right) > 1e-4;
       const before = me.speed;
       me.speed += clamp((wants ? (run ? ME.run : ME.cruise) : 0) - me.speed, -ME.decel * dt, ME.accel * dt);
-      // The trapezoid of the two speeds, so a ramp covers exactly v²/2a: a stop from cruise slides 25 cm, not 27.
+
       let pace = ((before + me.speed) / 2) * dt;
-      // Pressing two keys must not be a diagonal run: the input direction is clamped to unit length, as the stick already is.
+
       const m = Math.hypot(move.forward, move.right);
       const forward = m > 1 ? move.forward / m : move.forward, right = m > 1 ? move.right / m : move.right;
       const fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw);
@@ -70,8 +70,8 @@ export function createWalker({ x = 0, z = -37.5, yaw = Math.PI / 2, pitch = -0.0
       const moves = Math.max(1, Math.ceil(Math.hypot(dx, dz) / ME.maxMove)), mx = dx / moves, mz = dz / moves;
       for (let i = 0; (dx || dz) && i < moves; i += 1) {
         if (canStand(me.x + mx, me.z + mz)) { me.x += mx; me.z += mz; continue; }
-        // Stopped: come up to what stops them in shorter moves, so the visitor stands at the wall and not a stride short
-        // of it, then slide along it with whatever part of the move runs beside it.
+
+
         for (const k of [0.5, 0.25, 0.125]) if (canStand(me.x + mx * k, me.z + mz * k)) { me.x += mx * k; me.z += mz * k; }
         if (canStand(me.x + mx, me.z)) me.x += mx;
         else if (canStand(me.x, me.z + mz)) me.z += mz;

@@ -1,6 +1,6 @@
-// The far figure's pose, as numbers (no three.js, so a test can hold it to the render rules): which clip, how far into it, and
-// the short blend from the clip before. Everything follows from the instant and the person (the walk phase follows the distance
-// walked, as the rigs' does, through walk-phase.js). The shader reads a row of the baked animation texture from these.
+
+
+
 import { stepWalk } from "./walk-phase.js";
 
 export const CLIP_BLEND = 0.25; // seconds, as the rigs'

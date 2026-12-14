@@ -1,5 +1,5 @@
-// The land east of the Mount: hills, Jericho among its palms, the goats' hill, the travelling sounds and the
-// drifting scent. All of it is imagined staging for beat 7.
+
+
 import * as THREE from "three";
 import { C, sstep, lerp, mat, glow, put, box, halo, goat, foldStill } from "./kit.js";
 import { groundY, JERICHO, GOATS, RIDGE } from "../story/ground.js";
@@ -10,20 +10,20 @@ import { outsideBy, onMount } from "../world/mount.js";
 
 const RIPPLE_COLORS = ["#ffd27a", "#ff9e6b", "#d9b27b", "#ff8fb0", "#8fe0c0", "#fff2a0", "#a9ccff", "#ffb347"];
 
-// Deterministic value noise on the ground plane (a hash of the lattice point, no chance): the patchiness of dry hillside,
-// terraces and scrub that a flat blend of four colours lacks.
+
+
 const hash = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
 const vnoise = (x, z) => {
   const [ix, iz] = [Math.floor(x), Math.floor(z)], [fx, fz] = [x - ix, z - iz], [u, v] = [fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)];
   return hash(ix, iz) * (1 - u) * (1 - v) + hash(ix + 1, iz) * u * (1 - v) + hash(ix, iz + 1) * (1 - u) * v + hash(ix + 1, iz + 1) * u * v;
 };
-// Darker, stony ground at the foot of the Mount's wall (scene/enclosure.js), fading out within 40 m of it.
+
 const scree = (x, z) => { const d = outsideBy(x, z); return d < 0 ? 0 : 1 - sstep(0, 40, d); };
 const patch = (x, z) => vnoise(x / 70, z / 70) * 0.5 + vnoise(x / 19, z / 19) * 0.3 + vnoise(x / 5.5, z / 5.5) * 0.2;
 
-// The ground's grain, under the colours above: grit, pebbles and soft blotches on a 9 m tile. Up close (on the walls, the
-// arch, the slopes below the east wall) the hillside was one smooth sheet of colour; from the air the tile averages out.
-// Its mean is a little under white, so the land keeps its tones. Seeded, no chance.
+
+
+
 function gravelTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
@@ -46,7 +46,7 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   geo.rotateX(-Math.PI / 2);
   geo.translate(GRID.cx, 0, GRID.cz);
   const p = geo.attributes.position, colors = new Float32Array(p.count * 3), tone = new THREE.Color();
-  // Dry limestone country in autumn: pale warm stone and dust, scrub, grey olive groves; green only at the oasis.
+
   const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0"), soil = C("#6e624c"), tilth = C("#8f6a4a");
   for (let i = 0; i < p.count; i += 1) {
     const x = p.getX(i), z = p.getZ(i), y = groundY(x, z);
@@ -63,12 +63,12 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   geo.computeVertexNormals();
   const ground = put(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: gravelTexture() }), 0, 0, 0, g);
   ground.receiveShadow = true;
-  // No water east of the Mount: the Dead Sea lies about 25 km away, below the Mount of Olives' far side, and is not
-  // seen from the courts (docs/decisions-log.md, "No lake behind the Mount of Olives").
 
-  // The olives on the ridge are in scene/surroundings.js, in groves.
 
-  // Jericho: domed houses and palms.
+
+
+
+
   const [jx, jz] = JERICHO;
   const windows = [], solids = [];
   const houseColors = ["#f3e6c8", "#ecd9b4", "#f6ead2"].map((c) => mat(c));
@@ -95,11 +95,11 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
     }
   }
   for (const m of solids) { m.castShadow = true; m.receiveShadow = true; }
-  // Jericho's houses and palms never move: one draw for each material, not 282 (seen from the courts at dawn, where they
-  // stand in the view behind the ridge, they were most of the frame's draws; app/scripts/profile.js, 2026-12-11).
+
+
   foldStill(solids, g);
 
-  // The sounds: bright arcs that travel from the Temple and ring out over the town.
+
   const arcGeo = new THREE.TorusGeometry(1, 0.035, 5, 36, Math.PI);
   const ripples = Array.from({ length: rippleCount }, (_, i) => {
     const group = new THREE.Group();
@@ -114,7 +114,7 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
     return { g: group, m, ring };
   });
 
-  // The goats' hill: rocks, shrubs, three goats and a kid.
+
   const [gx, gz] = GOATS, gy = groundY(gx, gz);
   const shrub = mat("#7d9a55"), stoneMat = mat("#a89478"), hillStones = [];
   for (let i = 0; i < 14; i += 1) {
@@ -152,7 +152,7 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
       if (r.ring.visible) { r.ring.scale.setScalar(4 + j * 95); r.ring.material.opacity = 0.8 * (1 - j); }
     });
     windows.forEach((w, i) => w.material.color.copy(C("#3a2c20").lerp(C("#ffd27a"), sstep(0, 1.5, t - rippleTimes[i % rippleTimes.length] - (i >= rippleTimes.length ? 0.8 : 0)))));
-    // The scent: a ribbon of rosy puffs that leads the way to the hill and settles around the goats' noses.
+
     scent.forEach((m, i) => {
       const k = Math.max(0, Math.min(1, smell * 1.3 + 0.1 - i * 0.03)), e = sstep(0, 1, k), near = sstep(0.8, 1, k);
       const one = goats[i % goats.length], turn = one.g.rotation.y, size = one.g.scale.x;
@@ -194,7 +194,7 @@ function buildCity() {
   const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const houses = [];
   const add = (x, z, w, d, h, tint) => { if (onMount(x, z, -14)) return; houses.push({ x, z, w, d, h, tint }); };
-  // The upper city, west across the valley, climbing; the lower city, south, down the slope; a thinner north.
+
   for (let i = 0; i < 900; i += 1) {
     const x = -190 - rand() * 560, z = -420 + rand() * 900;
     if (rand() < 0.15) continue;
@@ -217,7 +217,7 @@ function buildCity() {
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   city.add(mesh);
-  // Three tall towers far to the west, and a long wall along the ridge.
+
   const stone = new THREE.MeshStandardMaterial({ color: "#d8c8a4", roughness: 0.9 });
   for (const [x, z, h] of [[-640, 40, 42], [-660, 70, 36], [-615, 95, 30]]) {
     const t = new THREE.Mesh(new THREE.BoxGeometry(18, h, 18), stone);

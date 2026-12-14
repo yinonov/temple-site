@@ -1,6 +1,6 @@
-// The fifteen arcs as one stone mesh. The passage through the opening is the same mesh, at the inner court's
-// height, so the walk does not drop between the piers. Segments are few: the curve reads, and the mesh merges
-// into the wall.
+
+
+
 import * as THREE from "three";
 import { AXIS, COURT_LINE, GATE_EAST, INNER, OPENING, OUTER, RISE, STEP_COUNT, TREAD } from "../world/semicircle.js";
 

@@ -1,7 +1,7 @@
-// The two pyres on the hearth, and the embers. No three.js: a test holds these to the life clock.
-// Tamid 2:4 puts the great pyre to the east; Tamid 2:5 puts the incense pyre opposite the southwest horn,
-// drawn north four cubits, and says two pyres were lit. Yoma 4:6 records three counts; this follows the two.
-// The great pyre's place on the hearth, east of centre, is imagined. Local axes: +x east, +z south.
+
+
+
+
 import { cubits } from "../world/units.js";
 import { flameFlicker } from "./life-clock.js";
 

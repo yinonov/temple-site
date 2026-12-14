@@ -1,6 +1,6 @@
-// The chambers (לשכות): their footprints, derived from `content/layout.json` `chambers[]`. A footprint is a size in cubits
-// (`world/units.js`) grown from a corner on a wall's inner face, so a sourced size is written as a cubit count and never as
-// a metre literal. Collision (`places.js`) and the scene (`scene/chambers.js`) both read the rectangles from here.
+
+
+
 import layout from "../content/layout.json" with { type: "json" };
 import { cubits } from "./units.js";
 

@@ -1,9 +1,9 @@
-// A Corinthian column order for the court colonnades and the Royal Stoa (spec 014).
-//
-// One shared set of geometries — base, fluted shaft, capital — drawn as instanced meshes, with a coarser set for the
-// low tier. The Royal Stoa's shaft is 27 feet and its girth is the paraphrase of Josephus, Antiquities 15.410
-// (Whiston's 15.11.5); the court order is that column scaled down to the height the colonnade already had. The
-// leaf shapes, the entablature profile and the gate mouldings are imagined. No Math.random: every vertex is fixed.
+
+
+
+
+
+
 import * as THREE from "three";
 
 /** Shaft length in metres: 27 English feet. Josephus, Antiquities 15.410, paraphrased (fact `josephus-aj-15-410-order`). */
@@ -86,7 +86,7 @@ function torus(pos, nor, uv, idx, y, major, tube, nMaj, nTube) {
 }
 
 function shaftRadius(t) {
-  // Entasis: a little fuller at the bottom, slimmer at the top. The amount is imagined.
+
   return R * (1 - 0.09 * t);
 }
 
@@ -143,8 +143,8 @@ export function createOrderGeometries(lod = "high") {
   const maj = lod === "high" ? 16 : 10;
   const tube = lod === "high" ? 8 : 5;
   const pos = [], nor = [], uv = [], idx = [];
-  // Base: a square plinth and two tori with a scotia between them. The two tori are this model's reading of the
-  // doubled curl at the foot; a spiral curl at the corner is the other reading, recorded on the fact and not built.
+
+
   box(pos, nor, uv, idx, -R * 1.28, R * 1.28, 0, 0.14, -R * 1.28, R * 1.28);
   torus(pos, nor, uv, idx, 0.22, R * 1.02, 0.075, maj, tube);
   const scotia = [];
@@ -152,7 +152,7 @@ export function createOrderGeometries(lod = "high") {
     const a = (i / maj) * Math.PI * 2;
     scotia.push([Math.cos(a) * R * 0.90, 0.30, Math.sin(a) * R * 0.90]);
   }
-  // A short cylinder for the scotia, between the tori.
+
   const low = scotia.map((p) => [p[0], 0.26, p[2]]);
   const up = scotia.map((p) => [p[0], 0.34, p[2]]);
   for (let i = 0; i < maj; i += 1) quad(pos, nor, uv, idx, [low[i], up[i], up[i + 1], low[i + 1]], [0, 0, 1]);
@@ -178,13 +178,13 @@ export function createOrderGeometries(lod = "high") {
     band(cpos, cnor, cuv, cidx, bell, next);
     bell = next;
   }
-  // The astragal: a ring where the shaft meets the bell. The fluted shaft and the many-sided bell share no corners, so
-  // their joint was a row of slits, and through one the eye saw the inside of the capital.
-  // On the high order only: the low one has a budget of 500 triangles (order.test.js) and the ring would take it to 520.
+
+
+
   if (lod === "high") torus(cpos, cnor, cuv, cidx, ORDER.base + ORDER.shaft, shaftRadius(1), 0.04, seg, 6);
   else {
-    // The low order closes the bell's foot with a disc that faces down, ten triangles: from under a tall column (the
-    // Mount's porticoes, fifteen metres) the eye saw into the capital through the same slits.
+
+
     const y = ORDER.base + ORDER.shaft, rim = bellLoop(0, seg).map(([x, , z]) => [x * 1.04, y, z * 1.04]), c = [0, y, 0];
     for (let i = 0; i < seg; i += 1) quad(cpos, cnor, cuv, cidx, [c, rim[i], rim[(i + 1) % seg], c], [0, -1, 0]);
   }
@@ -197,7 +197,7 @@ export function createOrderGeometries(lod = "high") {
   for (let i = 0; i < leaves; i += 1) leaf(cpos, cnor, cuv, cidx, (i / leaves) * Math.PI * 2, yLeaf + 0.06, yLeaf + 0.62, shaftRadius(1) + 0.02, R * 1.32);
   if (lod === "high") {
     for (let i = 0; i < leaves; i += 1) leaf(cpos, cnor, cuv, cidx, ((i + 0.5) / leaves) * Math.PI * 2, yLeaf + 0.40, top - 0.02, R * 1.05, R * 1.40);
-    // Corner volutes: a small torus offset to each corner of the abacus.
+
     for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) offsetTorus(cpos, cnor, cuv, cidx, sx * half * 0.72, top - 0.04, sz * half * 0.72, 0.11, 0.045, 8, 5);
   }
   const cap = geo(cpos, cnor, cuv, cidx);
@@ -284,7 +284,7 @@ export function profileGeometry({ x0, x1, z, y0, dir = 1, profile = ENTABLATURE,
 export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, tile = 6.6 } = {}) {
   const pos = [], nor = [], uv = [], idx = [];
   const bands = [[0, 0.12], [0.18, 0.26], [0.36, 0.42], [0.52, 0.18]]; // out from the face, then the strip's width. Proud enough to read at the gate.
-  // Two jambs, each a stack of strips proud of the face, beside the opening.
+
   for (const side of [-1, 1]) {
     const zEdge = side < 0 ? z0 : z1;
     let w = 0;
@@ -297,7 +297,7 @@ export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, 
       w = w1;
     }
   }
-  // The lintel: the same steps, across the opening and over both jambs, starting at the head of the opening.
+
   const zA = z0 - jamb, zB = z1 + jamb;
   let rise = 0;
   for (const [, proj] of bands) {
@@ -306,8 +306,8 @@ export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, 
     box(pos, nor, uv, idx, Math.min(x0, x1), Math.max(x0, x1), yA, yB, zA, zB);
     rise += 0.22;
   }
-  // The reveal, once: the open bronze leaves stand on the east face and hide a jamb drawn there. A shallow strip on the
-  // inner faces of the opening, and a soffit at its head, stay in view. 0.2 m into a 6 m opening; the measured gap is unchanged.
+
+
   if (out > 0) {
     const xA = face - 0.9, xB = face - 0.01; // a centimetre short of the face, so its end does not lie in the plane of the gate's head
     box(pos, nor, uv, idx, Math.min(xA, xB), Math.max(xA, xB), y0, y1, z0, z0 + 0.2);
@@ -358,7 +358,7 @@ function appendProfileZ(pos, nor, uv, idx, { z0, z1, x, y0, dir, profile, tile }
     const [ya, oa] = profile[i], [yb, ob] = profile[i + 1];
     const a = [x + dir * oa, y0 + ya, z0], b = [x + dir * oa, y0 + ya, z1];
     const c = [x + dir * ob, y0 + yb, z1], d = [x + dir * ob, y0 + yb, z0];
-    // From the proud side the winding is CCW when `dir` is +1; the other face flips it.
+
     quad(pos, nor, uv, idx, dir > 0 ? [a, d, c, b] : [a, b, c, d], [dir, ob - oa, 0], [0, 0, len / tile, 0, len / tile, 1, 0, 1]);
   }
 }

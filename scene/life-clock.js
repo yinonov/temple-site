@@ -1,10 +1,10 @@
-// The JS side of the courtyard's life effects (flame, smoke, cloth, dust, birds), kept free of three.js so a test can hold it
-// to the render rules: everything is a closed-form function of the instant and a seed, never of the frame count or the wall
-// clock, and the same instant gives the same effect to every visitor.
-//
-// Shaders take `clock`: the instant's seconds wrapped to a minute in double precision here (raw epoch seconds, about 1.8e9,
-// would lose all their fractions in a float32 shader). Every periodic term in a shader runs a whole number of cycles per
-// minute (or its period divides 60 s), so the wrap at the minute is invisible.
+
+
+
+
+
+
+
 
 import { STOA } from "../world/plaza-layout.js";
 
@@ -25,7 +25,7 @@ export const LIFE_LEVELS = {
   minimal: { lampLight: false, smokePerLamp: 0, dust: 0, birds: 0, cloth: true, motes: 0 },
 };
 
-// Dust motes only inside these boxes (metres): the two court colonnades and the Royal Stoa. Imagination.
+
 export const MOTE_VOLUMES = [
   { min: [-102, 12.2, -97.4], max: [8, 19.4, -91.0] },
   { min: [-102, 12.2, -25.8], max: [8, 19.4, -19.0] },

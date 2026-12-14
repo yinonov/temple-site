@@ -1,6 +1,6 @@
-// The three pools north of the Mount (world/north.js; docs/decisions-log.md, "The north"), drawn into the city walls'
-// merged meshes, so they add no draw call: Bethesda's two basins inside five porticoes, the pool of Israel against the
-// Mount's north wall, and the Struthion pool in the Antonia's ditch. What is measured and what is ours is said there.
+
+
+
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, PRIEST_MONUMENT, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
@@ -8,7 +8,7 @@ import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, PRIEST_MONUMENT, NORTH_P
 /** Adds the pools to `parts` (lists of geometries by material: stone, street, water, dark) with the caller's `box`. */
 export function addNorthPools(parts, box, fine) {
   const safe = (list, x0, x1, y0, y1, z0, z1) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01 && z1 - z0 > 0.01) box(list, x0, x1, y0, y1, z0, z1); };
-  // The paved ground round a hole: four solid pieces from under the floor up to the rim, slabs on top.
+
   const frame = (o, h, deep, rim) => {
     for (const [a, b, c, d] of [[o.x0, o.x1, o.z0, h.z0], [o.x0, o.x1, h.z1, o.z1], [o.x0, h.x0, h.z0, h.z1], [h.x1, o.x1, h.z0, h.z1]]) {
       safe(parts.stone, a, b, deep, rim - 0.06, c, d);
@@ -17,7 +17,7 @@ export function addNorthPools(parts, box, fine) {
   };
   const [bethesda, israel, struthion, towers] = NORTH_POOLS;
 
-  // --- Bethesda.
+
   {
     const B = BETHESDA, N = B.north, S = B.south, H = bethesda.hole, deep = B.floor - 1.2, rim = B.rim;
     frame(bethesda.apron, H, deep, rim);
@@ -30,7 +30,7 @@ export function addNorthPools(parts, box, fine) {
     safe(parts.stone, S.x0, S.x1, deep, B.floor, S.z0, S.z1 - d.at(-1));
     safe(parts.water, N.x0 + 0.05, N.x1 - 0.05, B.waterNorth - 0.05, B.waterNorth, N.z0 + 0.05, N.z1 - 0.05);
     safe(parts.water, S.x0 + 0.05, S.x1 - 0.05, B.waterSouth - 0.05, B.waterSouth, S.z0 + 0.05, S.z1 - 0.05);
-    // Five porticoes: one on each side, their back walls closing the place, and one on the wall between the basins.
+
     const P = B.portico, top = rim + B.columnH, O = { x0: H.x0 - P, x1: H.x1 + P, z0: H.z0 - P, z1: H.z1 + P };
     const cyl = fine ? new THREE.CylinderGeometry(0.4, 0.46, B.columnH, 10) : null;
     const column = (x, z) => {
@@ -45,7 +45,7 @@ export function addNorthPools(parts, box, fine) {
     row(H.x0 - e, H.z0 - e + 4, H.x0 - e, H.z1 + e - 4); row(H.x1 + e, H.z0 - e + 4, H.x1 + e, H.z1 + e - 4);
     row(H.x0 + 3, N.z1 + 0.9, H.x1 - 3, N.z1 + 0.9); row(H.x0 + 3, S.z0 - 0.9, H.x1 - 3, S.z0 - 0.9);
     cyl?.dispose();
-    // Roofs, flat, each a hair off its neighbours' level; then the back walls, with a doorway on the south and the west.
+
     safe(parts.stone, O.x0 - 0.4, O.x1 + 0.4, top, top + 0.8, O.z0 - 0.4, H.z0 - 0.5);
     safe(parts.stone, O.x0 - 0.4, O.x1 + 0.4, top, top + 0.8, H.z1 + 0.5, O.z1 + 0.4);
     safe(parts.stone, O.x0 - 0.4, H.x0 - 0.5, top + 0.02, top + 0.82, H.z0 - 0.5, H.z1 + 0.5);
@@ -59,7 +59,7 @@ export function addNorthPools(parts, box, fine) {
     safe(parts.dark, mx - 2, mx + 2, rim, rim + 4.6, O.z1 - 0.02, O.z1 + 0.05);
     safe(parts.dark, O.x0 - 0.05, O.x0 + 0.02, rim, rim + 4.6, mz - 2, mz + 2);
   }
-  // --- The pool of Israel: paving on its north and west, a dam on the east, the Mount's own wall on the south.
+
   {
     const I = ISRAEL_POOL, deep = I.floor - 1.2;
     frame(israel.apron, I, deep, I.rim);
@@ -69,15 +69,15 @@ export function addNorthPools(parts, box, fine) {
     safe(parts.stone, A.x0, A.x1, I.rim, I.rim + 1, A.z0, A.z0 + 0.6);
     safe(parts.stone, A.x1 - 0.6, A.x1, I.rim, I.rim + 1, A.z0 + 0.6, A.z1 - 1);
   }
-  // --- The Struthion pool, on the levelled floor of the ditch.
+
   {
     const T = STRUTHION, deep = T.floor - 1.2;
     frame(struthion.apron, T, deep, T.rim);
     safe(parts.stone, T.x0, T.x1, deep, T.floor, T.z0, T.z1);
     safe(parts.water, T.x0 + 0.05, T.x1 - 0.05, T.water - 0.05, T.water, T.z0 + 0.05, T.z1 - 0.05);
   }
-  // --- The pool of the towers: an open reservoir with paving round it, and a levelled garden round that (the land's
-  // mesh is too coarse to meet a narrower terrace's edge).
+
+
   {
     const T = TOWERS_POOL, deep = T.floor - 1.2, A = towers.apron, w = towers.paved;
     const P = { x0: T.x0 - w, x1: T.x1 + w, z0: T.z0 - w, z1: T.z1 + w };
@@ -88,7 +88,7 @@ export function addNorthPools(parts, box, fine) {
     }
     safe(parts.stone, T.x0, T.x1, deep, T.floor, T.z0, T.z1);
     safe(parts.water, T.x0 + 0.05, T.x1 - 0.05, T.water - 0.05, T.water, T.z0 + 0.05, T.z1 - 0.05);
-    // The garden's trees: cypresses along its edge, olives between them and the paving. Seeded, never random.
+
     const cone = new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), crown = new THREE.IcosahedronGeometry(1, 1).translate(0, 0.9, 0), y = T.rim - 0.1;
     let seed = 836022;
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -102,8 +102,8 @@ export function addNorthPools(parts, box, fine) {
     }
     for (const [a, b, c, d] of [[T.x0 - 0.5, T.x1 + 0.5, T.z0 - 0.5, T.z0], [T.x0 - 0.5, T.x1 + 0.5, T.z1, T.z1 + 0.5], [T.x0 - 0.5, T.x0, T.z0, T.z1], [T.x1, T.x1 + 0.5, T.z0, T.z1]]) safe(parts.stone, a, b, T.rim, T.rim + 0.9, c, d); // a parapet at the water's edge
   }
-  // --- The high priest's monument: a cube of ashlar on a stepped base, a cornice, a pyramid. Its form is ours, after
-  // the tombs of its age that stand (Zechariah's in the Kidron, Jason's west of the city).
+
+
   {
     const M = PRIEST_MONUMENT, r = M.side / 2, y = Math.min(landY(M.x - r - 1, M.z - r - 1), landY(M.x + r + 1, M.z - r - 1), landY(M.x - r - 1, M.z + r + 1), landY(M.x + r + 1, M.z + r + 1)) - 0.5;
     for (let k = 0; k < 3; k += 1) safe(parts.stone, M.x - r - 1.5 + k * 0.5, M.x + r + 1.5 - k * 0.5, y + (k ? 0.5 + k * 0.4 : 0), y + 0.9 + k * 0.4, M.z - r - 1.5 + k * 0.5, M.z + r + 1.5 - k * 0.5);

@@ -1,6 +1,6 @@
-// Bench mode (`?bench=1`): a fixed 120 s scripted walk that measures frame times, draw cost, transfer and console errors,
-// then POSTs one report to the LAN bench server (app/scripts/bench.js; contracts/bench-report.md). Normal visits never load
-// this. It reads the clock only to measure; nothing it does feeds back into what the world shows.
+
+
+
 const WINDOW_DEFAULT_S = 120;
 const WARMUP_S = 3; // long frames are not counted in the first seconds (bays and textures stream in)
 
@@ -24,7 +24,7 @@ export function createBench({ params, canvas, scene, state }) {
    */
   const input = (s) => ({ forward: 1, turn: 0.35 * (s < 0 ? 0 : 1) });
 
-  // Stills are taken right after a frame is drawn (the drawing buffer is not kept between frames).
+
   function takeStill(name) {
     canvas.toBlob((blob) => { if (blob) fetch(`/__bench/still?name=${name}`, { method: "POST", body: blob }).catch(() => {}); }, "image/jpeg", 0.85);
   }
@@ -33,7 +33,7 @@ export function createBench({ params, canvas, scene, state }) {
     const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
     let firstViewBytes = 0, totalBytes = 0, estimated = 0;
     for (const e of entries) {
-      // transferSize is 0 for cached and for some cross-origin entries; the decoded size is then the best figure we have.
+
       const bytes = e.transferSize > 0 ? e.transferSize : (estimated += 1, e.decodedBodySize || 0);
       totalBytes += bytes;
       if (e.responseEnd <= firstViewUntil) firstViewBytes += bytes;
@@ -78,8 +78,8 @@ export function createBench({ params, canvas, scene, state }) {
   }
 
   let t0Walk = 0, nextBeat = 5, beatMax = 0;
-  // A heartbeat every 5 s of the walk, so a page that hangs or loses its context still says where it stopped (the report only
-  // comes at the end). Fire and forget; the bench server appends them to beats-*.jsonl.
+
+
   const beat = (s, frames, extra = {}) => {
     const info = scene.renderer.info;
     fetch("/__bench/beat", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({

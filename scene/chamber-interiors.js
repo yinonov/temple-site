@@ -1,7 +1,7 @@
-// What the four unroofed chambers hold, seen from above.
-// Wood, and a place where it was sorted (Middot 2:5). Jars, following Abba Shaul. An immersion pool in the
-// lepers' chamber — the mishnah only names that room, so the pool is imagined. A hearth and a pot in the
-// nazirites' chamber; the cooking is the mishnah's, the hearth's shape is ours. No offering, no hair, no one at work.
+
+
+
+
 import * as THREE from "three";
 import { CHAMBER_BY_ID } from "../world/chambers.js";
 

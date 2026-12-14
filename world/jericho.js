@@ -1,7 +1,7 @@
-// The Jericho flight: when the great gate opens, a visitor may follow its sound east to Jericho and on to the goats of
-// Har Mikhvar (Mishnah Tamid 3:8), then come back to where they stood. It is a camera flight, not time travel: the
-// world keeps running, and it is offered, never forced. A pure function of seconds since the visitor chose it.
-// The flight, the timing and the land are imagination; the named sounds and the goats carry fact ids.
+
+
+
+
 import { sampleTrack } from "../story/director.js";
 import { chapter } from "../story/chapter-1.js";
 

@@ -1,6 +1,6 @@
-// The living scene: the Temple Mount under the real sky, with everyone where the world says they are. The camera is
-// the visitor's eyes and is set from outside (controls.js). Looks are placeholders until the art direction is chosen;
-// everything visual goes through this file so a new figure style can replace `figure()` in one place.
+
+
+
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -59,8 +59,8 @@ if (flag("haze", true)) installHaze(); // height-thinned fog, before any materia
 /** Direction to a body at altitude/azimuth (degrees) in the layout frame (x east, y up, z south). */
 const skyDir = (v, alt, az) => v.set(Math.sin(az * DEG) * Math.cos(alt * DEG), Math.sin(alt * DEG), -Math.cos(az * DEG) * Math.cos(alt * DEG));
 
-// The reconstruction view's two treatments: a cool tint for what is inferred, a warm one (cross-hatched) for what the
-// sources leave unsettled. Neither is ever applied to an element the sources state.
+
+
 const RECONSTRUCTION_TINT = { inferred: "#8fa9c9", unsettled: "#c9a06a" };
 
 /**
@@ -81,12 +81,12 @@ function createReconstruction(parts = new Map()) {
   const swapped = new Map(); // mesh → the material it had
   let on = false;
 
-  // A faint diagonal hatch (a cross-hatch where the sources leave the thing unsettled), drawn in screen space so it reads
-  // at every distance. `dithering_fragment` is the last place the standard material writes its colour.
+
+
   const hatch = (kind) => (shader) => {
     if (!shader.fragmentShader.includes("#include <dithering_fragment>")) return;
-    // A stripe every ~16 px whichever way the wall runs, a pixel or so wide: on dressed stone and on a sunlit column alike
-    // it reads as a tint laid over the surface rather than as a pattern painted on it.
+
+
     const cross = kind === "unsettled" ? "\n      hatch += smoothstep(0.55, 0.63, fract((gl_FragCoord.x - gl_FragCoord.y) * 0.06)) * 0.2;" : "";
     shader.fragmentShader = shader.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
       float hatch = smoothstep(0.55, 0.63, fract((gl_FragCoord.x + gl_FragCoord.y) * 0.06)) * 0.2;${cross}
@@ -141,18 +141,18 @@ function createReconstruction(parts = new Map()) {
 }
 
 export function createWorldScene(canvas, layout, places, cast, { lowPower = false } = {}) {
-  // `lowPower` only decides antialiasing, which is fixed when the context is made; everything else follows the tier.
+
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: "high-performance" });
-  // A software renderer (SwiftShader, llvmpipe) is far too slow for the physically based shaders at full size: draw it at
-  // 60% and skip the post-processing, so walking and tests stay usable.
+
+
   const device = readDevice(renderer), software = device.software;
   const chosen = selectTier(device);
   const pageQuery = new URLSearchParams(location.search);
-  // The model look (docs/decisions-log.md, 2026-12-13): the light of a photographed model, on by default; `?model=0` shows the old light, `?mx=` tries another exposure.
+
   const model = flag("model", true), MK = model ? { x: Number(pageQuery.get("mx")) || 0.82, s: 1.2, h: 0.5, e: 0.5 } : {};
   const fixedTier = pageQuery.get("governor") === "0"; // tests and measurements only: hold the tier still
-  // A touch device with no pinned tier starts stepping while the welcome still covers the court, on short windows,
-  // so a slow phone finds its pixels before the visitor sees them. `?still=` keeps a screenshot on the tier it named.
+
+
   const earlyPhone = device.touch && !device.override && !pageQuery.has("still");
   const governor = createGovernor(chosen.name, {
     settings: chosen.settings,
@@ -177,14 +177,14 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const { F, TOP } = places;
   const [AX, , AZ] = places.ALTAR;
 
-  // Sky: Preetham scattering by day (sky-dome.js), the old dome below the horizon, a warm moon at night.
+
   const sunDir = new THREE.Vector3(1, 0, 0);
   const sky = put(new THREE.SphereGeometry(7000, 32, 18), createSkyMaterial());
   scene.add(sky);
   const bdMode = new URLSearchParams(location.search).get("x"); // "backdrop" as rendered, "backdrop-raised" lifted ~11 degrees
   const backdrop = bdMode?.startsWith("backdrop") ? buildBackdrop({ raise: bdMode === "backdrop-raised" ? 1400 : 0 }) : null; // take B (spec 005), tests and screenshots only
   if (backdrop) scene.add(backdrop);
-  // Stars from a fixed seed, so every visitor sees the same sky.
+
   let seed = 12345;
   const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const starPos = [];
@@ -206,8 +206,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   scene.add(sunDisc);
   if (backdrop) for (const o of [stars, moon, sunDisc]) o.renderOrder = -2; // the hills stand in front of the stars, the moon and a low sun
 
-  // Image-based light: the sky itself, baked to a small environment map each time it has moved enough to matter. It lights
-  // the stone, cloth and metal the way the real sky would, and gives the gold something to reflect.
+
+
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(sky.geometry, sky.material));
@@ -237,20 +237,20 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
   const moonLight = new THREE.DirectionalLight("#c8c2b4", 0.5);
-  // The altar fire's light, kept to the stone around the altar: a light with a long reach (260 m, decay 1.2) painted the
-  // whole court warm, so at three in the morning every wall read as if the sun were up. With a shorter reach and a steeper
-  // falloff the fire lights the altar and its neighbours, and the court beyond them goes back to the night. 22 m is about
-  // the hearth and the ramp; the wall of the court, 15 m off, is barely touched, and the far side not at all.
+
+
+
+
   const altarLight = new THREE.PointLight("#ff8a3c", 0, 22, 2.0);
   altarLight.position.set(AX + PYRES[0].x, TOP + 5, AZ + PYRES[0].z);
   const gateLight = new THREE.PointLight("#ffd27a", 0, 70, 1.4);
   gateLight.position.set(-35, F + 5, AZ);
-  // The torches at the gate, likewise: 16 m of reach washed a wall 4 m away from top to bottom.
+
   const torchLight = new THREE.PointLight("#ff9c3c", 0, 8, 2.0);
   torchLight.position.set(4.4, F + 3.4, AZ);
   scene.add(hemi, sun, sun.target, moonLight, moonLight.target, altarLight, gateLight, torchLight);
 
-  // The menorah's light inside the hall.
+
   const lampLight = new THREE.PointLight("#ffc46a", 6, 18, 1.6);
   lampLight.position.set(-52.2, F + 2.2, -43.9);
   scene.add(lampLight);
@@ -265,9 +265,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const rippleTimes = RIPPLES.map((r) => r.t);
   scene.add(temple.g, land.g);
   for (const c of land.g.children) if (c.name === "city" || c.name === "surroundings") keepStill(c); // the houses and the olives never move
-  // The fire in the Chamber of the Hearth (imagined, like its place under the dome): a short warm light inside the hall on
-  // the high and medium tiers. The low tier gets no light at all, so a phone pays nothing for it; the coals and the glows
-  // carry the fire there. 9 m of reach holds it to the hall and the passage before its door.
+
+
+
   const hearthLight = tier.name === "low" ? null : new THREE.PointLight("#ff9a4a", 0, 9, 2.0);
   if (hearthLight) { hearthLight.position.set(...temple.hearthHall.lightAt); scene.add(hearthLight); }
   if (flag("inlay", false)) scene.add(buildFloorInlay({ detail: tier.name === "low" ? 0.3 : 1 })); // the courts' coloured-stone inlay, imagined staging: off; `?inlay=1` for comparison
@@ -320,9 +320,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   }
   const lab = new URLSearchParams(location.search).get("lab"); // `?lab=lamp`: a single object on a plinth, in the real light
   if (lab) scene.add(buildLab(lab, places));
-  // Dressed-stone bays (built in Blender) can stand in place of the plain tall walls: `?walls=1`. They are off by default on
-  // every tier: their stones are bossed with a drafted margin, and the courts' walls are fine white ashlar.
-  // Tiers without a shadow map get bays that cast none.
+
+
+
   if (flag("walls", false)) {
     loadWalls().then((bays) => {
       for (const o of [...temple.walls.parts, temple.walls.merlons]) o.visible = false;
@@ -333,18 +333,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     }).catch((e) => console.warn("wall assets failed", e));
   }
 
-  // Flames on the lamp stands, their smoke, cloth that sways, dust in the sun and birds (life.js), all from the instant; `?life=0` leaves them out.
+
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const life = flag("life", true) ? createLife({ scene, calm, level: tier.settings.lifeEffects }) : null;
   temple.fire.setLevel(tier.settings.lifeEffects);
   temple.hearthHall.setLevel(tier.settings.lifeEffects);
 
 
-  // The courtyard slice's set dressing (courtyard.js), after the walls; `?dress=0` leaves it out.
+
   if (flag("dress", true)) {
     loadDressing(COURTYARD, { F, shadows: tier.settings.shadowMap > 0, life }).then((g) => scene.add(g)).catch((e) => console.warn("dressing failed", e));
   }
-  // The hero objects as Blender made them, over the drawn stand-ins (temple.js), which stay if a model fails to load (hero-objects.js).
+
   loadHeroObjects(temple, places, { F, shadows: tier.settings.shadowMap > 0, reconstruction });
 
   const torch = (hand) => {
@@ -357,7 +357,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const figures = {};
   for (const who of cast) {
     if (who.look === "ox") {
-      // The ox of the first fruits: horns covered with gold (Mishnah Bikkurim 3:3), a placeholder like every figure.
+
       const ox = goat("#8a5a36", 1.9, { horns: new THREE.MeshStandardMaterial({ color: "#e0b040", emissive: "#3a2806", roughness: 0.35, metalness: 0.85 }) });
       ox.g.visible = false;
       figures[who.id] = { g: ox.g, ox: true };
@@ -372,13 +372,13 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     f.look = who.look;
     figures[who.id] = f;
   }
-  // A placeholder group is parented only while it is the thing on screen. Far and hidden people stay out of the
-  // scene graph; the instanced crowd draws the far ring (spec 013). The group itself is kept, so coming back is an add.
+
+
   const mountFigure = (f) => { if (!f.g.parent) scene.add(f.g); };
   const unmountFigure = (f) => { f.g.visible = false; f.g.matrixWorldAutoUpdate = false; if (f.g.parent) f.g.parent.remove(f.g); };
 
-  // Skinned, animated people (figures.js) for the nearest priests, Levites and officers; the rest stay placeholders. The
-  // pool is as large as the tier allows and appears once its files have loaded; `?rigs=0` keeps the placeholders.
+
+
   let lastList = () => [];
   let rigs = null, family = null, far = null, farState = flag("far", true) ? "idle" : "off"; // the far level loads when a crowd first needs it
   const showPeople = flag("people", true); // `?people=0` (tests): an empty courtyard, so the scene's own motion can be told from the people's
@@ -397,16 +397,16 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     }).catch((e) => console.warn("figures failed", e)).finally(() => { figuresSettled = true; });
   }
 
-  // Finishing: ambient occlusion in the corners and under the figures, a soft bloom on flame and gold, and tone mapping
-  // last. The medium and low tiers skip it and draw straight to the screen.
+
+
   let composer = null, bloom = null, shafts = null, drawing = true, renderMs = 0;
   if (tier.settings.post !== "none" && !software) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) }));
     composer.addPass(new RenderPass(scene, camera));
     const ao = new GTAOPass(scene, camera, 1, 1);
     ao.updateGtaoMaterial({ radius: 1.1, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
-    // The occlusion pass draws depth and normals for everything; glows, flames, the sky and other see-through things must
-    // not count as walls, so they are hidden for that pass (relies on the pinned three 0.179.1 addon's hooks).
+
+
     const loose = [], baseHide = ao._overrideVisibility.bind(ao), baseShow = ao._restoreVisibility.bind(ao);
     ao._overrideVisibility = () => {
       baseHide();
@@ -420,13 +420,13 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     composer.addPass(new OutputPass());
   }
 
-  // Warm-up: the frame a program is first drawn with is the frame the driver compiles it, and that shows as a stall; the
-  // visitor's first glance at a person is exactly such a frame. `compileAsync` walks the scene and compiles what it finds,
-  // behind the arrival screen, and the composer's own render target is bound first — a program compiled for the canvas is
-  // not the one the post-processing chain draws with. `pool.park` puts one rig of the pool out of sight so that the pool's
-  // skinned programs are among them; the rig stays in the pool, holding the geometry and the materials they belong to.
-  // A lost context (a driver reset, a laptop woken, a tab moved between GPUs) drops every program: the same warm-up runs
-  // again on restore, and nothing at all is drawn in between.
+
+
+
+
+
+
+
   let lost = false, warmed = false, figuresSettled = !flag("rigs", true); // `?rigs=0`: there is nothing to wait for
   async function warm(pool = null) {
     if (!flag("warm", true)) { warmed = true; return; } // `?warm=0` (tests): skip it, so that a first-frame stall can be measured
@@ -442,11 +442,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     }
   }
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; }); // the context may come back: keep the loop
-  // Re-warm before the black lifts: the pool's programs are gone with the context, and a first frame drawn while they link
-  // would be a stall on the visitor's screen (the fade stays up until `lost` is false again).
+
+
   canvas.addEventListener("webglcontextrestored", () => { warm(rigs).then(() => { lost = false; }); });
 
-  // Fidelity spike: `?hero=1` swaps the robed people for skinned, animated characters once their files have loaded.
+
   if (new URLSearchParams(location.search).get("hero") === "1") {
     loadHero().then((kit) => {
       for (const who of cast) {
@@ -463,7 +463,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
   const tmp = new THREE.Vector3(), moonDir = new THREE.Vector3();
   let portrait = false;
-  // The governor steps presentation down when frames run slow. It reads real frame times and changes nothing in the world.
+
   let frameCount = 0, shadowAbove = false;
   const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || 2); // the map is drawn every other frame, which pays for its wider box; `?ss=1` for measurements
   let started = performance.now(), lastFrame = started, frameMs = 16, frameAt = started;
@@ -507,11 +507,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       camera.rotation.set(eye.pitch, eye.yaw, 0);
       if (testCam.length) { camera.position.set(testCam[0], testCam[1], testCam[2]); camera.lookAt(testCam[3], testCam[4], testCam[5]); } // tests and offline renders only (`?cam=x,y,z,tx,ty,tz`)
     }
-    // The field of view is the visitor's: narrower on a phone held in the hand, wider on a desktop screen (controls.js ME).
+
     const fov = (portrait ? ME.fov.phone : ME.fov.desktop) / (flight?.zoom ?? 1);
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     skyDir(sunDir, sunDeg, azimuth);
-    // The moon is placed below; its direction has to be known before the sky is baked, so the night's light is the moon's.
+
     const moonAge = world.calendar.day - 1, mp = sunPosition(world.t - moonAge * 48.8 * 60000);
     skyDir(moonDir, mp.altitude, mp.azimuth);
     setSkySun(sky.material, sunDir, sunDeg, dawn, moonDir);
@@ -522,7 +522,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     backdrop?.position.copy(camera.position);
     stars.position.copy(camera.position);
     stars.material.opacity = clamp(1 - dawn * 2.1);
-    // The moon falls behind the sun by about 49 minutes a day of its age: it stands roughly where the sun stood then.
+
     const fullness = 1 - Math.abs(moonAge - 14.5) / 14.5;
     moon.position.copy(moonDir).multiplyScalar(6000).add(camera.position);
     moon.visible = moonDir.y > -0.05 && dawn < 0.6 && moonAge > 1;
@@ -535,7 +535,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     backdrop?.userData.update(air, sunDir, scene.fog.color);
     sunHalo.material.opacity = 0.5 * sstep(-1, 6, sunDeg);
     sunCore.material.opacity = sstep(-0.5, 3, sunDeg);
-    // The haze warms toward the sun when the camera faces it.
+
     const facing = Math.max(0, -Math.sin(camera.rotation.y) * sunDir.x - Math.cos(camera.rotation.y) * sunDir.z) / Math.max(0.0001, Math.hypot(sunDir.x, sunDir.z));
     scene.fog.color.setRGB(...air.fog.color.map((v, i) => lerp(v, air.haze.toward[i], air.haze.strength * facing * facing)), THREE.LinearSRGBColorSpace);
     scene.fog.density = air.fog.density * (flag("haze", true) ? 0.95 : 1) * (flight && !flight.arrival ? 0.4 : 1); // the far land stays clear in flight; the arrival glide keeps the court's own air
@@ -549,9 +549,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     GRADE.shade.value.setRGB(...air.grade.shade, THREE.LinearSRGBColorSpace);
     GRADE.light.value.setRGB(...air.grade.light, THREE.LinearSRGBColorSpace);
     GRADE.amount.value = air.grade.amount;
-    // The sun's one shadow map: a box along the view when walking, round the ground looked at from the air, the whole
-    // Mount from above (world/shadow-box.js). The low tier has no map: column ellipses stand in for the stripes.
-    // The map is drawn again every `shadowEvery` frames; its box moves only then, so the map and its place stay one.
+
+
+
     const above = Boolean(flight?.above), shadowDue = frameCount % shadowEvery === 0 || above !== shadowAbove;
     renderer.shadowMap.needsUpdate = shadowDue && air.sun.lit > 0;
     if (shadowDue) {
@@ -560,9 +560,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     const sbox = shadowBox({ eye: [camera.position.x, camera.position.y, camera.position.z], dir: [tmp.x, tmp.y, tmp.z], sun: [sunDir.x, sunDir.y, sunDir.z], mapSize: sun.shadow.mapSize.x, mode: above ? "above" : flight || testCam.length ? "air" : "walk", target: above ? flight.target : null, reach: above ? (model ? shadowQuery.reach ?? 320 : null) : shadowQuery.reach });
     const reach = sbox.reach;
     if (sun.shadow.camera.right !== reach) { Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sun.shadow.camera.updateProjectionMatrix(); }
-    // A low sun crosses a shadow texel of this box by more than the old 5 cm bias, so a flat paving queried itself as
-    // shadowed and the shade grade painted it blue. The offset is the texel divided by the sun's height, and it never
-    // grows past 0.4 m, so a roof or a wall still casts.
+
+
+
     const texel = (2 * reach) / Math.max(sun.shadow.mapSize.x, 1);
     sun.shadow.normalBias = Math.min(0.4, Math.max(0.05, texel / Math.max(sunDir.y, 0.12)));
     sun.target.position.set(...sbox.target);
@@ -574,21 +574,21 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     temple.gold.emissive.copy(C("#33230a").lerp(C("#a8740f"), sstep(0.3, 0.95, dawn)));
     renderer.toneMappingExposure = lit.exposure;
 
-    // Sun glints on the parapets' gold spikes and a fuller bloom when the sun is low: the gold should blaze at sunrise and sunset.
+
     const sunUp = clamp(sunDir.y * 3), low = sstep(0.75, 0.12, sunDir.y) * sstep(0, 0.06, sunDir.y); // 1 with the sun just above the horizon
     temple.glints.forEach((p, k) => { p.material.opacity = sunUp * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(time * (1.7 + k * 0.6) + k * 2.1), 3)) * lerp(0.45, 1, low); });
     if (shafts) shafts.update(camera, sunDir, 1);
-    // The bloom takes only what is brighter than white stone in the light of the hour: flame, the gold's highlights, the sun.
-    // A fixed threshold (0.92) bloomed every sunlit wall at noon, a white veil over the frame on a real GPU.
+
+
     const lightLum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     if (bloom) {
       bloom.threshold = Math.max(0.92, 1.1 * (lightLum(sun.color) * sun.intensity + lightLum(hemi.color) * hemi.intensity));
       bloom.strength = model ? 0 : lerp(0.32, 0.4, low);
     }
-    // Fire, embers, smoke and torches.
+
     const flick = 0.84 + 0.1 * Math.sin(time * 11) + 0.07 * Math.sin(time * 23.7);
     altarLight.intensity = temple.fire.update(lifeClock(world.t), { day, embers, calm });
-    // Avot 5:5: the wind did not overcome the column. It leans as one body (altar-column.js); the lean's size is our own.
+
     temple.fire.plume?.update(lifeClock(world.t), windLevel(world, eye.y), columnDir(hash(dayKey(world.t), "smoke")), day, calm);
     temple.torches.forEach((t, i) => {
       const f = 0.85 + 0.22 * Math.sin(time * 9 + i * 2);
@@ -608,8 +608,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (fest.lit) { hemi.color.lerp(C("#ffcf8a"), 0.35); hemi.intensity += 0.55; } // "no courtyard in Jerusalem unlit"
     temple.lamps.forEach((l, i) => { l.scale.setScalar(0.85 + 0.2 * Math.sin(time * 8 + i * 1.3)); });
     lampLight.intensity = 6 * flick;
-    // The Chamber of the Hearth's fire: its flicker is the life clock's (the same for every visitor at the same instant),
-    // and its light is stronger against the night. When the governor drops the tier the light goes out with it.
+
+
     const hearthFlicker = flameFlicker(lifeClock(world.t), 28, calm);
     temple.hearthHall.update(hearthFlicker, night);
     if (hearthLight) hearthLight.intensity = hearthGlow(tier.name, hearthFlicker, night);
@@ -619,9 +619,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     gateLight.intensity = gate * 38;
     temple.wheel.rotation.x -= dt * 3.4 * (wheel ?? 0);
 
-    // People. The ring is presentation: the world record is not written. A group is parented only when it is what is drawn.
-    // From above (`flight.above`) the rings are the bird's-eye ones, measured from the middle of the view, with no limit
-    // and no walls in the way: everyone on the Mount is part of the far crowd.
+
+
+
     const rings = above ? "model" : ringMode, from = above ? { x: flight.target[0], z: flight.target[1] } : eye;
     const radii = above ? { ...ringRadii(tier.settings, "model"), seen: 1000 } : ringRadii(tier.settings, ringMode);
     const rigCandidates = [], crowd = [];
@@ -632,8 +632,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (!p) { unmountFigure(f); counts.hidden += 1; continue; }
       const d = Math.hypot(p.pos[0] - from.x, p.pos[2] - from.z);
       if (f.slot === undefined) f.slot = slot;
-      // The line of sight through the walls is tested for each person every fourth frame, in turn, and near ones every
-      // frame: it was the costliest of the people's checks on a slow phone (app/scripts/profile.js, 2026-12-11).
+
+
       if (above || d >= radii.seen) f.occ = false;
       else if (f.occ === undefined || d < radii.near * 1.5 || (frameCount + f.slot) % 4 === 0) f.occ = sightBlocked({ x: eye.x, z: eye.z }, { x: p.pos[0], z: p.pos[2] });
       const occluded = f.occ;
@@ -655,13 +655,13 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (rigs) {
       if (rigs.shadowsOn !== tier.settings.shadowMap > 0) { rigs.shadowsOn = tier.settings.shadowMap > 0; rigs.setShadows(rigs.shadowsOn); }
       rigCandidates.sort((a, b) => a.d - b.d);
-      // The mesh switch stays on coverage. The pool's mid distance is widened by the band so a person the ring still calls mid is not dropped.
+
       const lod = { near: Math.max(radii.near, 0.5), mid: Math.max(radii.mid, radii.near) * (1 + LOD.band) + 1, force: forceLod === "far" ? undefined : forceLod, fovY: camera.fov };
       if (forceLod === "far" || rings === "model") lod.mid = 0; // tests, and the bird's-eye setting: no rig
       if (far) for (const c of rigCandidates) c.walkT = far.walkTOf(c.id);
       drawnRigs = rigs.place(rigCandidates, { seconds: world.t / 1000, frame: frameCount }, Math.min(dt, 0.1), lod);
     }
-    // The far level loads when a crowd first needs it. Until it has, the placeholder groups stand in.
+
     if (family && farState === "idle" && (crowd.length - drawnRigs.size >= 4 || forceLod === "far" || rings === "model")) {
       farState = "loading";
       loadFar(family).then((loaded) => { far = createFarCrowd(scene, loaded, { capacity: FAR_CAPACITY, shadows: tier.settings.shadowMap > 0 }); farState = "ready"; warm(); }).catch((e) => { farState = "off"; console.warn("far figures failed", e); });
@@ -669,10 +669,10 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (far && family) {
       const list = crowd.slice().sort((a, b) => a.d - b.d);
       for (const c of list) { c.fade = 1 - (drawnRigs.get(c.id) ?? 0); c.walkT = drawnRigs.has(c.id) ? rigs.walkTOf(c.id) : undefined; }
-      // The tier's crowd cap is for specks. People inside the mid ring who did not get a rig are instanced too, up to the
-      // mesh: a placeholder group for each of them is many draws, and an instance is one.
+
+
       const closeLeft = crowd.reduce((n, c) => n + ((c.ring === "near" || c.ring === "mid") && (drawnRigs.get(c.id) ?? 0) < 0.999 ? 1 : 0), 0);
-      // From above the cap is the tier's `aboveCrowd`: a festival fills the courts with some 480 people, and none of them is a rig.
+
       const cap = above ? Math.min(FAR_CAPACITY, tier.settings.aboveCrowd ?? tier.settings.maxCrowd) : Math.min(200, Math.max(0, tier.settings.maxCrowd - drawnRigs.size, closeLeft));
       farDrawn = far.place(list, { seconds: world.t / 1000, dt: Math.min(dt, 0.1), meta: family.meta, cap });
     }
@@ -681,8 +681,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     for (const c of crowd) {
       const f = c.f, appear = drawnRigs.get(c.id) ?? 0;
       const onRig = appear >= 0.5, onFar = farDrawn.has(c.id);
-      // Far and mid: the instance, or nothing once it has loaded. A near person the pools could not take keeps a group, so
-      // nobody vanishes at arm's length. Until the crowd has loaded, the groups stand in for everyone who is showing.
+
+
       if (onRig || onFar || (far && c.ring !== "near")) { unmountFigure(f); f.drawn = true; }
       else {
         mountFigure(f);
@@ -801,7 +801,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       return { base, parts: out.sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}=${n}`) };
     },
     census: () => { let all = 0, walked = 0; const walk = (o, on) => { all += 1; if (on) walked += 1; for (const c of o.children) walk(c, on && o.matrixWorldAutoUpdate); }; walk(scene, true); const parts = scene.children.map((c) => { let n = 0; c.traverse(() => { n += 1; }); return `${c.type}${c.name ? `:${c.name}` : ""}=${n}`; }).filter((x) => !/=1$/.test(x));
-      // What can be drawn: shown meshes, points and sprites in each top-level part, and inside the temple each child (profile.js)
+
       const shownIn = (root) => { let n = 0; const walk = (o) => { if (!o.visible) return; if (o.isMesh || o.isPoints || o.isSprite || o.isLine) n += 1; for (const c of o.children) walk(c); }; walk(root); return n; };
       const drawable = scene.children.map((c, i) => [`${c.name || c.type}#${i}`, shownIn(c)]).filter(([, n]) => n > 2).map(([k, n]) => `${k}=${n}`);
       const inTemple = temple.g.children.map((c, i) => [`${c.name || c.type}#${i}`, shownIn(c)]).filter(([, n]) => n > 4).map(([k, n]) => `${k}=${n}`);

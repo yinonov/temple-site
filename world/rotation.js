@@ -1,12 +1,12 @@
-// Who stands where on which day (spec 008, US4). Pure functions of the day number and the cast entry: no clock, no chance, no
-// state. The priestly service ran in 24 weekly watches (Mishnah Taanit 4:2), each watch in families (beit av), one family per
-// day; on the pilgrim festivals all the watches served together (Mishnah Sukkah 5:6-7); a few officers held permanent posts
-// (Mishnah Shekalim 5:1-2). The cast keeps one slot per place at the altar; this module says WHICH person fills a slot today,
-// so the number of people never changes with the day, only who they are.
-//
-// IMAGINED: which watch served in which real week cannot be recovered from the sources, so the alignment below is a seeded
-// constant (declared once, in app/content/facts.json, as imagined). The officers named in Shekalim 5:1 are the officers of one
-// period; commentators place them at different times.
+
+
+
+
+
+
+
+
+
 import { fixedFromDayKey, weekday } from "./calendar.js";
 import { hash, figureSeed } from "./figure-seed.js";
 import { CAST_BY_ID } from "./cast.js";

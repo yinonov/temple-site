@@ -1,7 +1,7 @@
-// The fifteen steps (Middot 2:5): concentric semicircular arcs whose straight side is the east face of the
-// Nicanor opening. Rise and tread are the half cubit of every court step (Middot 2:3). The doorway is ten
-// cubits wide; every arc is wider than that, and the opening is centred on the arcs. The Mishnah does not
-// give the steps' width: the radii below are the reading that keeps the doorway inside the flight.
+
+
+
+
 import { cubits, metres } from "./units.js";
 
 export const STEP_COUNT = 15;

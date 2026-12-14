@@ -1,6 +1,6 @@
-// The opening glide. A pure function of progress and of the spot the visitor will stand on: the same inputs
-// always return the same eye. No clock and no random. The page plays it once, and a test that pins the instant
-// (`?at=`, `?still=`) never plays it. Reduced motion skips it. It states nothing about the Temple.
+
+
+
 
 /** How long the glide takes when it is watched through, in seconds. Under ten, and short enough to skip. */
 export const ARRIVAL_SECONDS = 8;
@@ -10,8 +10,8 @@ const ease = (u) => {
   return t * t * (3 - 2 * t);
 };
 
-// A fixed point in the open air east of the court, looking toward the Sanctuary front. Not a walkable spot:
-// the eye only, and it meets the visitor's own eyes at the end.
+
+
 const FROM = [34, 16, -78];
 const LOOK_FROM = [-12, 9, -58.5];
 

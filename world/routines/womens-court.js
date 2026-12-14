@@ -1,11 +1,11 @@
-// Women and children in the Women's Court (spec 008, US5). The Mishnah names the women's court and the gallery it had (Middot 2:5)
-// and lists women and children among those not obliged to appear at the pilgrim festivals (Chagigah 1:1), so they came by
-// choice, in families. How many, where they stand and what they do is imagination (the title screen says so once); this routine
-// carries no quoted speech. They keep to the women's court and never enter the court of Israel (the court's own zone is
-// asserted in womens-court.test.js), and they stay out of every excluded zone.
-//
-// Cast: wm0-wm11 (women) and ch0-ch7 (children). Six families: two women and one or two children each, in a jittered grid
-// over the court's open floor, children wandering more than their mothers. Everything varied is a hash, never chance.
+
+
+
+
+
+
+
+
 import { hash } from "../figure-seed.js";
 
 export const WOMEN = 12, CHILDREN = 8, FAMILIES = 6; // the cast has more (24, 16) for the festivals; a quiet weekday keeps the court's murmur down

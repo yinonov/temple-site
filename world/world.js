@@ -1,5 +1,5 @@
-// The world at an instant: the sky, the calendar, everyone on the Mount, what is said and heard, and what is going
-// on. This is the only thing the scene, the sound and the page read. It is a pure function of the instant.
+
+
 import { sunPosition, solarDay, dayKey, seasonalTime } from "./sky.js";
 import { calendarAt } from "./calendar.js";
 import { CAST } from "./cast.js";
@@ -53,10 +53,10 @@ function worldFull(t) {
   const people = {};
   for (const c of CAST) people[c.id] = personAt(c.id, t);
   const routines = day.active.filter((r) => r.start <= t && t < r.end);
-  // The fire flares when the ashes have just been cleared.
+
   const cleared = day.sounds.find((s) => s.id === "embers" && s.t <= t && t - s.t < 600000);
   const wheel = day.sounds.some((s) => s.id === "wheel" && s.t <= t && t - s.t < 6000) ? 1 : 0;
-  // When the great gate last opened (its sound is what carries to Jericho).
+
   const opened = day.marks.filter((m) => m.name === "gateOpen" && m.t <= t).at(-1)?.t ?? null;
   return {
     t,
@@ -67,8 +67,8 @@ function worldFull(t) {
     calendar,
     people,
     routines,
-    // What the festivals change in the scene: willows at the altar on Sukkot, the lamp stands up from its second day
-    // and lit on the nights of the water-drawing, Chanukah lamps at night.
+
+
     festive: {
       willows: calendar.festivals.some((f) => f.id === "sukkot"),
       stands: calendar.month === 7 && calendar.day >= 16 && calendar.day <= 21,
@@ -86,8 +86,8 @@ export function soundsBetween(a, b) {
   return [...out.values()];
 }
 
-// Where a visitor can be set down when nothing running has a view of its own: places from which the court or the
-// Mount can be seen. Each is { eye: [x, z], look: [x, z] }.
+
+
 const VANTAGES = [
   { eye: [-2.5, -30], look: [-13.75, -50] }, // the court's south, toward the altar
   { eye: [2, -85], look: [-20, -70] }, // the court's north, west of the gatehouse, toward the porch
@@ -129,9 +129,9 @@ const VARIETY_WEIGHT = 8;
 export function arrivalAt(t) {
   const w = worldAt(t);
   const running = w.routines.filter((r) => ROUTINES.find((x) => x.id === r.id)?.view).sort((a, b) => b.start - a.start);
-  // What is going on has a bonus (it is what the visitor came for), but not over a crowd it cannot see.
+
   const options = VANTAGES.map((v) => ({ v, score: lifeFrom(v, w.people) + VARIETY_WEIGHT * varietyAt(v, w.people) }));
-  // Every running routine with a view is a candidate, the most recent first (so ties go to the newest).
+
   for (const r of running) { const v = ROUTINES.find((x) => x.id === r.id).view; options.push({ v, score: lifeFrom(v, w.people) + 3 + VARIETY_WEIGHT * varietyAt(v, w.people) }); }
   const view = options.reduce((best, c) => (c.score > best.score ? c : best)).v;
   const [ex, ez] = view.eye;

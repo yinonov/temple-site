@@ -1,6 +1,6 @@
-// A skinned, animated person for the fidelity spike: Quaternius' Universal Base Characters and Universal Animation
-// Library (both CC0, see app/content/credits.md), dressed in code from the garments list. The pose is set from the
-// instant of the world (clip time = world seconds + the person's phase), so two visitors see the same pose.
+
+
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -53,7 +53,7 @@ export function hero(kit, { robe = "#f6f1e4", sash = "#b23a48", skin = 0, headwe
   const tunicMesh = new THREE.Mesh(tunic, robeMat);
   tunicMesh.position.set(0, 0.1, 0.0);
   fasten(model, "pelvis", tunicMesh, FACT.robe, "robe");
-  // Sleeves: tubes from the shoulder to the wrist, laid along the rest-pose bones.
+
   for (const s of ["l", "r"]) {
     const a = wp(model, `upperarm_${s}`).lerp(wp(model, `clavicle_${s}`), 0.55), b = wp(model, `hand_${s}`);
     const len = a.distanceTo(b) * 0.88, tube = new THREE.CylinderGeometry(0.095, 0.064, len, 12);

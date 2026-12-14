@@ -1,9 +1,9 @@
-// The routines of an ordinary day, as data. Each routine is anchored to the sun (dawn, sunrise, sunset, nightfall,
-// or a seasonal hour) and lists steps: who, where, when (minutes from the anchor), for how long, in what pose, and
-// what is said aloud. Speech is either a quote (exact public-domain Hebrew with a fact id) or marked imagined.
-// `view` is where a visitor who arrives while the routine runs is set down, facing it.
-// Add a routine to grow the world; the engine does not change. A step marked `idle` (where people drift to afterwards)
-// does not keep its routine "running", so its notes end when its work ends.
+
+
+
+
+
+
 import { POSTS, PLACES } from "./places.js";
 import { CAST } from "./cast.js";
 import { FESTIVAL_ROUTINES } from "./festivals.js";
@@ -15,7 +15,7 @@ import { COURTS_MORNING } from "./routines/courts-morning.js";
 import { HIGH_PRIEST } from "./routines/high-priest.js";
 import { WOMENS_COURT_ROUTINE } from "./routines/womens-court.js";
 
-// Speech. `he` is what is said; `gloss` is the translation shown under it.
+
 const say = (he, gloss, facts) => ({ he, gloss, facts });
 const imagined = (he, gloss) => ({ he, gloss, imagined: true });
 
@@ -39,8 +39,8 @@ function rounds() {
 }
 
 const pesachEve = (cal) => cal.month === 1 && cal.day === 14;
-// On Yom Kippur the High Priest himself tends the lamps and burns the incense (Mishnah Yoma 3:4, 7:4). That service,
-// which ends beyond the curtain, is not staged; the ordinary priests' steps inside the hall are left out that day.
+
+
 const notYomKippur = (cal) => !cal.festivals.some((f) => f.id === "yom-kippur");
 
 /**
@@ -83,18 +83,18 @@ function clearing(id, anchor, days, note, extra) {
       { who: P(12, 4), at: 6, dur: 60, place: "courtNorth", pose: "stand", wander: 5 },
       { who: "memuneh", at: 6, dur: 7, place: [-75.5, -92], pose: "ask", face: [-79, -94] }, // beside the lottery circle, west of the Sacrifice Gate
       { who: "memuneh", at: 7, dur: 1.5, say: say("הצביעו", { he: "הוציאו אצבעות", en: "Hold up your fingers!" }, ["yoma-2-1-fingers"]) },
-      // The search of the court by torchlight, in two groups that meet (Tamid 1:3).
+
       { who: P(0, 3), at: 14, dur: 9, place: "colonnadeEast", pose: "hold" },
       { who: P(3, 3), at: 14, dur: 9, place: "colonnadeWest", pose: "hold" },
       { who: P(0, 6), at: 24, dur: 4, place: [-37.5, -91.5], pose: "stand" },
       { who: "p0", at: 24.5, dur: 2, say: say("שלום הכל שלום", { he: "שלום, הכול בשלום", en: "Peace — all is well" }, ["tamid-1-3-search"]) },
-      // The one who won goes alone to the laver; the others wait in silence until the wheel is heard (Tamid 1:4).
+
       { who: P(6, 6), at: 14, dur: 30, place: "priestsCourt", pose: "stand" },
       { who: "p8", at: 14, dur: 6, place: "laver", pose: "crank", sound: "wheel" },
       { who: "p9", at: 15, dur: 2, say: say("הגיע עת", { he: "הגיע הזמן", en: "The time has come" }, ["tamid-1-4-wheel"]) },
       { who: "p8", at: 20, dur: 3, place: "laver", pose: "wash" },
       { who: "p8", at: 26, dur: 16, place: "altarTop", pose: "rake", sound: "embers" },
-      // His brothers see him come down and run up after him (Tamid 2:1).
+
       { who: P(0, 6), at: 44, dur: 30, place: "altarTop", pose: "rake" },
       ...extra,
     ],
@@ -118,7 +118,7 @@ function afternoon(id, hour, days, note, pauses = false) {
       ...(pauses ? songPauses(10, 14, P(4, 6)) : []),
       { who: ["p13", "p14"], at: 6, dur: 18, place: [-6.875, -58.5], pose: "raise", face: [-13.75, -58.5] },
       { who: "p13", at: 8, dur: 0.3, sound: "trumpet" },
-      // The incense of the afternoon, and the menorah lit for the night from its western lamp (Tamid 6:1).
+
       { who: "p5", at: 2, dur: 5, place: "goldenAltar", pose: "raise", days: notYomKippur },
       { who: "p3", at: 4, dur: 5, place: "menorah", pose: "reach", days: notYomKippur },
       { who: ["p3", "p5"], at: 10, dur: 240, place: "priestsCourt", pose: "stand", wander: 4, days: notYomKippur, idle: true }, // back out to the court
@@ -155,8 +155,8 @@ export const ROUTINES = [
     note: "middot-1-8-hearth",
     steps: [{ who: P(0, 16), at: 0, dur: "until", place: "hearth", pose: "sleep" }],
   },
-  // Clearing the altar (Mishnah Yoma 1:8): at cockcrow on ordinary days; on the pilgrim festivals from the first watch
-  // of the night; on Yom Kippur from midnight, which, like the rest of that day's service, is not staged.
+
+
   clearing("before-dawn", { at: "dawn", min: -92 }, (cal) => !cal.pilgrimage && notYomKippur(cal), "tamid-1-2-lottery", [
     { who: "officer", at: 0, dur: 300, place: "nicanor", pose: "stand", wander: 5 },
   ]),
@@ -164,7 +164,7 @@ export const ROUTINES = [
     { who: P(0, 16), at: 76, dur: "until", place: "hearth", pose: "sleep" }, // back to sleep until the morning
   ]), until: { at: "dawn", min: -20 } },
   {
-    // "Before cockcrow came, the court was full of Israel" (Yoma 1:8): on the pilgrim festivals, before dawn.
+
     id: "festival-crowd",
     view: { eye: [-7.5, -25], look: [-30, -30] }, // where a visitor arriving now is set down
     anchor: { at: "dawn", min: -120 },
@@ -177,7 +177,7 @@ export const ROUTINES = [
     ],
   },
   {
-    // Is it time? "Barkai!" (Tamid 3:2).
+
     id: "barkai",
     view: { eye: [-7.5, -52.5], look: [15, -58.5] }, // where a visitor arriving now is set down
     anchor: { at: "dawn", min: 18 },
@@ -192,7 +192,7 @@ export const ROUTINES = [
     ],
   },
   {
-    // The great gate (Tamid 3:7): in by the small northern door, the bolt, the latches, the doors.
+
     id: "great-gate",
     view: { eye: [-40, -58.5], look: [-48, -58.5] }, // on the porch floor, looking at the doors; the steps rise just east of here
     anchor: { at: "sunrise", min: -14 },
@@ -204,14 +204,14 @@ export const ROUTINES = [
       { who: "p11", at: 8.8, dur: 0.2, sound: "bolt" },
       { who: "p11", at: 9, dur: 0.2, sound: "gate" },
       { who: "p11", at: 9.4, dur: 10, place: "greatGate", pose: "raise" },
-      // Those who won the clearing of the inner altar and of the menorah go in (Tamid 3:9).
+
       { who: "p2", at: 10, dur: 4, place: "goldenAltar", pose: "rake", days: notYomKippur },
       { who: "p3", at: 10, dur: 5, place: "menorah", pose: "reach", days: notYomKippur },
     ],
   },
   {
-    // The morning offering in outline; the slaughter itself is never shown. The incense, the blessing from the steps
-    // of the porch, and the song with trumpets and cymbal (Tamid 6–7).
+
+
     id: "morning-service",
     days: notYomKippur, // on Yom Kippur the High Priest offers (Yoma 3:4), and that is not staged
     view: { eye: [-5, -70], look: [4.25, -58.5] }, // where a visitor arriving now is set down
@@ -223,7 +223,7 @@ export const ROUTINES = [
       { who: P(4, 8), at: 0, dur: 70, place: "priestsCourt", pose: "stand", wander: 4 },
       { who: P(12, 4), at: 0, dur: 100, place: "courtSouth", pose: "stand", wander: 5 },
       { who: "memuneh", at: 14, dur: 90, place: "priestsCourt", pose: "stand", wander: 4 },
-      // Back to the menorah, leaving the western lamp burning (Tamid 6:1), and the incense on the golden altar.
+
       { who: "p3", at: 52, dur: 4, place: "menorah", pose: "reach", days: notYomKippur },
       { who: "p5", at: 56, dur: 6, place: "goldenAltar", pose: "raise", days: notYomKippur },
       { who: "memuneh", at: 54, dur: 9, place: [-59.5, -57.75], pose: "point", face: [-63.75, -58.5], days: notYomKippur },
@@ -238,7 +238,7 @@ export const ROUTINES = [
     ],
   },
   {
-    // Through the day the priests are about the court (imagined): the altar, the laver, the court.
+
     id: "day-duty",
     view: { eye: [-10, -80], look: [-18, -72] }, // on the priests' pavement north of the altar, clear of the gatehouse
     anchor: { at: "sunrise", min: 108 },
@@ -252,17 +252,17 @@ export const ROUTINES = [
       { who: P(13, 3), at: 0, dur: "until", place: "laver", pose: "wash", wander: 2 },
       { who: "memuneh", at: 0, dur: "until", place: "nicanor", pose: "stand", wander: 4 },
       { who: "officer", at: 0, dur: "until", place: "womensGate", pose: "stand", wander: 6 },
-      // Levite gatekeepers by day (imagined): the gates of the Mount and of the courts.
+
       ...["eastGate", "huldahWest", "huldahEast", "kiponus", "taddi", "womensGate", "nicanor"].map((g, i) => ({ who: `w${i}`, at: 0, dur: "until", place: [PLACES[g].at[0] + (i % 2 ? 2.2 : -2.2), PLACES[g].at[1] + 1.8], pose: "hold", face: PLACES[g].face, wander: 1.5 })),
     ],
   },
-  // The afternoon offering (Mishnah Pesachim 5:1): offered at nine and a half seasonal hours; on the eve of Pesach an
-  // hour earlier, and earlier still when the eve falls on a Friday. The slaughter an hour before is never shown.
+
+
   afternoon("afternoon-service", 9.5, (cal) => !pesachEve(cal) && notYomKippur(cal), "pesachim-5-1-tamid", true),
   afternoon("afternoon-pesach-eve", 8.5, (cal) => pesachEve(cal) && cal.weekday !== 5, "pesachim-5-1-eve"),
   afternoon("afternoon-pesach-eve-friday", 7.5, (cal) => pesachEve(cal) && cal.weekday === 5, "pesachim-5-1-eve"),
   {
-    // Evening: the great gate is shut, and the priests go to the Chamber of the Hearth (Middot 1:8–9).
+
     id: "evening",
     view: { eye: [-57.9, -89.35], look: [-57.9, -94.1] }, // where a visitor arriving now is set down: before the hall's court door, looking in at the fire
     anchor: { at: "sunset", min: -30 },
@@ -278,8 +278,8 @@ export const ROUTINES = [
     ],
   },
   {
-    // Pilgrims (imagined): they come in by the gates of the Mount, cross to the women's court or the outer court,
-    // linger, and leave. More come on Shabbat, and many more on the pilgrim festivals.
+
+
     id: "pilgrims",
     anchor: { at: "sunrise", min: 40 },
     note: "imagined-pilgrims",
@@ -287,8 +287,8 @@ export const ROUTINES = [
     steps: [],
   },
   {
-    // The bread of the table is changed on Shabbat (Menachot 11:7): four go ahead to take the old away, four bring the
-    // new in, setting it first on the marble table in the porch; the old goes out by the golden one. The hour is ours.
+
+
     id: "shabbat-bread",
     view: { eye: [-55, -58.5], look: [-65.25, -62] }, // where a visitor arriving now is set down
     anchor: { at: "sunrise", min: 125 },
@@ -303,8 +303,8 @@ export const ROUTINES = [
     ],
   },
   {
-    // On Shabbat the priestly watch changes (Tamid 5:1 mentions the blessing for the departing watch). The incoming
-    // priests arrive in the afternoon; the timing is imagined.
+
+
     id: "shabbat-watch",
     view: { eye: [-5, -26.25], look: [-30, -23.125] }, // where a visitor arriving now is set down
     anchor: { hour: 7 },
@@ -314,12 +314,12 @@ export const ROUTINES = [
       { who: { group: "q", count: 8 }, at: 0, dur: 240, place: "courtSouth", pose: "stand", wander: 4 },
     ],
   },
-  // The priest on the south-west corner (Josephus, War 4.582, paraphrased; the corner is the inscribed stone's, see
-  // world/plaza-layout.js TRUMPET_PLACE): by custom he gave the people below notice with a trumpet at dusk as the seventh
-  // day came in, to stop work, and in the evening as it went out, to take it up again. He comes up and goes down by a stair
-  // inside the corner that is not drawn. The number of blasts and the minutes are ours.
+
+
+
+
   shabbatTrumpet("shabbat-trumpet-in", { at: "sunset", min: -9 }, (cal) => cal.weekday === 5),
-  // Going out: anchored at nightfall, when the calendar already reads the next day; no notice to work when that day is holy.
+
   shabbatTrumpet("shabbat-trumpet-out", { at: "nightfall", min: 0 }, (cal) => cal.weekday === 0 && !cal.holy),
   DAY_CROWD_ROUTINE,
   ...FESTIVAL_ROUTINES,

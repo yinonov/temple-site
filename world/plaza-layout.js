@@ -1,7 +1,7 @@
-// What stands on the Mount's open platform: since 2026-12-10 nothing but the feet of the Royal Stoa's columns
-// (scene/royal-stoa.js) and of the porticoes (scene/porticoes.js); the imagined planters, olives, benches, basins and pools
-// are gone (see `plazaLayout`). Kept here, with no drawing in it, so that the walking model can stop the visitor at what
-// the scene draws.
+
+
+
+
 
 import { MOUNT, FACE } from "./mount.js";
 

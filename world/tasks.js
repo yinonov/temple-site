@@ -1,6 +1,6 @@
-// What a person is visibly doing, as a label the busy-court test can count (spec 008, SC-002). A routine step may name its
-// `kind` itself; if it does not, the kind is read off its pose. Standing about is not a task: it has no kind.
-// Pure data and one function; no clock, no chance.
+
+
+
 
 /** The kind of work each pose stands for when a step does not say. */
 export const KIND_OF_POSE = {

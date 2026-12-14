@@ -1,13 +1,13 @@
-// The Chamber of the Hearth (בית המוקד): its plan. No three.js; the scene (`scene/beit-hamoked.js`), the collision and
-// the routes (`places.js`) all read the rectangles from here, so the walls a visitor sees are the walls that stop them.
-//
-// What the Mishnah gives (Middot 1:5–9, Tamid 1:1): third of the north gates; a dome, and a large house; ringed with
-// ledges of stone where the elders slept; four chambers like alcoves open to a hall, two in the holy and two in the
-// profane, with the ends of flagstones marking the line; two gates, one to the hel and one to the court; a place a cubit
-// by a cubit with a marble slab, a ring and the chain of the keys; a way down, lamp-lit, to the immersion room.
-// What it does not give: any size but the slab's cubit. Every other number here is ours, and DIMENSIONS says so.
-//
-// Frame: metres, x east, z south, like the layout. The footprint is `layout.json` `beit-hamoked`.
+
+
+
+
+
+
+
+
+
+
 import { CHAMBER_BY_ID } from "./chambers.js";
 import { cubits, metres } from "./units.js";
 
@@ -44,11 +44,11 @@ const rect = (x0, x1, z0, z1) => [metres(x0), metres(x1), metres(z0), metres(z1)
 export const HALL = { rect: rect(hallX0, hallX1, IN.z0, IN.z1), centre: [CX, HOLY_LINE] };
 export const FOOTPRINT = C.rect;
 
-// The four alcoves, as Middot 1:6 names them by corner.
+
 const room = (id, west, north, use, fact) => {
   const x0 = west ? IN.x0 : metres(hallX1 + SCREEN), x1 = metres(x0 + BAY);
   const z0 = north ? IN.z0 : metres(HOLY_LINE + SCREEN / 2), z1 = north ? metres(HOLY_LINE - SCREEN / 2) : IN.z1;
-  // The opening is drawn toward the line, half a cubit from it, so the ledge along the outer wall does not stand in it.
+
   const o0 = north ? metres(z1 - cubits(0.5) - ROOM_OPEN) : metres(z0 + cubits(0.5));
   return { id, use, fact, side: north ? "profane" : "holy", rect: rect(x0, x1, z0, z1), open: [o0, metres(o0 + ROOM_OPEN)], screenX: west ? [metres(x1), hallX0] : [hallX1, metres(x0)] };
 };
@@ -73,7 +73,7 @@ export const DOOR_IN = [CX, metres(IN.z1 - 0.6)];
 /** Whether a point on the floor is inside the hall's outer walls. */
 export const inHall = (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1;
 
-// The ledges (רובדין): two steps of stone along the north and south walls of the hall, broken at the two gates.
+
 const gap = metres(DOOR.w / 2 + cubits(0.5));
 const ledgeRuns = [[hallX0, metres(CX - gap)], [metres(CX + gap), hallX1]];
 export const LEDGES = ledgeRuns.flatMap(([x0, x1]) => [
@@ -87,8 +87,8 @@ export const HEARTH = { at: HALL.centre, rect: rect(CX - HEARTH_SIDE / 2, CX + H
 const slabAt = [metres(CX - cubits(4)), metres(HOLY_LINE + cubits(1.5))];
 export const KEY_SLAB = { at: slabAt, rect: rect(slabAt[0] - SLAB / 2, slabAt[0] + SLAB / 2, slabAt[1] - SLAB / 2, slabAt[1] + SLAB / 2) };
 
-// In the north-western alcove, the head of the way down to the immersion room (Middot 1:6, 1:9). The court floor is
-// not cut: a kerb, treads that go into the dark, and a lamp on either hand.
+
+
 const nw = ROOM_BY_ID.get("nw").rect, ne = ROOM_BY_ID.get("ne").rect;
 export const WAY_DOWN = {
   rect: rect(nw[0], nw[0] + cubits(4), nw[2], nw[2] + cubits(2.5)),
@@ -108,7 +108,7 @@ export function hallWalls() {
     const [sx0, sx1] = r.screenX, [, , z0, z1] = r.rect;
     out.push(rect(sx0, sx1, z0, r.open[0]), rect(sx0, sx1, r.open[1], z1));
   }
-  // between the two alcoves of each end, and the stub of screen the line passes through
+
   for (const west of [true, false]) {
     const x0 = west ? IN.x0 : hallX1, x1 = west ? hallX0 : IN.x1;
     out.push(rect(x0, x1, HOLY_LINE - SCREEN / 2, HOLY_LINE + SCREEN / 2));

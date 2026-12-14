@@ -1,5 +1,5 @@
-// The bridge to the west portico (world/mount.js BRIDGE; Ant 15.410; Wilson's Arch): half-round arches in tiers where the
-// valley is deep, a paved deck at the platform's level, parapets, a doorway in the portico's wall. Form ours (`mount-parapet`).
+
+
 import * as THREE from "three";
 import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
@@ -42,7 +42,7 @@ export function buildBridge({ detail = 1, shadows = true, fine = true } = {}) {
   const { z, w } = BRIDGE, z0 = z - w / 2, z1 = z + w / 2, deck = 0;
   const { east, west, bays, r } = bridgeLayout();
 
-  // The profile in the (world x, y) plane: the deck on top, the ground (less a footing) below, the arches as holes.
+
   const shape = new THREE.Shape();
   shape.moveTo(east, deck); shape.lineTo(west, deck);
   for (let x = west; x < east; x += 3) shape.lineTo(x, footAt(x));
@@ -72,7 +72,7 @@ export function buildBridge({ detail = 1, shadows = true, fine = true } = {}) {
   arcadeMesh.castShadow = cast; arcadeMesh.receiveShadow = true; arcadeMesh.frustumCulled = false; arcadeMesh.name = "bridge-arcade";
   g.add(arcadeMesh);
 
-  // Parapets along both edges of the deck, the cornice under it, and the doorway's frame on the portico's back wall.
+
   const boxes = [];
   const box = (xa, xb, ya, yb, za, zb) => {
     const b = new THREE.BoxGeometry(Math.abs(xb - xa), yb - ya, zb - za);
@@ -91,14 +91,14 @@ export function buildBridge({ detail = 1, shadows = true, fine = true } = {}) {
   parapets.castShadow = cast; parapets.receiveShadow = true; parapets.frustumCulled = false; parapets.name = "bridge-parapets";
   g.add(parapets);
 
-  // The doorway's dark: the passage behind it into the portico is not built.
+
   const door = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), mat("#14100b", { roughness: 1 }));
   door.position.set(wallX - 0.03, deck + dh / 2, z);
   door.rotation.y = -Math.PI / 2;
   door.name = "bridge-doorway";
   g.add(door);
 
-  // The deck is paved like the Mount, as at Robinson's Arch.
+
   if (fine) {
     const slab = new THREE.BoxGeometry(east - west, 0.04, w - 1.1);
     slab.translate((east + west) / 2, deck + 0.02, z);

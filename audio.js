@@ -1,9 +1,9 @@
-// All sound is synthesised with Web Audio; nothing is downloaded or recorded. Starts on the first tap.
-// What is heard (and from where) comes from `world/soundscape.js`; this file only renders it. Sources sit in space
-// through equal-power panners (cheap enough for phones); distance is already in each level, so panners only turn.
-// The courtyard's positioned emitters (world/emitters.js) are the other way round: their level says only whether the sound is on,
-// and each has one persistent PannerNode with the inverse distance model (refDistance, rolloff), HRTF on a desktop and
-// equal-power on a phone, so distance is applied exactly once, by the panner.
+
+
+
+
+
+
 export function createAudio() {
   let ctx = null, master, mix, sfx, amb, mus, bus, noiseBuf, beds = null, duck = 1, meter = null, listened = null, muted = false, spoken = 0;
   const clips = new Map(); // url -> Promise<AudioBuffer | null>, so each clip is fetched and decoded once
@@ -90,18 +90,18 @@ export function createAudio() {
     cymbal: () => { burst(7000, 0.6, 1.2, 0.16, 0, "highpass"); burst(7000, 0.6, 0.8, 0.12, 0.45, "highpass"); },
     song: () => { for (const f of [220, 277, 330, 440]) tone("sine", f, f, 2.2, 0.07, 0, 0.5); },
     trumpet: () => { for (const [f0, d, w] of [[466, 0, 1.1], [466, 1.2, 0.18], [523, 1.4, 0.18], [466, 1.6, 0.18], [523, 1.8, 0.18], [466, 2.1, 1.1]]) horn(f0, f0, w, 0.09, d, { attack: w > 0.5 ? 0.07 : 0.025 }); },
-    // One long blast of the silver trumpet, at a pause in the song (Tamid 7:3).
+
     blast: () => horn(466, 466, 1.3, 0.09, 0, { attack: 0.07 }),
     shofar: () => { horn(233, 349, 0.5, 0.13, 0, { attack: 0.14, rough: 0.012, breath: 0.05 }); horn(349, 356, 1.4, 0.14, 0.5, { attack: 0.05, rough: 0.008 }); },
     sneeze: () => { tone("sine", 500, 900, 0.18, 0.1); burst(2600, 1.2, 0.22, 0.3, 0.2); tone("square", 700, 300, 0.12, 0.04, 0.2, 0.01); },
-    // The Mount's own calls (world/soundscape.js).
+
     bleat: () => { const f = 330 + Math.random() * 120; bleat(f, f * 0.85, 0.7, 0.16, 0, 1200, 9); if (Math.random() < 0.4) bleat(f * 1.05, f * 0.9, 0.5, 0.12, 0.9, 1200, 9); },
     low: () => { bleat(105, 88, 1.8, 0.3, 0, 420, 3); },
     coo: () => { [[360, 330, 0.28], [400, 340, 0.5], [340, 320, 0.3]].forEach(([a, b, d], i) => tone("sine", a, b, d, 0.12, i * 0.42, 0.06, 900)); },
     swift: () => { for (let i = 0; i < 4; i += 1) tone("sine", 5200 + Math.random() * 900, 4100, 0.12, 0.05, i * 0.16 + Math.random() * 0.05, 0.01, 9000); },
     jackal: () => { for (let k = 0; k < 3; k += 1) { const f = 560 + k * 90; bleat(f, f * 1.4, 1.6, 0.06, k * 0.5, 900 + k * 200, 5); } },
     hammer: () => { burst(2200, 9, 0.04, 0.3); tone("sine", 260, 200, 0.05, 0.1, 0, 0.005); },
-    // The courtyard's own (emitters): wood set down, ash raked, a drop at the laver, a bird's three notes.
+
     thunk: () => { burst(240, 1.5, 0.14, 0.55, 0, "lowpass"); tone("sine", 150, 90, 0.1, 0.3, 0, 0.004, 600); if (Math.random() < 0.4) burst(900, 3, 0.05, 0.12, 0.09); },
     scrape: () => { burst(2600 + Math.random() * 600, 0.9, 0.6, 0.2, 0, "bandpass"); burst(1500, 0.7, 0.5, 0.1, 0.12, "bandpass"); },
     drip: () => { const f = 1100 + Math.random() * 900; tone("sine", f, f * 0.45, 0.09, 0.12, 0, 0.004, 4000); },
@@ -117,7 +117,7 @@ export function createAudio() {
     out.connect(p).connect(mus);
     const stop = (nodes, at) => { for (const n of nodes) { n.start(t); n.stop(at); } };
     if (ev.voice === "choir") {
-      // Men's voices on an open "ah": three slightly detuned saws through two vowel formants, with a slow vibrato.
+
       const g = ctx.createGain(), vib = ctx.createOscillator(), vd = ctx.createGain(), oscs = [];
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(0.22, t + 0.14);
@@ -128,7 +128,7 @@ export function createAudio() {
       for (const [f, q, v] of [[700, 5, 1], [1150, 7, 0.6]]) { const b = ctx.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; const l = ctx.createGain(); l.gain.value = v; g.connect(b).connect(l).connect(out); }
       stop([vib, ...oscs], t + ev.dur + 0.5);
     } else {
-      // A plucked string: a bright start that dies away, longer for the low harp.
+
       const low = ev.voice === "nevel", ring = low ? 2.4 : 1.3, g = ctx.createGain(), lp = ctx.createBiquadFilter(), oscs = [];
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(low ? 0.4 : 0.3, t + 0.008);
@@ -194,13 +194,13 @@ export function createAudio() {
       own: { phase: 0 },
     };
   }
-  // ---- The courtyard's positioned emitters (world/emitters.js) ------------------------------------------------------
-  // One persistent chain per emitter: a source (a noise bed, or the voice calls below) into a gain and a PannerNode with the
-  // inverse distance model. Transients (a drop, a thunk, a bird's notes) go through the same panner, so nothing is created per event.
+
+
+
   const chains = new Map(); // id -> { e, panner, gain, rate, voices, acc, bed? }
   const hrtf = typeof matchMedia === "function" && !matchMedia("(pointer: coarse)").matches;
   const EMITTER_VOICES = {
-    // voice: a looping bed (filters, the loudness' own slow movements) and/or transients (voice id, events per second)
+
     water: { bed: { filters: [["highpass", 500, 0.7], ["bandpass", 2600, 0.8]], lfo: [[3.1, 0.3], [7.3, 0.25]], base: 0.55, level: 0.5 }, drip: ["drip", 1.4] },
     cloth: { bed: { filters: [["bandpass", 700, 0.5], ["lowpass", 1600, 0.5]], lfo: [[0.17, 0.45], [0.43, 0.2]], base: 0.55, level: 0.35 } },
     murmur: { bed: { filters: [["bandpass", 330, 2.2], ["bandpass", 850, 3]], lfo: [[2.3, 0.28], [3.7, 0.2], [5.9, 0.12]], base: 0.55, level: 0.55 } },
@@ -237,7 +237,7 @@ export function createAudio() {
   /** Play a voice into `out` (a node), then return to the plain bus. */
   function into(out, id) { bus = out; voices[id](); bus = null; }
 
-  // The tab out of sight: the Mount goes quiet rather than holding its last note.
+
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else ctx.resume();
@@ -260,7 +260,7 @@ export function createAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
-      // If the audio device fails (unplugged, busy), the Mount simply goes quiet.
+
       ctx.onerror = (e) => { e.preventDefault?.(); console.warn("audio device unavailable; continuing without sound"); };
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -271,7 +271,7 @@ export function createAudio() {
       meter = ctx.createAnalyser();
       meter.fftSize = 2048;
       master.connect(meter);
-      // Everything meets in `mix`, dry to the master and through a short stone-court reverb beside it.
+
       mix = ctx.createGain(); mix.connect(master);
       const rate = ctx.sampleRate, ir = ctx.createBuffer(2, Math.floor(rate * 1.1), rate), wet = ctx.createGain(), room = ctx.createConvolver();
       for (let c = 0; c < 2; c += 1) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.5; }

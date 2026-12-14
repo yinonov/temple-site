@@ -1,18 +1,18 @@
-// The Mount's east gate, Kiponus and Taddi (Middot 1:3; world/mount.js MOUNT_GATES). Each is a dark doorway in the
-// enclosure wall's outer face, framed by two jambs and spanned by a long lintel, or, at Taddi, by two stones leaning on
-// each other (Middot 2:3); a landing in front of it at the sill's height, and a stair of half-cubit steps (Middot 2:3)
-// running down along the wall to the ground. The passages behind the doorways are not built, and nothing can be walked
-// through, as at the Huldah gates (scene/huldah-gates.js). Inferred: the places, the sizes where the sources give none,
-// the frames, the landings and the stairs are ours (docs/decisions-log.md, "The Mount's other three gates").
-// Everything is built in a gate's own frame (s along the wall, y up, off out from the face) and turned onto its side.
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { mat, pbrStone, stoneKit } from "./kit.js";
 import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
 import { MOUNT_GATES, MOUNT_GATE_FRAME as F, SIDE_FRAME, gateS, gateHalf } from "../world/mount.js";
 
-// The face lies at x = FACE.east (n = +x), x = FACE.west (n = -x), z = FACE.north (n = -z): with n a unit axis the point
-// is face + n * off along the normal and t * s across it.
+
+
 function at(side, s, off) {
   const { n, t, face } = SIDE_FRAME[side];
   const along = n[0] !== 0 ? 0 : 2;
@@ -71,7 +71,7 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
     const [ox, oz] = at(gate.side, 0, 0);
     const toWorld = new THREE.Matrix4().makeBasis(new THREE.Vector3(...t), new THREE.Vector3(0, 1, 0), new THREE.Vector3(...n)).setPosition(ox, 0, oz);
     const put = (list, geo) => {
-      // UVs from the gate's own frame (before turning), so the stone's tile runs along the wall on every side.
+
       const p = geo.attributes.position, u = geo.attributes.uv;
       for (let i = 0; i < u.count; i += 1) u.setXY(i, (p.getX(i) + p.getZ(i)) / tile, p.getY(i) / tile);
       geo.applyMatrix4(toWorld);
@@ -85,19 +85,19 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
     };
     const { s0, half, steps } = gateLayout(gate);
     const lo = s0 - gate.w / 2, hi = s0 + gate.w / 2, top = gate.sill + gate.h, sunk = gate.sill - 0.3;
-    // The landing, from its own ground up to the sill, a little into the wall so no face meets the wall's.
+
     const landingFoot = Math.min(...[s0 - half, s0, s0 + half].map((s) => groundAt(gate.side, s).low)) - 1.5;
     box(stone, s0 - half, s0 + half, landingFoot, gate.sill, -0.3, F.landing);
     for (const p of steps) box(stone, p.a0, p.a1, Math.min(landingFoot, groundAt(gate.side, (p.a0 + p.a1) / 2).low - 1.5), p.top, -0.3, F.landing);
-    // The doorway: dark, the jambs, and its head.
+
     box(dark, lo, hi, sunk, top, 0, 0.04);
     box(stone, lo - F.f, lo, sunk, top, 0, F.out);
     box(stone, hi, hi + F.f, sunk, top, 0, F.out);
     if (gate.head === "lintel") {
       box(stone, lo - F.f - 0.3, hi + F.f + 0.3, top, top + gate.lintel, 0, F.out + 0.1);
     } else {
-      // Two stones leaning on each other: a dark triangle over the opening, and the two stones as one chevron round its
-      // sloping sides, as wide across the slope as the jambs are (cut square to it, f / sqrt 2 thick).
+
+
       const apex = top + gate.w / 2;
       const tri = new THREE.Shape([new THREE.Vector2(lo, top), new THREE.Vector2(hi, top), new THREE.Vector2(s0, apex)]);
       put(dark, new THREE.ExtrudeGeometry(tri, { depth: 0.04, bevelEnabled: false }));

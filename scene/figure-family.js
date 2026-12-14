@@ -1,6 +1,6 @@
-// Which figure family the browser draws, in one place: the rigs (figures.js), the far crowd (far-crowd.js), the check
-// (scripts/check-figures.js) and the tests all read it from here, so none of them can look at a family that is not drawn.
-// No imports: Node reads this file as it is.
+
+
+
 
 /** The directory under app/assets of the family that is drawn: the whole-bodied priest of spec 022 (build_priest.py). */
 export const FAMILY_DIR = "people";

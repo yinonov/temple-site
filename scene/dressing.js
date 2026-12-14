@@ -1,6 +1,6 @@
-// Turns the slice's set dressing (courtyard.js) into meshes: each prop's geometry is loaded once and stood in every place
-// it is listed. Geometry carries UV0 for colour and UV1 for the baked occlusion; materials are made here, as for the wall
-// bays. Props that fail to load are left out and the court stays whole.
+
+
+
 import * as THREE from "three";
 import { gradeStone, flag, contactGeometry, contactMaterial } from "./kit.js";
 import { loadTexture, meshLoader, meshGeometry } from "./textures.js";
@@ -8,8 +8,8 @@ import { addSwayWeights } from "./life.js";
 
 const BASE = new URL("../assets/props/dressing/", import.meta.url).href;
 const METAL = { "ash-pan": { metalness: 0.65, roughness: 0.5 }, "lamp-stand": { metalness: 0.7, roughness: 0.45 }, bench: { metalness: 0, roughness: 0.9 } };
-// How wide a prop's patch of dark is at the floor, in metres: its footprint and a little air around it. The court's baked
-// map is too soft to hold the foot of a bench, so each prop carries its own.
+
+
 const FOOT = { banner: 0.7, "lamp-stand": 0.75, basket: 1, "water-vessel": 1.1, "ash-pan": 1.15, bench: 2.1, "wood-stack": 2.2 };
 
 /** `life` (life.js), when given, makes the banners' cloth sway. */
@@ -47,7 +47,7 @@ export async function loadDressing(slice, { F, shadows = true, life = null } = {
     mesh.name = d.id;
     group.add(mesh);
   }
-  // Every prop's patch of dark, in one instanced mesh: it multiplies what is under it, so it holds at every hour.
+
   const patchMesh = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), Math.max(1, feet.length));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), at = new THREE.Vector3();
   feet.forEach(([x, z, size], i) => patchMesh.setMatrixAt(i, m.compose(at.set(x, F + 0.02, z), q, s.set(size, 1, size))));

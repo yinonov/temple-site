@@ -1,8 +1,8 @@
-// The altar's south-west corner as the Mishnah gives it (Middot 3:2–3): two holes like two thin nostrils at the foot of
-// the foundation, and in the pavement below a marble slab a cubit by a cubit with a ring fixed in it. The plan and what
-// is sourced and what is ours are in world/altar-drain.js. Scene geometry, not part of the altar's GLB, so it stays when
-// the model replaces the drawn altar. The holes are dark slots a hair proud of the stone: dry, clean, nothing in them.
-// The slab lies shut; the pit under it is not built.
+
+
+
+
+
 import * as THREE from "three";
 import { put } from "./kit.js";
 import { HOLE, HOLES, SLAB, RING } from "../world/altar-drain.js";
@@ -24,7 +24,7 @@ export function buildAltarDrain({ span, g, floor, at: [AX, AZ], marble, dark, ir
     span(x0 - j, x0, floor, floor + SLAB.lift / 2, z0, z1, dark),
     span(x1, x1 + j, floor, floor + SLAB.lift / 2, z0, z1, dark),
   ];
-  // The ring lies flat on the slab, hanging from a staple set in the slab's middle.
+
   const [cx, cz] = [SLAB.at[0] + AX, SLAB.at[1] + AZ], top = floor + SLAB.lift;
   const torus = new THREE.TorusGeometry(RING.radius, RING.tube, 6, 16);
   torus.rotateX(Math.PI / 2);

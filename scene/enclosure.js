@@ -1,10 +1,10 @@
-// The Mount's enclosure wall (spec 006 richness round 4): the retaining wall that holds Herod's oblong platform (world/mount.js) up on all four sides, from
-// the paving's edge (y = 0) down to the ground, which falls away at a different depth along each side (story/ground.js).
-// Dressed ashlar on the slice's own limestone tile, a string course and a cornice under the existing parapet (temple.js), and a
-// pilaster order every 12 m on the upper part of the wall only, standing on a plain moulding, as on the Herodian enclosure at
-// Hebron and in the pinned Holyland photographs; below it the wall is plain and goes straight down into the ground.
-// All of it is imagined staging: the sources give heights and no dressing (evidence entry `mount-parapet`).
-// One merged geometry for the whole wall, so one draw call. `detail` (0 to 1) coarsens the sampling on weaker tiers.
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
@@ -51,12 +51,12 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
   for (const [k, { name, n, t, mid, half }] of SIDES.entries()) {
     /** World point on this side: `s` along the wall, `off` outward from the face, `y` up. */
     const at = (s, off, y) => [mid[0] + n[0] * off + t[0] * s, y, mid[1] + n[2] * off + t[2] * s];
-    // The wall goes down to the lowest ground within 20 m outward of it, and a little more, so it never hovers over the slope.
-    // Both the ground's own shape and the land as drawn (land-grid.js) are read: beside the wall the two differ by metres, and
-    // on the smooth shape alone the foot showed above the drawn slope in the north-east (board review of 2026-12-10, row 3).
+
+
+
     const foot = (s, off = 0) => Math.min(...[0, 3, 6, 10, 20].map((d) => { const q = at(s, off + d, 0); return Math.min(groundY(q[0], q[2]), landY(q[0], q[2])); })) - 2.5;
     const samples = Math.round((2 * half) / step);
-    // The face in rows of 2.2 m, each a little further out than the row above, a lit ledge between rows; the ground is followed every `step` metres.
+
     for (let i = 0; i < samples; i += 1) {
       const s0 = -half + i * step, s1 = -half + (i + 1) * step, y0 = foot(s0), y1 = foot(s1), yMin = Math.min(y0, y1);
       const shift = k * 7; // shifts the tile per side so the four faces do not repeat each other
@@ -69,8 +69,8 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
         if (j > 0 && top > y0 && top > y1) quad([at(s0, off - BATTER, top), at(s1, off - BATTER, top), at(s1, off, top), at(s0, off, top)], [0, 1, 0], (s0 + shift) / TILE, 0, (s1 + shift) / TILE, BATTER / TILE, 1.04);
       }
     }
-    // Pilasters every 12 m (and heavier quoins at the corners), from the string course down PILASTER_DROP metres to their
-    // moulding, or to the ground where it is higher than that.
+
+
     const pilFoot = STRING.top - PILASTER_DROP;
     const pil = (s, w, out) => {
       const sa = s - w / 2, sb = s + w / 2, yb = Math.max(pilFoot, Math.min(foot(sa, out), foot(sb, out), foot(s, out))), top0 = STRING.top;
@@ -85,9 +85,9 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
         if (j > 0 && rowTop < top0) quad([at(sa, off - BATTER + out, rowTop), at(sb, off - BATTER + out, rowTop), at(sb, off + out, rowTop), at(sa, off + out, rowTop)], [0, 1, 0], sa / TILE, 0, sb / TILE, BATTER / TILE, 1.04);
       }
     };
-    // On the south side the two Huldah gates (world/mount.js, scene/huldah-gates.js) break the pilasters and their moulding;
-    // on the others the east gate, Kiponus and Taddi do, with their landings and stairs (scene/mount-gates.js, whose
-    // distances along the side are from the line through x 0, z 0, not from the side's middle).
+
+
+
     const along0 = t[0] * mid[0] + t[2] * mid[1];
     const gaps = [
       ...(k === 0 ? HULDAH_SPANS.map(([x0, x1]) => [x0 - CX - 1, x1 - CX + 1]) : []),
@@ -98,9 +98,9 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
     const [every, wide] = flag("model", true) ? [4, 1.5] : [PILASTER_EVERY, PILASTER_W]; // spike/model-look: closer; sizes ours
     for (let s = -half + every; s < half - every / 2; s += every) if (free(s - wide / 2, s + wide / 2)) pil(s, wide, PILASTER_OUT);
     pil(-half + 1.4, 3.6, 1.8); pil(half - 1.4, 3.6, 1.8);
-    // The string course and the cornice, each a front, an underside and a top; they run the whole side.
+
     const band = (yTop, h, out, holes = []) => {
-      // The band's runs along the side, between the holes it is broken by (each [sa, sb], sorted).
+
       const runs = [];
       let from = -half;
       for (const [a, b] of [...holes].sort((p, q) => p[0] - q[0])) { if (a > from) runs.push([from, a]); from = Math.max(from, b); }
@@ -109,15 +109,15 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
         quad([at(sa, out, yTop - h), at(sb, out, yTop - h), at(sb, out, yTop), at(sa, out, yTop)], n, sa / TILE, (yTop - h) / TILE, sb / TILE, yTop / TILE);
         quad([at(sa, 0, yTop - h), at(sb, 0, yTop - h), at(sb, out, yTop - h), at(sa, out, yTop - h)], [0, -1, 0], sa / TILE, 0, sb / TILE, out / TILE);
         quad([at(sa, out, yTop), at(sb, out, yTop), at(sb, 0, yTop), at(sa, 0, yTop)], [0, 1, 0], sa / TILE, 0, sb / TILE, out / TILE);
-        // The band's cut ends, where a gate breaks it.
+
         if (sa > -half) quad([at(sa, 0, yTop - h), at(sa, out, yTop - h), at(sa, out, yTop), at(sa, 0, yTop)], [-t[0], 0, -t[2]], 0, (yTop - h) / TILE, out / TILE, yTop / TILE);
         if (sb < half) quad([at(sb, out, yTop - h), at(sb, 0, yTop - h), at(sb, 0, yTop), at(sb, out, yTop)], t, 0, (yTop - h) / TILE, out / TILE, yTop / TILE);
       }
     };
     band(STRING.top + STRING.h, STRING.h, STRING.out);
-    // The moulding the pilasters stand on. Where the ground rises above it the wall's own face covers it, as the ground does.
+
     band(pilFoot, BASE.h, BASE.out, gaps);
-    // Three courses, each prouder than the one below: an imagined cornice under the parapet.
+
     band(-0.55, 0.28, 0.55);
     band(-0.22, 0.33, 0.95);
     band(0, 0.22, 1.35);

@@ -1,14 +1,14 @@
-// The figure family: skinned, animated people (assets/people/, built in Blender by script) standing where the world says
-// they are. A small pool of rigs (as many as the tier allows) is lent to the people nearest the visitor; everyone else is
-// drawn by the placeholder figures of kit.js or by the far crowd. Each rig has a near and a mid level of detail, a shared
-// skeleton and seven clips (idle, walk, carry, work-a, work-b, bow, pray) blended over a quarter of a second. The level is a
-// hard cut chosen by how large the person is on screen (scene/lod.js), never a fade: both levels are posed from the same
-// phase and the same weights every frame, so the frame a rig changes level shows the same person in the same place in the
-// same part of their movement.
-// Body, dress tint and motion variant come from world/figure-seed.js (hash of the day and the id: no chance), and a clip's
-// time is the world's seconds plus the person's phase, so two visitors at one moment see the same pose. Walking and carrying
-// are the exception: their phase advances with the distance actually covered, at the playback rate that matches the clip's
-// travel speed to the speed on the ground, so that feet do not slide.
+
+
+
+
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { meshLoader, loadTexture } from "./textures.js";
@@ -33,9 +33,9 @@ const FADE = 0.25; // seconds to blend between clips
 const FADE_RIG = 0.3; // seconds for the far figure to hand a person over (the rig is drawn whole immediately)
 
 /** The clip a pose (and walking) calls for. */
-// Holding an instrument (pose "play") is the carry clip standing still: both hands before the body, the instrument between them.
+
 const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold: "idle", listen: "idle", peek: "idle", sleep: "idle", rake: "work-a", push: "work-a", crank: "work-a", wash: "work-a", trim: "work-b", bow: "bow", raise: "pray" };
-// Standing with a load (pose "carry") holds the carry clip at the moment the legs pass each other.
+
 export const clipFor = (actor) => (actor.pose === "carry" || (actor.pose === "play" && !actor.moving) ? "carry" : actor.moving ? "walk" : CLIP_OF[actor.pose] ?? "idle");
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
@@ -46,7 +46,7 @@ export async function loadFigureFamily() {
     loader.loadAsync(`${FAMILY}figure-near.glb`), loader.loadAsync(`${FAMILY}figure-mid.glb`), loader.loadAsync(`${MOTIONS}motions.glb`),
     fetch(`${MOTIONS}motions.json`).then((r) => r.json()), fetch(`${FAMILY}figure-parts.json`).then((r) => r.json()),
   ]);
-  // One texture object per file: colour maps are sRGB, the rest data; glTF-style UVs (flipY false); hair repeats.
+
   const textures = {};
   for (const file of parts.textures) {
     const colour = /-color\./.test(file);
@@ -129,39 +129,39 @@ function makeLevel(template, family, materials) {
     o.frustumCulled = false; // skinned bounds follow the rest pose; people are small and few
     parts[name] = o;
   });
-  // One skeleton for all the parts of a figure (clones give each part its own): its bone texture is made and sent once a frame.
+
   const meshes = Object.values(parts), shared = meshes[0]?.skeleton;
   if (shared) for (const m of meshes) if (m.skeleton !== shared) m.bind(shared, m.bindMatrix);
   const mixer = new THREE.AnimationMixer(root), actions = {};
   for (const clip of family.clips) { const a = mixer.clipAction(clip); a.play(); a.timeScale = 0; a.weight = 0; actions[clip.name] = a; }
   root.visible = false;
-  // The legs as they stand at rest, for someone who stands and plays (the carry clip's legs are in the middle of a step).
+
   const stance = STANCE.map((n) => root.getObjectByName(n)).filter(Boolean).map((bone) => ({ bone, q: bone.quaternion.clone(), p: bone.position.clone() }));
   return { root, parts, mixer, actions, stance };
 }
 
-// Skin takes light into itself: the lit side wraps round past the terminator, and across that band the light comes back out red (blood
-// under the surface), so a face turned from the sun is soft and warm instead of cut off. Only the diffuse changes; the specular keeps
-// the plain angle. `?skin=0` draws the plain physical shading (for comparing).
+
+
+
 const SKIN_LIT = typeof location === "undefined" || new URLSearchParams(location.search).get("skin") !== "0";
 function skinLight(m) {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       "reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
-      // The sky and the ground light a face from different sides: the underside of the brow, nose, lip and chin sees the pavement, not
-      // the sky, so it is darker and takes the warm colour of the stone; the top of the head and the forehead see the open sky.
+
+
       `float up = clamp( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz == vec3( 0.0 ) ? 0.0 : dot( geometryNormal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), -1.0, 1.0 );
 \tfloat sky = 0.5 + 0.5 * up;
 \tvec3 shade = mix( vec3( 0.42, 0.34, 0.29 ), vec3( 1.15, 1.12, 1.10 ), sky );
 \treflectedLight.indirectDiffuse += irradiance * shade * BRDF_Lambert( material.diffuseColor );` ).replace(
       "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
-      // The wrap is short and the red is a thin band at the terminator.
+
       `float wrapNL = clamp( ( dot( geometryNormal, directLight.direction ) + 0.25 ) / 1.25, 0.0, 1.0 );
 \tfloat band = smoothstep( 0.0, 0.16, wrapNL ) * ( 1.0 - smoothstep( 0.16, 0.36, wrapNL ) );
 \tvec3 scatter = mix( vec3( 1.0 ), vec3( 1.12, 0.74, 0.62 ), band );
 \treflectedLight.directDiffuse += directLight.color * wrapNL * scatter * BRDF_Lambert( material.diffuseColor );`));
-    // The head's baked occlusion is pushed past 1 (aoMapIntensity below). three.js does not clamp it, so a dark texel made the
-    // ambient light negative and took light away from the sun's: black pits at the eyes and nostrils. Never below zero.
+
+
     shader.fragmentShader = shader.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(
       "float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;",
       "float ambientOcclusion = max( 0.0, ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0 );"));
@@ -178,8 +178,8 @@ function partMaterial(family, name) {
     vertexColors: !skin && !eyes, // the parts that carry COLOR_0 (fold shading, edge alpha)
     map: t.map ? family.textures[t.map] : null, normalMap: t.normalMap ? family.textures[t.normalMap] : null, aoMap: t.aoMap ? family.textures[t.aoMap] : null,
     roughness: cfg.roughness ?? 0.8, metalness: cfg.metalness ?? 0, side: cfg.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
-    // Cut-out hair and beards are cut (alphaTest). Only a part that says `alpha: "hash"` is dithered by its alpha, and none does
-    // now: a dithered beard read as a dotted mask at 3 m. Skin and cloth are solid.
+
+
     alphaTest: cfg.alphaTest ?? 0, alphaHash: cfg.alpha === "hash",
     transparent: false,
   });
@@ -204,10 +204,10 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     const group = new THREE.Group();
     const near = makeLevel(family.near, family, mats), mid = makeLevel(family.mid, family, matsMid);
     group.add(near.root, mid.root);
-    // The rig's own patch of dark at the floor (it multiplies, so it holds at every hour), carried with the person and
-    // scaled with their build, so a figure stands on the paving instead of a little above it.
+
+
     group.add(contactPatch(0.95, 0.008)); // low: the toes of a bare foot are under 2 cm high, and a patch above them darkened them
-    // What is held: a rake (a long handle and a toothed head) and a bundle of wood, laid between the hands each frame.
+
     const wood = new THREE.MeshStandardMaterial({ color: "#7a5532", roughness: 0.9 }), logs = new THREE.MeshStandardMaterial({ color: "#a47a4c", roughness: 0.95 });
     const rake = new THREE.Group();
     rake.add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 1, 6).translate(0, 0.5, 0), wood));
@@ -229,7 +229,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   const clipDuration = Object.fromEntries(family.clips.map((c) => [c.name, c.duration]));
   let shadowsOn = shadows, limit = size;
   const stubSkin = new THREE.Color(), greyed = new THREE.Color(), SILVER = new THREE.Color("#d8d3cb");
-  // Grey hair and beard: the seeded colour moves toward silver by the person's grey (elders mostly, adults a little).
+
   const greyHair = (s) => greyed.set(s.hair).lerp(SILVER, s.hairFacets?.grey ?? 0);
   const TINT = { skin: (s) => s.body.skinTone, hair: greyHair, robe: (s) => s.garments.robe, mantle: (s) => s.garments.mantle ?? s.garments.robe, headwear: (s) => s.garments.headwear, sash: (s) => s.garments.sash };
   const tint = (rig, seed) => {
@@ -243,14 +243,14 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     }
     greyHair(seed);
     for (const set of [rig.mats, rig.matsMid]) for (const [name, m] of Object.entries(set)) if (family.parts[name].tint === "hair") m.color.copy(greyed);
-    // Stubble is hair seen through skin: lighter and warmer than the beard proper, never black.
+
     for (const set of [rig.mats, rig.matsMid]) set["beard.stub"]?.color.copy(greyed).lerp(stubSkin.set(seed.body.skinTone), 0.45);
-    // Spec 008: the near body of the MPFB family carries ten face shape keys (face0..face9); a person's face is figure-seed's ten weights.
-    // A child has a larger head for the body: the figure is scaled down by the seed, the head bone back up (all parts skin to it).
-    // (A child who wears the child's dress has a child's own head, at its own size: the bone is not scaled for him.)
+
+
+
     for (const lv of [rig.near, rig.mid]) lv.root.getObjectByName("head")?.scale.setScalar(seed.ageBand === "child" && seed.dress !== "child" ? 1.3 : 1);
-    // The face: every part on the head carries the same ten shapes at both levels, so the beard, the hair and the cap move with the
-    // face under them and the face does not change when the level does.
+
+
     if (seed.face) for (const lv of [rig.near, rig.mid]) for (const part of Object.values(lv.parts)) {
       const morphs = part.morphTargetInfluences;
       if (morphs) for (let i = 0; i < morphs.length; i += 1) morphs[i] = (seed.face[i] ?? 0) * FACE_MORPH;
@@ -258,13 +258,13 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     wear(rig, seed.dress ?? null);
   };
   const setCast = (rig, on) => {
-    // Only the near level casts: far people's shadows are too small to see and cost a draw each.
+
     for (const lv of [rig.near, rig.mid]) for (const m of [...Object.values(lv.parts), ...Object.values(lv.dress ?? {})]) { m.castShadow = on && lv === rig.near; m.receiveShadow = true; }
     if (rig.instrument) rig.instrument.castShadow = on;
   };
-  // A dress is worn over the family's own parts: its meshes join the rig's two levels, and the parts it hides are not drawn.
-  // It is loaded the first time it is worn, so for a moment its wearer stands in the family's garments. A rig that passes
-  // from one wearer to another of the same dress keeps the meshes and is fitted again: tints, face, and what is held.
+
+
+
   function wear(rig, name = null) {
     if (rig.dress !== name) {
       if (rig.instrument) { rig.instrument.removeFromParent(); rig.instrument = null; }
@@ -289,14 +289,14 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         rig.outside = Object.keys(dress.parts).filter((n) => dress.parts[n].where === "outside-court"); // sandals: not worn in the court
       }
       const seed = rig.seed;
-      // A part that says how it is worn (`wear`: with a mantle, or bare of one) is drawn only on someone who wears it so.
+
       for (const lv of [rig.near, rig.mid]) for (const [n, part] of Object.entries(lv.dress)) { const how = dress.parts[n].wear; if (how) part.visible = how === (seed?.wears ?? "mantle"); }
       for (const set of mats) for (const [n, m] of Object.entries(set)) { const k = dress.parts[n].tint; m.color.set(k && seed ? TINT[k](seed) : "#ffffff"); }
       if (seed?.face) for (const lv of [rig.near, rig.mid]) for (const part of Object.values(lv.dress)) {
         const morphs = part.morphTargetInfluences;
         if (morphs) for (let i = 0; i < morphs.length; i += 1) morphs[i] = (seed.face[i] ?? 0) * FACE_MORPH;
       }
-      // What this person holds (a singer's instrument): one plain mesh, laid between the hands while they play (holdProps).
+
       if (rig.instrument) { rig.instrument.removeFromParent(); rig.instrument = null; }
       const held = seed?.holds && dress.held?.[seed.holds];
       if (held) {
@@ -313,15 +313,15 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
 
   function pose(rig, actor, world, dt, switchedTo = null, alive = "near") {
     const want = clipFor(actor), seed = rig.seed, v = seed.motionVariant;
-    // Speed on the ground: how far the world moves this person across half a second either side of now, so it is a function of
-    // the instant (no measurement noise), and exactly what the walk cycle has to keep up with.
+
+
     rig.last = [actor.pos[0], actor.pos[2]];
     const tS = performance.now();
     const t = world.seconds * 1000, a = actor.speed === undefined ? personAt(rig.id, t - 250) : null, b = a ? personAt(rig.id, t + 250) : null;
     const target = actor.speed ?? (a.visible && b.visible ? Math.hypot(b.pos[0] - a.pos[0], b.pos[2] - a.pos[2]) / 0.5 : 0); // `actor.speed` is for tests
     rig.speed += (target - rig.speed) * Math.min(1, dt * 10);
     acc.speed += performance.now() - tS;
-    // Blend weights toward the wanted clip.
+
     for (const name of Object.keys(rig.weights)) {
       const target = name === want ? 1 : 0, w = rig.weights[name];
       rig.weights[name] = w + clamp(target - w, -dt / FADE, dt / FADE);
@@ -336,7 +336,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     rig.holding = want === "carry" && !actor.moving;
     const meta = family.meta[want];
     rig.walkT = stepWalk(rig.walkT, { want, moving: actor.moving, speed: rig.speed, build: bodyScale(seed.body)[2], meta, dt });
-    // Position and heading first, so that the feet can be pinned in world space after the clips are applied.
+
     rig.group.position.set(actor.pos[0], actor.pos[1], actor.pos[2]);
     if (actor.heading !== null && actor.heading !== undefined) {
       let d = actor.heading - rig.group.rotation.y;
@@ -344,10 +344,10 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       rig.group.rotation.y += d * (dt ? Math.min(1, dt * 8) : 1);
     }
     const duty = rigDuty({ alive, frame: world.frame, slot: rig.frame, dt, locomotion, justSwitched: Boolean(switchedTo) });
-    // A held pose does not walk the skeleton. The mesh stays where the last pose put it, which for someone standing is
-    // where they are; a walk poses every frame, so the feet are not left behind.
+
+
     if (!duty.pose) {
-      // Leave the skeleton where the last pose put it, and keep the renderer's matrix walk out of it.
+
       rig.group.matrixWorldAutoUpdate = false;
       rig.near.root.matrixWorldAutoUpdate = false;
       rig.mid.root.matrixWorldAutoUpdate = false;
@@ -375,9 +375,9 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       }
       const t2 = performance.now();
       if (ik) {
-        // The mixer writes a bone only when its value has changed, and the foot pin turns the leg bones after it. In a frame
-        // that repeats the last one (a still: `?still=1`, a paused clock) the mixer writes nothing, and the pin would turn the legs
-        // again every frame. The legs are put back first.
+
+
+
         const key = `${rig.id}|${rig.walkT}|${world.seconds}|${want}`;
         lv.legs ??= LEGS.map((n) => lv.root.getObjectByName(n)).filter(Boolean);
         if (dt === 0 && lv.legKey === key) lv.legs.forEach((b, i) => b.quaternion.copy(lv.legQ[i]));
@@ -388,8 +388,8 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       if (lv.root.visible && (lv === rig.near || !rig.near.root.visible)) holdProps(rig, lv);
       acc.mixer += t2 - t1; acc.ik += t3 - t2; acc.props += performance.now() - t3;
     };
-    // Near rigs are posed every frame, feet pinned. Mid rigs (the ring, not the mesh) are posed every third frame, staggered
-    // by the rig's index, with no foot pinning: `rigDuty` in lod.js. A walk, a still and a long frame pose every frame.
+
+
     for (const lv of levels) evaluate(lv, duty.pose, duty.ik && lv === rig.near);
   }
 
@@ -407,7 +407,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     L.getWorldPosition(hl); R.getWorldPosition(hr);
     mid.copy(hl).add(hr).multiplyScalar(0.5);
     if (rake) {
-      // The handle runs through both hands: its top above the higher hand, its foot well below the lower one.
+
       axis.copy(hr).sub(hl);
       if (axis.lengthSq() < 1e-4) axis.set(0, 1, 0);
       axis.normalize(); if (axis.y < 0) axis.negate();
@@ -417,7 +417,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       rig.rake.quaternion.premultiply(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert());
       rig.rake.scale.set(1, 1.6, 1);
     } else if (play) {
-      // The instrument is made about the point half way between the hands: its +z toward the right hand, its +x away from the body.
+
       rig.instrument.position.copy(rig.group.worldToLocal(mid.clone()));
       rig.instrument.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
     } else {
@@ -426,13 +426,13 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     }
   }
 
-  // Foot pin: while a foot is in its stance (from the moment it lands until the other lands) it is held where it landed, by
-  // bending the leg with a two-bone solve, so that it does not skate however the stride and the ground speed differ a little.
+
+
   const A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3(), T = new THREE.Vector3(), N = new THREE.Vector3(), P = new THREE.Vector3(), Bn = new THREE.Vector3(), Fw = new THREE.Vector3();
   const q = new THREE.Quaternion(), qp = new THREE.Quaternion(), qw = new THREE.Quaternion();
   const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
   function turnBone(bone, from, to) {
-    // Rotate `bone` so that the direction `from` (world) becomes `to`.
+
     q.setFromUnitVectors(from, to);
     bone.getWorldQuaternion(qw);
     bone.parent.getWorldQuaternion(qp);
@@ -445,7 +445,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     const pins = (lv.pins ??= { L: null, R: null });
     for (const side of ["L", "R"]) {
       const contact = (meta.contacts.find((c) => c.foot === side)?.t ?? 0) / meta.duration;
-      // The foot is flat on the floor from the heel's landing until about half the cycle; hold it there.
+
       const s = (((u - contact) % 1) + 1) % 1, stance = 0.5;
       const inStance = loco > 0 && s < stance;
       const thigh = lv.root.getObjectByName(`thigh${side}`), shin = lv.root.getObjectByName(`shin${side}`), foot = lv.root.getObjectByName(`foot${side}`);
@@ -461,7 +461,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       const l1 = A.distanceTo(B), l2 = B.distanceTo(Fw);
       const reach = Math.min(A.distanceTo(T), (l1 + l2) * 0.999);
       N.copy(T).sub(A).normalize();
-      // The knee bends forward: its current side of the line from hip to target, or the figure's forward when the leg is straight.
+
       P.copy(B).sub(A); P.addScaledVector(N, -P.dot(N));
       if (P.lengthSq() < 1e-6) P.set(0, 0, 1).applyQuaternion(rig.group.quaternion);
       P.normalize();
@@ -499,13 +499,13 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     /** `world`: { seconds, frame }. `lod`: { near, mid } distances in metres, `fovY` the vertical field of view in degrees. */
     place(candidates, world, dt, lod) {
       for (const k of Object.keys(acc)) acc[k] = 0;
-      // A person's size on screen, in screen heights, is `height / (2 d tan(fovY / 2))`: the `near` distance turns into the
-      // coverage it corresponds to once a frame, so the tier's numbers keep their meaning at any field of view.
+
+
       const perMetre = 1 / (2 * Math.tan((((lod.fovY ?? 62) * Math.PI) / 180) / 2));
       const all = new Map(candidates.map((c) => [c.id, c]));
       const wanted = candidates.filter((c) => c.d < lod.mid).slice(0, Math.min(size, limit)), ids = new Set(wanted.map((c) => c.id));
-      // A person who falls out of the pool does not vanish: the far figure (or the placeholder) takes them over as their rig
-      // is freed, so that nobody pops at the edge of the pool. The rig itself is drawn whole from the frame it arrives.
+
+
       for (const [id, rig] of byId) if (!ids.has(id)) rig.leaving = true;
       const free = rigs.filter((r) => r.id === null);
       const drawn = new Map();
@@ -529,8 +529,8 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         if (rig.dayKey !== c.dayKey) { rig.seed = personSeed(c.id, c.dayKey, c.look); rig.dayKey = c.dayKey; tint(rig, rig.seed); } // the solar day turned while they were in view
         rig.appear += clamp((rig.leaving ? 0 : 1) - rig.appear, -dt / FADE_RIG, dt / FADE_RIG);
         if (dt === 0) rig.appear = rig.leaving ? 0 : 1; // a still frame is drawn complete
-        // The level: a hard cut on how large the person is on screen, with the band, the cooldown and the stagger of
-        // scene/lod.js. Nothing here is faded, so the only visible change is which of the two meshes is drawn.
+
+
         const height = FIGURE_HEIGHT * rig.seed.body.height;
         const coverage = (height * perMetre) / Math.max(c.d, 1e-4);
         rig.coverage = coverage;

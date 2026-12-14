@@ -1,12 +1,12 @@
-// The far level of the figure family, for crowds: for each class of person (the priest of the family, and each dress that has
-// a far figure: the Levite, the lay man) one instanced mesh of about 400 triangles on the family's bones. Every far figure is
-// posed in the vertex shader from one small texture of bone matrices, which is filled here once from the family's own clips
-// (the same motions.glb the rigs play): a row for each frame listed in figure-far.json, four texels for each bone. Every person
-// the pool of rigs does not draw is drawn here, in their class's silhouette and their own seeded tints; each instance reads
-// two clips from the texture (the current one and the one before, for a quarter-second blend), so a person's pose is a function
-// of the instant and of the distance they have walked, exactly as the rigs' is. The files load only when a crowd is first
-// needed. The meshes carry no image: part colours come from instance attributes.
-// (Until 2026-12 there was one far mesh for everyone, moved by a baked texture of vertex positions.)
+
+
+
+
+
+
+
+
+
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { meshLoader } from "./textures.js";
@@ -42,7 +42,7 @@ export function boneRows(family, rows) {
       mixer.update(0);
       root.updateMatrixWorld(true);
       skeleton.update();
-      // What a skinned mesh does with a bone's matrix, in one: into the bind space, by the bone, back out, and to where the mesh is.
+
       for (let j = 0; j < n; j += 1) {
         bone.fromArray(skeleton.boneMatrices, j * 16);
         m.copy(host.matrixWorld).multiply(host.bindMatrixInverse).multiply(bone).multiply(host.bindMatrix);
@@ -98,16 +98,16 @@ export async function loadFar(family) {
   ]);
   const bones = boneRows(family, info.rows);
   if (bones.frames !== info.frames) throw new Error("the far figure's rows do not match its description");
-  // The family's own class is "": the priest's figure, and anyone whose dress has no far figure of its own.
+
   const classes = { "": { geometry: farGeometry(gltf, bones.names), info, tints: info.tints ?? {} } };
   DRESS_FAR.forEach((name, i) => { if (dressed[i]) classes[name] = { geometry: farGeometry(dressed[i][0], bones.names), info: dressed[i][1], tints: { body: info.tints?.body } }; });
   return { classes, bones, info };
 }
 
-// Per-instance attributes are packed into six four-vectors: with a mesh's position, normal, colour, its two bones and their
-// weights, and the instance matrix (four slots) that is 15 of the 16 vertex attributes a phone's GPU guarantees.
-//   iA, iB: current clip and the clip before it (first row, rows, fraction; iB.w the blend)
-//   iT1..iT4: skin + hair.r, robe + hair.g, headwear + hair.b, sash + fade
+
+
+
+
 const VERT_HEAD = `attribute vec4 iA; attribute vec4 iB; attribute vec4 iT1; attribute vec4 iT2; attribute vec4 iT3; attribute vec4 iT4;
 attribute vec2 fBone; attribute vec2 fWeight;
 uniform highp sampler2D uBones;
@@ -116,7 +116,7 @@ mat4 boneAt(float row, float bone) {
   int x = int(bone) * 4, y = int(row);
   return mat4(texelFetch(uBones, ivec2(x, y), 0), texelFetch(uBones, ivec2(x + 1, y), 0), texelFetch(uBones, ivec2(x + 2, y), 0), texelFetch(uBones, ivec2(x + 3, y), 0));
 }
-// One bone in one clip at a fraction of its length: the two rows either side, blended (c = row0, count, fraction).
+
 mat4 boneClip(vec3 c, float bone) {
   float f = c.z * c.y, a = floor(f), t = f - a;
   return boneAt(c.x + a, bone) * (1.0 - t) + boneAt(c.x + mod(a + 1.0, c.y), bone) * t;
@@ -132,8 +132,8 @@ function farMaterial(far, tints) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, alphaHash: true, transparent: false });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uBones = { value: far.bones.texture };
-    // The mean colour of each part's texture (figure-far.json "tints", from build_far.py): the far figure has no texture, so the
-    // seeded tint is multiplied by what the texture would have averaged to. A dress's far figure has none but the skin's.
+
+
     const v3 = (a, d) => new THREE.Vector3(...(a ?? d));
     shader.uniforms.uSkinK = { value: v3(tints.body, [0.84, 0.66, 0.52]) };
     shader.uniforms.uRobeK = { value: v3(tints["garment.robe"], [1, 1, 1]) };
@@ -191,8 +191,8 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
     sets[name] = { mesh, attrs, n: 0 };
   }
   const mesh = sets[""].mesh;
-  // The same crowd's patches of dark at the floor, in one instanced mesh. A patch is drawn with its person once the far
-  // level has them whole, and shrunk to nothing while a rig is taking them over (the rig brings its own).
+
+
   const feet = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), capacity);
   feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   feet.frustumCulled = false;
@@ -203,12 +203,12 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
   const people = new Map(); // id -> { st, seed, cls, rgb, yaw }
   const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3(), sFeet = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Color();
   let drawn = 0, cost = 0;
-  // A person's five tints as linear colours, in the order skin, robe, headwear, sash, hair.
-  // In the family's own figure a garment's tint is multiplied in the shader by the mean of its texture (figure-far.json "tints").
-  // A `far*` colour is what that figure should show as it is (the high priest's blue and gold), so it is divided by that mean
-  // here. (Until 2026-11-30 it was not, and the high priest's gold band came out dark red.)
-  // A dress's own far figure is drawn in its wearer's colours as they are: the tunic's, and the mantle's where the family's
-  // figure has a sash (the tunic's again on a man who wears no mantle).
+
+
+
+
+
+
   const K = far.info.tints ?? {}, asIs = (hex, k) => { tmp.set(hex); return k ? [tmp.r / Math.max(k[0], 0.004), tmp.g / Math.max(k[1], 0.004), tmp.b / Math.max(k[2], 0.004)] : [tmp.r, tmp.g, tmp.b]; };
   const plain = (hex) => { tmp.set(hex); return [tmp.r, tmp.g, tmp.b]; };
   const tints = (seed, cls) => {
