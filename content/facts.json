@@ -1611,6 +1611,28 @@
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The second wall's course is argued and is ours, after the prevailing models (world/city-plan.js); its size is the old wall's. The third wall is not built: this world shows the city before it. The three pools drawn north of the Mount (world/north.js) are archaeology's, not Josephus's here."
   },
   {
+   "id": "josephus-bj-5-467-struthion",
+   "claim": "Josephus names a pool called Struthion beside the Antonia: one of the Roman siege banks against the Antonia was raised opposite the middle of it.",
+   "locator": "Josephus, War 5.467 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.467",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.11.4",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. The pool's size is the surviving cistern's under the Convent of the Sisters of Zion; its place along the Antonia's north side, its levels and its being open to the sky are ours (world/north.js)."
+  },
+  {
+   "id": "josephus-bj-5-468-amygdalon",
+   "claim": "Josephus names a pool called Amygdalon on the north side of the city, far from the Antonia, where the tenth legion raised its siege bank; the next bank stood thirty cubits from it, by the high priest's monument.",
+   "locator": "Josephus, War 5.468 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.468",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.11.4",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. That this pool is the reservoir north of Herod's towers known today as Hezekiah's Pool is the common identification, not Josephus's statement; its place is from the modern map, its size the surviving reservoir's, its levels, paving and garden ours (world/north.js). The high priest's monument is not built."
+  },
+  {
    "id": "josephus-bj-5-158-middle-wall-towers",
    "claim": "Josephus says the middle wall was divided into fourteen towers, the old wall into sixty and the third wall had ninety.",
    "locator": "Josephus, War 5.158 (Niese)",

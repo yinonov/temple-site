@@ -310,6 +310,16 @@ export const NOTES = [
     en: "The pools north of the Mount. According to Josephus, in our own words, the new city, Bezetha, lay north of the Temple and the Antonia, and a deep ditch divided it from the Antonia. The three pools here are not from his words but from the excavations: the pools of Bethesda, two basins side by side with a wall between them, the northern about fifty-three by forty metres and the southern about forty-seven by fifty-two, with broad steps and landings in the southern; the pool of Israel, some hundred and ten metres along the Mount's north wall, whose date is argued; and the Struthion pool at the Antonia's foot, about fifty-two by fourteen metres, which lay open to the sky. Bethesda's five porticoes as drawn, the levels, the depth, the paving, the side the steps come down and each pool's exact place are ours.",
   },
   {
+    id: "struthion", at: [-176, -382], radius: 30, facts: ["josephus-bj-5-467-struthion"],
+    he: "בריכת הסטרותיון. לפי יוספוס, בניסוח שלנו, ליד האנטוניה הייתה בריכה ושמה סטרותיון. מידותיה כאן הן מידות הבור ששרד, כחמישים ושניים על ארבעה־עשר מטר; מקומה לאורך צידה הצפוני של האנטוניה, מפלסיה והיותה פתוחה לשמיים הם שלנו.",
+    en: "The Struthion pool. According to Josephus, in our own words, a pool called Struthion lay beside the Antonia. Its size here is that of the cistern that survives, about fifty-two by fourteen metres; its place along the Antonia's north side, its levels and its lying open to the sky are ours.",
+  },
+  {
+    id: "towers-pool", at: [-836, 22], radius: 60, facts: ["josephus-bj-5-468-amygdalon"],
+    he: "בריכת המגדלים. לפי יוספוס, בניסוח שלנו, בצפון העיר, הרחק מן האנטוניה, הייתה בריכה ושמה אמיגדלון. מקובל לזהותה עם המאגר שמצפון למגדלי הורדוס, ששרד עד היום; מידותיו כשבעים ושלושה על ארבעים וארבעה מטר. המפלסים, הריצוף והגן שסביבה הם שלנו.",
+    en: "The pool of the towers. According to Josephus, in our own words, a pool called Amygdalon lay on the north side of the city, far from the Antonia. It is commonly identified with the reservoir north of Herod's towers that survives to this day, about seventy-three by forty-four metres. The levels, the paving and the garden round it are ours.",
+  },
+  {
     id: "southern-stairs", at: [-93, 262], radius: 14, facts: ["middot-1-3-mount-gates"],
     he: "המדרגות הדרומיות. לפי משנה מידות א, ג, שני שערי חולדה שבדרום שימשו לכניסה וליציאה. לפני השער הכפול נחשף גרם מדרגות רחב, כשישים מטר, ומדרגותיו ארוכות וקצרות לסירוגין; לפני השער המשולש נהרסו רובן. כאן הקרקע שמדרום לרחוב נמוכה, והמדרגות עולות אל הרחוב מרחבה מרוצפת. מספר המדרגות, מידותיהן המדויקות, רוחב הגרם שלפני השער המשולש, הקירות שבצדדים והרחבה — שלנו.",
     en: "The southern stairs. According to Mishnah Middot 1:3 the two gates of Huldah on the south were for going in and coming out. Before the Double Gate a broad flight has been dug up, some sixty metres wide, its treads long and short in turn; before the Triple Gate most of the steps are gone. Here the ground south of the street lies lower, and the stairs come up to the street from a paved plaza. The number of steps, their exact sizes, the width of the flight before the Triple Gate, the walls at their sides and the plaza are ours.",

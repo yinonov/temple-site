@@ -2,7 +2,7 @@
 // merged meshes, so they add no draw call: Bethesda's two basins inside five porticoes, the pool of Israel against the
 // Mount's north wall, and the Struthion pool in the Antonia's ditch. What is measured and what is ours is said there.
 import * as THREE from "three";
-import { BETHESDA, ISRAEL_POOL, STRUTHION, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
+import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
 
 /** Adds the pools to `parts` (lists of geometries by material: stone, street, water, dark) with the caller's `box`. */
 export function addNorthPools(parts, box, fine) {
@@ -14,7 +14,7 @@ export function addNorthPools(parts, box, fine) {
       safe(parts.street, a, b, rim - 0.06, rim, c, d);
     }
   };
-  const [bethesda, israel, struthion] = NORTH_POOLS;
+  const [bethesda, israel, struthion, towers] = NORTH_POOLS;
 
   // --- Bethesda.
   {
@@ -74,5 +74,31 @@ export function addNorthPools(parts, box, fine) {
     frame(struthion.apron, T, deep, T.rim);
     safe(parts.stone, T.x0, T.x1, deep, T.floor, T.z0, T.z1);
     safe(parts.water, T.x0 + 0.05, T.x1 - 0.05, T.water - 0.05, T.water, T.z0 + 0.05, T.z1 - 0.05);
+  }
+  // --- The pool of the towers: an open reservoir with paving round it, and a levelled garden round that (the land's
+  // mesh is too coarse to meet a narrower terrace's edge).
+  {
+    const T = TOWERS_POOL, deep = T.floor - 1.2, A = towers.apron, w = towers.paved;
+    const P = { x0: T.x0 - w, x1: T.x1 + w, z0: T.z0 - w, z1: T.z1 + w };
+    frame(P, T, deep, T.rim);
+    for (const [a, b, c, d] of [[A.x0, A.x1, A.z0, P.z0], [A.x0, A.x1, P.z1, A.z1], [A.x0, P.x0, P.z0, P.z1], [P.x1, A.x1, P.z0, P.z1]]) {
+      safe(parts.stone, a, b, deep, T.rim - 0.2, c, d);
+      safe(parts.lawn, a, b, T.rim - 0.2, T.rim - 0.1, c, d);
+    }
+    safe(parts.stone, T.x0, T.x1, deep, T.floor, T.z0, T.z1);
+    safe(parts.water, T.x0 + 0.05, T.x1 - 0.05, T.water - 0.05, T.water, T.z0 + 0.05, T.z1 - 0.05);
+    // The garden's trees: cypresses along its edge, olives between them and the paving. Seeded, never random.
+    const cone = new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), crown = new THREE.IcosahedronGeometry(1, 1).translate(0, 0.9, 0), y = T.rim - 0.1;
+    let seed = 836022;
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const cypress = (x, z) => { const k = 8 + rand() * 3; parts.cypress.push(cone.clone().scale(k * 0.15, k, k * 0.15).translate(x, y, z)); };
+    for (let x = A.x0 + 3; x < A.x1 - 2; x += fine ? 9 : 18) { cypress(x, A.z0 + 3); cypress(x, A.z1 - 3); }
+    for (let z = A.z0 + 12; z < A.z1 - 11; z += fine ? 9 : 18) { cypress(A.x0 + 3, z); cypress(A.x1 - 3, z); }
+    for (let k = 0, n = fine ? 70 : 30; k < n; k += 1) {
+      const x = A.x0 + 7 + rand() * (A.x1 - A.x0 - 14), z = A.z0 + 7 + rand() * (A.z1 - A.z0 - 14), r = 2.8 + rand() * 1.6;
+      if (x > P.x0 - 4 && x < P.x1 + 4 && z > P.z0 - 4 && z < P.z1 + 4) continue;
+      parts.olive.push(crown.clone().scale(r, r * 0.8, r).translate(x, y, z));
+    }
+    for (const [a, b, c, d] of [[T.x0 - 0.5, T.x1 + 0.5, T.z0 - 0.5, T.z0], [T.x0 - 0.5, T.x1 + 0.5, T.z1, T.z1 + 0.5], [T.x0 - 0.5, T.x0, T.z0, T.z1], [T.x1, T.x1 + 0.5, T.z0, T.z1]]) safe(parts.stone, a, b, T.rim, T.rim + 0.9, c, d); // a parapet at the water's edge
   }
 }

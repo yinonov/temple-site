@@ -32,12 +32,14 @@ export const cornerY = (x, z) => {
   if (x > MOUNT.west - 3 && x < MOUNT.west + 18 && z > MOUNT.north && z < MOUNT.south) return Math.min(y, WEST_STREET.y);
   return outsideBy(x, z) < 3 ? Math.min(y, -1) : y;
 };
+// Each corner's height, worked out once: a house asks for five heights and a tree for one, some forty thousand in all.
+const corners = new Float64Array((GRID.nx + 1) * (GRID.nz + 1)).fill(NaN);
 /** The height of the drawn land at (x, z): the triangle of the mesh over that point (THREE.PlaneGeometry's split). */
 export function landY(x, z) {
   const sx = GRID.w / GRID.nx, sz = GRID.d / GRID.nz, x0 = GRID.cx - GRID.w / 2, z0 = GRID.cz - GRID.d / 2;
   const gx = Math.min(GRID.nx - 1e-9, Math.max(0, (x - x0) / sx)), gz = Math.min(GRID.nz - 1e-9, Math.max(0, (z - z0) / sz));
   const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
-  const at = (i, k) => cornerY(x0 + i * sx, z0 + k * sz);
+  const at = (i, k) => { const n = k * (GRID.nx + 1) + i; return Number.isNaN(corners[n]) ? (corners[n] = cornerY(x0 + i * sx, z0 + k * sz)) : corners[n]; };
   const a = at(ix, iz), b = at(ix, iz + 1), c = at(ix + 1, iz + 1), d = at(ix + 1, iz);
   return fx + fz <= 1 ? a + fx * (d - a) + fz * (b - a) : c + (1 - fx) * (b - c) + (1 - fz) * (d - c);
 }

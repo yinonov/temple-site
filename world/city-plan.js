@@ -186,6 +186,24 @@ export function outsideOldWall(x, z) {
 }
 
 /** Ground kept clear of houses: the wall's line and its towers, the three towers, the palace, and the bridge to the Mount. */
+/**
+ * The roads out of the two gates, as lines of points on the ground: from Gennath west past the pool of the towers
+ * toward the coast, and from the gate of the Essenes south toward Bethlehem. Their courses are ours.
+ */
+export const ROADS = Object.freeze([
+  Object.freeze({ id: "west", half: 2.5, line: [[-604, 136], [-622, 116], [-760, 112], [-900, 104], [-1010, 62], [-1190, 24]] }),
+  Object.freeze({ id: "south", half: 2.5, line: [[CITY_GATES[1].at[0], CITY_GATES[1].at[1] + 6], [-792, 990], [-830, 1110], [-870, 1236]] }),
+]);
+/** How far (x, z) is from the nearest road's middle line. */
+export function roadDistance(x, z) {
+  let best = Infinity;
+  for (const r of ROADS) for (let i = 0; i < r.line.length - 1; i += 1) {
+    const [ax, az] = r.line[i], [bx, bz] = r.line[i + 1], dx = bx - ax, dz = bz - az;
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
+  }
+  return best;
+}
 export function reservedForMonuments(x, z, margin = 0) {
   if (wallDistance(x, z) < 17 + margin) return true; // the wall's six metres and the towers standing out from it
   for (const t of HEROD_TOWERS) if (Math.max(Math.abs(x - t.at[0]), Math.abs(z - t.at[1])) < t.side / 2 + 9 + margin) return true;
@@ -197,5 +215,6 @@ export function reservedForMonuments(x, z, margin = 0) {
   if (southFlightAt(x, z, 6 + margin) || southPlazaAt(x, z, 6 + margin)) return true; // the southern stairs and their plazas
   if (onSiloamApron(x, z, 4 + margin) || onSteppedStreet(x, z, 3 + margin)) return true; // the pool of Siloam and the street up from it
   if (secondWallDistance(x, z) < 17 + margin || onNorthPool(x, z, 4 + margin)) return true; // the second wall; the pools north of the Mount
+  if (roadDistance(x, z) < 4 + margin) return true; // the roads out of the gates
   return false;
 }

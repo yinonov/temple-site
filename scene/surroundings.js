@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { RIDGE, groundY } from "../story/ground.js";
 import { MOUNT, MOUNT_GATES } from "../world/mount.js";
+import { ROADS } from "../world/city-plan.js";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
 import { mergeBoxes } from "./robinsons-arch.js";
@@ -183,6 +184,16 @@ export function buildSurroundings({ detail = 1, shadows = true } = {}) {
   for (let x = 156, row = 0; x <= RIDGE.x; x += 2, row += 1) {
     for (const dz of across) { pos.push(x, landY(x, EAST_PATH.z + dz) + 0.22, EAST_PATH.z + dz); col.push(...(dz ? [0.9, 0.86, 0.8] : [1, 0.97, 0.92])); }
     if (row) for (let k = 0; k < 2; k += 1) { const a = (row - 1) * 3 + k, b = a + 3; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  // The roads out of the city's gates (world/city-plan.js), the same worn earth in the same mesh.
+  for (const { line, half } of ROADS) for (let i = 0, first = true; i < line.length - 1; i += 1) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1], len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len;
+    for (let d = 0, n = Math.ceil(len / 2); d <= n; d += 1) {
+      const x = ax + (bx - ax) * d / n, z = az + (bz - az) * d / n, base = pos.length / 3;
+      for (const k of [-half, 0, half]) { pos.push(x + nx * k, landY(x + nx * k, z + nz * k) + 0.22, z + nz * k); col.push(...(k ? [0.9, 0.86, 0.8] : [1, 0.97, 0.92])); }
+      if (!first) for (let k = 0; k < 2; k += 1) { const a = base - 3 + k, b = a + 3; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      first = false;
+    }
   }
   const pathGeo = new THREE.BufferGeometry();
   pathGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

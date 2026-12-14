@@ -57,10 +57,12 @@ export function groundY(x, z) {
   // The pools north of the Mount (world/north.js): outside the platform the ground is cut down to each pool's paving,
   // rising again within some forty metres (round the Struthion pool that cut is the Antonia's ditch), and stays under
   // each pool's floor.
-  if (z < MOUNT.north + 20 && dEdge > 0) for (const N of NORTH_POOLS) {
+  if (dEdge > 0) for (const N of NORTH_POOLS) {
+    if (!N.far && z >= MOUNT.north + 20) continue;
     if (inRect(N.hole, x, z, 0.5)) { y = Math.min(y, N.floor - 1.5); break; }
     const d = outsideRect(N.apron, x, z);
-    if (d < 40) y = Math.min(y, N.rim - 0.4 + 26 * sstep(0, 40, d));
+    if (N.far) { if (d < 40) y = N.rim - 0.4 + (y - N.rim + 0.4) * sstep(0, 40, d); } // on a slope: the ground is levelled to the paving, cut above it and filled below
+    else if (d < 40) y = Math.min(y, N.rim - 0.4 + 26 * sstep(0, 40, d));
   }
   // Under the paved street at the foot of the south wall (world/mount.js) the ground stays below the paving.
   if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return Math.min(y, S.y - 0.5);
