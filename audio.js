@@ -4,6 +4,8 @@
 
 
 
+
+
 export function createAudio() {
   let ctx = null, master, mix, sfx, amb, mus, bus, noiseBuf, beds = null, duck = 1, meter = null, listened = null, muted = false, spoken = 0;
   const clips = new Map(); // url -> Promise<AudioBuffer | null>, so each clip is fetched and decoded once
@@ -87,12 +89,12 @@ export function createAudio() {
     magrefa: () => { for (const f of [196, 247, 294, 370]) tone("square", f, f, 1.4, 0.04, 0, 0.1); },
     herald: () => { [294, 370, 440].forEach((f, i) => tone("triangle", f, f * 1.02, 0.42, 0.14, i * 0.45)); },
     flute: () => { [587, 659, 784, 659].forEach((f, i) => tone("sine", f, f, 0.3, 0.12, i * 0.3)); },
-    cymbal: () => { burst(7000, 0.6, 1.2, 0.16, 0, "highpass"); burst(7000, 0.6, 0.8, 0.12, 0.45, "highpass"); },
+    cymbal: () => { const o = bus ?? sfx, t = ctx.currentTime; if (sampled("cymbal", 0, t, 0, 0.5, o)) { sampled("cymbal", 0, t + 0.45, 0, 0.35, o); return; } burst(7000, 0.6, 1.2, 0.16, 0, "highpass"); burst(7000, 0.6, 0.8, 0.12, 0.45, "highpass"); },
     song: () => { for (const f of [220, 277, 330, 440]) tone("sine", f, f, 2.2, 0.07, 0, 0.5); },
-    trumpet: () => { for (const [f0, d, w] of [[466, 0, 1.1], [466, 1.2, 0.18], [523, 1.4, 0.18], [466, 1.6, 0.18], [523, 1.8, 0.18], [466, 2.1, 1.1]]) horn(f0, f0, w, 0.09, d, { attack: w > 0.5 ? 0.07 : 0.025 }); },
+    trumpet: () => { for (const [f0, d, w] of [[466, 0, 1.1], [466, 1.2, 0.18], [523, 1.4, 0.18], [466, 1.6, 0.18], [523, 1.8, 0.18], [466, 2.1, 1.1]]) sampled("trumpet", f0, ctx.currentTime + d, w, 0.5, bus ?? sfx) || horn(f0, f0, w, 0.09, d, { attack: w > 0.5 ? 0.07 : 0.025 }); },
 
-    blast: () => horn(466, 466, 1.3, 0.09, 0, { attack: 0.07 }),
-    shofar: () => { horn(233, 349, 0.5, 0.13, 0, { attack: 0.14, rough: 0.012, breath: 0.05 }); horn(349, 356, 1.4, 0.14, 0.5, { attack: 0.05, rough: 0.008 }); },
+    blast: () => sampled("trumpet", 466, ctx.currentTime, 1.3, 0.5, bus ?? sfx) || horn(466, 466, 1.3, 0.09, 0, { attack: 0.07 }),
+    shofar: () => { if (sampled("shofar", 233, ctx.currentTime, 0, 0.6, bus ?? sfx)) return; horn(233, 349, 0.5, 0.13, 0, { attack: 0.14, rough: 0.012, breath: 0.05 }); horn(349, 356, 1.4, 0.14, 0.5, { attack: 0.05, rough: 0.008 }); },
     sneeze: () => { tone("sine", 500, 900, 0.18, 0.1); burst(2600, 1.2, 0.22, 0.3, 0.2); tone("square", 700, 300, 0.12, 0.04, 0.2, 0.01); },
 
     bleat: () => { const f = 330 + Math.random() * 120; bleat(f, f * 0.85, 0.7, 0.16, 0, 1200, 9); if (Math.random() < 0.4) bleat(f * 1.05, f * 0.9, 0.5, 0.12, 0.9, 1200, 9); },
@@ -116,6 +118,7 @@ export function createAudio() {
     out.gain.value = ev.level;
     out.connect(p).connect(mus);
     const stop = (nodes, at) => { for (const n of nodes) { n.start(t); n.stop(at); } };
+    if (sampled(ev.voice, ev.freq, t, ev.voice === "choir" ? ev.dur : 0, ev.voice === "choir" ? 0.4 : 0.8, out)) return;
     if (ev.voice === "choir") {
 
       const g = ctx.createGain(), vib = ctx.createOscillator(), vd = ctx.createGain(), oscs = [];
@@ -201,9 +204,9 @@ export function createAudio() {
   const hrtf = typeof matchMedia === "function" && !matchMedia("(pointer: coarse)").matches;
   const EMITTER_VOICES = {
 
-    water: { bed: { filters: [["highpass", 500, 0.7], ["bandpass", 2600, 0.8]], lfo: [[3.1, 0.3], [7.3, 0.25]], base: 0.55, level: 0.5 }, drip: ["drip", 1.4] },
+    water: { bed: { filters: [["highpass", 500, 0.7], ["bandpass", 2600, 0.8]], lfo: [[3.1, 0.3], [7.3, 0.25]], base: 0.55, level: 0.5, rec: "water" }, drip: ["drip", 1.4] },
     cloth: { bed: { filters: [["bandpass", 700, 0.5], ["lowpass", 1600, 0.5]], lfo: [[0.17, 0.45], [0.43, 0.2]], base: 0.55, level: 0.35 } },
-    murmur: { bed: { filters: [["bandpass", 330, 2.2], ["bandpass", 850, 3]], lfo: [[2.3, 0.28], [3.7, 0.2], [5.9, 0.12]], base: 0.55, level: 0.55 } },
+    murmur: { bed: { filters: [["bandpass", 330, 2.2], ["bandpass", 850, 3]], lfo: [[2.3, 0.28], [3.7, 0.2], [5.9, 0.12]], base: 0.55, level: 0.55, rec: "murmur" } },
     work: { events: [["thunk", 0.5], ["scrape", 0.3]] },
     birds: { events: [["chirp", 0.7]] },
   };
@@ -227,15 +230,80 @@ export function createAudio() {
       for (const [rate, depth] of def.bed.lfo) { const o = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = rate * (0.9 + Math.random() * 0.2); d.gain.value = depth; o.connect(d).connect(am.gain); o.start(); }
       n.connect(am).connect(gain);
       src.start(0, Math.random() * 1.5);
+      c.src = src;
     }
     chains.set(e.id, c);
+    if (c.src && def.bed.rec) swap(c, def.bed.rec);
     return c;
   }
   let listenerAt = [0, 0, 0];
   const dist3 = (a) => Math.hypot(a[0] - listenerAt[0], a[1] - listenerAt[1], a[2] - listenerAt[2]);
   const set = (param, v, tau = 0.4) => param.setTargetAtTime(v, ctx.currentTime, tau);
-  /** Play a voice into `out` (a node), then return to the plain bus. */
-  function into(out, id) { bus = out; voices[id](); bus = null; }
+  /** Play a voice into `out` (a node): one of its rendered takes at a slightly different speed, or else its synthesis. */
+  function into(out, id) {
+    if (id === "bleat" && Math.random() < 0.3) id = "lamb";
+    const shot = bank?.shots[id], buf = shot && bank.buf[shot[0]];
+    if (buf) {
+      const [at, len] = shot[1][Math.floor(Math.random() * shot[1].length)], s = ctx.createBufferSource();
+      s.buffer = buf; s.playbackRate.value = 0.92 + Math.random() * 0.16;
+      s.connect(out); s.start(ctx.currentTime, at, len);
+    } else if (voices[id]) { bus = out; voices[id](); bus = null; }
+  }
+
+
+
+
+  let bank = null;
+  const grains = [], RISE = Float32Array.from({ length: 64 }, (_, i) => Math.sin((i / 63) * Math.PI / 2)), FALL = RISE.slice().reverse();
+  function load() {
+    const dir = "./assets/audio/";
+    fetch(dir + "bank.json").then((r) => r.json()).then((b) => {
+      b.buf = [];
+      b.files.forEach((f, i) => fetch(dir + f).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((buf) => {
+        b.buf[i] = buf; bank = b;
+        if (i === 0) for (const [bed, name] of bedsByName()) swap(bed, name);
+      }).catch(() => {}));
+    }).catch(() => {});
+  }
+  const bedsByName = () => [...beds.wind.map((w) => [w, "wind"]), [beds.throng, "throng"], [beds.city, "city"], [beds.crickets, "crickets"],
+    ...beds.fire.map((f) => [f, "fire"]), ...beds.crowd.map((c) => [c, "crowd"]), ...[...chains.values()].filter((c) => c.src).map((c) => [c, c.def.bed.rec])];
+  /** Feed a bed (or an emitter's chain) from its rendered stretch instead of its noise. */
+  function swap(b, name) {
+    if (b.tx || !bank?.beds[name] || !bank.buf[0]) return;
+    const out = ctx.createGain(), dest = b.gain ?? b.g; // an emitter's chain, or a bed
+    out.gain.value = bank.beds[name][3];
+    out.connect(dest);
+    (b.src ?? b.s).stop();
+    if (b.g && b.p) { b.g.disconnect(); b.g.connect(b.p); } // the crowd's own syllable wobble goes
+    if (b === beds.crickets) { b.g.disconnect(); b.g.connect(amb); } // and the crickets' chirping
+    b.tx = { out, name, at: 0, on: () => dest.gain.value > 1e-4 };
+    grains.push(b.tx);
+  }
+  function feed(tx) {
+    const now = ctx.currentTime;
+    if (!tx.on()) { tx.at = 0; return; }
+    if (tx.at < now) tx.at = now + 0.02;
+    const [file, start, dur] = bank.beds[tx.name], x = 1.2;
+    while (tx.at < now + 0.3) {
+      const len = Math.min(dur - 0.3, 2.6 + Math.random() * 2.4), s = ctx.createBufferSource(), g = ctx.createGain(), t = tx.at;
+      s.buffer = bank.buf[file]; g.gain.value = 0;
+      g.gain.setValueCurveAtTime(RISE, t, x); g.gain.setValueCurveAtTime(FALL, t + len - x, x);
+      s.connect(g).connect(tx.out); s.start(t, start + 0.05 + Math.random() * (dur - len - 0.1), len);
+      tx.at = t + len - x;
+    }
+  }
+  /** A rendered note of `name` at `freq` from `t`, held for `hold` seconds (or left to ring when 0); false if none is loaded. */
+  function sampled(name, freq, t, hold, peak, out) {
+    const n = bank?.notes[name], buf = n && bank.buf[n[0]];
+    if (!buf) return false;
+    const take = n[1].reduce((a, b) => (Math.abs(Math.log(b[2] / freq)) < Math.abs(Math.log(a[2] / freq)) ? b : a)), rate = take[2] ? freq / take[2] : 1;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf; s.playbackRate.value = rate; g.gain.value = peak;
+    if (hold) { g.gain.setValueAtTime(peak, t + hold); g.gain.setTargetAtTime(0.0001, t + hold, 0.12); }
+    s.connect(g).connect(out);
+    s.start(t, take[0], Math.min(take[1], hold ? (hold + 0.8) * rate : take[1]));
+    return true;
+  }
 
 
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
@@ -267,7 +335,10 @@ export function createAudio() {
       for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
       master = ctx.createGain();
       master.gain.value = muted ? 0 : 0.8;
-      master.connect(ctx.destination);
+
+      const glue = ctx.createDynamicsCompressor();
+      glue.threshold.value = -16; glue.knee.value = 12; glue.ratio.value = 3; glue.attack.value = 0.01; glue.release.value = 0.3;
+      master.connect(glue).connect(ctx.destination);
       meter = ctx.createAnalyser();
       meter.fftSize = 2048;
       master.connect(meter);
@@ -282,6 +353,7 @@ export function createAudio() {
       mus = ctx.createGain(); mus.connect(mix);
       beds = makeBeds();
       for (const s of beds.steps) { s.g.connect(s.p).connect(amb); }
+      setTimeout(load, 1500); // after the tap has done its work
       return ctx.resume();
     },
     /** Where the visitor stands and faces (`yaw` as in the walker: 0 faces −z). */
@@ -365,6 +437,7 @@ export function createAudio() {
     /** Every frame: footfalls (others' and the visitor's own) and the fire's crackle. */
     tick(dt, speed) {
       if (!ctx || !beds || ctx.state !== "running") return;
+      for (const tx of grains) feed(tx);
       for (const c of chains.values()) { // the emitters' transients: events at a rate that follows the emitter's own level
         const events = c.def.events ?? (c.def.drip ? [c.def.drip] : null);
         if (!events || !(c.level > 0.02) || !c.e.at) continue;
@@ -412,13 +485,15 @@ export function createAudio() {
     duck(v) { if (!ctx || v === duck) return; duck = v; set(amb.gain, AMB * v, 0.5); set(mus.gain, v, 0.5); },
     /** Play a sound: quieter with distance (`gain` 0…1) and, given a position, from where it is. */
     play(id, gain = 1, pos = null) {
-      if (!ctx || ctx.state !== "running" || !voices[id]) return;
+      if (!ctx || ctx.state !== "running" || !(voices[id] || bank?.shots[id])) return;
       const g = ctx.createGain();
       g.gain.value = gain;
-      if (pos) g.connect(panner(pos)).connect(id in CALL_IDS ? amb : sfx); else g.connect(sfx);
+      let to = g;
+      if (pos && id in CALL_IDS) { const air = ctx.createBiquadFilter(); air.frequency.value = 900 + 15000 * gain ** 0.7; g.connect(air); to = air; } // the far ones lose their highs
+      if (pos) to.connect(panner(pos)).connect(id in CALL_IDS ? amb : sfx); else g.connect(sfx);
       into(g, id);
     },
   };
 }
 const AMB = 1.5; // the beds and calls against the routines' own sounds
-const CALL_IDS = { bleat: 1, low: 1, coo: 1, swift: 1, jackal: 1, hammer: 1 };
+const CALL_IDS = { bleat: 1, low: 1, coo: 1, swift: 1, jackal: 1, hammer: 1, chirp: 1, donkey: 1 };

@@ -1,6 +1,6 @@
 # Credits and licences
 
-Buildings, sky, fire and smoke are built in code; every sound is synthesised in the browser with Web Audio; text uses
+Buildings, sky, fire and smoke are built in code; every sound is made from code, either rendered offline (`app/assets/audio/`, below) or synthesised in the browser with Web Audio; text uses
 the reader's own system fonts. The people are a figure family built in Blender by script (`app/assets/people/`, below);
 the plain figures drawn in code stand in for them only until it has loaded.
 
@@ -27,6 +27,10 @@ the plain figures drawn in code stand in for them only until it has loaded.
 
 Bavli Yoma 20b and Bavli Menachot 28b (the lampstand's height and decorations) are cited by locator and paraphrased in our own words; no text of the vendored CC BY-SA files is reproduced.
 The English in the facts, the place notes, and the speech glosses is this project's wording, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). It is not Dr. Joshua Kulp's Mishnah Yomit, and it is not a quotation of Barclay. Kulp's English is not in this tree.
+
+## Sounds
+
+The ambient sounds, calls, footsteps and the song's voices and instruments (`app/assets/audio/beds.mp3`, `shots.mp3`, `music.mp3` and `bank.json`) are original to this project: rendered from code by `app/scripts/audio/make_sounds.py` (numpy, scipy and ffmpeg's LAME encoder, seeded, so a run gives the same files). No recording, sample library or AI generator was used. They are this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`).
 
 ## Voices
 

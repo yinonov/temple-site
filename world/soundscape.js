@@ -58,6 +58,10 @@ export const CALLS = [
   { id: "swift", sites: ROOF, every: 5, chance: 0.45, level: 0.45, ref: 30, when: (c) => c.day && SWIFTS.has(c.month) && (c.hour < 2.5 || c.hour > 9) },
   { id: "jackal", sites: OLIVES, every: 80, chance: 0.3, level: 0.5, ref: 400, when: (c) => !c.day && (c.hour < 3.5 || c.hour > 8.5) },
   { id: "hammer", sites: [CITY], every: 3, chance: 0.3, level: 0.4, ref: 420, when: (c) => c.day && !c.holy && c.hour > 0.5 && c.hour < 10.5 },
+
+  { id: "chirp", sites: DOVES, every: 6, chance: 0.3, level: 0.4, ref: 15, when: (c) => c.day && c.hour > 0.2 && (c.hour < 5 || c.hour > 8) },
+
+  { id: "donkey", ground: true, sites: [CITY], every: 45, chance: 0.35, level: 0.5, ref: 420, when: (c) => c.day && !c.holy && c.hour > 0.5 && c.hour < 11 },
 ];
 
 function context(world, t) {
