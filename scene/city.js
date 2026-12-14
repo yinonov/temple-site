@@ -48,16 +48,27 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   const tree = (x, z, kind) => { (kind === 0 ? cypress : olives).push({ x, z, s: kind === 0 ? 7 + rand() * 6 : 3.2 + rand() * 2.2, tone: Math.floor(rand() * 4) }); };
   // A district: lots of `lot` metres on a lane grid turned by `yaw`, inside a rectangle (x0..x1, z0..z1), `fill` of them built on;
   // `tall` raises the houses toward the centre of the old city, which stands higher and closer.
-  const lots = []; // every lot laid out so far, built on or not: a district with `gap` takes only the ground no other district reached
+  // Every lot laid out so far, built on or not, kept by the 32 m square it stands in: a district with `gap` takes only
+  // the ground no other district reached, and asks only the squares round it.
+  const lots = new Map(), CELL = 32, cellKey = (i, k) => i * 4096 + k;
+  const claim = (x, z) => { const key = cellKey(Math.floor(x / CELL), Math.floor(z / CELL)), list = lots.get(key); if (list) list.push(x, z); else lots.set(key, [x, z]); };
+  const taken = (x, z, lot) => {
+    const i = Math.floor(x / CELL), k = Math.floor(z / CELL);
+    for (let a = i - 1; a <= i + 1; a += 1) for (let b = k - 1; b <= k + 1; b += 1) {
+      const list = lots.get(cellKey(a, b));
+      if (list) for (let n = 0; n < list.length; n += 2) if (Math.abs(list[n] - x) < lot && Math.abs(list[n + 1] - z) < lot) return true;
+    }
+    return false;
+  };
   const district = ({ x0, x1, z0, z1, lot = 15, yaw = 0.2, fill = 0.8, tall = 0, garden = 0.14, gap = false }) => {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, cols = Math.floor((x1 - x0) / lot), rows = Math.floor((z1 - z0) / lot);
     for (let i = 0; i < cols; i += 1) for (let j = 0; j < rows; j += 1) {
       const lx = (i - cols / 2) * lot, lz = (j - rows / 2) * lot;
       const [rx, rz] = rot(lx, lz, yaw), x = cx + rx, z = cz + rz;
+      if (gap && taken(x, z, lot)) continue; // asked first: it is the cheapest test, and a sweep finds most ground taken
       if (onMount(x, z, -28)) continue; // the Mount's own platform and the street that rings its wall (the ground falls away steeply there)
       if (!builtUp(x, z) || reservedForMonuments(x, z, lot * 0.45)) continue; // beyond the walls, or on a wall's line, its towers, the palace or a pool
-      if (gap && lots.some(([ox, oz]) => Math.abs(ox - x) < lot && Math.abs(oz - z) < lot)) continue;
-      lots.push([x, z]);
+      claim(x, z);
       const r = rand(), kept = keep();
       if (r > fill) continue;
       if (r < garden) { if (kept) for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k += 1) tree(x + (rand() - 0.5) * lot * 0.8, z + (rand() - 0.5) * lot * 0.8, rand() < 0.35 ? 0 : 1); continue; }
@@ -97,6 +108,10 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
   district({ x0: -340, x1: -190, z0: -480, z1: -360, lot: 15, yaw: 0.18, fill: 0.85, tall: 2, garden: 0.1 });
   district({ x0: -560, x1: 135, z0: -720, z1: -520, lot: 18, yaw: 0.12, fill: 0.5, tall: 0, garden: 0.22 });
   district({ x0: -450, x1: -170, z0: 350, z1: 630, lot: 15, yaw: 0.18, fill: 0.92, tall: 3, garden: 0.06, gap: true }); // the corners the turned quarters leave bare, between the upper city and the lower
+  // Last, the seams: the turned quarters do not meet edge to edge, and bare strips ran between them and along the walls.
+  // Two sweeps of smaller lots over the whole walled city take whatever ground is still free.
+  district({ x0: -960, x1: 150, z0: -580, z1: 930, lot: 13, yaw: 0.2, fill: 0.94, tall: 3, garden: 0.06, gap: true });
+  district({ x0: -960, x1: 150, z0: -580, z1: 930, lot: 10, yaw: 0.2, fill: 0.9, tall: 2, garden: 0.1, gap: true }); // and small houses in what is left
   // Outside the second wall on the west, north of the old wall: gardens and trees (the gate there was the Garden Gate).
   for (let i = 0; i < 360; i += 1) { const x = -940 + rand() * 310, z = -520 + rand() * 640; if (builtUp(x, z) || !northOfOldWall(x, z) || reservedForMonuments(x, z, 4)) continue; tree(x, z, rand() < 0.3 ? 0 : 1); }
   // Olive and cypress along the valley's edge, and a grove on the slope.

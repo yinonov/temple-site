@@ -223,7 +223,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   const P = PALACE, mid = (P.z0 + P.z1) / 2;
   const terrace = (z0, z1) => {
     let top = -Infinity, low = Infinity;
-    for (let x = P.x0; x <= P.x1; x += 6) for (let z = z0; z <= z1; z += 6) { const y = landY(x, z); top = Math.max(top, y); low = Math.min(low, y); }
+    for (let x = P.x0; x <= P.x1; x += 2) for (let z = z0; z <= z1; z += 2) { const y = landY(x, z); top = Math.max(top, y); low = Math.min(low, y); } // every two metres: at six a crest of the land between two samples came up through the lawn
     return { z0, z1, top: top + 0.4, low: low - 2 };
   };
   const terraces = [terrace(P.z0, mid), terrace(mid, P.z1)];

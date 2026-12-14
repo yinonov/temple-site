@@ -227,7 +227,7 @@ export function roadDistance(x, z) {
   return best;
 }
 export function reservedForMonuments(x, z, margin = 0) {
-  if (wallDistance(x, z) < 17 + margin) return true; // the wall's six metres and the towers standing out from it
+  if (wallDistance(x, z) < 11 + margin) return true; // the wall's six metres and the towers standing out from it; houses come close up to it
   for (const t of HEROD_TOWERS) if (Math.max(Math.abs(x - t.at[0]), Math.abs(z - t.at[1])) < t.side / 2 + 9 + margin) return true;
   if (x > PALACE.x0 - 4 - margin && x < PALACE.x1 + 4 + margin && z > PALACE.z0 - 30 - margin && z < PALACE.z1 + 4 + margin) return true;
   if (x > MOUNT.west - 130 - margin && x < MOUNT.west && Math.abs(z - BRIDGE.z) < BRIDGE.w / 2 + 4 + margin) return true; // scene/bridge.js
@@ -235,8 +235,8 @@ export function reservedForMonuments(x, z, margin = 0) {
   if (x > COUNCIL.x0 - 5 - margin && x < COUNCIL.x1 + 5 + margin && z > COUNCIL.z0 - 5 - margin && z < COUNCIL.z1 + 5 + margin) return true;
   if (x > HASMONEAN.x0 - 5 - margin && x < HASMONEAN.x1 + 5 + margin && z > HASMONEAN.z0 - 5 - margin && z < HASMONEAN.z1 + 5 + margin) return true;
   if (southFlightAt(x, z, 6 + margin) || southPlazaAt(x, z, 6 + margin)) return true; // the southern stairs and their plazas
-  if (onSiloamApron(x, z, 4 + margin) || onSteppedStreet(x, z, 3 + margin)) return true; // the pool of Siloam and the street up from it
-  if (secondWallDistance(x, z) < 17 + margin || onNorthPool(x, z, 4 + margin)) return true; // the second wall; the pools north of the Mount
+  if (onSiloamApron(x, z, 2 + margin) || onSteppedStreet(x, z, 1 + margin)) return true; // the pool of Siloam and the street up from it
+  if (secondWallDistance(x, z) < 11 + margin || onNorthPool(x, z, 4 + margin)) return true; // the second wall; the pools north of the Mount
   if (roadDistance(x, z) < 4 + margin) return true; // the roads out of the gates
   const U = UPPER_MARKET, H = MANSION;
   if (x > U.x0 - 0.5 - margin && x < U.x1 + 0.5 + margin && z > U.z0 - 0.5 - margin && z < U.z1 + 0.5 + margin) return true; // the upper market
