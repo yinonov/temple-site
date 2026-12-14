@@ -253,8 +253,13 @@ const BLOCKS = {
 // two are 1.7 m apart, and with equal margins a route along one would be read as crossing the other.
 const HALL_BLOCK = [HALL[0] - 0.7, HALL[1] + 0.7, HALL[2] - 0.7, HALL[3] + 0.6];
 const FIRE_BLOCK = padded(HEARTH.rect, 0.45); // inside the hall, the fire is the one thing between the door and a place on the floor
-function crosses([x0, x1, z0, z1], [ax, az], [bx, bz]) {
-  for (let k = 0.05; k < 1; k += 0.05) if (inside([x0, x1, z0, z1], ax + (bx - ax) * k, az + (bz - az) * k)) return true;
+// Whether the walk from a to b enters the rectangle: nineteen points along it are tried, as before. Routes for a whole
+// day ask this some hundreds of thousands of times before the first frame, so it makes no arrays, and a walk that lies
+// wholly to one side of the rectangle is answered at once (every point tried lies between the two ends).
+function crosses(rect, a, b) {
+  const x0 = rect[0], x1 = rect[1], z0 = rect[2], z1 = rect[3], ax = a[0], az = a[1], bx = b[0], bz = b[1];
+  if ((ax < x0 && bx < x0) || (ax > x1 && bx > x1) || (az < z0 && bz < z0) || (az > z1 && bz > z1)) return false;
+  for (let k = 0.05; k < 1; k += 0.05) { const x = ax + (bx - ax) * k, z = az + (bz - az) * k; if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return true; }
   return false;
 }
 function around(a, b, depth = 0) {

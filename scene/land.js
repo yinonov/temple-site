@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { C, sstep, lerp, mat, glow, put, box, halo, goat, foldStill } from "./kit.js";
 import { groundY, JERICHO, GOATS, RIDGE } from "../story/ground.js";
 import { buildCity as buildCityNew } from "./city.js";
-import { GRID, cornerY } from "./land-grid.js";
+import { GRID, cornerAt } from "./land-grid.js";
 import { buildSurroundings, groveAt } from "./surroundings.js";
 import { outsideBy, onMount } from "../world/mount.js";
 
@@ -45,21 +45,21 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   const geo = new THREE.PlaneGeometry(GRID.w, GRID.d, GRID.nx, GRID.nz);
   geo.rotateX(-Math.PI / 2);
   geo.translate(GRID.cx, 0, GRID.cz);
-  const p = geo.attributes.position, colors = [];
+  const p = geo.attributes.position, colors = new Float32Array(p.count * 3), tone = new THREE.Color();
   // Dry limestone country in autumn: pale warm stone and dust, scrub, grey olive groves; green only at the oasis.
   const sand = C("#d9c39b"), low = C("#c2a57a"), green = C("#8a9f60"), olive = C("#8d8a5e"), rock = C("#b39878"), scrub = C("#a69a6c"), pale = C("#e4d3b0"), soil = C("#6e624c"), tilth = C("#8f6a4a");
   for (let i = 0; i < p.count; i += 1) {
     const x = p.getX(i), z = p.getZ(i), y = groundY(x, z);
-    p.setY(i, cornerY(x, z)); // the ground's height, kept under the Mount's paving (scene/land-grid.js)
+    p.setY(i, cornerAt(i % (GRID.nx + 1), Math.floor(i / (GRID.nx + 1)), y)); // the ground's height, kept under the Mount's paving (scene/land-grid.js); the plane's vertices are the grid's corners, row by row from the north-west
     const oasis = Math.exp(-((x - JERICHO[0]) ** 2 + (z - JERICHO[1]) ** 2) / 130 ** 2);
     const grove = Math.exp(-(((x - RIDGE.x + 120) / 330) ** 2)); // the ridge's west face, toward the Mount
     const hill = Math.exp(-((x - GOATS[0]) ** 2 + (z - GOATS[1]) ** 2) / 120 ** 2);
     const kidron = Math.exp(-(((x - 235) / 40) ** 2));
     const westValley = Math.exp(-(((x + 270) / 32) ** 2)); // the Tyropoeon's channel (story/ground.js)
     const n = patch(x, z), terrace = Math.abs(Math.sin(y * 0.55)) > 0.9 ? 0.12 : 0; // terrace edges show as faint pale lines on the slopes
-    colors.push(...sand.clone().lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.75).lerp(tilth, groveAt(x, z) * 0.5).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).lerp(soil, Math.min(1, (kidron + westValley) * 0.9)).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray());
+    tone.copy(sand).lerp(low, sstep(-95, -20, y) * 0.5).lerp(scrub, sstep(0.3, 0.75, n) * 0.85).lerp(pale, sstep(0.55, 0.9, 1 - n) * 0.4 + terrace).lerp(olive, grove * 0.75).lerp(tilth, groveAt(x, z) * 0.5).lerp(green, oasis * 0.85).lerp(rock, hill * 0.45).lerp(rock, scree(x, z) * 0.75).lerp(soil, Math.min(1, (kidron + westValley) * 0.9)).multiplyScalar(0.84 + n * 0.32 - scree(x, z) * 0.12).toArray(colors, i * 3);
   }
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   const ground = put(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: gravelTexture() }), 0, 0, 0, g);
   ground.receiveShadow = true;
