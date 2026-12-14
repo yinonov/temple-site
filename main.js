@@ -673,7 +673,7 @@ window.__temple = {
     let best = null;
     for (const p of Object.values(world?.people ?? {})) {
       const d = Math.hypot(p.pos[0] - walker.me.x, p.pos[2] - walker.me.z);
-      if (!p.visible || d > 25 || (best && d > best.d)) continue;
+      if (!p.visible || p.moving || d > 25 || (best && d > best.d)) continue; // someone standing: a walker has moved on by the time the tap lands
       const s = scene.project([p.pos[0], p.pos[1] + 1, p.pos[2]], innerWidth, innerHeight);
       if (s && s.x > 40 && s.x < innerWidth - 40 && s.y > 80 && s.y < innerHeight - 160) best = { id: p.id, d, x: s.x, y: s.y };
     }

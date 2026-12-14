@@ -1520,7 +1520,58 @@
    "segment": "2:4",
    "quotes": ["סידר המערכה גדולה מזרחה וחזיתה מזרחה"],
    "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.4?lang=he",
-   "note": "How far east of the hearth's centre the pile sits is imagined: three cubits."
+   "note": "The heap's size is imagined, and so is how far east of the hearth's centre the pyre therefore sits: its logs' western heads rest at the foot of a heap four cubits in radius."
+  },
+  {
+   "id": "tamid-2-2-tapuach",
+   "claim": "The ashes were heaped on the heap called the apple, in the middle of the altar; sometimes about three hundred kor lay on it, and on the pilgrim festivals it was not cleared, for it was an adornment to the altar.",
+   "locator": "Mishnah Tamid 2:2",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:2",
+   "quotes": ["ותפוח היה באמצע המזבח", "וברגלים לא היו מדשנין אותו מפני שהוא נוי למזבח"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.2?lang=he",
+   "note": "The heap's size here is ours: a low mound four cubits in radius. See bavli-tamid-29a-tapuach."
+  },
+  {
+   "id": "bavli-tamid-29a-tapuach",
+   "claim": "The Talmud counts the heap's three hundred kor among the places where the sages spoke in overstatement.",
+   "locator": "Bavli Tamid 29a",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "29a:11",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.29a?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "tamid-2-3-woods",
+   "claim": "Every wood was fit for the pyre except olive and vine; but they were used to logs of fig, walnut and pine.",
+   "locator": "Mishnah Tamid 2:3",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:3",
+   "quotes": ["כל העצים כשרין למערכה חוץ משל זית ושל גפן. אבל באלו רגילין במרביות של תאנה ושל אגוז ושל עץ שמן"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.3?lang=he",
+   "note": "'Etz shemen' is taken as pine, as Barclay (1878) renders it; the logs' bark colours follow the three woods and are ours."
+  },
+  {
+   "id": "tamid-2-4-logs",
+   "claim": "The heads of the great pyre's inner logs touched the heap, and there was room between the logs, where the kindling was lit.",
+   "locator": "Mishnah Tamid 2:4",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:4",
+   "quotes": ["וראשי הגיזרין הפנימים היו נוגעים בתפוח. וריוח היה בין הגיזרים. שהיו מציתין את האליתא משם"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.4?lang=he",
+   "note": "How many logs, how long and how thick, and how many courses, are ours."
+  },
+  {
+   "id": "tamid-2-5-coals",
+   "claim": "The incense pyre was reckoned to hold five seahs of coals, and on the Sabbath eight.",
+   "locator": "Mishnah Tamid 2:5",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "2:5",
+   "quotes": ["בעומד חמש סאים גחלים. ובשבת בעומד שמונת סאין גחלים"],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.2.5?lang=he",
+   "note": "Drawn as a heap of coals with a few fig sticks on it; the heap's size is ours and the same on the Sabbath."
   },
   {
    "id": "tamid-2-5-pyres",

@@ -242,7 +242,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
 
   const altarLight = new THREE.PointLight("#ff8a3c", 0, 22, 2.0);
-  altarLight.position.set(AX + PYRES[0].x, TOP + 5, AZ + PYRES[0].z);
+  altarLight.position.set(AX + PYRES[0].x, TOP + 3, AZ + PYRES[0].z); // low over the great pyre, so its light reaches the heap and the logs
   const gateLight = new THREE.PointLight("#ffd27a", 0, 70, 1.4);
   gateLight.position.set(-35, F + 5, AZ);
 
