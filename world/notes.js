@@ -320,6 +320,11 @@ export const NOTES = [
     en: "The pool of the towers. According to Josephus, in our own words, a pool called Amygdalon lay on the north side of the city, far from the Antonia. It is commonly identified with the reservoir north of Herod's towers that survives to this day, about seventy-three by forty-four metres. The levels, the paving and the garden round it are ours.",
   },
   {
+    id: "priest-monument", at: [-738, 18], radius: 22, facts: ["josephus-bj-5-468-amygdalon"],
+    he: "מצבת הכוהן הגדול. לפי יוספוס, בניסוח שלנו, ליד בריכת אמיגדלון שבצפון העיר עמדה מצבת הכוהן הגדול. מקומה המדויק וצורתה כאן, קובייה ומעליה פירמידה כבקברי התקופה ששרדו, הם שלנו.",
+    en: "The high priest's monument. According to Josephus, in our own words, the high priest's monument stood by the pool Amygdalon on the north side of the city. Its exact place and its form here, a cube under a pyramid like the tombs of the age that survive, are ours.",
+  },
+  {
     id: "southern-stairs", at: [-93, 262], radius: 14, facts: ["middot-1-3-mount-gates"],
     he: "המדרגות הדרומיות. לפי משנה מידות א, ג, שני שערי חולדה שבדרום שימשו לכניסה וליציאה. לפני השער הכפול נחשף גרם מדרגות רחב, כשישים מטר, ומדרגותיו ארוכות וקצרות לסירוגין; לפני השער המשולש נהרסו רובן. כאן הקרקע שמדרום לרחוב נמוכה, והמדרגות עולות אל הרחוב מרחבה מרוצפת. מספר המדרגות, מידותיהן המדויקות, רוחב הגרם שלפני השער המשולש, הקירות שבצדדים והרחבה — שלנו.",
     en: "The southern stairs. According to Mishnah Middot 1:3 the two gates of Huldah on the south were for going in and coming out. Before the Double Gate a broad flight has been dug up, some sixty metres wide, its treads long and short in turn; before the Triple Gate most of the steps are gone. Here the ground south of the street lies lower, and the stairs come up to the street from a paved plaza. The number of steps, their exact sizes, the width of the flight before the Triple Gate, the walls at their sides and the plaza are ours.",

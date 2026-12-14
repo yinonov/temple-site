@@ -38,6 +38,9 @@ export const STRUTHION = rect({ x0: -146 - 52 * S, x1: -146, z0: -374 - 14 * S, 
 /** The pool of the towers (Josephus's Amygdalon), north of Herod's three towers and outside the second wall. */
 export const TOWERS_POOL = rect({ x0: -836 - 22 * S, x1: -836 + 22 * S, z0: 22 - 36.5 * S, z1: 22 + 36.5 * S, rim: 15, floor: 10, water: 12.5 });
 
+/** The high priest's monument by the pool of the towers (War 5.468): a square tomb under a pyramid. Place and form ours. */
+export const PRIEST_MONUMENT = Object.freeze({ x: -738, z: 18, side: 8, h: 6.5, roof: 5, clear: 14 });
+
 const APRON = 18;
 /**
  * Each pool as the land sees it: `hole` where the ground stays under the floor, `apron` the paved ground round it at
@@ -52,7 +55,7 @@ export const NORTH_POOLS = Object.freeze([
 export const inRect = (r, x, z, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
 /** How far (x, z) is outside a rectangle (0 inside). */
 export const outsideRect = (r, x, z) => Math.hypot(Math.max(r.x0 - x, x - r.x1, 0), Math.max(r.z0 - z, z - r.z1, 0));
-/** Whether (x, z) is on a north pool or its paving, `pad` metres further out. */
-export const onNorthPool = (x, z, pad = 0) => NORTH_POOLS.some((p) => inRect(p.apron, x, z, pad));
+/** Whether (x, z) is on a north pool or its paving, or by the high priest's monument, `pad` metres further out. */
+export const onNorthPool = (x, z, pad = 0) => NORTH_POOLS.some((p) => inRect(p.apron, x, z, pad)) || Math.hypot(x - PRIEST_MONUMENT.x, z - PRIEST_MONUMENT.z) < PRIEST_MONUMENT.clear - 4 + pad;
 /** How far in from the south basin's south side each step begins, from the rim (0) to the floor's edge. */
 export const bethesdaInsets = () => BETHESDA.treads.reduce((a, t) => [...a, a.at(-1) + t], [0]);

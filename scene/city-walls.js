@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
-import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, SECOND_WALL_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
 import { addNorthPools } from "./north.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
@@ -101,7 +101,7 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
   }
 
   // --- The gates Josephus names in the old wall (world/city-plan.js): a dark opening through the wall, a stone head over it.
-  for (const gate of CITY_GATES) {
+  for (const gate of [...CITY_GATES, ...SECOND_WALL_GATES]) { // and the two openings in the second wall
     const [x, z] = gate.at;
     let s = segs[0], best = Infinity;
     for (const q of segs) { const t = Math.max(0, Math.min(q.len, (x - q.ax) * q.dx + (z - q.az) * q.dz)), d = Math.hypot(x - q.ax - q.dx * t, z - q.az - q.dz * t); if (d < best) { best = d; s = q; } }

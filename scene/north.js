@@ -2,7 +2,8 @@
 // merged meshes, so they add no draw call: Bethesda's two basins inside five porticoes, the pool of Israel against the
 // Mount's north wall, and the Struthion pool in the Antonia's ditch. What is measured and what is ours is said there.
 import * as THREE from "three";
-import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
+import { landY } from "./land-grid.js";
+import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, PRIEST_MONUMENT, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
 
 /** Adds the pools to `parts` (lists of geometries by material: stone, street, water, dark) with the caller's `box`. */
 export function addNorthPools(parts, box, fine) {
@@ -100,5 +101,17 @@ export function addNorthPools(parts, box, fine) {
       parts.olive.push(crown.clone().scale(r, r * 0.8, r).translate(x, y, z));
     }
     for (const [a, b, c, d] of [[T.x0 - 0.5, T.x1 + 0.5, T.z0 - 0.5, T.z0], [T.x0 - 0.5, T.x1 + 0.5, T.z1, T.z1 + 0.5], [T.x0 - 0.5, T.x0, T.z0, T.z1], [T.x1, T.x1 + 0.5, T.z0, T.z1]]) safe(parts.stone, a, b, T.rim, T.rim + 0.9, c, d); // a parapet at the water's edge
+  }
+  // --- The high priest's monument: a cube of ashlar on a stepped base, a cornice, a pyramid. Its form is ours, after
+  // the tombs of its age that stand (Zechariah's in the Kidron, Jason's west of the city).
+  {
+    const M = PRIEST_MONUMENT, r = M.side / 2, y = Math.min(landY(M.x - r - 1, M.z - r - 1), landY(M.x + r + 1, M.z - r - 1), landY(M.x - r - 1, M.z + r + 1), landY(M.x + r + 1, M.z + r + 1)) - 0.5;
+    for (let k = 0; k < 3; k += 1) safe(parts.stone, M.x - r - 1.5 + k * 0.5, M.x + r + 1.5 - k * 0.5, y + (k ? 0.5 + k * 0.4 : 0), y + 0.9 + k * 0.4, M.z - r - 1.5 + k * 0.5, M.z + r + 1.5 - k * 0.5);
+    const top = y + 1.7 + M.h;
+    safe(parts.stone, M.x - r, M.x + r, y + 1.7, top, M.z - r, M.z + r);
+    safe(parts.stone, M.x - r - 0.4, M.x + r + 0.4, top, top + 0.6, M.z - r - 0.4, M.z + r + 0.4);
+    safe(parts.dark, M.x - 0.7, M.x + 0.7, y + 1.7, y + 3.9, M.z + r - 0.05, M.z + r + 0.06); // a doorway in the south face
+    const roof = new THREE.ConeGeometry(r * Math.SQRT2 * 1.02, M.roof, 4).rotateY(Math.PI / 4).translate(M.x, top + 0.6 + M.roof / 2, M.z);
+    parts.stone.push(roof.index ? roof.toNonIndexed() : roof);
   }
 }

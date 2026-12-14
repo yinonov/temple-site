@@ -121,6 +121,14 @@ export const CITY_GATES = [
   { id: "gennath", at: [-604, 144.6], w: 4, h: 6 },
   { id: "essenes", at: [FIRST_WALL[6][0] + 62, FIRST_WALL[6][1] + (62 * (930 - FIRST_WALL[6][1])) / (-480 - FIRST_WALL[6][0])], w: 4, h: 6 },
 ];
+/**
+ * Two openings in the second wall, which Josephus gives no gates: one at its northern turn, where the roads north
+ * leave the city to this day, and one toward Bezetha. Each stands between two of the wall's towers. Places ours.
+ */
+export const SECOND_WALL_GATES = [
+  { id: "north", at: [-578, -540.26], w: 4, h: 6 },
+  { id: "bezetha", at: [-347, -411.9], w: 4, h: 6 },
+];
 const lineDistance = (lines, x, z) => {
   let best = Infinity;
   for (const line of lines) for (let i = 0; i + 1 < line.length; i += 1) {
@@ -187,12 +195,14 @@ export function outsideOldWall(x, z) {
 
 /** Ground kept clear of houses: the wall's line and its towers, the three towers, the palace, and the bridge to the Mount. */
 /**
- * The roads out of the two gates, as lines of points on the ground: from Gennath west past the pool of the towers
- * toward the coast, and from the gate of the Essenes south toward Bethlehem. Their courses are ours.
+ * The roads out of the gates, as lines of points on the ground: from Gennath west past the pool of the towers
+ * toward the coast, from the gate of the Essenes south toward Bethlehem, and from the second wall's north gate
+ * north. Their courses are ours.
  */
 export const ROADS = Object.freeze([
   Object.freeze({ id: "west", half: 2.5, line: [[-604, 136], [-622, 116], [-760, 112], [-900, 104], [-1010, 62], [-1190, 24]] }),
   Object.freeze({ id: "south", half: 2.5, line: [[CITY_GATES[1].at[0], CITY_GATES[1].at[1] + 6], [-792, 990], [-830, 1110], [-870, 1236]] }),
+  Object.freeze({ id: "north", half: 2.5, line: [[-579.5, -546], [-596, -640], [-588, -770], [-610, -1000], [-650, -1356]] }),
 ]);
 /** How far (x, z) is from the nearest road's middle line. */
 export function roadDistance(x, z) {
