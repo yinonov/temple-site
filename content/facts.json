@@ -1633,6 +1633,39 @@
    "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. That this pool is the reservoir north of Herod's towers known today as Hezekiah's Pool is the common identification, not Josephus's statement; its place is from the modern map, its size the surviving reservoir's, its levels, paving and garden ours (world/north.js). The high priest's monument stands east of the pool; its exact place and its form (a cube under a pyramid) are ours."
   },
   {
+   "id": "josephus-bj-5-136-two-hills",
+   "claim": "Josephus says the city was built on two hills that face each other, parted by a valley between them, and that the houses came down to the valley one close upon another.",
+   "locator": "Josephus, War 5.136 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.136",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.1",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. The houses on the slopes are seeded scenery (scene/city.js). The great house on the upper city's east slope is drawn at the place where it was dug up in the Jewish Quarter excavations (N. Avigad, 1969-83), which is the excavation's finding, not Josephus's statement; its heights and roofs are ours (world/city-plan.js)."
+  },
+  {
+   "id": "josephus-bj-5-137-upper-market",
+   "claim": "Josephus says the hill that carried the upper city was much the higher and the straighter along its length; that for its strength King David called it the fortress, and that in Josephus's day it was called the upper market; the other hill, called Akra, carried the lower city and was curved on both sides.",
+   "locator": "Josephus, War 5.137 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.137",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.1",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. Josephus gives a name, not a building. The paved square with shops and porticoes on the western hill is ours in its place, size and form (world/city-plan.js, docs/decisions-log.md)."
+  },
+  {
+   "id": "josephus-bj-5-140-cheesemakers",
+   "claim": "Josephus says the valley called the valley of the cheesemakers, which parts the hill of the upper city from the lower hill, runs down as far as Siloam, a spring he calls sweet and plentiful.",
+   "locator": "Josephus, War 5.140 (Niese)",
+   "textId": "josephus-bj.grc.niese",
+   "segment": "5.140",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.4.1",
+   "note": "Paraphrased from the vendored Greek of Niese's edition. No sentence of that file is reproduced. The valley's line in the world is the modern map's central valley, filled and built over since (story/ground.js)."
+  },
+  {
    "id": "josephus-bj-5-158-middle-wall-towers",
    "claim": "Josephus says the middle wall was divided into fourteen towers, the old wall into sixty and the third wall had ninety.",
    "locator": "Josephus, War 5.158 (Niese)",

@@ -204,6 +204,18 @@ export const ROADS = Object.freeze([
   Object.freeze({ id: "south", half: 2.5, line: [[CITY_GATES[1].at[0], CITY_GATES[1].at[1] + 6], [-792, 990], [-830, 1110], [-870, 1236]] }),
   Object.freeze({ id: "north", half: 2.5, line: [[-579.5, -546], [-596, -640], [-588, -770], [-610, -1000], [-650, -1356]] }),
 ]);
+/**
+ * The upper market: Josephus says the western hill was called the upper market in his day (War 5.137, fact
+ * josephus-bj-5-137-upper-market). An open paved square on the hill's flattest ground, shops and a portico on its two
+ * long sides. Its place, size and form are ours.
+ */
+export const UPPER_MARKET = Object.freeze({ x0: -572, x1: -508, z0: 186, z1: 234, shop: 5, portico: 4.5 });
+/**
+ * The great house dug on the upper city's east slope, facing the Mount (Avigad's excavations in the Jewish Quarter,
+ * 1969-83): some six hundred square metres round a paved court, a hall on the west, a lower storey of baths and stores
+ * on the east where the ground falls. Its place is the dig's, from the modern map; its heights and roofs are ours.
+ */
+export const MANSION = Object.freeze({ x: -408, z: 281, w: 24, d: 26, wing: 8, side: 6 });
 /** How far (x, z) is from the nearest road's middle line. */
 export function roadDistance(x, z) {
   let best = Infinity;
@@ -226,5 +238,8 @@ export function reservedForMonuments(x, z, margin = 0) {
   if (onSiloamApron(x, z, 4 + margin) || onSteppedStreet(x, z, 3 + margin)) return true; // the pool of Siloam and the street up from it
   if (secondWallDistance(x, z) < 17 + margin || onNorthPool(x, z, 4 + margin)) return true; // the second wall; the pools north of the Mount
   if (roadDistance(x, z) < 4 + margin) return true; // the roads out of the gates
+  const U = UPPER_MARKET, H = MANSION;
+  if (x > U.x0 - 0.5 - margin && x < U.x1 + 0.5 + margin && z > U.z0 - 0.5 - margin && z < U.z1 + 0.5 + margin) return true; // the upper market
+  if (Math.abs(x - H.x) < H.w / 2 + 0.5 + margin && Math.abs(z - H.z) < H.d / 2 + 0.5 + margin) return true; // the great house on the slope
   return false;
 }

@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { mat, gradeStone } from "./kit.js";
-import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, SECOND_WALL_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE } from "../world/city-plan.js";
+import { FIRST_WALL, WALL_EAST, SECOND_WALL, SECOND_WALL_TOWERS, CITY_GATES, SECOND_WALL_GATES, WALL, HEROD_TOWERS, towerHeight, PALACE, UPPER_MARKET, MANSION } from "../world/city-plan.js";
 import { addNorthPools } from "./north.js";
 import { XYSTUS, HASMONEAN, COUNCIL, WEST_STREET, BRIDGE_SPAN } from "../world/mount.js";
 import { ARCH } from "./robinsons-arch.js";
@@ -415,6 +415,45 @@ export function buildCityWalls({ detail = 1, shadows = true } = {}) {
     parts.tile.push(hip(C.x0 - 0.6, C.x1 + 0.6, C.z0 - 0.6, C.z1 + 0.6, f + h + 0.6, 5));
     for (let x = C.x0 + 1; x < C.x1; x += (C.x1 - C.x0 - 2) / 6) box(parts.stone, x - 0.5, x + 0.5, f, f + h, C.z0 + 0.5, C.z0 + 1.5);
     if (fine) box(parts.dark, C.x0 + 9, C.x1 - 9, f, f + 5, z0 - 0.04, z0 + 0.04);
+  }
+
+  // --- The upper market (War 5.137): a paved square on the hill, a row of shops and a portico on each long side. Form ours.
+  {
+    const U = UPPER_MARKET, pts = [];
+    for (let x = U.x0; x <= U.x1; x += 8) for (let z = U.z0; z <= U.z1; z += 8) pts.push([x, z]);
+    const f = highest(pts) + 0.25, low = lowest(pts) - 2, h = 4.6;
+    box(parts.stone, U.x0 - 0.6, U.x1 + 0.6, low, f - 0.12, U.z0 - 0.6, U.z1 + 0.6); // the terrace under it, where the hill falls away
+    box(parts.street, U.x0, U.x1, f - 0.4, f, U.z0, U.z1);
+    for (const [zs, dir] of [[U.z0, 1], [U.z1, -1]]) {
+      const back = zs, front = zs + dir * U.shop, edge = front + dir * U.portico;
+      box(parts.stone, U.x0, U.x1, f - 0.1, f + h, Math.min(back, front), Math.max(back, front)); // the shops
+      box(parts.stone, U.x0 - 0.3, U.x1 + 0.3, f + h, f + h + 0.5, Math.min(back, edge) - 0.3 * (dir > 0), Math.max(back, edge) + 0.3 * (dir < 0)); // one flat roof over shops and portico
+      if (fine) {
+        const cyl = new THREE.CylinderGeometry(0.3, 0.36, h, 8);
+        for (let x = U.x0 + 0.6; x <= U.x1 - 0.5; x += (U.x1 - U.x0 - 1.2) / 16) { const c = cyl.clone(); c.translate(x, f + h / 2, edge - dir * 0.4); parts.stone.push(c); }
+        cyl.dispose();
+        for (let x = U.x0 + 2; x < U.x1 - 1; x += 4) box(parts.dark, x - 1, x + 1, f + 0.05, f + 2.7, front - 0.04, front + 0.04); // a doorway to each shop
+      } else box(parts.stone, U.x0, U.x1, f, f + h, edge - dir * 0.4 - 0.3, edge - dir * 0.4 + 0.3);
+    }
+  }
+  // --- The great house on the slope (world/city-plan.js MANSION): wings round a paved court, the west wing a tall hall,
+  // the east wing two storeys with a lower storey showing where the ground falls. Heights and roofs ours.
+  {
+    const H = MANSION, x0 = H.x - H.w / 2, x1 = H.x + H.w / 2, z0 = H.z - H.d / 2, z1 = H.z + H.d / 2, pts = [];
+    for (let x = x0; x <= x1; x += 4) for (let z = z0; z <= z1; z += 4.33) pts.push([x, z]);
+    const f = highest(pts) - 0.8, low = lowest(pts) - 2;
+    box(parts.stone, x0, x1, low, f, z0, z1);
+    box(parts.street, x0 + H.wing, x1 - H.wing, f, f + 0.06, z0 + H.side, z1 - H.side); // the paved court
+    const wing = (a, b, c, d, h) => { box(parts.stone, a, b, f - 0.05, f + h, c, d); box(parts.stone, a - 0.25, b + 0.25, f + h, f + h + 0.45, c - 0.25, d + 0.25); };
+    wing(x0, x0 + H.wing, z0, z1, 6.2); // the hall and its vestibule, on the west
+    wing(x1 - H.wing, x1, z0, z1, 7.4); // two storeys on the east, over the lower storey in the slope
+    wing(x0 + H.wing, x1 - H.wing, z0, z0 + H.side, 4.4);
+    wing(x0 + H.wing, x1 - H.wing, z1 - H.side, z1, 4.4);
+    if (fine) {
+      for (let z = z0 + 3; z < z1 - 2; z += 4) { box(parts.dark, x1 - 0.04, x1 + 0.04, f + 4.6, f + 6, z - 0.45, z + 0.45); box(parts.dark, x1 - 0.04, x1 + 0.04, f + 1.2, f + 2.4, z - 0.4, z + 0.4); }
+      box(parts.dark, H.x - 0.9, H.x + 0.9, f, f + 2.6, z0 - 0.04, z0 + 0.04); // the door, on the north lane
+      box(parts.dark, x0 + H.wing - 0.04, x0 + H.wing + 0.04, f, f + 3, H.z - 1.2, H.z + 1.2); // the hall's doorway on the court
+    }
   }
 
   // --- The street along the west wall (WEST_STREET): paved, a curb on its west edge, and shops facing it (size and doors ours).

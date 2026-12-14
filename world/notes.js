@@ -325,6 +325,21 @@ export const NOTES = [
     en: "The high priest's monument. According to Josephus, in our own words, the high priest's monument stood by the pool Amygdalon on the north side of the city. Its exact place and its form here, a cube under a pyramid like the tombs of the age that survive, are ours.",
   },
   {
+    id: "upper-market", at: [-540, 210], radius: 36, facts: ["josephus-bj-5-137-upper-market"],
+    he: "השוק העליון. לפי יוספוס, בניסוח שלנו, הגבעה שעליה העיר העליונה הייתה הגבוהה והישרה מן השתיים; דוד המלך קרא לה מצודה, ובימיו של יוספוס נקראה השוק העליון. יוספוס מוסר שם ולא בניין: הרחבה המרוצפת, החנויות והסטווים, מקומם ומידותיהם, הם שלנו.",
+    en: "The upper market. According to Josephus, in our own words, the hill that carried the upper city was the higher and the straighter of the two; King David called it the fortress, and in Josephus's day it was called the upper market. Josephus gives a name, not a building: the paved square, the shops and the porticoes, their place and their sizes, are ours.",
+  },
+  {
+    id: "great-house", at: [-408, 281], radius: 22, facts: ["josephus-bj-5-136-two-hills"],
+    he: "בית גדול במדרון. לפי יוספוס, בניסוח שלנו, העיר נבנתה על שתי גבעות זו מול זו, והבתים ירדו אל הגיא שביניהן צפופים זה אחר זה. במדרון הזה, מול הר הבית, נחשפו בחפירות הרובע היהודי בתים גדולים מימי הבית; הגדול שבהם, כשש מאות מטר רבוע סביב חצר מרוצפת, עומד כאן במקומו. הגבהים והגגות הם שלנו.",
+    en: "A great house on the slope. According to Josephus, in our own words, the city was built on two hills facing each other, and the houses came down to the valley between them one close upon another. On this slope, facing the Mount, the Jewish Quarter excavations uncovered great houses of the Temple's last century; the largest, some six hundred square metres round a paved court, stands here in its place. The heights and the roofs are ours.",
+  },
+  {
+    id: "cheesemakers-valley", at: [-225, 430], radius: 30, facts: ["josephus-bj-5-140-cheesemakers"],
+    he: "גיא עושי הגבינה. לפי יוספוס, בניסוח שלנו, הגיא שנקרא גיא עושי הגבינה מפריד בין גבעת העיר העליונה לגבעה התחתונה ויורד עד השילוח, מעיין מתוק ושופע.",
+    en: "The valley of the cheesemakers. According to Josephus, in our own words, the valley called the valley of the cheesemakers parts the hill of the upper city from the lower hill and runs down as far as Siloam, a sweet and plentiful spring.",
+  },
+  {
     id: "southern-stairs", at: [-93, 262], radius: 14, facts: ["middot-1-3-mount-gates"],
     he: "המדרגות הדרומיות. לפי משנה מידות א, ג, שני שערי חולדה שבדרום שימשו לכניסה וליציאה. לפני השער הכפול נחשף גרם מדרגות רחב, כשישים מטר, ומדרגותיו ארוכות וקצרות לסירוגין; לפני השער המשולש נהרסו רובן. כאן הקרקע שמדרום לרחוב נמוכה, והמדרגות עולות אל הרחוב מרחבה מרוצפת. מספר המדרגות, מידותיהן המדויקות, רוחב הגרם שלפני השער המשולש, הקירות שבצדדים והרחבה — שלנו.",
     en: "The southern stairs. According to Mishnah Middot 1:3 the two gates of Huldah on the south were for going in and coming out. Before the Double Gate a broad flight has been dug up, some sixty metres wide, its treads long and short in turn; before the Triple Gate most of the steps are gone. Here the ground south of the street lies lower, and the stairs come up to the street from a paved plaza. The number of steps, their exact sizes, the width of the flight before the Triple Gate, the walls at their sides and the plaza are ours.",
