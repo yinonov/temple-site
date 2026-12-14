@@ -20,8 +20,21 @@
   button { font: inherit; cursor: pointer; color: inherit; }
 
   /* Where and when: Jerusalem time, the Hebrew date, the hour of the Temple day. */
-  #clock { position: fixed; top: var(--top); inset-inline-start: var(--edge); padding: 8px 14px; border-radius: 14px; background: var(--glass);
-    border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; line-height: 1.35; max-width: calc(100vw - 120px); pointer-events: none; }
+  #when { position: fixed; top: var(--top); inset-inline-start: var(--edge); z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-width: calc(100vw - 120px); }
+  #clock { padding: 8px 14px; border-radius: 14px; background: var(--glass); text-align: start;
+    border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; line-height: 1.35; }
+  #clock.shifted { border-color: var(--gold); }
+  #clock .not-now { margin-inline-start: 8px; font-size: 13px; font-weight: 700; color: var(--gold); }
+  /* The clock's moments: step to a turn of the day, and back to now. */
+  #now { min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 0; font-weight: 700; color: var(--ink); background: linear-gradient(#ffe3a0, var(--gold)); }
+  #moments { position: fixed; top: calc(var(--top) + 72px); inset-inline-start: var(--edge); z-index: 6; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
+    overflow: auto; padding: 6px; border-radius: 14px; background: rgba(16, 14, 34, .9); border: 1px solid var(--line); backdrop-filter: blur(6px); }
+  #moments h2 { margin: 8px 10px 4px; font: 600 12px system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+  #moments button { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: start; font-size: 15px; line-height: 1.3; }
+  #moments button:hover, #moments button[aria-current] { background: rgba(255, 240, 200, .13); }
+  #moments button b { display: inline-block; min-width: 3.4em; }
+  #moments .back-now { font-weight: 700; color: var(--gold); }
+  #moments .ahead { margin: 6px 10px; opacity: .6; }
   #clock b { font-size: 18px; }
   #clock .day, #plain-clock .day { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 99px; background: var(--gold); color: var(--ink); font-size: 13px; font-weight: 700; }
   #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); display: flex; gap: 8px; z-index: 5; }
@@ -71,7 +84,8 @@
   @media (pointer: coarse) { #keys { display: none; } #note { width: calc(100vw - 2 * var(--edge) - 140px); font-size: 14px; } }
   @media (max-width: 520px) and (orientation: portrait) {
     #note { inset-inline: var(--edge); bottom: calc(var(--bottom) + 132px); width: auto; max-height: 30vh; }
-    #clock { font-size: 13px; top: calc(var(--top) + 54px); max-width: calc(100vw - 2 * var(--edge)); } #clock b { font-size: 15px; }
+    #when { top: calc(var(--top) + 54px); max-width: calc(100vw - 2 * var(--edge)); } #clock { font-size: 13px; } #clock b { font-size: 15px; }
+    #moments { top: calc(var(--top) + 112px); max-height: 52vh; }
     #follow, #back { top: calc(var(--top) + 126px); }
   }
 
@@ -122,9 +136,10 @@
   @media (max-height: 500px) {
     #note { width: min(360px, 46vw); max-height: 52vh; bottom: var(--bottom); font-size: 13px; }
     #clock { font-size: 13px; padding: 6px 10px; } #clock b { font-size: 15px; }
+    #moments { top: calc(var(--top) + 60px); max-height: 70vh; }
   }
   /* `?clean=1` (tests and screenshots only, never offered in the page): hide the page's own chrome so a hero shot is the picture. */
-  body.clean #bubbles, body.clean #clock, body.clean #bar, body.clean #note, body.clean #follow, body.clean #back, body.clean #heard,
+  body.clean #bubbles, body.clean #when, body.clean #moments, body.clean #clock, body.clean #bar, body.clean #note, body.clean #follow, body.clean #back, body.clean #heard,
   body.clean #reconstruct-note, body.clean #stick, body.clean #keys, body.clean #skip { display: none !important; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -132,7 +147,8 @@
 <body>
 <canvas id="stage" role="img" aria-label="הר הבית · The Temple Mount"></canvas>
 <div id="bubbles" aria-live="polite"></div>
-<div id="clock"></div>
+<div id="when"><button id="clock" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moments"></button><button id="now" type="button" hidden></button></div>
+<section id="moments" hidden></section>
 <div id="bar">
   <button id="above" hidden></button>
   <button id="ramp" type="button" data-he="הכבש" data-en="The ramp">The ramp</button>

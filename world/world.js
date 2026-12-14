@@ -134,6 +134,8 @@ export function arrivalAt(t) {
 
   for (const r of running) { const v = ROUTINES.find((x) => x.id === r.id).view; options.push({ v, score: lifeFrom(v, w.people) + 3 + VARIETY_WEIGHT * varietyAt(v, w.people) }); }
   const view = options.reduce((best, c) => (c.score > best.score ? c : best)).v;
-  const [ex, ez] = view.eye;
-  return { x: ex, z: ez, yaw: yawOf(view.eye, view.look) };
+  return viewPose(view);
 }
+
+/** Where a routine's `view` sets a visitor down: on its eye, facing its look. */
+export const viewPose = (view) => ({ x: view.eye[0], z: view.eye[1], yaw: yawOf(view.eye, view.look) });

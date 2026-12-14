@@ -6,12 +6,14 @@ import { arrivalPose, ARRIVAL_SECONDS } from "./scene/arrival.js";
 import { OVERVIEW, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
 import { createAudio } from "./audio.js";
-import { worldAt, soundsBetween, arrivalAt } from "./world/world.js";
+import { worldAt, soundsBetween, arrivalAt, viewPose } from "./world/world.js";
+import { dayMoments, aheadMoments } from "./world/moments.js";
+import { calendarAt } from "./world/calendar.js";
 import { soundscapeAt, callsBetween, musicBetween, emittersAt } from "./world/soundscape.js";
 import { notesAt, NOTES } from "./world/notes.js";
 import { flightAt, flightCuesBetween, OFFER, FLIGHT } from "./world/jericho.js";
 import { CAST } from "./world/cast.js";
-import { UI, clockText } from "./ui-text.js";
+import { UI, clockText, momentText } from "./ui-text.js";
 import { F, ALTAR, RAMP, HEICHAL, LAVER } from "./world/places.js";
 import { priestBookmark } from "./world/bookmarks.js";
 import { STANDARD } from "./world/units.js";
@@ -23,13 +25,16 @@ import { EMITTERS } from "./world/emitters.js";
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
+
 const at = params.get("at") ? Date.parse(params.get("at")) : NaN;
 const offset = Number.isFinite(at) ? at - Date.now() : 0;
 const frozen = params.has("still");
 if (params.has("clean")) document.body.classList.add("clean"); // tests and screenshots only: no chrome, so a still is the picture
 
 let skew = 0;
-const now = () => (frozen ? at : Date.now() + offset + skew);
+
+let shift = 0;
+const now = () => (frozen ? at : Date.now() + offset + skew + shift);
 if (!params.has("at")) fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => { const s = Date.parse(r.headers.get("date")) - Date.now(); if (Math.abs(s) > 5000) skew = s; }).catch(() => {});
 const lowPower = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
 let lang = params.get("lang") === "en" ? "en" : "he";
@@ -75,6 +80,57 @@ const spawn = (params.get("pos") ?? "").split(",").map(Number);
 const walker = createWalker(spawn.length >= 2 && spawn.every(Number.isFinite) ? { x: spawn[0], z: spawn[1], yaw: spawn[2] ?? Math.PI / 2, ...(Number.isFinite(spawn[3]) ? { pitch: spawn[3] } : {}) } : arrivalAt(now()), { gateOpen: () => (world?.env.gate ?? 0) > 0.6 });
 
 
+
+const momentsEl = $("moments"), shown = new Map();
+function paintNow() {
+  $("now").hidden = shift === 0;
+  $("now").textContent = UI[lang].now;
+  $("clock").classList.toggle("shifted", shift !== 0);
+  $("clock").title = UI[lang].clockLabel;
+}
+function openMoments(open = momentsEl.hidden) {
+  momentsEl.hidden = !open;
+  $("clock").setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  const t = now();
+  const item = (m, c) => { shown.set(String(m.at), m); return `<button type="button" data-at="${m.at}"${m.start <= t && t < m.end ? ' aria-current="true"' : ""}>${momentText(m, lang, c)}</button>`; };
+  shown.clear();
+  momentsEl.innerHTML = `${shift ? `<button type="button" data-at="now" class="back-now">${UI[lang].now}</button>` : ""}<h2>${UI[lang].moments}</h2>${dayMoments(t).map((m) => item(m)).join("")}<h2>${UI[lang].ahead}</h2><p class="ahead">…</p>`;
+
+  setTimeout(() => {
+    const slot = momentsEl.querySelector(".ahead");
+    if (momentsEl.hidden || !slot) return;
+    const a = aheadMoments(t);
+    slot.outerHTML = [a.shabbat, a.festival].filter(Boolean).map((m) => item(m, calendarAt(m.start))).join("");
+  }, 30);
+}
+function stepTo(m) {
+  if (flight) return;
+  shift = m ? shift + m.at - now() : 0;
+  const t = now();
+  lastT = callT = t; musicT = t + LOOK; // nothing that "fell due" across the step is played
+  lastNote = null; pinned = null; target = null;
+  if (m && !above) {
+    const p = m.view ? viewPose(m.view) : arrivalAt(m.start + 30 * 60000); // a moment with no view of its own: wherever its first half hour is best seen
+    endArrival();
+    walker.place(p.x, p.z, p.yaw, -0.05);
+    feel.snap(walker.me);
+  }
+  world = worldAt(t);
+  $("clock").innerHTML = clockText(world, lang, shift !== 0);
+  paintNow();
+}
+$("clock").addEventListener("click", () => openMoments());
+$("now").addEventListener("click", () => stepTo(null));
+momentsEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-at]");
+  if (!b) return;
+  openMoments(false);
+  stepTo(b.dataset.at === "now" ? null : shown.get(b.dataset.at));
+});
+addEventListener("keydown", (e) => { if (e.code === "Escape") openMoments(false); });
+
+
 function setLang(next) {
   lang = next;
   document.documentElement.lang = lang;
@@ -84,6 +140,8 @@ function setLang(next) {
   lastNote = null;
   $("follow").textContent = UI[lang].follow;
   $("back").textContent = UI[lang].back;
+  openMoments(false);
+  paintNow();
   paintAbove();
   $("stage").setAttribute("aria-label", UI[lang].canvas);
   $("note").setAttribute("aria-label", UI[lang].noteRegion);
@@ -183,7 +241,7 @@ addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
 const looks = new Map();
-canvas.addEventListener("pointerdown", (e) => { looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); canvas.setPointerCapture?.(e.pointerId); audio.start(); });
+canvas.addEventListener("pointerdown", (e) => { if (!momentsEl.hidden) openMoments(false); looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); canvas.setPointerCapture?.(e.pointerId); audio.start(); });
 canvas.addEventListener("pointermove", (e) => {
   const p = looks.get(e.pointerId);
   if (!p || flight || looks.size > 1) return; // a second finger does not spin the view
@@ -581,7 +639,7 @@ function frame(ms) {
   lastT = t;
   audio.duck(flight ? 0.15 : above ? 0.5 : 1);
   audio.tick(dt, entered && !flight && !above ? walker.me.speed : 0);
-  if (frames % 15 === 0) $("clock").innerHTML = clockText(world, lang);
+  if (frames % 15 === 0) $("clock").innerHTML = clockText(world, lang, shift !== 0);
   showSpeech(world);
   showNote(world);
   frames += 1;
@@ -631,7 +689,7 @@ function aliveRegions() {
 window.__temple = {
   get frames() { return frames; },
   state: () => ({
-    t: world?.t, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
+    t: world?.t, shift, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
     visible: world ? Object.values(world.people).filter((p) => p.visible).length : 0,
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,
