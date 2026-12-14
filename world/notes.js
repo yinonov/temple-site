@@ -345,6 +345,41 @@ export const NOTES = [
     en: `The western gates. According to Josephus, in our own words, four gates stood in the western side of the enclosure: one to the king's palace over the valley, two to the suburb, and the last to the rest of the city by many steps down into the valley and up again. ${alternative("josephus-aj-15-410-four-gates")} Below this spot a gate survives in the western wall, commonly taken for one of the two to the suburb; its size and its sill's height here are ours.`,
   },
   {
+    id: "royal-stoa", at: [20, 215], radius: 24, facts: ["josephus-aj-15-410-order"],
+    he: "הסטיו המלכותי. לפי יוספוס, בניסוח שלנו, לאורך דרום המתחם עמד הסטיו המלכותי: ארבע שורות עמודים, האחרונה בנויה בתוך הקיר; אורך כל עמוד עשרים ושבע רגל, ושלושה אנשים בזרועות פרושות היו מקיפים אותו בקושי; הכותרות בסגנון קורינתי, והתקרות עץ מגולף. הוא מונה מאה שישים ושניים עמודים; כאן מאה ושישים, כדי שארבע השורות יהיו שוות.",
+    en: "The royal stoa. According to Josephus, in our own words, the royal stoa ran along the south of the enclosure: four rows of columns, the last built into the wall; each shaft twenty-seven feet long, and so thick that three men with their arms out could just reach round it; the capitals Corinthian, the ceilings of carved wood. He counts a hundred and sixty-two columns; here there are a hundred and sixty, so that the four rows come out equal.",
+  },
+  {
+    id: "outer-porticoes", at: [141, 110], radius: 14, facts: ["josephus-bj-5-190-porticoes"],
+    he: "הסטווים של החצר החיצונה. לפי יוספוס, בניסוח שלנו, כל הסטווים של החצר החיצונה היו כפולים; עמודיהם עשרים וחמש אמה, כל אחד אבן אחת של שיש לבן; תקרותיהם ארז מגולף ורוחבם שלושים אמה.",
+    en: "The porticoes of the outer court. According to Josephus, in our own words, all the porticoes of the outer court were double; their columns stood twenty-five cubits high, each a single stone of white marble; their ceilings were of carved cedar, and they were thirty cubits broad.",
+  },
+  {
+    id: "herod-towers", at: [-912.9, 169.4], radius: 58, facts: ["josephus-bj-5-156-towers"],
+    he: "שלושת המגדלים של הורדוס. לפי יוספוס, בניסוח שלנו, הורדוס בנה בחומה הישנה שלושה מגדלים: היפיקוס, עשרים וחמש אמה על עשרים וחמש, אטום עד שלושים אמה ומעליו בור מים ובית של שתי קומות, שמונים אמה בסך הכול; פצאל, ארבעים על ארבעים, אטום עד ארבעים, מעליו סטיו ומעליו מגדל של חדרים ומרחץ, כתשעים אמה; ומרים, עשרים על עשרים, אטום עד עשרים, ובנייניו העליונים עשירים יותר, חמישים אמה. המגדלים כאן בנויים לפי האמות שלו; מקומם המדויק של היפיקוס ומרים הוא שלנו.",
+    en: "Herod's three towers. According to Josephus, in our own words, Herod built three towers into the old wall: Hippicus, twenty-five cubits square, solid to thirty, with a cistern and a house of two storeys above, eighty cubits in all; Phasael, forty square, solid to forty, a cloister over that and a tower of rooms and a bath over the cloister, about ninety; and Mariamne, twenty square, solid to twenty, its upper buildings the richest, fifty. The towers here are built to his cubits; just where Hippicus and Mariamne stand is ours.",
+  },
+  {
+    id: "herod-palace", at: [-886, 359], radius: 60, facts: ["josephus-bj-5-172-palace"],
+    he: "ארמון הורדוס. לפי יוספוס, בניסוח שלנו, מדרום למגדלים, בצד הפנימי של החומה, עמד ארמון המלך: מוקף חומה של שלושים אמה ובה מגדלים במרחקים שווים, אולמות גדולים וחדרים רבים, סטווים זה אחר זה, חצרות פתוחות וירוקות, חורשות ושבילים בהן, ותעלות ובורות מים עמוקים. התוכנית כאן, שני אגפים וחצר ירוקה ביניהם, היא שלנו.",
+    en: "Herod's palace. According to Josephus, in our own words, south of the towers, on the wall's inner side, stood the king's palace: walled round to thirty cubits with towers at equal distances, great halls and many rooms, porticoes one beyond another, courts open and green, groves with walks through them, and deep canals and cisterns. The plan here, two wings with a green court between, is ours.",
+  },
+  {
+    id: "xystus", at: [-327, 100], radius: 34, facts: ["josephus-bj-2-344-xystus", "josephus-bj-6-325-xystus-gates"],
+    he: "הקסיסטוס. לפי יוספוס, בניסוח שלנו, בקסיסטוס כינס המלך אגריפס את העם, והעמיד את אחותו ברניקי בבית החשמונאים שמעליו, במעבר אל העיר העליונה, במקום שהגשר חיבר את המקדש אל הקסיסטוס. במערב החצר החיצונה היו שערים מעל הקסיסטוס. הכינוס ההוא מאוחר מן הרגע המוצג כאן; צורת הרחבה והבית, ומידותיהם, הן שלנו.",
+    en: "The Xystus. According to Josephus, in our own words, King Agrippa gathered the people in the Xystus and set his sister Bernice in the house of the Hasmoneans above it, at the passage to the upper city, where the bridge joined the Temple to the Xystus. On the west of the outer court there were gates above the Xystus. That gathering is later than the moment shown here; the form of the court and of the house, and their sizes, are ours.",
+  },
+  {
+    id: "bridge", at: [-235, 62], radius: 30, facts: ["josephus-aj-15-410-valleys", "josephus-bj-6-325-xystus-gates"],
+    he: "הגשר. לפי יוספוס, בניסוח שלנו, אחד משערי המערב הוביל אל ארמון המלך במעבר מעל הגיא שבין המקדש לעיר, וגשר חיבר את העיר העליונה אל המקדש. הקשת הראשונה של הגשר שרדה בכותל המערבי; מקומה ומִפתחה מן השריד, ורוחב הגשר, עמודיו ומעקותיו הם שלנו.",
+    en: "The bridge. According to Josephus, in our own words, one of the western gates led toward the king's palace by a passage over the valley between the Temple and the city, and a bridge joined the upper city to the Temple. The bridge's first arch survives at the western wall; its place and span are the remains', and the bridge's width, piers and parapets are ours.",
+  },
+  {
+    id: "bezetha", at: [-150, -600], radius: 58, facts: ["josephus-bj-5-146-second-wall"],
+    he: "ביזתא, העיר החדשה. לפי יוספוס, בניסוח שלנו, מצפון למקדש התפשטה העיר מעבר לחומותיה אל גבעה רביעית, ביזתא, העיר החדשה, והיא עמדה בלי חומה עד שאגריפס החל בחומה השלישית. כאן היא מוצגת לפני החומה ההיא: בתים דלילים וגינות, בלי חומה. הבתים ומקומם הם שלנו.",
+    en: "Bezetha, the new city. According to Josephus, in our own words, north of the Temple the city had spread past its walls onto a fourth hill, Bezetha, the new city, which stood without a wall until Agrippa began the third. Here it is shown before that wall: scattered houses and gardens, unwalled. The houses and where they stand are ours.",
+  },
+  {
     id: "southern-stairs", at: [-93, 262], radius: 14, facts: ["middot-1-3-mount-gates"],
     he: "המדרגות הדרומיות. לפי משנה מידות א, ג, שני שערי חולדה שבדרום שימשו לכניסה וליציאה. לפני השער הכפול נחשף גרם מדרגות רחב, כשישים מטר, ומדרגותיו ארוכות וקצרות לסירוגין; לפני השער המשולש נהרסו רובן. כאן הקרקע שמדרום לרחוב נמוכה, והמדרגות עולות אל הרחוב מרחבה מרוצפת. מספר המדרגות, מידותיהן המדויקות, רוחב הגרם שלפני השער המשולש, הקירות שבצדדים והרחבה — שלנו.",
     en: "The southern stairs. According to Mishnah Middot 1:3 the two gates of Huldah on the south were for going in and coming out. Before the Double Gate a broad flight has been dug up, some sixty metres wide, its treads long and short in turn; before the Triple Gate most of the steps are gone. Here the ground south of the street lies lower, and the stairs come up to the street from a paved plaza. The number of steps, their exact sizes, the width of the flight before the Triple Gate, the walls at their sides and the plaza are ours.",
