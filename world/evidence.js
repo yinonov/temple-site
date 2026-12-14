@@ -223,7 +223,7 @@ export const ELEMENTS = [
   {
     id: "womens-court-chambers",
     evidence: "evidenced",
-    reading: "The four chambers in the corners of the women's court, forty cubits by forty and unroofed (Middot 2:5): the nazirites' south-east, the wood north-east, the lepers north-west, and south-west the house of oil, whose use is disputed. Each is four walls open to the sky, so the inside is visible from above, with one doorway toward the court. A stack of wood stands in the wood chamber, and jars in the south-western one, following Abba Shaul; both piles are imagined. The nazirites' chamber and the lepers' chamber are empty. The walls' height and thickness, the coping and the doorway are inferred.",
+    reading: "The four chambers in the corners of the women's court, forty cubits by forty and unroofed (Middot 2:5): the nazirites' south-east, the wood north-east, the lepers north-west, and south-west the house of oil, whose use is disputed. Each is four walls open to the sky, so the inside is visible from above, with one doorway toward the court that a visitor may walk through. A stack of wood stands in the wood chamber, and jars in the south-western one, following Abba Shaul; both piles are imagined. A hearth stands in the nazirites' chamber and a pool in the lepers'; both are imagined. The walls' height and thickness, the coping and the doorway are inferred.",
     readingHe: "ארבע הלשכות בפינות עזרת הנשים, ארבעים על ארבעים ולא מקורות (מידות ב, ה): הנזירים בדרום־מזרח, העצים בצפון־מזרח, המצורעים בצפון־מערב, ובדרום־מערב בית שמניה, ושימושה שנוי במחלוקת. כל לשכה ארבעה כתלים פתוחים לשמים, כך שהפנים נראה מלמעלה, ופתח אחד אל העזרה. ערימת עצים עומדת בלשכת העצים, וכדים בדרומית־מערבית, לפי אבא שאול; שתי הערימות מדומות. לשכת הנזירים ולשכת המצורעים ריקות. גובה הכתלים ועוביים, המעקה והפתח — הנחה.",
     facts: ["middot-2-5-chambers", "middot-2-5-lepers", "middot-2-5-wood", "middot-2-5-nazirites"],
     alternativeFact: "middot-2-5-chambers",
@@ -234,7 +234,7 @@ export const ELEMENTS = [
   {
     id: "court-chambers-north",
     evidence: "evidenced",
-    reading: "The three chambers on the court's north side (Middot 5:3): the salt, the hides and the rinsers. That they are on the north is the source's; the order along the wall (the rinsers beside the hides, for the stair to its roof, and toward the place of the slaughter), their width and height, and the doorways are ours. The Chamber of the Hearth, also on this side, has its own entry here.",
+    reading: "The three chambers on the court's north side (Middot 5:3): the salt, the hides and the rinsers. That they are on the north is the source's; the order along the wall (the rinsers beside the hides, for the stair to its roof, and toward the place of the slaughter), their width and height, the doorways, and what stands inside (salt bins, hides on a platform, marble tables and a winding stair) are ours. The Chamber of the Hearth, also on this side, has its own entry here.",
     readingHe: "שלוש הלשכות שבצד הצפוני של העזרה (מידות ה, ג): המלח, הפרוה והמדיחין. שהן בצפון — מן המקור; סדרן לאורך הכותל (המדיחין ליד הפרוה, בשל המסבה אל גגה, ולצד מקום השחיטה), רחבן וגבהן והפתחים — שלנו. לבית המוקד, אף הוא בצד זה, ערך משלו כאן.",
     facts: ["middot-5-3-salt", "middot-5-3-parva", "middot-5-3-madichin"],
     place: "courtNorth",
@@ -250,7 +250,7 @@ export const ELEMENTS = [
   {
     id: "court-chambers-south",
     evidence: "evidenced",
-    reading: "The three chambers on the court's south side (Middot 5:4): the wood, the cistern and the hewn stone, the wood behind the other two under one roof. That they are on the south is the source's; the bays, the sizes and the doorways are ours. The hewn-stone chamber is built inside the wall line: the Talmud has it half in the holy and half outside (Bavli Yoma 25a), which is not shown.",
+    reading: "The three chambers on the court's south side (Middot 5:4): the wood, the cistern and the hewn stone, the wood behind the other two under one roof. That they are on the south is the source's; the bays, the sizes, the doorways and what stands inside (a bench, table and chest after Abba Shaul, the well's curb and wheel, two rows of seats in a half circle) are ours. The hewn-stone chamber is built inside the wall line: the Talmud has it half in the holy and half outside (Bavli Yoma 25a), which is not shown.",
     readingHe: "שלוש הלשכות שבצד הדרומי של העזרה (מידות ה, ד): העץ, הגולה והגזית, והעץ אחורי שתיהן וגגן שווה. שהן בדרום — מן המקור; התאים, הגדלים והפתחים — שלנו. לשכת הגזית בנויה בתוך קו הכותל; התלמוד אומר שחציה בקודש וחציה בחול (בבלי יומא כה ע״א), וזה אינו מוצג.",
     facts: ["middot-5-4-wood", "middot-5-4-golah", "middot-5-4-gazit", "bavli-yoma-25a-gazit"],
     alternativeFact: "middot-5-4-wood",

@@ -9,7 +9,7 @@ import { cubits, hands, metres } from "../world/units.js";
 import { priestsFloor, porchFloor, porchStepY } from "../world/court-levels.js";
 import { nicanorTop, splitRun, NICANOR_EAST, NICANOR_WEST } from "../world/court-gates.js";
 import { ELEMENTS } from "../world/evidence.js";
-import { BUILT_CHAMBERS, chamberOverX } from "../world/chambers.js";
+import { chamberOverX } from "../world/chambers.js";
 import { buildChamberBlocks } from "./chambers.js";
 import { mat, glow, flame, put, box, halo, pool, tileBox, ashlarTexture, flagstoneTexture, curtainTexture, haloTexture, stoneKit, pbrStone, plateMaterial, rng, bakedMap, gradeStone, contactGeometry, contactMaterial, footMaterial, flag } from "./kit.js";
 import { createAltarFire } from "./altar-fire-mesh.js";
@@ -345,9 +345,9 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     }
   }
 
-  for (const { chamber, meshes } of buildChamberBlocks(BUILT_CHAMBERS, { span, wall, front, dark, F: PF, WOMEN })) tag(chamber.element, meshes);
-  const clay = mat("#8a5a3a", { roughness: 0.9 });
-  tag("womens-court-chambers", buildChamberInteriors({ cedar, clay, floor: WOMEN, parent: g }));
+  for (const { chamber, meshes } of buildChamberBlocks({ span, wall, front, dark, F: PF, WOMEN })) tag(chamber.element, meshes);
+  const rooms = buildChamberInteriors({ materials: { stone: white, marble, cedar, clay: mat("#8a5a3a", { roughness: 0.9 }) }, floors: { womens: WOMEN, court: PF }, parent: g });
+  tag("womens-court-chambers", rooms.meshes);
 
 
   const hearthHall = buildBeitHamoked({ span, g, floor: PF, wall, front, white, marble, plinth, dark, cedar, bronze });
@@ -947,7 +947,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   g.traverse((o) => {
     if (o.isMesh && o.material?.userData?.reconstruction) overridable.set(o.material.userData.reconstruction, [...(overridable.get(o.material.userData.reconstruction) ?? []), o]);
   });
-  return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
+  return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
 /**

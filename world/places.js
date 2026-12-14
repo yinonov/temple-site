@@ -3,6 +3,7 @@
 
 import { cubits, hands, metres } from "./units.js";
 import { BUILT_CHAMBERS, chamberOverX } from "./chambers.js";
+import { ROOM_WALLS, roomStops } from "./chamber-rooms.js";
 import { AXIS, GATE_EAST, INNER, OUTER, onSteps, stepHeight } from "./semicircle.js";
 import { slaughterLayout, slaughterWalls } from "./slaughter-layout.js";
 import { courtSurface, womenFloor, priestsFloor, porchFloor, laverPose } from "./court-levels.js";
@@ -404,7 +405,7 @@ export const WALLS = [
 
   [ARCH_DECK.x0 - 0.5, ARCH_DECK.x1, ARCH_DECK.z0, ARCH_DECK.z0 + 0.5], [ARCH_DECK.x0 - 0.5, ARCH_DECK.x1, ARCH_DECK.z1 - 0.5, ARCH_DECK.z1], [ARCH_DECK.x0 - 0.5, ARCH_DECK.x0, ARCH_DECK.z0, ARCH_DECK.z1],
 
-  ...BUILT_CHAMBERS.map((c) => c.rect),
+  ...ROOM_WALLS,
 
   ...slaughterWalls(SLAUGHTER),
 
@@ -481,7 +482,7 @@ let plaza = plazaStops(1);
 export const setPlazaDetail = (detail) => { plaza = plazaStops(detail); };
 const onPlaza = (x, z) => plaza.rects.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || plaza.circles.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + R);
 /** Whether the visitor is stopped at (x, z): by a wall, by what is shut to a visitor, or by what stands on the platform. */
-export const stopsVisitor = (x, z) => blocked(x, z) || VISITOR_WALLS.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || (zoneOf(x, z) === "mount" && onPlaza(x, z));
+export const stopsVisitor = (x, z) => blocked(x, z) || roomStops(x, z, R) || VISITOR_WALLS.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || (zoneOf(x, z) === "mount" && onPlaza(x, z));
 
 /**
  * Whether a standing person is behind a wall from the eye. The rectangles are the ones walking already refuses

@@ -608,6 +608,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
     const hearthFlicker = flameFlicker(lifeClock(world.t), 28, calm);
     temple.hearthHall.update(hearthFlicker, night);
+    temple.rooms.update(eye); // a chamber's inside is built as the visitor nears it
     if (hearthLight) hearthLight.intensity = hearthGlow(tier.name, hearthFlicker, night);
     temple.doorHalo.scale.setScalar(1 + gate * 13);
     temple.doorHalo.material.opacity = gate * 0.55;

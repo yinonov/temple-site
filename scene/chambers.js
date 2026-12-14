@@ -1,64 +1,30 @@
 
 
-
-
-
-
-
 import { cubits } from "../world/units.js";
+import { ROOMS } from "../world/chamber-rooms.js";
 
-/** Wall heights above the floor they stand on (inferred; no source gives one). */
 export const HEIGHT = { womens: cubits(11), court: cubits(15) };
 
-/**
- * Returns [{ chamber, meshes }] for every built chamber in `chambers` (world/chambers.js entries).
- * `kit`: { span, wall, front, dark, F, WOMEN }.
- */
-export function buildChamberBlocks(chambers, kit) {
+export function buildChamberBlocks(kit) {
   const { span, wall, front, dark, F, WOMEN } = kit;
-  const out = [];
-  for (const c of chambers) {
-    if (!c.built) continue;
+  return ROOMS.map(({ chamber: c, walls, door, inner }) => {
     const [x0, x1, z0, z1] = c.rect;
     const womens = c.element === "womens-court-chambers";
-    const y0 = womens ? WOMEN : F, h = womens ? HEIGHT.womens : HEIGHT.court, y1 = y0 + h;
-    const doorW = cubits(c.door.widthCubits), doorH = cubits(c.door.heightCubits);
-    const m = [];
+    const y0 = womens ? WOMEN : F, y1 = y0 + (womens ? HEIGHT.womens : HEIGHT.court), doorH = cubits(c.door.heightCubits);
+    const m = walls.map(([a, b, p, q]) => span(a, b, y0, y1, p, q, wall));
+    m.push(span(door[0], door[1], y0 + doorH, y1, door[2], door[3], wall)); // over the doorway
     if (womens) {
 
-      const T = 0.9, side = c.door.side; // the wall the door is in
-      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-
-      const wallsBare = [
-        ["north", x0, x1, z0, z0 + T], ["south", x0, x1, z1 - T, z1], ["west", x0, x0 + T, z0 + T, z1 - T], ["east", x1 - T, x1, z0 + T, z1 - T],
-      ];
-      for (const [name, ax0, ax1, az0, az1] of wallsBare) {
-        if (name !== side) { m.push(span(ax0, ax1, y0, y1, az0, az1, wall)); continue; }
-
-        if (name === "east" || name === "west") {
-          m.push(span(ax0, ax1, y0, y1, az0, cz - doorW / 2, wall), span(ax0, ax1, y0, y1, cz + doorW / 2, az1, wall), span(ax0, ax1, y0 + doorH, y1, cz - doorW / 2, cz + doorW / 2, wall));
-          const face = name === "east" ? ax1 : ax0;
-          m.push(span(face - 0.02, face + 0.02, y0, y0 + doorH, cz - doorW / 2 + 0.05, cz + doorW / 2 - 0.05, dark)); // the dark of the doorway
-        } else {
-          m.push(span(ax0, cx - doorW / 2, y0, y1, az0, az1, wall), span(cx + doorW / 2, ax1, y0, y1, az0, az1, wall), span(cx - doorW / 2, cx + doorW / 2, y0 + doorH, y1, az0, az1, wall));
-        }
-      }
-
-      m.push(span(x0 - 0.12, x1 + 0.12, y1, y1 + 0.3, z0 - 0.12, z0 + T + 0.12, front), span(x0 - 0.12, x1 + 0.12, y1, y1 + 0.3, z1 - T - 0.12, z1 + 0.12, front), span(x0 - 0.12, x0 + T + 0.12, y1, y1 + 0.3, z0 + T + 0.12, z1 - T - 0.12, front), span(x1 - T - 0.12, x1 + 0.12, y1, y1 + 0.3, z0 + T + 0.12, z1 - T - 0.12, front)); // the side copings between the end ones
+      const T = inner[0] - x0;
+      m.push(span(x0 - 0.12, x1 + 0.12, y1, y1 + 0.3, z0 - 0.12, z0 + T + 0.12, front), span(x0 - 0.12, x1 + 0.12, y1, y1 + 0.3, z1 - T - 0.12, z1 + 0.12, front), span(x0 - 0.12, x0 + T + 0.12, y1, y1 + 0.3, z0 + T + 0.12, z1 - T - 0.12, front), span(x1 - T - 0.12, x1 + 0.12, y1, y1 + 0.3, z0 + T + 0.12, z1 - T - 0.12, front));
     } else {
-
-      const north = c.door.side === "south"; // the block is on the north wall; its face is its south side
-      const faceZ = north ? z1 : z0, out1 = north ? 1 : -1;
-      const cx = (x0 + x1) / 2;
-      m.push(span(x0, x1, y0, y1, z0, z1, wall));
-      m.push(span(x0, x1, y1, y1 + 0.35, z0 - 0.15, z1 + 0.15, front)); // cornice: proud of the two long faces, flush at the ends, where the next chamber's begins
-      m.push(span(x0, x1, y1 + 0.35, y1 + 0.9, faceZ - out1 * 0.4, faceZ, front)); // parapet on the court face
-      m.push(span(x0 - 0.05, x1 + 0.05, y0 + cubits(8), y0 + cubits(8) + 0.3, faceZ, faceZ + out1 * 0.12, front)); // string course
-      m.push(span(cx - doorW / 2, cx + doorW / 2, y0, y0 + doorH, faceZ, faceZ + out1 * 0.1, dark)); // the doorway
-      m.push(span(cx - doorW / 2 - 0.3, cx + doorW / 2 + 0.3, y0 + doorH, y0 + doorH + 0.35, faceZ, faceZ + out1 * 0.18, front)); // its lintel
-      m.push(span(cx - 0.5, cx + 0.5, y0 + cubits(10), y0 + cubits(12.5), faceZ, faceZ + out1 * 0.08, dark)); // one window above
+      const north = c.door.side === "south", faceZ = north ? z1 : z0, out1 = north ? 1 : -1, cx = (door[0] + door[1]) / 2, doorW = door[1] - door[0];
+      m.push(span(x0, x1, y1, y1 + 0.35, z0 - 0.15, z1 + 0.15, front));
+      m.push(span(x0, x1, y1 + 0.35, y1 + 0.9, faceZ - out1 * 0.4, faceZ, front));
+      m.push(span(x0 - 0.05, x1 + 0.05, y0 + cubits(8), y0 + cubits(8) + 0.3, faceZ, faceZ + out1 * 0.12, front));
+      m.push(span(cx - doorW / 2 - 0.3, cx + doorW / 2 + 0.3, y0 + doorH, y0 + doorH + 0.35, faceZ, faceZ + out1 * 0.18, front));
+      m.push(span(cx - 0.5, cx + 0.5, y0 + cubits(10), y0 + cubits(12.5), faceZ, faceZ + out1 * 0.08, dark));
     }
-    out.push({ chamber: c, meshes: m });
-  }
-  return out;
+    return { chamber: c, meshes: m };
+  });
 }
