@@ -16,6 +16,8 @@ import { BRIDGE_SPAN } from "../world/mount.js";
 
 export const PORTICO_HEIGHTS = { column: PORTICO.high, beam: PORTICO.high + 1.7, roof: PORTICO.high + 2.3, wall: PORTICO.high + 3.5 };
 const FLOOR = 0.05, WALL_T = 1.5, PILASTER_EVERY = 12;
+/** The merlons on the back walls: width along the wall, height, depth from the wall's outer face, and spacing. Ours. */
+export const MERLON = Object.freeze({ w: 0.9, h: 1.2, d: 0.7, every: 1.8 });
 
 /** How much of the floor's light is left under the roof, by depth from the back wall: deepest at the wall, none lost 3 m past the eave. Ours. */
 export const ROOF_SHADE = [[0, 0.6], [0.55, 0.7], [1, 0.84], [1.17, 1]]; // [depth as a share of the thirty cubits, light left]
@@ -78,6 +80,10 @@ export function buildPorticoes({ shadows = true, fine = true } = {}) {
     const clear = (a) => !gates.some(([p, q]) => a + 1.1 > p - 0.5 && a - 1.1 < q + 0.5);
     const [every, hw] = flag("model", true) ? [4, 0.75] : [PILASTER_EVERY, 1.1]; // spike/model-look
     for (let a = A0 - WALL_T + every; a < (north ? A1 + WALL_T : A1) - 1.2; a += every) if (clear(a)) side.box(stone, a - hw, a + hw, 0.25, H.wall - 0.9, -WALL_T - 0.5, -WALL_T); // pilasters outside, over the enclosure's
+
+
+
+    if (flag("crenels", true)) for (let a = (north ? A0 - WALL_T : A0) + MERLON.w; a < (north ? A1 + WALL_T : A1) - MERLON.w; a += MERLON.every) if (clear(a)) side.box(stone, a - MERLON.w / 2, a + MERLON.w / 2, H.wall, H.wall + MERLON.h, -WALL_T - 0.1, -WALL_T + MERLON.d);
 
     side.box(marble, north ? from(r1) - 1 : from(r1) + 1, north ? to(r1) + 1 : to(r1), H.column, H.beam, r1 - 1, r1 + 1);
     side.box(marble, north ? from(r2) - 1 : from(r2) + 1, north ? to(r2) + 1 : to(r2), H.column, H.beam, r2 - 1, D);
