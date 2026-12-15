@@ -186,12 +186,17 @@ export const PLACES = {
 
 
 
+
+
+
+
+
 export const POSTS = [
   "eastGate", "huldahWest", "huldahEast", "kiponus", "taddi",
   [SIDES.east - 12.5, SIDES.north + 12.5], [SIDES.west + 12.5, SIDES.north + 12.5], [SIDES.east - 12.5, SIDES.south - 12.5], [SIDES.west + 12.5, SIDES.south - 12.5],
-  "nicanor", [-37.5, -102.5], [-37.5, -14.375], [-77.5, -102.5], [-77.5, -14.375],
+  "nicanor", [-88, -102.8], [-70, -102.8], [-78, -14.375], [-50, -14.375], // Nicanor; the Nitzotz and Sacrifice gates (north), Kindling and Water (south)
   [-107.5, -107.5], [15, -107.5], [-107.5, -8.75], [15, -8.75],
-  [-60, -102.5], [-60, -14.375], "womensGate",
+  [-60, -102.5], [-60, -14.375], [-108.5, -58.5],
 ].map((p, i) => ({ id: `post${i}`, at: typeof p === "string" ? PLACES[p].at : p }));
 
 /** Where member `i` of `n` stands at a place. */

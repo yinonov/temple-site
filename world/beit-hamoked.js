@@ -156,3 +156,73 @@ export const DIMENSIONS = [
  */
 export const HEARTH_LIGHT = { high: 7, medium: 4.5, low: 0 };
 export const hearthGlow = (tier, flicker, night) => (HEARTH_LIGHT[tier] ?? 0) * (0.75 + 0.5 * flicker) * (0.6 + 0.4 * night);
+
+
+
+
+
+
+export const BODY = 1.75; // feet to crown, metres, for laying the beds out; taller sleepers reach a little further
+const bed = (role, feet, dir, on = "floor") => ({ role, feet: [metres(feet[0]), metres(feet[1])], dir, on });
+const benchZ = metres(IN.z0 + LEDGE.upper.d / 2), floorFeet = metres(IN.z0 + LEDGE.lower.d + BODY + 0.05);
+const [westRun, eastRun] = ledgeRuns;
+/** Where the sleepers lie: two elders on the benches of the north wall, the young on the floor, one on the slab. */
+export const BEDS = [
+
+  bed("elder", [westRun[0] + BODY + 0.15, benchZ], [1, 0], "bench"),
+  bed("elder", [eastRun[1] - BODY - 0.15, benchZ], [-1, 0], "bench"),
+
+  ...[0, 1, 2, 3].map((k) => bed("young", [westRun[0] + 0.3 + k * 0.62, floorFeet], [0, 1])),
+  ...[0, 1, 2, 3].map((k) => bed("young", [eastRun[1] - 0.3 - k * 0.62, floorFeet], [0, 1])),
+
+  bed("young", [nw[1] - 0.2, metres((WAY_DOWN.rect[3] + HOLY_LINE - SCREEN / 2) / 2)], [1, 0]),
+  bed("young", [ne[0] + 0.2, metres((STONES.rect[3] + HOLY_LINE - SCREEN / 2) / 2)], [-1, 0]),
+
+  bed("locker", [KEY_SLAB.at[0] + BODY / 2, KEY_SLAB.at[1]], [1, 0], "slab"),
+];
+/** The one priest awake in the house (Bavli Tamid 26b: one guard serves both gates), between the hel door and the fire. */
+export const WATCH = { at: [CX, metres(IN.z0 + LEDGE.lower.d + 0.35)], face: [CX, Z1] };
+/**
+ * Outside, the Levite sleeps (Middot 1:9). Out on the hel north of the hall's gate, feet to the east, where the walk along
+ * the court's north wall (world/places.js, the hel's block) leaves room to lie: the spot is ours.
+ */
+export const LEVITE_BED = bed("levite", [CX + 0.5 + BODY, -102.75], [1, 0], "ground");
+/** The heading of a sleeper whose body points `dir` from crown to feet (schedule.js headings: atan2(dx, dz)). */
+export const bedHeading = (b) => Math.atan2(b.dir[0], b.dir[1]);
+/** The point a sleeper faces, for a routine step's `face`: one metre past the feet. */
+export const bedFace = (b) => [metres(b.feet[0] + b.dir[0]), metres(b.feet[1] + b.dir[1])];
+/** The crown of the head. */
+export const bedCrown = (b, len = BODY) => [metres(b.feet[0] - b.dir[0] * len), metres(b.feet[1] - b.dir[1] * len)];
+/**
+ * What a body lies on at (x, z), metres above the hall floor: the top of the benches (the upper step) or the lower step,
+ * else the floor. The scene lifts a sleeper by this; the folded garments are set on it too.
+ */
+export function restHeight(x, z) {
+  for (const l of LEDGES) {
+    const [ux0, ux1, uz0, uz1] = l.upper, [lx0, lx1, lz0, lz1] = l.lower;
+    if (x >= ux0 && x <= ux1 && z >= uz0 && z <= uz1) return LEDGE.upper.h;
+    if (x >= lx0 && x <= lx1 && z >= lz0 && z <= lz1) return LEDGE.lower.h;
+  }
+  return 0;
+}
+/** Where a sleeper's priestly garments lie, folded: beside the head (Bavli Tamid 27a reads "under" as "against"). */
+export function garmentsOf(b) {
+  const [cx, cz] = bedCrown(b), side = b.on === "bench" ? [0, 0.55] : [0, 0];
+  const at = b.on === "bench" ? [metres(cx + b.dir[0] * 0.35 + side[0]), metres(cz + side[1])] : [metres(cx - b.dir[0] * 0.22), metres(cz - b.dir[1] * 0.22)];
+  return { at, y: restHeight(...at) };
+}
+
+
+DIMENSIONS.push(
+  { id: "elders-sleep", what: "the elders of the father's house sleep on the stone, not on beds", basis: "sourced", fact: "bavli-tamid-26b-no-beds" },
+  { id: "young-sleep", what: "the young priests sleep on the floor, each on his own bedding", basis: "sourced", fact: "middot-1-8-ledges" },
+  { id: "elders-bench", what: "the elders lie on the upper step of the north ledges", basis: "inferred", fact: "bavli-tamid-26b-bench-steps" },
+  { id: "bed-layout", what: "two rows of four on the floor and one in each western alcove, crowns to the north", basis: "imagined", value: BEDS.map((b) => b.feet) },
+  { id: "garments", what: "the holy garments off, folded and laid by the head; own clothes over the sleeper", basis: "sourced", fact: "tamid-1-1-sleep" },
+  { id: "garments-place", what: "beside the head, not under it", basis: "sourced", fact: "bavli-tamid-27a-beside-head" },
+  { id: "slab-sleeper", what: "the priest with the keys sleeps on the slab", basis: "sourced", fact: "middot-1-9-slab-sleeper" },
+  { id: "watch", what: "one priest keeps watch while the rest sleep", basis: "sourced", fact: "bavli-tamid-26b-one-guard" },
+  { id: "watch-place", what: "where the watching priest sits: by the lower step, facing the court door", basis: "imagined", value: WATCH.at },
+  { id: "levite-outside", what: "the priest locks from inside and a Levite sleeps outside", basis: "sourced", fact: "middot-1-9-keys" },
+  { id: "levite-place", what: "where on the hel that Levite lies", basis: "imagined", value: LEVITE_BED.feet },
+);

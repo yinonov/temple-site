@@ -1,7 +1,8 @@
 
 
 
-import { POSTS, PLACES } from "./places.js";
+import { POSTS, PLACES, spot } from "./places.js";
+import { BEDS, WATCH, LEVITE_BED, bedFace, KEY_SLAB, DOOR_IN, DOOR_OUT, HEARTH } from "./beit-hamoked.js";
 import { CAST } from "./cast.js";
 import { FESTIVAL_ROUTINES } from "./festivals.js";
 import { CYCLE_S, SECTION_S } from "./song.js";
@@ -22,7 +23,11 @@ const P = (from, count) => PRIESTS.slice(from, from + count);
 /** The officer's rounds of the night (Middot 1:2): from post to post with torches, greeted at each. */
 function rounds() {
   const stops = [];
-  const loop = POSTS.map((p, i) => ({ post: p, watcher: `w${i}` }));
+
+
+  const order = [...POSTS.keys()].filter((i) => i !== 20);
+  order.splice(order.indexOf(12), 0, 20);
+  const loop = order.map((i) => ({ post: POSTS[i], watcher: `w${i}` }));
   let t = 0;
   for (let lap = 0; lap < 14; lap += 1) {
     for (const [k, { post, watcher }] of loop.entries()) {
@@ -34,6 +39,60 @@ function rounds() {
   }
   return stops;
 }
+
+
+
+
+
+
+
+
+const SLEEPERS = { elders: ["p14", "p15"], young: P(0, 10), locker: "p11" };
+const NITZOTZ_UP = [-88, -96.5], AVTINAS_UP = [-50, -21]; // below the upper rooms, inside the court; hidden there
+const lie = (who, b, at) => ({ who, at, dur: "until", place: b.feet, pose: "sleep", face: bedFace(b) });
+/** The priests' night from `at` (minutes from the routine's anchor), until the routine ends. */
+function priestsNight(at) {
+  const beds = BEDS.filter((b) => b.role === "young");
+  return [
+    ...SLEEPERS.elders.map((id, i) => lie(id, BEDS.filter((b) => b.role === "elder")[i], at)),
+    ...SLEEPERS.young.map((id, i) => lie(id, beds[i], at)),
+    lie(SLEEPERS.locker, BEDS.find((b) => b.role === "locker"), at),
+    { who: "p12", at, dur: "until", place: WATCH.at, pose: "hold", face: WATCH.face, wander: 0.4 },
+    { who: "p13", at, dur: "until", place: NITZOTZ_UP, hidden: true },
+    { who: "p10", at, dur: "until", place: AVTINAS_UP, hidden: true },
+  ];
+}
+/**
+ * Before the lottery (Tamid 1:1–2): whoever wishes to clear the altar rises early and immerses before the officer comes,
+ * goes down by the way under the house to the immersion room, comes up, dries, dresses and sits by his brothers; the
+ * officer knocks, they open, and he calls the lottery (the clearing below, at dawn −92). The minutes are ours; the risers
+ * are the twelve who cast lots, as many as are in the house. Sitting is shown standing by the fire: the figures have no
+ * seated pose yet.
+ */
+const RISERS = [...SLEEPERS.young, SLEEPERS.locker];
+const WAY_DOWN_HEAD = [-63.6, -95.55]; // before the head of the way down (world/beit-hamoked.js WAY_DOWN), out of sight below it
+const WAKING = {
+  id: "waking",
+  view: { eye: [-57.9, -89.35], look: [-57.9, -94.1] },
+  anchor: { at: "dawn", min: -110 },
+  until: { at: "dawn", min: -92 },
+  days: (cal) => !cal.pilgrimage,
+  note: "tamid-1-1-sleep",
+  steps: [
+    ...RISERS.flatMap((id, k) => [
+      { who: id, at: k * 0.9, dur: 4, place: WAY_DOWN_HEAD, hidden: true },
+      { who: id, at: k * 0.9 + 4.5, dur: "until", place: spot("hearth", k, RISERS.length), pose: "stand", face: HEARTH.at },
+    ]),
+
+    { who: "memuneh", at: 14.5, dur: 1.5, place: DOOR_OUT, pose: "push", face: DOOR_IN },
+    { who: "memuneh", at: 14.6, dur: 0.2, sound: "knock" },
+    { who: "p12", at: 16, dur: 1, place: DOOR_IN, pose: "push", face: DOOR_OUT },
+    { who: "p12", at: 16.3, dur: 0.2, sound: "latch" },
+    { who: "p12", at: 17.2, dur: "until", place: [-56.7, -92.4], pose: "stand", face: DOOR_IN }, // aside, for the officer to come in
+    { who: "p14", at: 16, dur: "until", place: [-60.3, -95.6], pose: "stand", face: HEARTH.at },
+    { who: "p15", at: 16, dur: "until", place: [-55.5, -95.6], pose: "stand", face: HEARTH.at },
+  ],
+};
 
 const pesachEve = (cal) => cal.month === 1 && cal.day === 14;
 
@@ -148,18 +207,31 @@ export const ROUTINES = [
     id: "priests-sleep",
     view: { eye: [-57.9, -89.35], look: [-57.9, -94.1] }, // where a visitor arriving now is set down: before the hall's court door, looking in at the fire
     anchor: { at: "nightfall", min: 0 },
-    until: { at: "dawn", day: 1, min: -95 },
+    until: { at: "dawn", day: 1, min: -93 },
     note: "middot-1-8-hearth",
-    steps: [{ who: P(0, 16), at: 0, dur: "until", place: "hearth", pose: "sleep" }],
+    steps: [
+      ...priestsNight(0),
+
+      { who: "lg", at: -8, dur: "until", place: LEVITE_BED.feet, pose: "sleep", face: bedFace(LEVITE_BED) },
+    ],
   },
+  WAKING,
 
 
   clearing("before-dawn", { at: "dawn", min: -92 }, (cal) => !cal.pilgrimage && notYomKippur(cal), "tamid-1-2-lottery", [
     { who: "officer", at: 0, dur: 300, place: "nicanor", pose: "stand", wander: 5 },
   ]),
   { ...clearing("before-dawn-festival", { at: "nightfall", day: -1, min: 30 }, (cal) => cal.pilgrimage, "yoma-1-8-hours", [
-    { who: P(0, 16), at: 76, dur: "until", place: "hearth", pose: "sleep" }, // back to sleep until the morning
+    ...priestsNight(76), // back to sleep until the morning
   ]), until: { at: "dawn", min: -20 } },
+  {
+
+    id: "upper-rooms-down",
+    anchor: { at: "dawn", min: -26 },
+    days: (cal) => cal.pilgrimage,
+    note: "tamid-1-1-upper-rooms",
+    steps: [{ who: ["p13", "p10"], at: 0, dur: 6, place: "courtNorth", pose: "stand", wander: 3 }],
+  },
   {
 
     id: "festival-crowd",
@@ -269,9 +341,17 @@ export const ROUTINES = [
       { who: "p11", at: 0, dur: 8, place: "greatGate", pose: "push" },
       { who: "p11", at: 6, dur: 0.2, sound: "gate" },
       { who: P(0, 16), at: 14, dur: 45, place: "hearth", pose: "stand", wander: 2 },
-      { who: "memuneh", at: 40, dur: 14, place: [-57.9, -91.4], pose: "hold", face: [-57.9, -94.1] },
+      { who: "memuneh", at: 30, dur: 10, place: [-57.9, -91.4], pose: "hold", face: [-57.9, -94.1] },
+      { who: "memuneh", at: 36, dur: 2, say: imagined("הגיע זמן הנעילה", { he: "הגיע זמן לנעול", en: "It is time to lock up" }) },
+
+      { who: "memuneh", at: 40, dur: 900, place: "nicanor", hidden: true, idle: true },
       { who: "officer", at: 0, dur: 40, place: "nicanor", pose: "stand", wander: 5 },
-      { who: "memuneh", at: 46, dur: 2, say: imagined("הגיע זמן הנעילה", { he: "הגיע זמן לנעול", en: "It is time to lock up" }) },
+
+
+      { who: "p11", at: 38, dur: 2, place: [KEY_SLAB.at[0] + 0.6, KEY_SLAB.at[1]], pose: "reach", face: KEY_SLAB.at },
+      { who: "p11", at: 40.5, dur: 3, place: DOOR_IN, pose: "push", face: DOOR_OUT },
+      { who: "p11", at: 41.5, dur: 0.2, sound: "bolt" },
+      { who: "p11", at: 44, dur: 3, place: [KEY_SLAB.at[0] + 0.6, KEY_SLAB.at[1]], pose: "reach", face: KEY_SLAB.at },
     ],
   },
   {

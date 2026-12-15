@@ -1951,6 +1951,157 @@
    "paraphrase": true,
    "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.6.6.2",
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. From it the Xystus lies below the Temple's western gates, so its floor is drawn under the platform's level; by how much is imagined."
+  },
+  {
+   "id": "tamid-1-1-sleep",
+   "claim": "The priests did not sleep in the holy garments: they took them off, folded them, laid them by their heads and covered themselves with their own clothes.",
+   "locator": "Mishnah Tamid 1:1",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "1:1",
+   "quotes": [
+    "לא היו ישנים בבגדי קדש. אלא פושטין ומקפלין ומניחים אותן תחת ראשיהן ומתכסין בכסות עצמן"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.1.1?lang=he",
+   "note": "Drawn: a sleeper's turban and sash are off, a blanket of his own clothes covers him, and his garments lie folded beside his head (bavli-tamid-27a-beside-head). The colours of the blankets are ours."
+  },
+  {
+   "id": "tamid-1-1-upper-rooms",
+   "claim": "The Avtinas house and the Nitzotz house were upper rooms, and the young ones kept watch there.",
+   "locator": "Mishnah Tamid 1:1",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "1:1",
+   "quotes": [
+    "בית אבטינס ובית הניצוץ היו עליות. והרובים שומרים שם"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.1.1?lang=he",
+   "note": "Neither upper room is built, so the two priests who keep watch there go up at nightfall and are not seen until the morning."
+  },
+  {
+   "id": "tamid-1-1-sat",
+   "claim": "One who had gone down to immerse came back and sat by his brothers the priests until the gates were opened.",
+   "locator": "Mishnah Tamid 1:1",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "1:1",
+   "quotes": [
+    "בא וישב לו אצל אחיו הכהנים. עד שהשערים נפתחים"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.1.1?lang=he",
+   "note": "The figures have no seated pose yet: those who have immersed wait standing by the fire."
+  },
+  {
+   "id": "tamid-1-2-rise",
+   "claim": "Whoever wished to clear the altar rose early and immersed before the appointed officer came.",
+   "locator": "Mishnah Tamid 1:2",
+   "textId": "mishnah-tamid.he.vilna-1913",
+   "segment": "1:2",
+   "quotes": [
+    "מי שהוא רוצה לתרום את המזבח. משכים וטובל עד שלא יבא הממונה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Tamid.1.2?lang=he",
+   "note": "Staged: the priests who cast lots rise one after another, go down the lamp-lit way under the house (middot-1-9-way-down) and come back before the officer knocks. The minutes are ours."
+  },
+  {
+   "id": "middot-1-9-slab-sleeper",
+   "claim": "When he had finished locking, the priest put the keys back on the chain and the slab in its place, spread his garment on it and slept.",
+   "locator": "Mishnah Middot 1:9",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:9",
+   "quotes": [
+    "גמר מלנעול החזיר את המפתחות לשלשלת. ואת הטבלא למקומה. נתן כסותו עליה ישן לו"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.9?lang=he",
+   "note": "Drawn: he lies with the slab under him and his own garment spread on it; his feet are away from the fire."
+  },
+  {
+   "id": "middot-1-1-posts",
+   "claim": "Of the Levites' twenty-one posts, five were at the five gates of the court, four at its four corners from outside, one at the chamber of the offering, one at the chamber of the curtain and one behind the Kapporet.",
+   "locator": "Mishnah Middot 1:1",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "1:1",
+   "quotes": [
+    "חמשה על חמשה שערי העזרה",
+    "ארבע. על ארבע פנותיה מבחוץ",
+    "ואחד בלשכת הקרבן. ואחד בלשכת הפרוכת. ואחד לאחורי בית הכפורת"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.1.1?lang=he",
+   "note": "The court's gate posts stand outside its wall (bavli-tamid-27a-outside); which five of the seven gates are kept is ours (bavli-tamid-27a-two-gates). Behind the Kapporet is placed west of the court's back wall, on the hel."
+  },
+  {
+   "id": "bavli-tamid-26b-one-guard",
+   "claim": "The Chamber of the Hearth had two gates, to the hel and to the court, yet one guard sufficed: they stood close together, and he watched now this one and now that (Abaye).",
+   "locator": "Bavli Tamid 26b",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "26b:6",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.26b?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "bavli-tamid-26b-bench-steps",
+   "claim": "The stone ledges round the hall were steps cut to climb up onto the bench.",
+   "locator": "Bavli Tamid 26b",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "26b:7",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.26b?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen. Built so: the lower ledge is the step and the upper the bench (middot-1-8-ledges); the elders sleep on the bench."
+  },
+  {
+   "id": "bavli-tamid-26b-no-beds",
+   "claim": "The elders slept on the stone and not on beds, since it is not fitting to bring beds into the Temple (Abaye).",
+   "locator": "Bavli Tamid 26b",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "26b:9",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.26b?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "bavli-tamid-27a-young",
+   "claim": "The young ones who kept watch in the upper rooms were not yet of age to serve; the young priests who slept on the floor of the hall were.",
+   "locator": "Bavli Tamid 27a",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "27a:1",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.27a?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "bavli-tamid-27a-outside",
+   "claim": "The Mount's corners were watched from inside and the court's from outside: a tired watchman may sit down on the Mount, but none may sit in the court except kings of David's house.",
+   "locator": "Bavli Tamid 27a",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "27a:11",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.27a?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "bavli-tamid-27a-two-gates",
+   "claim": "Of the court's gates, two needed no watch (Abaye); Rava holds that the count of the gates is disputed.",
+   "locator": "Bavli Tamid 27a",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "27a:13",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.27a?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
+  },
+  {
+   "id": "bavli-tamid-27a-beside-head",
+   "claim": "The garments were laid against the head, not under it: the holy garments are not for one's own use, and the sash is of wool and linen.",
+   "locator": "Bavli Tamid 27a",
+   "textId": "bavli-tamid.he.vilna",
+   "segment": "27a:16",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/Tamid.27a?lang=he",
+   "note": "Paraphrased only: the vendored Bavli file is CC BY-SA, so no words of it are reproduced here or on screen."
   }
  ],
  "editorial": [

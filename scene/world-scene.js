@@ -25,6 +25,7 @@ import { placeholderLook } from "../world/figure-seed.js";
 import { loadFigureFamily, createFigureRigs } from "./figures.js";
 import { chooseRing, LOD } from "./lod.js";
 import { loadFar, createFarCrowd } from "./far-crowd.js";
+import { createSleepers } from "./sleep.js";
 import { ME } from "../controls.js";
 import { buildTemple } from "./temple.js";
 import { buildLand } from "./land.js";
@@ -377,6 +378,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
   let lastList = () => [];
   let rigs = null, family = null, far = null, farState = flag("far", true) ? "idle" : "off"; // the far level loads when a crowd first needs it
+  const sleepers = createSleepers(scene); // Tamid 1:1: the night in the Chamber of the Hearth (scene/sleep.js)
   const showPeople = flag("people", true); // `?people=0` (tests): an empty courtyard, so the scene's own motion can be told from the people's
   const forceLod = new URLSearchParams(location.search).get("lod"); // tests only: draw every rig at one level of detail
   let ringMode = new URLSearchParams(location.search).get("rings") === "model" ? "model" : "walk"; // tests and a future bird's-eye: everyone is the far crowd
@@ -689,6 +691,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
         counts.mounted += 1;
       }
     }
+    sleepers.update(crowd); // the blankets and folded garments of whoever is drawn asleep
     ringCounts = counts;
     frameCount += 1;
     for (const [id, f] of Object.entries(figures)) {

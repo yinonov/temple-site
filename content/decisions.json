@@ -747,6 +747,119 @@
       "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
       "decidedOn": "2026-12-14",
       "drives": []
+    },
+    {
+      "id": "hearth-night",
+      "question": "Who sleeps where in the Chamber of the Hearth at night, who stays awake, and how is it drawn?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "The two elders of the father's house lie on the north benches, ten young priests each on his mat on the floor of the profane half, the priest who locked up on the marble slab; one priest stands awake between the two gates; two priests keep the upper rooms of the Spark and of Avtinas, unseen; a Levite sleeps outside on the hel. Sleepers lie on their backs, turban and sash off, under a blanket of their own clothes, their holy garments folded beside their heads.",
+        "value": {
+          "elders": 2,
+          "youngOnFloor": 10,
+          "onSlab": 1,
+          "awake": 1,
+          "upperRooms": 2,
+          "leviteOutside": 1
+        }
+      },
+      "because": "Middot 1:8 and Tamid 1:1 put the elders on the stone ledges and the young each with his mat on the ground; the Bavli (Tamid 26b) reads the ledges as steps up to a bench and says no beds were brought into the Temple. Tamid 1:1: they slept out of the holy garments, folded them by their heads and covered themselves with their own clothes; the Bavli (Tamid 27a) reads 'under their heads' as 'against' them. Middot 1:9: the one who locked put the keys and the slab back, spread his garment on it and slept, and a Levite slept outside. The Bavli (Tamid 26b) has one guard serve both gates of the house. Tamid 1:1: the Spark and Avtinas houses were upper rooms where the young kept watch. Everyone sleeps on the profane side: the Bavli (Tamid 27a) has no sitting in the court. Which priest has which place, the bed layout and the colours are ours. Decided in the autonomous review on 2026-12-14 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "All the priests in a ring round the fire, standing",
+          "source": "This project's world before 2026-12-14"
+        },
+        {
+          "reading": "Everyone asleep, no watch inside",
+          "source": "A plain reading of Tamid 1:1 alone; the Bavli's guard is left out"
+        }
+      ],
+      "facts": [
+        "middot-1-8-hearth",
+        "middot-1-8-ledges",
+        "tamid-1-1-sleep",
+        "middot-1-9-slab-sleeper",
+        "middot-1-9-keys",
+        "tamid-1-1-upper-rooms",
+        "bavli-tamid-26b-one-guard",
+        "bavli-tamid-26b-bench-steps",
+        "bavli-tamid-26b-no-beds",
+        "bavli-tamid-27a-beside-head",
+        "bavli-tamid-27a-young"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-14",
+      "drives": []
+    },
+    {
+      "id": "hearth-waking",
+      "question": "What happens in the Chamber of the Hearth before the lottery?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "From about 110 minutes before first light the twelve who will cast lots rise one by one, go down the way under the house to immerse and come back to wait by the fire; the officer comes from outside and knocks at the court door; the watchman opens; the elders rise; then the call to the lottery.",
+        "value": {
+          "risesFromMinutesBeforeDawn": 110,
+          "knockMinutesBeforeDawn": 95,
+          "lotteryMinutesBeforeDawn": 92
+        }
+      },
+      "because": "Tamid 1:2: whoever wishes to clear the altar rises early and immerses before the officer comes; the officer knocks and they open to him; he says whoever has immersed, come and cast lots. Tamid 1:1: one who has immersed comes and sits by his brothers until the gates are opened. The figures have no seated pose, so the waiting is shown standing. The minutes are ours. Decided in the autonomous review on 2026-12-14 (docs/decisions-log.md).",
+      "alternatives": [],
+      "facts": [
+        "tamid-1-2-rise",
+        "tamid-1-2-lottery",
+        "tamid-1-1-sat",
+        "middot-1-9-way-down"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-14",
+      "drives": []
+    },
+    {
+      "id": "levite-posts",
+      "question": "Where do the Levites' twenty-one night posts stand on the layout?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "Five at the Mount's gates and four at its corners inside; five at the court's gates outside the wall (Nicanor, the Spark, the Sacrifice, the Kindling and the Water gates), four at its corners outside; one at the chamber of the offering, one at the chamber of the curtain, and one behind the Kapporet, west of the court's back wall on the hel.",
+        "value": {
+          "mountGates": 5,
+          "mountCorners": 4,
+          "courtGates": 5,
+          "courtCorners": 4,
+          "chambers": 2,
+          "behindKapporet": 1,
+          "unguardedGates": [
+            "hearth",
+            "firstborn"
+          ]
+        }
+      },
+      "because": "Middot 1:1 lists the twenty-one posts. The Bavli (Tamid 27a) explains the court is watched from outside, since none may sit in the court, and Abaye says two of the court's gates need no watch. Which two is ours: the gate of the Chamber of the Hearth, kept by the priests within with a Levite asleep outside (Middot 1:9), and the Firstborn Gate. Before this the post behind the Kapporet stood at the Women's Gate, and the court's gate posts stood between the gates. Decided in the autonomous review on 2026-12-14 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "Seven or eight court gates, as other tannaim count (Bavli Tamid 27a, Rava)",
+          "source": "Bavli Tamid 27a"
+        }
+      ],
+      "facts": [
+        "middot-1-1-watch",
+        "middot-1-1-posts",
+        "bavli-tamid-27a-outside",
+        "bavli-tamid-27a-two-gates",
+        "middot-1-2-rounds"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-14",
+      "drives": []
     }
   ]
 }

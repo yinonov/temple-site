@@ -10,9 +10,11 @@ const many = (prefix, n, look, extra = {}) => Array.from({ length: n }, (_, i) =
 export const CAST = [
   { id: "officer", look: "officer", cls: "officer", rotation: "permanent", post: "gates", role: "officer of the Temple Mount", home: "nicanor", away: false },
   { id: "memuneh", look: "officer", cls: "officer", rotation: "permanent", post: "memuneh", role: "the appointed one (superintendent)", home: "priestsCourt" },
-  ...many("p", 16, "priest", { cls: "priest", rotation: "watch", role: "priest", home: "hearth" }),
+
+  ...many("p", 16, "priest", { cls: "priest", rotation: "watch", role: "priest", home: "hearth" }).map((c, i) => (i >= 14 ? { ...c, ageBand: "elder", role: "elder of the father's house" } : c)),
   ...many("q", 8, "priest", { cls: "priest", rotation: "watch", incoming: true, role: "priest of the incoming watch", away: true }), // arrives on Shabbat
   ...many("w", 21, "levite", { cls: "levite", role: "Levite watchman", away: true }),
+  { id: "lg", look: "levite", cls: "levite", role: "the Levite who sleeps outside the Chamber of the Hearth (Middot 1:9)", away: true },
 
 
   ...many("s", 8, "levite", { cls: "levite", role: "Levite singer", away: true }).map((c, i) => ({ ...c, holds: ["cymbal", "harp", "harp", "lyre", "lyre", "lyre", "lyre", "lyre"][i] })),

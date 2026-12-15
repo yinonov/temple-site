@@ -14,6 +14,7 @@ import { FAMILY_DIR, MOTIONS_DIR, DRESS_DIRS } from "./figure-family.js";
 import { stepWalk } from "./walk-phase.js";
 import { chooseLevel, LOD, FIGURE_HEIGHT, rigDuty } from "./lod.js";
 import { contactPatch } from "./kit.js";
+import { lying, lieLift } from "./sleep.js";
 import { bodyIntent, BONES } from "./body-intent.js";
 import { applyBody } from "./body-language.js";
 
@@ -34,6 +35,7 @@ const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold
 
 export const clipFor = (actor) => (actor.pose === "carry" || (actor.pose === "play" && !actor.moving) ? "carry" : actor.moving ? "walk" : CLIP_OF[actor.pose] ?? "idle");
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const LIE_S = 1.2; // seconds to lie down or get up
 
 /** Loads the two levels of detail, the clips and their metadata, the parts' material hints and their textures (shared by every rig). */
 export async function loadFigureFamily() {
@@ -240,6 +242,13 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     }
     wear(rig, seed.dress ?? null);
   };
+
+
+  function unclad(rig, on) {
+    rig.unclad = on;
+    if (rig.dress) return;
+    for (const lv of [rig.near, rig.mid]) for (const n of ["garment.headwear", "garment.sash"]) if (lv.parts[n]) lv.parts[n].visible = !on;
+  }
   const setCast = (rig, on) => {
 
     for (const lv of [rig.near, rig.mid]) for (const m of [...Object.values(lv.parts), ...Object.values(lv.dress ?? {})]) { m.castShadow = on && lv === rig.near; m.receiveShadow = true; }
@@ -325,6 +334,18 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       rig.group.rotation.y += d * (dt ? Math.min(1, dt * 8) : 1);
     }
 
+    const lieTo = lying(actor) ? 1 : 0, lie0 = rig.lie ?? 0;
+    rig.lie = dt ? lie0 + clamp(lieTo - lie0, -dt / LIE_S, dt / LIE_S) : lieTo;
+    const lieMoved = rig.lie !== lie0 || rig.lieFresh;
+    rig.lieFresh = false;
+    if (rig.lie > 0 || lie0 > 0 || lieMoved) {
+      rig.group.rotation.order = "YXZ";
+      rig.group.rotation.x = -Math.PI / 2 * rig.lie;
+      rig.group.position.y += lieLift(actor.pos[0], actor.pos[2]) * rig.lie;
+      rig.group.children[2].visible = rig.lie < 0.5; // the patch at the feet
+    }
+    if ((rig.lie > 0.5) !== Boolean(rig.unclad)) unclad(rig, rig.lie > 0.5);
+
     const it = bodyIntent(actor, world.seconds, seed.motionVariant.phase * 37, focusOf(actor), rig.group.rotation.y), bs = rig.bls ??= { yaw: 0, pitch: 0, lean: 0, wR: 0, wL: 0, R: [0, -0.5, 0.1], L: [0, -0.5, 0.1] };
     const ke = dt ? Math.min(1, dt * 4) : 1, kh = dt ? Math.min(1, dt * 14) : 1;
     for (const k of ["yaw", "pitch", "lean", "wR", "wL"]) bs[k] += (it[k] - bs[k]) * ke;
@@ -333,6 +354,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     const duty = rigDuty({ alive, frame: world.frame, slot: rig.frame, dt, locomotion, justSwitched: Boolean(switchedTo) });
 
     if (!duty.pose) {
+      if (lieMoved) rig.group.updateMatrixWorld(true); // lying down or getting up moves the whole body, posed or not
 
       rig.group.matrixWorldAutoUpdate = false;
       rig.near.root.matrixWorldAutoUpdate = false;
@@ -350,7 +372,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         if (!a.enabled) continue;
         a.weight = w;
         const dur = clipDuration[name];
-        const t = name === "walk" || name === "carry" ? rig.walkT / (family.meta[name].duration || dur) : world.seconds * v.rate / dur + v.phase;
+        const t = name === "walk" || name === "carry" ? rig.walkT / (family.meta[name].duration || dur) : rig.lie > 0.5 ? v.phase : world.seconds * v.rate / dur + v.phase; // a sleeper does not sway
         a.time = name === "bow" && actor.since !== null && actor.since !== undefined ? clamp(world.seconds - actor.since, 0, dur - 1e-3) : (((t % 1) + 1) % 1) * dur; // a bow with the others is once, from its start
       }
       const t1 = performance.now();
@@ -382,7 +404,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       acc.mixer += t2 - t1; acc.ik += t3 - t2; acc.props += performance.now() - t3;
     };
 
-    for (const lv of levels) evaluate(lv, duty.pose, duty.ik && lv === rig.near);
+    for (const lv of levels) evaluate(lv, duty.pose, duty.ik && lv === rig.near && rig.lie === 0); // no feet to pin on the ground when lying
   }
 
   const hr = new THREE.Vector3(), hl = new THREE.Vector3(), axis = new THREE.Vector3(), mid = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -506,8 +528,10 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
           rig = free.pop();
           if (!rig) continue;
           rig.id = c.id; byId.set(c.id, rig); rig.look = c.look; rig.bls = null;
+          if (rig.unclad) unclad(rig, false);
           rig.seed = personSeed(c.id, c.dayKey, c.look); rig.dayKey = c.dayKey;
           tint(rig, rig.seed);
+          rig.lie = lying(c.actor) ? 1 : 0; rig.lieFresh = true; // arrives lying or standing, not lying down in view
           rig.near.pins = rig.mid.pins = null;
           rig.group.rotation.y = c.actor.heading ?? 0;
           rig.last = null; rig.speed = 0; rig.appear = 0; rig.leaving = false; rig.since = 0;

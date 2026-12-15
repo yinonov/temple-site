@@ -10,6 +10,7 @@ import { bodyScale } from "../world/figure-seed.js";
 import { clipFor } from "./figures.js";
 import { stepFar, newFarState, instanceNumbers } from "./far-clip.js";
 import { contactGeometry, contactMaterial } from "./kit.js";
+import { lying, lieLift } from "./sleep.js";
 import { FAMILY_DIR, DRESS_DIRS, DRESS_FAR } from "./figure-family.js";
 
 const dirUrl = (dir) => new URL(`../assets/${dir}/`, import.meta.url).href;
@@ -186,7 +187,7 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
   feet.count = 0;
   scene.add(feet);
   const people = new Map(); // id -> { st, seed, cls, rgb, yaw }
-  const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3(), sFeet = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Color();
+  const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3(), sFeet = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Color(), euler = new THREE.Euler();
   let drawn = 0, cost = 0;
 
 
@@ -230,11 +231,13 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
         d = Math.atan2(Math.sin(d), Math.cos(d));
         p.yaw += d * (dt ? Math.min(1, dt * 8) : 1);
         const b = p.seed.body, v = p.seed.motionVariant, set = sets[p.cls], k = set.n, attrs = set.attrs;
-        pos.set(c.actor.pos[0], c.actor.pos[1], c.actor.pos[2]);
-        quat.setFromAxisAngle(up, p.yaw);
+        const lies = lying(c.actor); // asleep (sleep.js): on the back, face up, crown away from the heading
+        pos.set(c.actor.pos[0], c.actor.pos[1] + (lies ? lieLift(c.actor.pos[0], c.actor.pos[2]) : 0), c.actor.pos[2]);
+        if (lies) quat.setFromEuler(euler.set(-Math.PI / 2, p.yaw, 0, "YXZ"));
+        else quat.setFromAxisAngle(up, p.yaw);
         scale.set(...bodyScale(b));
         set.mesh.setMatrixAt(k, m4.compose(pos, quat, scale));
-        const f = c.fade > 0.6 ? 0.95 * scale.z : 0;
+        const f = c.fade > 0.6 && !lies ? 0.95 * scale.z : 0;
         feet.setMatrixAt(n, m4.compose(pos.setY(pos.y + 0.02), quat, sFeet.set(f, 1, f)));
         const num = instanceNumbers(p.st, { seconds, variant: v, meta, rows, since: c.actor.since });
         attrs.iA.setXYZW(k, num.a[0], num.a[1], num.a[2], 0);
@@ -242,8 +245,9 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
         const t = p.rgb; // skin, robe, headwear, sash, hair: worked out once
         attrs.iT1.setXYZW(k, t[0], t[1], t[2], t[12]);
         attrs.iT2.setXYZW(k, t[3], t[4], t[5], t[13]);
-        attrs.iT3.setXYZW(k, t[6], t[7], t[8], t[14]);
-        attrs.iT4.setXYZW(k, t[9], t[10], t[11], c.fade);
+
+        if (lies) attrs.iT3.setXYZW(k, t[12], t[13], t[14], t[14]); else attrs.iT3.setXYZW(k, t[6], t[7], t[8], t[14]);
+        if (lies) attrs.iT4.setXYZW(k, t[3], t[4], t[5], c.fade); else attrs.iT4.setXYZW(k, t[9], t[10], t[11], c.fade);
         out.add(c.id);
         set.n += 1;
         n += 1;

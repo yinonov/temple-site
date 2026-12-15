@@ -84,6 +84,7 @@ export function createAudio() {
     call: () => { tone("triangle", 330, 440, 0.35, 0.16); tone("triangle", 440, 392, 0.6, 0.16, 0.4); },
     answer: () => { tone("triangle", 294, 330, 0.3, 0.13); tone("triangle", 392, 440, 0.5, 0.13, 0.35); },
     bolt: () => { burst(300, 2, 0.5, 0.3); tone("sine", 110, 70, 0.3, 0.3, 0.45, 0.01); },
+    knock: () => { for (const d of [0, 0.32, 0.64]) { burst(420, 2, 0.07, 0.5, d, "lowpass"); tone("sine", 140, 95, 0.08, 0.25, d, 0.004, 700); } },
     latch: () => { burst(1800, 5, 0.06, 0.25); burst(1500, 5, 0.06, 0.25, 0.5); },
     gate: () => { tone("sine", 62, 38, 4.5, 0.6, 0, 0.3); tone("sawtooth", 80, 120, 2.6, 0.08, 0.2, 0.4); burst(160, 0.7, 4, 0.3, 0.3, "lowpass"); },
     magrefa: () => { for (const f of [196, 247, 294, 370]) tone("square", f, f, 1.4, 0.04, 0, 0.1); },
