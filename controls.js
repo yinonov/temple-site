@@ -7,6 +7,7 @@
 
 
 import { floorY, stopsVisitor, zoneOf } from "./world/places.js";
+import { inWicketWay } from "./world/sanctuary-plan.js";
 
 export const EYE = 1.6;
 const STEP = 0.6;
@@ -51,7 +52,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** `gateOpen()` says whether the great gate stands open: the Sanctuary is entered only then (and always left). */
 export function createWalker({ x = 0, z = -37.5, yaw = Math.PI / 2, pitch = -0.05 } = {}, { gateOpen = () => true } = {}) {
   const me = { x, z, yaw, pitch, y: floorY(x, z) + EYE, speed: 0 };
-  const shut = (nx, nz) => zoneOf(nx, nz) === "heichal" && zoneOf(me.x, me.z) !== "heichal" && !gateOpen();
+
+  const shut = (nx, nz) => zoneOf(nx, nz) === "heichal" && zoneOf(me.x, me.z) !== "heichal" && !inWicketWay(me.x, me.z) && !gateOpen();
   const canStand = (nx, nz) => !stopsVisitor(nx, nz) && !shut(nx, nz) && floorY(nx, nz) - floorY(me.x, me.z) <= STEP + 1e-6;
   return {
     me,

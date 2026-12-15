@@ -4,6 +4,7 @@
 
 
 import { cubits, metres } from "./units.js";
+import { onPorchLevel } from "./sanctuary-plan.js";
 
 export const PRIESTS_RISE = cubits(2.5);
 export const PORCH_RISE = cubits(6);
@@ -98,6 +99,7 @@ export function walkSteps(d) {
  */
 export function courtSurface(x, z, court) {
   if (x <= PORCH_FRONT && x >= PORCH_WALL && z >= HALL_Z0 && z <= HALL_Z1) return porchFloor(court);
+  if (onPorchLevel(x, z)) return porchFloor(court); // the porch hall, the northern wicket, the cell and its opening (sanctuary-plan.js)
   const steps = porchSteps();
   if (x < steps.east && x >= steps.west) {
     if (z >= steps.z0 && z <= steps.z1) return porchStepY(x, court);

@@ -2,6 +2,7 @@
 
 
 import { cubits, hands, metres } from "./units.js";
+import { PORCH_HALL, PORCH_INNER, CELL, CELL_DOOR, WICKET, WICKET_LEAF, inWicketWay } from "./sanctuary-plan.js";
 import { BUILT_CHAMBERS, chamberOverX } from "./chambers.js";
 import { ROOM_WALLS, roomStops } from "./chamber-rooms.js";
 import { AXIS, GATE_EAST, INNER, OUTER, onSteps, stepHeight } from "./semicircle.js";
@@ -137,7 +138,7 @@ export const PLACES = {
   laver: { at: [LAVER[0], -42], spread: 1.2, face: [LAVER[0], LAVER[2]] },
   ulamSteps: { at: [-33.25, -58.5], spread: 1.3, face: [12.5, -58.5] },
   greatGate: { at: [-44, -58.5], spread: 1, face: [-50, -58.5] },
-  wicket: { at: [-45.25, -63.25], spread: 0.8, face: [-50, -63.25] },
+  wicket: { at: [-45.25, -70.2], spread: 0.8, face: [-50, -70.2] }, // before the northern wicket, at the north end of the porch hall
   levitesPlatform: { at: [2.6, -58.5], spread: 1.1, face: [-37.5, -58.5], line: "z" }, // west of the gatehouse
   priestsCourt: { at: [-2.5, -50], spread: 2.4, face: [-13.75, -58.5] },
   courtNorth: { at: [-30, -86.5], spread: 3, face: [-27.5, -58.5] },
@@ -247,6 +248,7 @@ const SANCTUARY_CLEAR = metres(PORCH_FRONT_FACE + PORCH_PILASTERS.out + 0.65);
 const padded = ([x0, x1, z0, z1], p = 0.7) => [x0 - p, x1 + p, z0 - p, z1 + p]; // routes turn the corner of a block a little out from the wall, not on its edge
 const BLOCKS = {
 
+
   court: [KEPT_CLEAR.slaughter, [ALTAR.x - ALTAR.half - 0.8, ALTAR.x + ALTAR.half + 0.8, ALTAR.z - ALTAR.half - 0.8, RAMP.zFoot + 0.6], [-97.5, SANCTUARY_CLEAR, -89.5, -64.125], [-97.5, SANCTUARY_CLEAR, -52.875, -27.5], [-97.5, -46.75, -64.125, -52.875], ...BUILT_CHAMBERS.filter((c) => c.element !== "womens-court-chambers").map((c) => padded(c.rect)),
 
     ...PORCH_PILLARS.map(([x, z]) => padded([x - 1.3, x + 1.3, z - 1.3, z + 1.3]))],
@@ -312,7 +314,7 @@ function aroundOne(BLOCK, a, b) {
 /** Beyond the outer curtain: never walked, never drawn. */
 export const beyondCurtain = (x, z) => x < HEICHAL.curtain && x > -96.5 && z > -88.5 && z < -28.5;
 /** Inside the Sanctuary building, beyond the porch: the hall, its doorway, and the walls (where the hidden go). */
-export const inSanctuary = (x, z) => x > -96.5 && x < -36.6 && z > -88.5 && z < -28.5 && !(x > HEICHAL.door[1] && Math.abs(z - SANCTUARY_AXIS) < cubits(10)); // the porch is open; its back wall (with the doors) is the line
+export const inSanctuary = (x, z) => x > -96.5 && x < -36.6 && z > -88.5 && z < -28.5 && !(x > HEICHAL.door[1] && (Math.abs(z - SANCTUARY_AXIS) < cubits(10) || (x < PORCH_INNER && z > PORCH_HALL.z0 && z < PORCH_HALL.z1))); // the porch, its gate and its hall, are open; its back wall (with the doors) is the line
 
 /** Whether someone may stand at (x, z) while staying in `zone`: inside it and clear of what must be walked around. */
 export function standable(x, z, zone) {
@@ -329,12 +331,23 @@ const ORDER = ["heichal", "court", "women", "hel", "mount"];
  */
 export function route(a, b) {
   if (!a || !b) throw new Error(`route: bad args ${JSON.stringify(a)} ${JSON.stringify(b)}`);
+
+  if (byWicket(a) && zoneOf(...b) === "heichal") return [a, ...WICKET_WAY, b];
+  if (byWicket(b) && zoneOf(...a) === "heichal") return [a, ...[...WICKET_WAY].reverse(), b];
+
+  if (byWicket(b) && !byWicket(a)) return [...route(a, PORCH_IN), b];
+  if (byWicket(a) && !byWicket(b)) return [a, ...route(PORCH_IN, b)];
   const from = inHall(...a), to = inHall(...b);
   if (from && to) return aroundOne(FIRE_BLOCK, a, b);
   if (to) return [...courtRoute(a, DOOR_OUT), ...aroundOne(FIRE_BLOCK, DOOR_IN, b)];
   if (from) return [...aroundOne(FIRE_BLOCK, a, DOOR_IN), ...courtRoute(DOOR_OUT, b)];
   return courtRoute(a, b);
 }
+
+const WICKET_MID = metres((WICKET_LEAF.z1 + WICKET.z1) / 2), CELL_DOOR_MID = metres((CELL_DOOR.x0 + CELL_DOOR.x1) / 2);
+const WICKET_WAY = [[metres(WICKET.x1 - 0.4), WICKET_MID], [CELL_DOOR_MID, WICKET_MID], [CELL_DOOR_MID, metres(HEICHAL.z0 + 0.9)]];
+const PORCH_IN = [metres(PORCH_INNER - 1.5), -63.5]; // inside the porch's gate, by its north side
+const byWicket = (p) => inWicketWay(...p) || Math.hypot(p[0] - PLACES.wicket.at[0], p[1] - PLACES.wicket.at[1]) < 1.5;
 function courtRoute(a, b) {
   const zones = zonePath(area(zoneOf(...a)), area(zoneOf(...b)));
   const pts = [a];
@@ -388,8 +401,16 @@ export const WALLS = [
 
 
 
-  [PORCH_BACK, PORCH_FOOT, -88.5, -64.5], [PORCH_BACK, PORCH_FOOT, -52.5, -28.5],
-  [-96.5, PORCH_BACK, HOUSE_NORTH, -64.5], [-96.5, PORCH_BACK, -52.5, HOUSE_SOUTH],
+  [PORCH_INNER, PORCH_FOOT, -88.5, -64.5], [PORCH_INNER, PORCH_FOOT, -52.5, -28.5],
+  [PORCH_BACK, PORCH_INNER, -88.5, PORCH_HALL.z0], [PORCH_BACK, PORCH_INNER, PORCH_HALL.z1, -28.5],
+
+
+
+  [-96.5, CELL.x0, HOUSE_NORTH, -64.5], [CELL.x0, PORCH_BACK, HOUSE_NORTH, CELL.z0],
+  [CELL.x0, CELL_DOOR.x0, CELL.z1, -64.5], [CELL_DOOR.x1, CELL.x1, CELL.z1, -64.5],
+  [CELL.x1, PORCH_BACK, CELL.z0, WICKET.z0], [CELL.x1, PORCH_BACK, WICKET.z1, -64.5],
+  [WICKET_LEAF.x0, WICKET_LEAF.x1, WICKET_LEAF.z0, WICKET_LEAF.z1],
+  [-96.5, PORCH_BACK, -52.5, HOUSE_SOUTH],
   [-49.8, -45.75, -64.5, -61.5], [-49.8, -45.75, -55.5, -52.5], [-96.5, HEICHAL.curtain, HEICHAL.z0, HEICHAL.z1],
 
   ...PORCH_PILASTERS.z.map((z) => [PORCH_FRONT_FACE, metres(PORCH_FRONT_FACE + PORCH_PILASTERS.out), z - PORCH_PILASTERS.half, z + PORCH_PILASTERS.half]),

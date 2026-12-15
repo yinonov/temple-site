@@ -92,7 +92,7 @@
     "הגיע לשער הגדול העביר את הנגר ואת הפותחות ופתחו"
    ],
    "sefaria": "https://www.sefaria.org/Mishnah_Tamid.3.7?lang=he",
-   "note": "The slice follows the Mishnah: he goes in by a small door north of the great gate and the leaves open from inside. Where exactly the wicket stood, what it looked like and the light behind the doors are imagined. The inside of the Sanctuary is not shown."
+   "note": "The slice follows the Mishnah: he goes in by the small door at the north end of the porch, through the cell, into the Sanctuary, and the leaves open from inside. Where along the wall the wicket stood follows Middot 4:3 (the north-east corner); its size, what it looked like and the light behind the doors are imagined."
   },
   {
    "id": "tamid-3-7-sound",
@@ -843,13 +843,47 @@
   {
    "textId": "mishnah-middot.he.vilna-1913",
    "id": "middot-4-2-wickets",
-   "claim": "The great gate had two small doors, one on the north and one on the south; no one ever went in by the south one.",
+   "claim": "The great gate had two small doors, one on the north and one on the south; no one ever went in by the south one. The priest opened the northern one with the key, went into the cell, and from the cell into the Sanctuary.",
    "locator": "Mishnah Middot 4:2",
    "segment": "4:2",
    "quotes": [
-    "ושני פשפשין היו לו לשער הגדול. אחד בצפון ואחד בדרום. שבדרום לא נכנס בו אדם מעולם"
+    "ושני פשפשין היו לו לשער הגדול. אחד בצפון ואחד בדרום. שבדרום לא נכנס בו אדם מעולם",
+    "נטל את המפתח ופתח את הפשפש. ונכנס להתא ומהתא להיכל"
    ],
-   "sefaria": "https://www.sefaria.org/Mishnah_Middot.4.2?lang=he"
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.4.2?lang=he",
+   "alternatives": [
+    {
+     "reading": "Rabbi Yehuda says he walked inside the thickness of the wall until he stood between the two gates, and opened the outer leaves from inside and the inner leaves from outside.",
+     "readingHe": "רבי יהודה אומר: בתוך עוביו של כותל היה מהלך, עד שנמצא עומד בין שני השערים, ופתח את החיצונות מבפנים ואת הפנימיות מבחוץ.",
+     "locator": "Mishnah Middot 4:2",
+     "source": "Vilna 1913 edition"
+    }
+   ],
+   "note": "The way by the cell is built (decision sanctuary-north-wicket): the wicket in the house's front wall at the north end of the porch hall, the lowest cell behind it, and an opening from the cell into the hall; its leaf stands open. The southern wicket is drawn shut in the same wall. Rabbi Yehuda's passage inside the wall is not built. The wickets' size and form are this build's."
+  },
+  {
+   "id": "middot-4-3-corner",
+   "claim": "In the north-east corner of the house there were five openings: to the cell on the right, to the cell above it, to the winding stair, to the wicket, and to the Sanctuary.",
+   "locator": "Mishnah Middot 4:3",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "4:3",
+   "quotes": [
+    "ובקרן מזרחית צפונית. היו חמשה פתחים. אחד לתא מן הימין. ואחד לתא שעל גביו. ואחד למסיבה ואחד לפשפש. ואחד להיכל"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.4.3?lang=he",
+   "note": "The corner cell is built with its openings to the wicket and to the Sanctuary. The cell beside it, the cell above and the winding stair are not built: the house's wall stays solid there."
+  },
+  {
+   "id": "middot-4-4-cells",
+   "claim": "The lowest cell was five cubits wide, the middle six and the top seven, the wall stepping in a cubit at each storey.",
+   "locator": "Mishnah Middot 4:4",
+   "textId": "mishnah-middot.he.vilna-1913",
+   "segment": "4:4",
+   "quotes": [
+    "התחתונה חמשה ורובד ששה והאמצעית ששה. ורובד שבע. והעליונה שבע"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Middot.4.4?lang=he",
+   "note": "So at the floor the Sanctuary's north wall is seven cubits, the six of Middot 4:7 and the cubit the lowest cell gives up. The cell's length (twelve cubits) and height (eight) are this build's."
   },
   {
    "id": "tamid-3-9-menorah",

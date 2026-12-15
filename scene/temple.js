@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { LAMP_STANDS, WOMEN, HEL, MOUNT_STEPS, PORCH_PILASTERS, COLONNADE_COLUMNS, COLONNADE_ROWS, HEL_EDGE, HEL_PARAPET, CHEEK, ARCH_DECK } from "../world/places.js";
 import { cubits, hands, metres } from "../world/units.js";
 import { priestsFloor, porchFloor, porchStepY } from "../world/court-levels.js";
+import * as PORCH from "../world/sanctuary-plan.js";
 import { nicanorTop, splitRun, NICANOR_EAST, NICANOR_WEST } from "../world/court-gates.js";
 import { ELEMENTS } from "../world/evidence.js";
 import { chamberOverX } from "../world/chambers.js";
@@ -451,40 +452,60 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   const DH = cubits(20);
   const HY = metres(F + cubits(40));
   const wingsA = MB ? [] : [span(BX, FX, F, ROOF, -88.5, -79.5, front), span(BX, FX, F, ROOF, -37.5, -28.5, front)];
-  const porch = MB ? [
-    span(BX, FX, F, F + PT, -79.5, PZ0, front),
-    span(BX, FX, F, F + PT, PZ1, -37.5, front),
-    span(BX, FX, UF + PH, F + PT, PZ0, PZ1, front),
+
+
+
+  const PI = PORCH.PORCH_INNER, [HZ0, HZ1] = [PORCH.PORCH_HALL.z0, PORCH.PORCH_HALL.z1];
+  const porchBody = (top) => [
+    span(PI, FX, F, top, -79.5, PZ0, front),
+    span(PI, FX, F, top, PZ1, -37.5, front),
+    span(PI, FX, UF + PH, top, PZ0, PZ1, front),
+    span(BX, PI, F, top, -79.5, HZ0, front),
+    span(BX, PI, F, top, HZ1, -37.5, front),
+    span(BX, PI, UF + PH, top, HZ0, HZ1, front), // the hall's ceiling, at the height of the gate
     span(FX - 0.2, FX, F, UF, PZ0, PZ1, front), // the sill, flush with the top of the twelve steps
-    span(BX, FX - 0.2, UF - 0.45, UF, PZ0, PZ1, wall), // the porch's floor, between its walls and behind the sill
+    span(PI, FX - 0.2, UF - 0.45, UF, PZ0, PZ1, wall), // the floor through the front wall, behind the sill
+    span(BX, PI, UF - 0.45, UF, HZ0, HZ1, wall), // the hall's floor
+  ];
+  const porch = MB ? [
+    ...porchBody(F + PT),
     span(BX, FX, F, F + WH, -88.5, -79.5, front),
     span(BX, FX, F, F + WH, -37.5, -28.5, front),
   ] : [
 
-
     ...wingsA,
-    span(BX, FX, F, ROOF, -79.5, PZ0, front),
-    span(BX, FX, F, ROOF, PZ1, -37.5, front),
-    span(BX, FX, UF + PH, ROOF, PZ0, PZ1, front),
-    span(FX - 0.2, FX, F, UF, PZ0, PZ1, front), // the sill, flush with the top of the twelve steps
-    span(BX, FX - 0.2, UF - 0.45, UF, PZ0, PZ1, wall), // the porch's floor, between its walls and behind the sill
+    ...porchBody(ROOF),
   ];
 
 
 
+
+
+  const { WICKET: WK, CELL: C, CELL_DOOR: CD } = PORCH;
   const house = [
-    span(H.x1, BX, F, ROOF, -79.5, DZ0, white),
+    span(H.x1, BX, F, ROOF, -79.5, WK.z0, white),
+    span(H.x1, BX, F, ROOF, WK.z1, DZ0, white),
+    span(H.x1, BX, F, UF, WK.z0, WK.z1, white),
+    span(H.x1, BX, UF + WK.h, ROOF, WK.z0, WK.z1, white),
     span(H.x1, BX, F, ROOF, DZ1, -37.5, white),
     span(H.x1, BX, F, UF, DZ0, DZ1, white),
     span(H.x1, BX, UF + DH, ROOF, DZ0, DZ1, white),
-    span(-96.5, H.x1, F, ROOF, -79.5, H.z0, white),
+    span(-96.5, C.x0, F, ROOF, -79.5, H.z0, white),
+    span(C.x0, H.x1, F, ROOF, -79.5, C.z0, white),
+    span(C.x0, H.x1, F, UF, C.z0, H.z0, white),
+    span(C.x0, H.x1, UF + C.h, ROOF, C.z0, C.z1, white),
+    span(C.x0, CD.x0, UF, ROOF, C.z1, H.z0, white),
+    span(CD.x1, H.x1, UF, ROOF, C.z1, H.z0, white),
+    span(CD.x0, CD.x1, UF + CD.h, ROOF, C.z1, H.z0, white),
     span(-96.5, H.x1, F, ROOF, H.z1, -37.5, white),
     span(H.inner - 0.1, H.x1, HY, ROOF, H.z0, H.z1, white), // from where the solid block behind the curtains ends
     span(-96.5, H.inner - 0.1, F, ROOF, H.z0, H.z1, white),
   ];
   const leaf = new THREE.MeshStandardMaterial({ color: "#e2b85c", emissive: "#3a2808", map: ashlar, roughness: 0.4, metalness: 0.7 });
   const goldSkin = [
-    span(H.x0, H.x1, UF, HY, H.z0, H.z0 + 0.06, leaf),
+    span(H.x0, CD.x0, UF, HY, H.z0, H.z0 + 0.06, leaf),
+    span(CD.x1, H.x1, UF, HY, H.z0, H.z0 + 0.06, leaf),
+    span(CD.x0, CD.x1, UF + CD.h, HY, H.z0, H.z0 + 0.06, leaf),
     span(H.x0, H.x1, UF, HY, H.z1 - 0.06, H.z1, leaf),
     span(H.x1 - 0.06, H.x1, UF, HY, H.z0, DZ0, leaf),
     span(H.x1 - 0.06, H.x1, UF, HY, DZ1, H.z1, leaf),
@@ -732,7 +753,6 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   gate.push(span(BX, BX + 0.4375, UF + DH, UF + DH + 1.2, DZ0 - 1.2, DZ1 + 1.2, plate));
   for (const z of [DZ0, DZ1 - 0.06]) gate.push(span(H.x1, BX, UF, UF + DH, z, z + 0.06, plate)); // plate-lined reveals through the six cubits of the doorway's wall
   gate.push(span(H.x1, BX, UF + DH - 0.06, UF + DH, DZ0, DZ1, plate));
-  gate.push(span(BX, BX + 0.25, UF + 3.125, UF + 3.4375, -64.125, -62.25, gold));
 
   opening("gate.sanctuary", [H.x1, BX], [UF, UF + DH], [DZ0, DZ1]);
 
@@ -752,9 +772,18 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   }
 
 
-  for (const zc of [-63.1875, AZ + 4.6875]) for (const m of panelled({ w: 1.375, h: 3.125, rows: 2, cols: 1, thick: 0.22 }, [BX + 0.04, UF, zc], { face: cedar, frame: dark, boss: gold })) { g.add(m); gate.push(m); }
-  gate.push(span(BX, BX + 0.25, UF + 3.125, UF + 3.4375, AZ + 3.75, AZ + 5.625, gold));
-  gate.push(box(0.12, 0.3, 0.2, bronze, BX + 0.21, UF + 1.5, -62.8, g));
+
+  const S = PORCH.SOUTH_WICKET, LF = PORCH.WICKET_LEAF, wicketW = WK.z1 - WK.z0, wicketT = LF.z1 - LF.z0;
+  for (const m of panelled({ w: wicketW, h: WK.h, rows: 2, cols: 1, thick: wicketT }, [0, 0, 0], { face: cedar, frame: dark, boss: gold })) {
+    m.rotation.y = Math.PI / 2; // turned to lie along the passage
+    m.position.set((LF.x0 + LF.x1) / 2, UF, (LF.z0 + LF.z1) / 2);
+    g.add(m);
+    gate.push(m);
+  }
+  gate.push(box(0.2, 0.3, 0.06, bronze, LF.x0 + 0.25, UF + 1.5, LF.z1 + 0.03, g));
+  for (const m of panelled({ w: S.z1 - S.z0, h: S.h, rows: 2, cols: 1, thick: 0.22 }, [BX + 0.04, UF, (S.z0 + S.z1) / 2], { face: cedar, frame: dark, boss: gold })) { g.add(m); gate.push(m); }
+  for (const [z0, z1] of [[WK.z0, WK.z1], [S.z0, S.z1]]) gate.push(span(BX, BX + 0.25, UF + WK.h, UF + WK.h + 0.3125, z0 - 0.1875, z1 + 0.1875, gold));
+  opening("wicket.north", [WK.x0, WK.x1], [UF, UF + WK.h], [WK.z0, WK.z1]);
   tag("great-gate", gate, doors.map((d) => d.hinge));
 
 

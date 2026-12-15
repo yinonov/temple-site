@@ -213,9 +213,9 @@ export const ELEMENTS = [
   {
     id: "great-gate",
     evidence: "evidenced",
-    reading: "The great gate of the Sanctuary: the doorway ten cubits wide and twenty high, the house behind it overlaid with gold (Middot 4:1). It had four doors, two outer and two inner, and two small wickets, one north and one south (Middot 4:1, 4:2); the priest drew its bolt from inside (Tamid 3:7). The width of a leaf, the panelling, the studs and the form of the wickets are ours.",
-    readingHe: "השער הגדול של ההיכל: הפתח רחב עשר אמות וגבוה עשרים, והבית שמאחוריו טוח בזהב (מידות ד, א). ארבע דלתות היו לו, שתים בחוץ ושתים בפנים, ושני פשפשין, אחד בצפון ואחד בדרום (מידות ד, א–ב); והנגר העביר הכהן מבפנים (תמיד ג, ז). רוחב הדלת, הלוחות והמסמרות וצורת הפשפשין — שלנו.",
-    facts: ["middot-4-1-gold", "middot-4-1-doors", "middot-4-2-wickets", "tamid-3-7-bolt"],
+    reading: "The great gate of the Sanctuary: the doorway ten cubits wide and twenty high, the house behind it overlaid with gold (Middot 4:1). It had four doors, two outer and two inner, and two small wickets, one north and one south (Middot 4:1, 4:2); the priest opened the northern wicket with the key, went into the cell and from the cell into the Sanctuary, and drew the bolt from inside (Tamid 3:7). The wicket stands at the north end of the porch hall and opens into the corner cell, which has an opening into the Sanctuary (Middot 4:3); the southern one is shut. The width of a leaf, the panelling, the studs, the size and form of the wickets, and the cell's length and height are ours.",
+    readingHe: "השער הגדול של ההיכל: הפתח רחב עשר אמות וגבוה עשרים, והבית שמאחוריו טוח בזהב (מידות ד, א). ארבע דלתות היו לו, שתים בחוץ ושתים בפנים, ושני פשפשין, אחד בצפון ואחד בדרום (מידות ד, א–ב); הכהן פתח במפתח את הפשפש הצפוני, נכנס לתא ומן התא להיכל, והעביר את הנגר מבפנים (תמיד ג, ז). הפשפש בקצה הצפוני של האולם ונפתח לתא שבקרן, ומן התא פתח להיכל (מידות ד, ג); הדרומי סגור. רוחב הדלת, הלוחות והמסמרות, מידות הפשפשין וצורתם, ואורך התא וגובהו — שלנו.",
+    facts: ["middot-4-1-gold", "middot-4-1-doors", "middot-4-2-wickets", "middot-4-3-corner", "middot-4-4-cells", "tamid-3-7-bolt"],
     alternativeFact: "middot-4-1-doors",
     note: "great-gate",
     at: [-46.2, -58.5],

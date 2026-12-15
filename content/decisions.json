@@ -795,6 +795,63 @@
       "drives": []
     },
     {
+      "id": "sanctuary-north-wicket",
+      "question": "How does the priest who opens the great gate get in, and which of the Sanctuary's wickets are open?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "By the northern wicket into the cell and from the cell into the Sanctuary (the first reading of Middot 4:2, as Tamid 3:7): the porch is a hall eleven cubits deep along the house's width, the wicket is in the house's front wall at its north end, the lowest cell (five cubits wide) is behind it at the north-east corner, and an opening leads from the cell through the Sanctuary's wall, seven cubits at the floor. The wicket's leaf stands open and the way is walked even while the great gate is shut. The southern wicket is drawn shut. Nicanor's two wickets and Rabbi Yehuda's wicket in the Chamber of the Hearth are not opened.",
+        "value": {
+          "northWicket": "open, into the corner cell",
+          "southWicket": "shut",
+          "porchHallCubits": [
+            11,
+            68
+          ],
+          "lowestCellCubits": [
+            5,
+            12,
+            8
+          ],
+          "wicketCubits": [
+            2.5,
+            5
+          ],
+          "cellOpeningCubits": [
+            2.5,
+            5
+          ],
+          "nicanorWickets": "shut",
+          "hearthWicket": "not built"
+        }
+      },
+      "because": "Tamid 3:7 and the first reading of Middot 4:2 give the way: the key, the wicket, the cell, the Sanctuary. Middot 4:3 puts the openings to the wicket and to the Sanctuary in the north-east corner, so the wicket opens into the corner cell; Middot 4:4 gives the lowest cell five cubits, so the Sanctuary's wall is seven at the floor (Middot 4:7 gives six, and the ledge a cubit). The porch must be a hall for the wicket, eleven cubits from the house, to be reached (Middot 4:7: the porch eleven, its wall five). Middot 4:2 says no one ever went in by the south wicket (Ezekiel 44:2), so it stays shut. Nicanor's wickets (Middot 2:6) have no way given through them, the gate's leaves stand open all day, and a way through a pier would come out onto the fifteen steps above their treads; the Chamber of the Hearth's wicket (Rabbi Yehuda, Middot 1:7) was for searching the court at night, beside a gate that is already an open doorway here. Decided in the autonomous review on 2026-12-14 (docs/decisions-log.md).",
+      "alternatives": [
+        {
+          "reading": "He walks inside the thickness of the wall until he stands between the two gates, and opens the outer leaves from inside and the inner from outside",
+          "source": "Rabbi Yehuda, Mishnah Middot 4:2"
+        },
+        {
+          "reading": "Nicanor's wickets open for walking",
+          "source": "Middot 2:6 names them but gives no use; not built as passages here"
+        }
+      ],
+      "facts": [
+        "middot-4-2-wickets",
+        "middot-4-3-corner",
+        "middot-4-4-cells",
+        "tamid-3-7-bolt",
+        "middot-4-7-porch",
+        "middot-2-6-wickets",
+        "middot-1-7-gates"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
+      "decidedOn": "2026-12-14",
+      "drives": []
+    },
+    {
       "id": "hearth-waking",
       "question": "What happens in the Chamber of the Hearth before the lottery?",
       "period": "herodian",
