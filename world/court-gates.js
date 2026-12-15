@@ -25,9 +25,9 @@ export const COURT_GATES = [
 
 export const gateSpan = (gate) => ({ x0: metres(gate.x - HALF), x1: metres(gate.x + HALF) });
 
-/** Solid pieces of a wall from x0 to x1, the openings of `side` cut out. */
-export function splitRun(x0, x1, side) {
-  const gaps = COURT_GATES.filter((g) => g.side === side).map(gateSpan).sort((a, b) => a.x0 - b.x0);
+/** Solid pieces of a wall from x0 to x1, the openings of `side` cut out, and any other gaps `extra` ([{ x0, x1 }]). */
+export function splitRun(x0, x1, side, extra = []) {
+  const gaps = [...COURT_GATES.filter((g) => g.side === side).map(gateSpan), ...extra].sort((a, b) => a.x0 - b.x0);
   const out = [];
   let cursor = x0;
   for (const g of gaps) {

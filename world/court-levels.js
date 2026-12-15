@@ -5,6 +5,7 @@
 
 import { cubits, metres } from "./units.js";
 import { onPorchLevel } from "./sanctuary-plan.js";
+import { WOMENS_GATE_X, LEAF } from "./gate-approaches.js";
 
 export const PRIESTS_RISE = cubits(2.5);
 export const PORCH_RISE = cubits(6);
@@ -125,6 +126,8 @@ export const BALCONY_DEPTH = cubits(3);
 
 const d = BALCONY_DEPTH;
 const N0 = -98, N1 = -74, S0 = -43, S1 = -19, W0 = 11.5, W1 = 35.5, E0 = 65, E1 = 89; // the walls' and the chambers' faces
+
+const G0 = metres(WOMENS_GATE_X - cubits(5) - LEAF.w - 0.5), G1 = metres(WOMENS_GATE_X + cubits(5) + LEAF.w + 0.5);
 /**
  * The gallery's decks as rectangles [x0, x1, z0, z1], each with the rails on its open sides as [x0, x1, z0, z1] lines
  * (a rail runs along the line; one of the two spans is zero). The way through, z −63.5 to −53.5, is left open at the
@@ -132,11 +135,13 @@ const N0 = -98, N1 = -74, S0 = -43, S1 = -19, W0 = 11.5, W1 = 35.5, E0 = 65, E1 
  */
 export const GALLERY = [
 
-  { deck: [W1, E0, N0, N0 + d], rails: [[W1 + d, E0 - d, N0 + d, N0 + d]] },
+  { deck: [W1, G0, N0, N0 + d], rails: [[W1 + d, G0, N0 + d, N0 + d], [G0, G0, N0, N0 + d - 0.28]] },
+  { deck: [G1, E0, N0, N0 + d], rails: [[G1, E0 - d, N0 + d, N0 + d], [G1, G1, N0, N0 + d - 0.28]] },
   { deck: [W1, W1 + d, N0 + d, N1 + d], rails: [[W1 + d, W1 + d, N0 + d, N1 + d]] },
   { deck: [E0 - d, E0, N0 + d, N1 + d], rails: [[E0 - d, E0 - d, N0 + d, N1 + d]] },
 
-  { deck: [W1, E0, S1 - d, S1], rails: [[W1 + d, E0 - d, S1 - d, S1 - d]] },
+  { deck: [W1, G0, S1 - d, S1], rails: [[W1 + d, G0, S1 - d, S1 - d], [G0, G0, S1 - d + 0.28, S1]] },
+  { deck: [G1, E0, S1 - d, S1], rails: [[G1, E0 - d, S1 - d, S1 - d], [G1, G1, S1 - d + 0.28, S1]] },
   { deck: [W1, W1 + d, S0 - d, S1 - d], rails: [[W1 + d, W1 + d, S0 - d, S1 - d]] },
   { deck: [E0 - d, E0, S0 - d, S1 - d], rails: [[E0 - d, E0 - d, S0 - d, S1 - d]] },
 

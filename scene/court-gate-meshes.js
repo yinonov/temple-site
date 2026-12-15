@@ -7,7 +7,8 @@ import { COURT_GATES, gateSpan, GATE_HEIGHT, GATE_TOWER, towerPlan } from "../wo
 const NORTH_Z = -99;
 const SOUTH_Z = -18;
 
-export function buildCourtGates({ span, wall, leaf = wall, dark = wall, floor, base = floor, towers = true }) {
+
+export function buildCourtGates({ span, wall, dark = wall, floor, base = floor, towers = true }) {
   const meshes = [];
   const head = floor + GATE_HEIGHT;
   const lintel = head + cubits(1.5);
@@ -25,10 +26,6 @@ export function buildCourtGates({ span, wall, leaf = wall, dark = wall, floor, b
       span(x0 - jamb, x1 + jamb, head, lintel, z0, z1, wall),
       span(x0 - jamb - 0.15, x1 + jamb + 0.15, lintel, lintel + 0.45, z0 - 0.12, z1 + 0.12, wall),
     );
-
-
-    const mid = (x0 + x1) / 2;
-    meshes.push(span(x0, mid, floor, head, zc - 0.12, zc + 0.12, leaf), span(mid, x1, floor, head, zc - 0.12, zc + 0.12, leaf)); // they meet in the middle
     if (towers) meshes.push(...tower(gate, { span, wall, dark, floor, base }));
   }
   return meshes;

@@ -163,14 +163,12 @@ function buildShell({ span, g, floor, wall, front, white, marble, dark, cedar, b
   }
 
 
+
   const hz = HEL_DOOR.z1;
   m.push(
-    span(HEL_DOOR.x0, HEL_DOOR.x1, floor, lintel, hz, hz + 0.08, cedar),
     span(HEL_DOOR.x0 - 0.25, HEL_DOOR.x1 + 0.25, lintel, lintel + 0.3, hz, hz + 0.14, front),
     span(HEL_DOOR.x0 - 0.25, HEL_DOOR.x0, floor, lintel, hz, hz + 0.12, front),
     span(HEL_DOOR.x1, HEL_DOOR.x1 + 0.25, floor, lintel, hz, hz + 0.12, front),
-    span(HEL_DOOR.x0, HEL_DOOR.x1, floor + cubits(1.5), floor + cubits(1.5) + 0.1, hz + 0.08, hz + 0.11, bronze),
-    span(HEL_DOOR.x0, HEL_DOOR.x1, floor + cubits(4.5), floor + cubits(4.5) + 0.1, hz + 0.08, hz + 0.11, bronze),
   );
   return m;
 }

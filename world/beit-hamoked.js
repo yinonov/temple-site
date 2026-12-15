@@ -62,7 +62,7 @@ export const ROOM_BY_ID = new Map(ROOMS.map((r) => [r.id, r]));
 
 /** The gate to the court (Middot 1:7), in the south wall under the dome's axis. Open. */
 export const COURT_DOOR = { x0: metres(CX - DOOR.w / 2), x1: metres(CX + DOOR.w / 2), z0: IN.z1, z1: Z1 };
-/** The gate to the hel (Middot 1:7), on the inside of the north wall. Shut: the court's north wall behind it is not opened. */
+/** The gate to the hel (Middot 1:7), in the north wall. It stands open, and the court's north wall behind it is cut through to the north terrace (world/gate-approaches.js). */
 export const HEL_DOOR = { x0: COURT_DOOR.x0, x1: COURT_DOOR.x1, z0: Z0, z1: IN.z0 };
 /**
  * Where a route turns in at the court door: a step outside, then a step inside. The Sanctuary's north wall is 1.7 m
@@ -100,7 +100,7 @@ export const STONES = { rect: rect(ne[1] - cubits(4), ne[1], ne[2], ne[2] + cubi
 /** The standing walls, as rectangles [x0, x1, z0, z1]: outer walls with the court door left open, screens with the alcove openings. */
 export function hallWalls() {
   const out = [
-    rect(X0, X1, Z0, IN.z0), // north, with the shut gate to the hel
+    rect(X0, HEL_DOOR.x0, Z0, IN.z0), rect(HEL_DOOR.x1, X1, Z0, IN.z0), // north, either side of the open gate to the hel (its leaf stands outside: world/gate-approaches.js)
     rect(X0, COURT_DOOR.x0, IN.z1, Z1), rect(COURT_DOOR.x1, X1, IN.z1, Z1), // south, either side of the court door
     rect(X0, IN.x0, IN.z0, IN.z1), rect(IN.x1, X1, IN.z0, IN.z1), // west and east
   ];
@@ -184,9 +184,10 @@ export const BEDS = [
 export const WATCH = { at: [CX, metres(IN.z0 + LEDGE.lower.d + 0.35)], face: [CX, Z1] };
 /**
  * Outside, the Levite sleeps (Middot 1:9). Out on the hel north of the hall's gate, feet to the east, where the walk along
- * the court's north wall (world/places.js, the hel's block) leaves room to lie: the spot is ours.
+ * the court's north wall leaves room to lie: on the hel's own floor at the foot of the north terrace (world/gate-approaches.js,
+ * whose edge is at z -102.6), not on the terrace. The spot is ours.
  */
-export const LEVITE_BED = bed("levite", [CX + 0.5 + BODY, -102.75], [1, 0], "ground");
+export const LEVITE_BED = bed("levite", [CX + 0.5 + BODY, -103.6], [1, 0], "ground");
 /** The heading of a sleeper whose body points `dir` from crown to feet (schedule.js headings: atan2(dx, dz)). */
 export const bedHeading = (b) => Math.atan2(b.dir[0], b.dir[1]);
 /** The point a sleeper faces, for a routine step's `face`: one metre past the feet. */

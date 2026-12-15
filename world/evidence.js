@@ -242,8 +242,8 @@ export const ELEMENTS = [
   {
     id: "beit-hamoked",
     evidence: "evidenced",
-    reading: "The Chamber of the Hearth: a dome over a large house, ringed with ledges of stone (Middot 1:8), third on the north after the Sacrifice Gate (Middot 1:5), with four chambers like alcoves, two in the holy and two in the profane (Middot 1:6), a gate to the hel and a gate to the court (Middot 1:7), a marble slab a cubit square with a ring, and a way down with lamps on either hand (Middot 1:9). Its bay east of the Sacrifice Gate, every size but the slab's cubit, the place of the line, and the fire under the dome are ours: Tamid 1:1 puts a fire by the immersion room. It is built whole inside the court's wall; the gate to the hel is shut, and only the head of the way down is built.",
-    readingHe: "בית המוקד: כיפה ובית גדול, מוקף רובדין של אבן (מידות א, ח), שלישי בצפון אחרי שער הקרבן (מידות א, ה), ובו ארבע לשכות כקיטונות, שתיים בקודש ושתיים בחול (מידות א, ו), שער לחיל ושער לעזרה (מידות א, ז), טבלה של שיש אמה על אמה וטבעת בה, וירידה שנרות דולקים בה מכאן ומכאן (מידות א, ט). התא שממזרח לשער הקרבן, כל מידה חוץ מן האמה של הטבלה, מקום הקו והאש שתחת הכיפה — שלנו: לפי תמיד א, א המדורה הייתה אצל בית הטבילה. הבית בנוי כולו בתוך כותל העזרה; השער שלחיל סגור, ומן הירידה בנוי רק ראשה.",
+    reading: "The Chamber of the Hearth: a dome over a large house, ringed with ledges of stone (Middot 1:8), third on the north after the Sacrifice Gate (Middot 1:5), with four chambers like alcoves, two in the holy and two in the profane (Middot 1:6), a gate to the hel and a gate to the court (Middot 1:7), a marble slab a cubit square with a ring, and a way down with lamps on either hand (Middot 1:9). Its bay east of the Sacrifice Gate, every size but the slab's cubit, the place of the line, and the fire under the dome are ours: Tamid 1:1 puts a fire by the immersion room. It is built whole inside the court's wall; its gate to the hel stands open through that wall onto the north terrace, and only the head of the way down is built.",
+    readingHe: "בית המוקד: כיפה ובית גדול, מוקף רובדין של אבן (מידות א, ח), שלישי בצפון אחרי שער הקרבן (מידות א, ה), ובו ארבע לשכות כקיטונות, שתיים בקודש ושתיים בחול (מידות א, ו), שער לחיל ושער לעזרה (מידות א, ז), טבלה של שיש אמה על אמה וטבעת בה, וירידה שנרות דולקים בה מכאן ומכאן (מידות א, ט). התא שממזרח לשער הקרבן, כל מידה חוץ מן האמה של הטבלה, מקום הקו והאש שתחת הכיפה — שלנו: לפי תמיד א, א המדורה הייתה אצל בית הטבילה. הבית בנוי כולו בתוך כותל העזרה; השער שלו לחיל פתוח דרך הכותל אל המרפסת שבצפון, ומן הירידה בנוי רק ראשה.",
     facts: ["middot-1-8-hearth", "middot-1-8-ledges", "middot-1-5-north-gates", "middot-1-6-rooms", "middot-1-6-stones", "middot-1-7-gates", "middot-1-9-keys", "middot-1-9-way-down", "tamid-1-1-fire"],
     place: "hearth",
   },
@@ -275,6 +275,22 @@ export const ELEMENTS = [
     readingHe: "שתים עשרה מעלות מן החיל לעזרת הנשים, כל אחת חצי אמה רום וחצי אמה שלח (מידות ב, ג). השער שמעליהן עשר אמות רוחב ועשרים גובה, כשאר השערים.",
     facts: ["middot-2-3-soreg"],
     at: [92, -58.5],
+  },
+  {
+    id: "court-gate-approaches",
+    evidence: "inferred",
+    reading: "The way up from the hel to the court's six side gates and to the Chamber of the Hearth's gate. The court's floor is eight metres above the hel, and the hel is only ten cubits wide, so on each side a terrace runs at the gates' threshold along the foot of the wall, with a flight down to the hel at each end along the wall, and five steps inside each opening up to the walks. Josephus says steps led from the hel up to the gates (War 5.195-197, paraphrased); the half-cubit step is the Mishnah's (Middot 2:3); the terrace, its parapet and where the flights run are inferred. The gold leaves stand open against the towers (Middot 2:3: every opening had doors); that they fold back there is ours.",
+    readingHe: "הדרך מן החיל אל ששת שערי הצד של העזרה ואל שער בית המוקד. רצפת העזרה גבוהה שמונה מטרים מעל החיל, והחיל רחב עשר אמות בלבד, ולכן בכל צד יש מרפסת בגובה סף השערים לאורך רגל הכותל, ובכל קצה שלה גרם מדרגות לאורך הכותל אל החיל, ובתוך כל פתח חמש מעלות אל העזרה. יוספוס אומר שמעלות עלו מן החיל אל השערים (מלחמת היהודים ה, 195–197, בניסוח שלנו); המעלה של חצי אמה — מן המשנה (מידות ב, ג); המרפסת, המעקה שלה ומקום הגרמים — הנחה שלנו. דלתות הזהב פתוחות ונשענות על המגדלים (מידות ב, ג: לכל הפתחים היו דלתות); שהן נפתחות לשם — שלנו.",
+    at: [-50, -101.3],
+  },
+  {
+    id: "womens-court-side-gates",
+    evidence: "evidenced",
+    reading: "The women's court's gate on the north and its gate on the south, by which the women came in (Josephus, War 5.199, paraphrased). Each is ten cubits wide and twenty high with gold doors, like every gate there (Middot 2:3). That they stand in the middle of the wall, the twelve half-cubit steps down to the hel like the east gate's, the frame and the leaves folded back inside are ours.",
+    readingHe: "שער עזרת הנשים בצפון ושערה בדרום, שבהם נכנסו הנשים (יוספוס, מלחמת היהודים ה, 199, בניסוח שלנו). כל אחד עשר אמות רוחב ועשרים גובה ודלתותיו זהב, ככל השערים שם (מידות ב, ג). שהם באמצע הכותל, שתים עשרה מעלות של חצי אמה אל החיל כמו בשער המזרחי, המשקוף והדלתות הפתוחות פנימה — שלנו.",
+    facts: ["josephus-bj-5-195-gates", "middot-2-3-gates", "middot-2-3-doors"],
+    cubitSize: { w: 10, h: 20 },
+    at: [50, -101],
   },
   {
     id: "mount-steps",

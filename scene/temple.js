@@ -24,6 +24,9 @@ import { buildAltarDrain } from "./altar-drain.js";
 import { FOOTPRINT as HALL_FOOTPRINT } from "../world/beit-hamoked.js";
 import { buildPriestsSlab, buildDuchan, buildPorchSteps } from "./porch-steps.js";
 import { buildCourtGates } from "./court-gate-meshes.js";
+import { buildGateApproaches, buildWomensSideGates } from "./gate-approaches.js";
+import { wallDoorGaps, WALL_DOORS, WOMENS_GATES, TERRACES, FACE } from "../world/gate-approaches.js";
+import { DOOR as HALL_DOOR } from "../world/beit-hamoked.js";
 import { buildBalcony } from "./balcony.js";
 import { buildSlaughterPlace } from "./slaughter-place.js";
 import { placeOrder, profileGeometry, gateFrameGeometry, wallCorniceGeometry, COURT_SCALE, COURT_ORDER_H } from "./order.js";
@@ -302,13 +305,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
   tag("court-walls", [
 
-    ...splitRun(x0 - 1, x1 + 1, "north").map(([a, b]) => run(a, b, z0, z0, F, W)),
+    ...splitRun(x0 - 1, x1 + 1, "north", wallDoorGaps("north")).map(([a, b]) => run(a, b, z0, z0, F, W)),
+
+    ...WALL_DOORS.map((d) => span(d.x0, d.x1, PF + HALL_DOOR.h, F + W, z0 - 1, z0 + 1, wall)), // between the wall's cut ends, no face on theirs
     ...splitRun(x0 - 1, x1 + 1, "south").map(([a, b]) => run(a, b, z1, z1, F, W)),
     run(x0, x0, z0 + 1, z1 - 1, F, W),
     run(x1, x1, z0 + 1, -78, F, W),
     run(x1, x1, -39, z1 - 1, F, W),
     ...buildNicanorHouse({ span, wall, door: cedar, floor: F, top: nicanorTop(WOMEN), base: WOMEN }),
-    ...buildCourtGates({ span, wall, leaf: gold, dark, floor: F, base: HEL, towers: flag("gatetowers", true) }),
+    ...buildCourtGates({ span, wall, dark, floor: F, base: HEL, towers: flag("gatetowers", true) }),
 
 
     span(x0 - 1, x1 + 1, HEL, F, z0 - 1, z0 + 1, wall), span(x0 - 1, x1 + 1, HEL, F, z1 - 1, z1 + 1, wall), span(x0 - 1, x0 + 1, HEL, F, z0 + 1, z1 - 1, wall),
@@ -316,6 +321,10 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
     ...buildDuchan({ span, wall: stairStone, court: F }),
     ...buildPorchSteps({ span, wall: stairStone, court: F }),  ]);
+
+  tag("court-gate-approaches", buildGateApproaches({ span, wall, steps: stairStone, leaf: gold, cedar, bronze, floor: F, base: HEL }));
+  tag("womens-court-side-gates", buildWomensSideGates({ span, wall, steps: stairStone, leaf: gold, base: HEL, women: WOMEN }));
+  for (const t of TERRACES) foot(t.x0, FACE[t.side].outer, t.x1, FACE[t.side].outer, 0, FACE[t.side].out); // where the towers and the wall meet the terrace
 
   opening("gate.nicanor", [7.375, 11.125], [F, F + cubits(20)], [-61.5, -55.5]);
   foot(-102.2, -98, 8, -98, 0, 1);
@@ -358,8 +367,11 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   tag("womens-court-walls", [
 
 
-    run(10, 91, -99, -99, WF, W),
-    run(10, 91, -18, -18, WF, W),
+
+    ...WOMENS_GATES.flatMap((gt) => { const zc = gt.side === "north" ? -99 : -18; return [
+      run(10, gt.x0, zc, zc, WF, W), run(gt.x1, 91, zc, zc, WF, W),
+      span(gt.x0, gt.x1, gt.y1 + 0.46, WF + W, zc - 1, zc + 1, wall), // the wall over the gate, clear of its frame
+    ]; }),
     run(90, 90, -98, -61.5, WF, W),
     run(90, 90, -55.5, -19, WF, W),
     span(88.25, 91.75, WF + cubits(20) + 0.01, WF + W, -61.51, -55.49, wall), // the wall over the gate's twenty cubits, a centimetre clear of the frame's soffit
@@ -367,11 +379,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   ]);
 
   opening("gate.womens-court", [88.25, 91.75], [WF, WF + cubits(20)], [-61.5, -55.5]);
+  for (const gt of WOMENS_GATES) opening(`gate.womens-${gt.side}`, [gt.x0, gt.x1], [gt.y0, gt.y1], gt.side === "north" ? [-100, -98] : [-19, -17]);
   gateFrame("womens-court-walls", 91.75, 1, WF);
   gateFrame("womens-court-walls", 88.25, -1, WF);
 
-  foot(9, -98, 88, -98, 0, 1, WF);
-  foot(9, -19, 88, -19, 0, -1, WF);
+  for (const gt of WOMENS_GATES) {
+    const zf = gt.side === "north" ? -98 : -19, nz = gt.side === "north" ? 1 : -1;
+    foot(9, zf, gt.x0 - 0.45, zf, 0, nz, WF);
+    foot(gt.x1 + 0.45, zf, 88, zf, 0, nz, WF);
+  }
   foot(89, -98, 89, -61.5, -1, 0, WF);
   foot(89, -55.5, 89, -19, -1, 0, WF);
 
@@ -386,7 +402,10 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   tag("hel-steps", helSteps);
 
 
-  span(10, 91, HEL, WF - 0.05, -100, -98, wall); span(10, 91, HEL, WF - 0.05, -19, -17, wall); span(89, 91, HEL, WF - 0.05, -98, -61.5, wall); span(89, 91, HEL, WF - 0.05, -55.5, -19, wall); span(89, 90, HEL, WF - 0.05, -61.5, -55.5, wall); // the east side, either side of the gate's steps and under its threshold
+  for (const gt of WOMENS_GATES) { // either side of the north and south gates, and under their thresholds (inside the wall's centre line)
+    const [za, zb] = gt.side === "north" ? [-100, -98] : [-19, -17], [ta, tb] = gt.side === "north" ? [-99, -98] : [-19, -18];
+    span(10, gt.x0, HEL, WF - 0.05, za, zb, wall); span(gt.x1, 91, HEL, WF - 0.05, za, zb, wall); span(gt.x0, gt.x1, HEL, WF - 0.05, ta, tb, wall);
+  } span(89, 91, HEL, WF - 0.05, -98, -61.5, wall); span(89, 91, HEL, WF - 0.05, -55.5, -19, wall); span(89, 90, HEL, WF - 0.05, -61.5, -55.5, wall); // the east side, either side of the gate's steps and under its threshold
 
   for (const [ex0, ex1, ez0, ez1] of HEL_EDGE) span(ex0, ex1, HEL, HEL + HEL_PARAPET.high, ez0, ez1, wall);
 

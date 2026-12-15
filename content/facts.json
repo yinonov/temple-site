@@ -1965,6 +1965,17 @@
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Built on the east, the north and the west; the south is the Royal Stoa. Double is read as two aisles: a back wall and two rows of columns. The thirty cubits are measured from the back wall to the court face of the outer beam. The order of the column, the spacing, the beams, the flat roof, and the pilasters and cornice of the back wall are imagined. He does not say here how the Mount's gates passed through the porticoes, and none is drawn in them."
   },
   {
+   "id": "josephus-bj-5-195-gates",
+   "claim": "Josephus says the inner court's wall stood forty cubits high outside, part of it hidden by the steps, and twenty-five within; that past the ten cubits of level ground further steps led up to the gates, four on the north and four on the south; that the women's court had a gate on its south and one on its north, through which the women came in; and that the west had no gate.",
+   "locator": "Josephus, War 5.195–199 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.190",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.2",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. He gives the steps up to the gates as each of five cubits and gives no count; here every step there is the Mishnah's half cubit (Middot 2:3), twenty-seven from the hel to the threshold, in two flights along the wall up to a terrace before the gates. The terrace, its depth and its parapet, and where the flights run, are this build's. His four gates a side count the women's court's gate with the court's three; the Mishnah's three a side are built, and the women's court's north and south gates stand in the middle of its walls, which is this build's placement."
+  },
+  {
    "id": "josephus-bj-2-344-xystus",
    "claim": "Josephus tells that King Agrippa called the people together in the Xystus and set his sister Bernice where they could see her, in the house of the Hasmoneans. That house stood above the Xystus, at the passage to the upper city, where the bridge joined the Temple to the Xystus.",
    "locator": "Josephus, War 2.344 (Whiston 2.16.3)",

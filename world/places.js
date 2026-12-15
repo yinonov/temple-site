@@ -8,7 +8,8 @@ import { ROOM_WALLS, roomStops } from "./chamber-rooms.js";
 import { AXIS, GATE_EAST, INNER, OUTER, onSteps, stepHeight } from "./semicircle.js";
 import { slaughterLayout, slaughterWalls } from "./slaughter-layout.js";
 import { courtSurface, womenFloor, priestsFloor, porchFloor, laverPose } from "./court-levels.js";
-import { splitRun, nicanorWalls, nicanorTop, gateJambs, COURT_GATES, gateSpan } from "./court-gates.js";
+import { splitRun, nicanorWalls, nicanorTop, gateJambs } from "./court-gates.js";
+import { approachY, approachWalls, wallDoorGaps, WOMENS_SIDE_STEPS } from "./gate-approaches.js";
 import { plazaStops, STOA, PORTICO, TRUMPET_PLACE } from "./plaza-layout.js";
 import { PYRES, TAPUACH } from "../scene/altar-fire.js";
 import { MOUNT as SIDES, FACE, MOUNT_GATES } from "./mount.js";
@@ -113,6 +114,8 @@ export function floorY(x, z) {
   if (x >= T.x0 && x < T.x1 && z > T.z0 && z <= T.z1) return TRUMPET_PLACE.y;
   if (onStair(HEL_STEPS, x, z)) return stairY(HEL_STEPS, x);
   if (onStair(MOUNT_STEPS, x, z)) return stairY(MOUNT_STEPS, x);
+  const up = approachY(x, z); // the side gates' terraces, flights and passages, and the women's court's north and south steps
+  if (up !== null) return up;
   const zone = zoneOf(x, z);
   if (zone === "steps") return stepHeight(x, z, F, WOMEN);
   if (zone === "court") {
@@ -195,9 +198,10 @@ export const PLACES = {
 export const POSTS = [
   "eastGate", "huldahWest", "huldahEast", "kiponus", "taddi",
   [SIDES.east - 12.5, SIDES.north + 12.5], [SIDES.west + 12.5, SIDES.north + 12.5], [SIDES.east - 12.5, SIDES.south - 12.5], [SIDES.west + 12.5, SIDES.south - 12.5],
-  "nicanor", [-88, -102.8], [-70, -102.8], [-78, -14.375], [-50, -14.375], // Nicanor; the Nitzotz and Sacrifice gates (north), Kindling and Water (south)
+
+  "nicanor", [-88, -104], [-70, -104], [-78, -13], [-50, -13], // Nicanor; the Nitzotz and Sacrifice gates (north), Kindling and Water (south)
   [-107.5, -107.5], [15, -107.5], [-107.5, -8.75], [15, -8.75],
-  [-60, -102.5], [-60, -14.375], [-108.5, -58.5],
+  [-60, -104], [-60, -13], [-108.5, -58.5],
 ].map((p, i) => ({ id: `post${i}`, at: typeof p === "string" ? PLACES[p].at : p }));
 
 /** Where member `i` of `n` stands at a place. */
@@ -254,7 +258,7 @@ const BLOCKS = {
     ...PORCH_PILLARS.map(([x, z]) => padded([x - 1.3, x + 1.3, z - 1.3, z + 1.3]))],
   women: BUILT_CHAMBERS.filter((c) => c.element === "womens-court-chambers").map((c) => padded(c.rect)),
   heichal: [],
-  hel: [[-105.75, 92.5, -102, -15.25]],
+  hel: [[-105.75, 92.5, -103.1, -13.9]], // out over the side gates' terraces and flights (world/gate-approaches.js), whose parapet's outer face is at z −102.6 and −14.4
   mount: [[-111.25, metres(MOUNT_STEPS.x1 + 0.8), -107, -10]], // out to the foot of the Mount's steps, which stand out from the hel
 };
 
@@ -326,7 +330,7 @@ export function standable(x, z, zone) {
 const ORDER = ["heichal", "court", "women", "hel", "mount"];
 /**
  * A walking route [[x, z], …] from a to b. The Chamber of the Hearth has one way in, its door to the court
- * (Middot 1:7; the gate to the hel is shut): a route with one end inside goes by the step outside the door and the
+ * (Middot 1:7; people are not routed through its gate to the hel, which the visitor can use): a route with one end inside goes by the step outside the door and the
  * step inside it, and inside the hall it walks around the fire.
  */
 export function route(a, b) {
@@ -382,17 +386,21 @@ const runs = (pieces, z0, z1) => pieces.map(([a, b]) => [a, b, z0, z1]);
 
 export const COURT_WALLS = { west: [-104.2, -102.2], east: [8, 10], north: [-100, -98], south: [-19, -17] };
 export const PERIMETER = [
-  ...runs(splitRun(COURT_WALLS.west[0], COURT_WALLS.east[1], "north"), ...COURT_WALLS.north),
+  ...runs(splitRun(COURT_WALLS.west[0], COURT_WALLS.east[1], "north", wallDoorGaps("north")), ...COURT_WALLS.north),
   ...runs(splitRun(COURT_WALLS.west[0], COURT_WALLS.east[1], "south"), ...COURT_WALLS.south),
   [...COURT_WALLS.west, COURT_WALLS.north[0], COURT_WALLS.south[1]],
   [...COURT_WALLS.east, COURT_WALLS.north[0], -78],
   ...nicanorWalls(),
   [...COURT_WALLS.east, -39, COURT_WALLS.south[1]],
-  [9.25, 91, -100, -98], [9.25, 91, -19, -17], [89, 91, -100, -61.5], [89, 91, -55.5, -17],
+
+  ...WOMENS_SIDE_STEPS.flatMap((s) => [[9.25, s.x0, ...(s.side === "north" ? [-100, -98] : [-19, -17])], [s.x1, 91, ...(s.side === "north" ? [-100, -98] : [-19, -17])]]),
+  [89, 91, -100, -61.5], [89, 91, -55.5, -17],
 
   ...STAIR_CHEEKS,
 
   [87.8, 92.2, -62.05, -61.5], [87.8, 92.2, -55.5, -54.95],
+
+  ...approachWalls(),
 ];
 const ROUTING = [...PERIMETER, ...gateJambs()];
 export const WALLS = [
@@ -452,6 +460,7 @@ export const ROOFS = [
   [-102, 6.75, -98.9, -92.7, priestsFloor(F) + 9.5], [-102, 6.75, -24.7, -18.5, priestsFloor(F) + 10.2], // the court's north and south colonnades, on the priests' pavement
   [4.2, 11.5, -78, -39, nicanorTop(WOMEN)], // the Nicanor gatehouse, fifty cubits from the women's court floor
   [88, 92, -63.5, -53.5, WOMEN + cubits(25) + 2], // the women's court gate, to the wall's top
+  ...WOMENS_SIDE_STEPS.map((s) => [s.x0 - 0.5, s.x1 + 0.5, ...(s.side === "north" ? [-100.5, -97.5] : [-19.5, -16.5]), WOMEN + cubits(25) + 2]), // its north and south gates
   [STOA.x0, STOA.x1, STOA.z0, STOA.z1, 36], // the Royal Stoa, to its ridge
   [SIDES.west - 2, SIDES.west + 2, ARCH_DECK.z0 - 0.5, ARCH_DECK.z1 + 0.5, 36], // its west doorway onto Robinson's Arch
   [TRUMPET_PLACE.box.x0, TRUMPET_PLACE.box.x1, TRUMPET_PLACE.box.z0, TRUMPET_PLACE.box.z1, TRUMPET_PLACE.y + TRUMPET_PLACE.parapet.h + 0.5], // the roof on the south-west corner, to its parapet
@@ -476,8 +485,6 @@ export const COLONNADE_COLUMNS = COLONNADE_ROWS.flatMap((zc) => {
   return out;
 });
 const COLUMN_HALF = 0.7;
-
-export const SHUT_GATES = COURT_GATES.map((g) => { const { x0, x1 } = gateSpan(g); return [x0, x1, ...(g.side === "north" ? COURT_WALLS.north : COURT_WALLS.south)]; });
 
 
 
@@ -507,7 +514,6 @@ const inAshHeap = (x, z) => Math.hypot(x - ALTAR.x - TAPUACH.x, z - ALTAR.z - TA
 export const VISITOR_WALLS = [
   ...SOREG_LINE,
   ...HEL_EDGE,
-  ...SHUT_GATES,
   ...ALTAR_EDGES,
 
 
