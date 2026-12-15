@@ -143,7 +143,7 @@ export const OPHEL = Object.freeze({ drop: 6.6, west: [-175, -140], east: [55, 1
  *   a lintel. Its place on that wall and its size are ours; it stands a step above the ground there, as it "served for nothing".
  */
 export const MOUNT_GATES = Object.freeze([
-  Object.freeze({ id: "shushan", side: "east", at: -58.5, sill: 0.12, w: 6, h: 12, head: "lintel", lintel: 1.5, stair: 0 }),
+  Object.freeze({ id: "shushan", side: "east", at: -58.5, sill: 0.12, w: 6, h: 12, head: "lintel", lintel: 1.5, stair: 0, towers: 4.5 }),
   Object.freeze({ id: "kiponus", side: "west", at: MOUNT.south - 91, sill: -14, w: 5.6, h: 8.4, head: "lintel", lintel: 2.1, stair: -1 }),
   Object.freeze({ id: "taddi", side: "north", at: -2.25, sill: -10.5, w: 4.2, h: 4.5, head: "gable", stair: 0 }),
   Object.freeze({ id: "warren", side: "west", at: BRIDGE.z - 46 * (300 / 262.5), sill: -12, w: 5.6, h: 8.4, head: "lintel", lintel: 2.1, stair: -1 }),
@@ -162,5 +162,5 @@ export const SIDE_FRAME = Object.freeze({
 });
 /** A gate's middle as a distance along its side's `t`. */
 export const gateS = (gate) => (gate.side === "north" ? -gate.at : gate.side === "east" ? -gate.at : gate.at);
-/** Half the width a gate takes on its wall, frame and lintel included, and the landing's half width. */
-export const gateHalf = (gate) => gate.w / 2 + MOUNT_GATE_FRAME.f + 0.6;
+/** Half the width a gate takes on its wall, frame, lintel and any flanking towers included, and the landing's half width. */
+export const gateHalf = (gate) => gate.w / 2 + MOUNT_GATE_FRAME.f + 0.6 + (gate.towers ?? 0);

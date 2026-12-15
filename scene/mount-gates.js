@@ -5,11 +5,16 @@
 
 
 
+
 import * as THREE from "three";
 import { mat, pbrStone, stoneKit } from "./kit.js";
 import { groundY } from "../story/ground.js";
 import { landY } from "./land-grid.js";
 import { MOUNT_GATES, MOUNT_GATE_FRAME as F, SIDE_FRAME, gateS, gateHalf } from "../world/mount.js";
+import { PORTICO } from "../world/plaza-layout.js";
+
+/** The gatehouse's reference heights: the portico's back wall top (scene/porticoes.js PORTICO_HEIGHTS.wall) and that wall's thickness. */
+const TOWER = { wallTop: PORTICO.high + 3.5, wall: 1.5 };
 
 
 
@@ -83,6 +88,15 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
       b.translate((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2);
       put(list, b);
     };
+    /** Merlons along a0..a1 on a top at y, between d0 and d1 out from the face: 0.9 m wide, 1.2 m high, 1.8 m apart, a row on each edge (ours). */
+    const crenels = (a0, a1, y, d0, d1) => {
+      const n = Math.max(2, Math.round((a1 - a0) / 1.8));
+      for (let i = 0; i < n; i += 1) {
+        const c = a0 + 0.45 + ((a1 - a0 - 0.9) * i) / (n - 1);
+        for (const [e0, e1] of [[d0, d0 + 0.6], [d1 - 0.6, d1]]) box(stone, c - 0.45, c + 0.45, y, y + 1.2, e0, e1);
+      }
+      for (const a of [a0, a1 - 0.6]) box(stone, a, a + 0.6, y, y + 1.2, d0 + 0.6, d1 - 0.6); // and across the ends
+    };
     const { s0, half, steps } = gateLayout(gate);
     const lo = s0 - gate.w / 2, hi = s0 + gate.w / 2, top = gate.sill + gate.h, sunk = gate.sill - 0.3;
 
@@ -93,6 +107,21 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
     box(dark, lo, hi, sunk, top, 0, 0.04);
     box(stone, lo - F.f, lo, sunk, top, 0, F.out);
     box(stone, hi, hi + F.f, sunk, top, 0, F.out);
+    if (gate.towers) {
+
+
+
+      const T = gate.towers, out = 2, wallTop = TOWER.wallTop, head = wallTop + 4.5;
+      for (const [a0, a1] of [[lo - F.f - T, lo - F.f], [hi + F.f, hi + F.f + T]]) {
+        box(stone, a0, a1, landingFoot, wallTop, -0.3, out);
+        box(stone, a0, a1, wallTop, head, -TOWER.wall, out);
+        box(stone, a0 - 0.25, a1 + 0.25, head, head + 0.5, -TOWER.wall - 0.25, out + 0.25);
+        crenels(a0, a1, head + 0.5, -TOWER.wall - 0.1, out + 0.1);
+      }
+
+
+      box(stone, lo - F.f, hi + F.f, top + gate.lintel, wallTop - 0.9, -0.3, F.out + 0.4);
+    }
     if (gate.head === "lintel") {
       box(stone, lo - F.f - 0.3, hi + F.f + 0.3, top, top + gate.lintel, 0, F.out + 0.1);
     } else {

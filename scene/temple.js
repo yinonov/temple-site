@@ -613,6 +613,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   for (const zs of beltSides) { band(27.6, 28.2, 0.3, front, zs); band(29.4, 30.0, 0.3, front, zs); band(30.0, 30.6, 0.7, front, zs); }
 
   const pilasterStone = fine ? pbrStone(kit.front, "#d9d0bd", {}, { macro: 0.05 }) : front; // a shade darker than the wall, so a pilaster reads as one
+  const SCROLL = new THREE.TorusGeometry(0.4, 0.07, 5, 14, Math.PI * 1.6);
   const crown = (top, o) => { // architrave, gold frieze, dentils, cyma, corona and coping, under `top` (metres above the floor)
     wrapBand(top - 4.8, top - 3.9, 0.35, front, o); wrapBand(top - 3.9, top - 2.7, 0.2, plate, o); wrapBand(top - 2.7, top - 2.3, 0.5, front, o); wrapBand(top - 2.3, top - 2.0, 0.9, front, o); wrapBand(top - 2.0, top - 1.8, 1.25, front, o);
 
@@ -620,6 +621,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
     wrapBand(top - 1.8, top - 0.3, 0.14, plate, o);
     wrapBand(top - 0.3, top + 0.08, 0.4, plate, o); // the coping, a lip above the roof
+
+
+    const ns = Math.floor((o.zb - o.za - 0.6) / 1.2), scroll = new THREE.InstancedMesh(SCROLL, plate, ns), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+    for (let i = 0; i < ns; i += 1) {
+      e.set(0, Math.PI / 2, i % 2 ? Math.PI * 0.75 : -Math.PI * 0.25);
+      scroll.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(o.x0 + 0.24, F + top - 3.3, o.za + 0.9 + i * 1.2), q.setFromEuler(e), one));
+    }
+    g.add(scroll);
+    mouldings.push(scroll);
     const n = Math.floor((o.zb - o.za) / 0.6), d = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), front, n);
     for (let i = 0; i < n; i += 1) d.setMatrixAt(i, m4.makeTranslation(o.x0 + 0.5, F + top - 2.5, o.za + 0.3 + i * 0.6));
     g.add(d);
@@ -660,12 +670,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
 
   const veined = fine ? pbrStone(kit.front, "#ecd5ca", {}, { macro: 0.05 }) : marble;
-  const engaged = [];
+  const engaged = [], SHAFT_R = 1.4;
   for (const z of PORCH_PILASTERS.z) { // world/places.js stops the walk at their bases
     const top = MB && (z < -79.5 || z > -37.5) ? WH : PT;
     const y0 = F + 3.6, cap = F + top - 7.8, inner = z > -79.5 && z < -37.5;
     engaged.push(span(FX, FX + PORCH_PILASTERS.out, y0, y0 + 0.45, z - PORCH_PILASTERS.half, z + PORCH_PILASTERS.half, front), span(FX, FX + 1.3, y0 + 0.45, y0 + 0.8, z - 1.9, z + 1.9, front));
-    engaged.push(span(FX, FX + 1.15, y0 + 0.8, cap, z - 1.7, z + 1.7, inner ? veined : pilasterStone)); // the shaft, up to the underside of its capital
+
+
+    engaged.push(put(new THREE.CylinderGeometry(SHAFT_R, SHAFT_R, cap - y0 - 0.8, 16, 1, false, 0, Math.PI), inner ? veined : pilasterStone, FX, (y0 + 0.8 + cap) / 2, z, g));
+    engaged.push(span(FX, FX + SHAFT_R + 0.1, y0 + 0.8, y0 + 1.1, z - SHAFT_R - 0.1, z + SHAFT_R + 0.1, front)); // a torus-like ring at its foot (a box: ours)
     engaged.push(span(FX, FX + 1.25, cap, cap + 0.3, z - 1.8, z + 1.8, gold));
     for (let i = 0; i < 3; i += 1) engaged.push(span(FX, FX + 1.2 + 0.12 * i, cap + 0.3 + i * 0.75, cap + 1.05 + i * 0.75, z - 1.75 - 0.12 * i, z + 1.75 + 0.12 * i, gold));
     engaged.push(span(FX, FX + 1.6, cap + 2.55, cap + 3.0, z - 2.15, z + 2.15, gold));
