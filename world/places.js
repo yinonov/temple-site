@@ -9,6 +9,7 @@ import { slaughterLayout, slaughterWalls } from "./slaughter-layout.js";
 import { courtSurface, womenFloor, priestsFloor, porchFloor, laverPose } from "./court-levels.js";
 import { splitRun, nicanorWalls, nicanorTop, gateJambs, COURT_GATES, gateSpan } from "./court-gates.js";
 import { plazaStops, STOA, PORTICO, TRUMPET_PLACE } from "./plaza-layout.js";
+import { PYRES, TAPUACH } from "../scene/altar-fire.js";
 import { MOUNT as SIDES, FACE, MOUNT_GATES } from "./mount.js";
 import { ANTONIA } from "./antonia-plan.js";
 import { FOOTPRINT as HALL, HEARTH, DOOR_OUT, DOOR_IN, HEIGHT as HALL_HEIGHT, ROOF as HALL_ROOF, DRUM as HALL_DRUM, DOME_OUTER as HALL_DOME, inHall, hallWalls, hallObstacles } from "./beit-hamoked.js";
@@ -462,12 +463,26 @@ const ring = ([x0, x1, z0, z1], t, way) => [
 export const HEL_PARAPET = { thick: 0.4, high: cubits(1) };
 export const SOREG_LINE = ring([SOREG[0] - 0.1, SOREG[1] + 0.2, SOREG[2] - 0.2, SOREG[3] + 0.2], 0.3, [MOUNT_STEPS.z0, MOUNT_STEPS.z1]);
 export const HEL_EDGE = ring(SOREG, HEL_PARAPET.thick, [metres(MOUNT_STEPS.z0 - CHEEK), metres(MOUNT_STEPS.z1 + CHEEK)]); // it ends at the stair's own side walls
+
+
+
+const H12 = cubits(12), SIDE = 0.2;
+export const ALTAR_EDGES = [
+  [ALTAR.x - ALTAR.half, ALTAR.x + ALTAR.half, ALTAR.z - ALTAR.half, ALTAR.z - H12],
+  [ALTAR.x - ALTAR.half, ALTAR.x - H12, ALTAR.z - H12, ALTAR.z + ALTAR.half],
+  [ALTAR.x + H12, ALTAR.x + ALTAR.half, ALTAR.z - H12, ALTAR.z + ALTAR.half],
+  [ALTAR.x - H12, RAMP.x0, RAMP.zTop, ALTAR.z + ALTAR.half],
+  [RAMP.x1, ALTAR.x + H12, RAMP.zTop, ALTAR.z + ALTAR.half],
+  [RAMP.x0 - SIDE, RAMP.x0, RAMP.zTop, RAMP.zFoot],
+  [RAMP.x1, RAMP.x1 + SIDE, RAMP.zTop, RAMP.zFoot],
+  ...PYRES.map((p) => [ALTAR.x + p.x - p.half[0], ALTAR.x + p.x + p.half[0], ALTAR.z + p.z - p.half[1], ALTAR.z + p.z + p.half[1]]),
+];
+const inAshHeap = (x, z) => Math.hypot(x - ALTAR.x - TAPUACH.x, z - ALTAR.z - TAPUACH.z) < TAPUACH.r * 1.12 + R;
 export const VISITOR_WALLS = [
   ...SOREG_LINE,
   ...HEL_EDGE,
   ...SHUT_GATES,
-  [ALTAR.x - ALTAR.half, ALTAR.x + ALTAR.half, ALTAR.z - ALTAR.half, ALTAR.z + ALTAR.half],
-  [RAMP.x0, RAMP.x1, RAMP.zTop, RAMP.zFoot],
+  ...ALTAR_EDGES,
 
 
   [Math.min(...SLAUGHTER.pillars.map((q) => q.x)), Math.max(...SLAUGHTER.pillars.map((q) => q.x)), SLAUGHTER.pillars[0].z - 0.15, SLAUGHTER.pillars[0].z + 0.15],
@@ -482,7 +497,7 @@ let plaza = plazaStops(1);
 export const setPlazaDetail = (detail) => { plaza = plazaStops(detail); };
 const onPlaza = (x, z) => plaza.rects.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || plaza.circles.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + R);
 /** Whether the visitor is stopped at (x, z): by a wall, by what is shut to a visitor, or by what stands on the platform. */
-export const stopsVisitor = (x, z) => blocked(x, z) || roomStops(x, z, R) || VISITOR_WALLS.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || (zoneOf(x, z) === "mount" && onPlaza(x, z));
+export const stopsVisitor = (x, z) => blocked(x, z) || inAshHeap(x, z) || roomStops(x, z, R) || VISITOR_WALLS.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || (zoneOf(x, z) === "mount" && onPlaza(x, z));
 
 /**
  * Whether a standing person is behind a wall from the eye. The rectangles are the ones walking already refuses
