@@ -8,15 +8,20 @@ import { CAST_BY_ID } from "./cast.js";
 import { zoneOf, LAMP_STANDS, ALTAR } from "./places.js";
 import { BEAT, SECTION, REST } from "./song.js";
 import { EMITTERS, DYNAMIC, DYNAMIC_SLOTS, WORK_POSES, PRAYER_POSES, contextOf, windLevel } from "./emitters.js";
+import { SPACES, spaceOf, occlusion } from "./acoustics.js";
+import { MOUNT } from "./mount.js";
 
 const MIN = 60000;
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const near = (d, ref) => clamp(ref / Math.max(ref, d)); // 1 within `ref` metres, then falling off as 1/d
 const dist = (a, me) => Math.hypot(a[0] - me.x, a[2] - me.z);
+const ear = (me) => [me.x, me.y ?? 1.6, me.z];
+/** Inside the Mount's walls. No one walks there shod: "he may not enter the Temple Mount with his staff or his shoes" (Berakhot 9:5). */
+const onMount = ([x, , z]) => x > MOUNT.west && x < MOUNT.east && z > MOUNT.north && z < MOUNT.south;
 
 
 
-const PENS = [[-40, 2, -301], [35, 2, -297]]; // by the north wall of Herod's oblong (world/mount.js)
+const PENS = [[-40, -13, -318], [-12, -13, -322]]; // outside the north wall of Herod's oblong (world/mount.js), on the ground there (story/ground.js)
 const DOVES = [[-60, 12, 199], [60, 12, 199], [113, 12, -40], [-153, 12, 40]]; // the Royal Stoa's north row, the east and west porticoes
 const ROOF = [[-50, 46, -40], [-36, 50, -54], [-46, 44, -58]]; // over the Sanctuary, never over the Holy of Holies
 const OLIVES = [[640, 40, -120], [610, 36, 90]]; // the ridge's near slope (story/ground.js)
@@ -79,7 +84,9 @@ export function soundscapeAt(world, me) {
   const { env, calendar: cal, time, people } = world;
   const day = time.part === "day";
 
-  const wind = windLevel(world, me.y);
+  const space = spaceOf(me.x, me.y ?? 1.6, me.z), room = SPACES[space], at = ear(me);
+
+  const wind = windLevel(world, me.y) * room.wind;
 
   const city = day && !cal.holy ? 0.16 * env.dawn : 0;
   const crickets = !day && CRICKETS.has(cal.month) ? 0.14 : 0;
@@ -93,7 +100,7 @@ export function soundscapeAt(world, me) {
     const lamp = LAMP_STANDS.map(([x, z]) => [x, 22, z]).sort((a, b) => dist(a, me) - dist(b, me))[0];
     fires.push({ pos: lamp, level: 1.4 });
   }
-  const fire = fires.map((f) => ({ pos: f.pos, level: clamp(f.level * near(dist(f.pos, me), 6)) }));
+  const fire = fires.map((f) => ({ pos: f.pos, level: clamp(f.level * near(dist(f.pos, me), 6)), occ: occlusion(at, f.pos) }));
 
 
 
@@ -115,17 +122,20 @@ export function soundscapeAt(world, me) {
   const crowd = [...cells.values()]
     .map((c) => { const pos = [c.x / c.n, c.y / c.n + 1.6, c.z / c.n]; return { pos, n: c.n, level: clamp(talk * 0.22 * c.n ** 0.6 * near(dist(pos, me), 8)) }; })
     .sort((a, b) => b.level - a.level)
-    .slice(0, 3);
+    .slice(0, 3)
+    .map((c) => ({ ...c, occ: occlusion(at, c.pos) }));
 
   const steps = walkers.sort((a, b) => a.d - b.d).slice(0, 3)
-    .map((w) => ({ pos: w.pos, level: clamp(0.5 * near(w.d, 2)), bare: CAST_BY_ID.get(w.id).look === "priest" }));
+    .map((w) => ({ pos: w.pos, level: clamp(0.5 * near(w.d, 2)), bare: onMount(w.pos), occ: occlusion(at, [w.pos[0], w.pos[1] + 0.2, w.pos[2]]) }));
 
 
-  const throng = clamp(talk * 0.3 * (present / 170) ** 1.3);
+  const throng = clamp(talk * 0.3 * (present / 170) ** 1.3 * (space === "hall" || space === "chamber" ? 0.45 : onMount(at) ? 1 : 0.6));
   const total = crowd.reduce((s, c) => s + c.level, 0);
   return {
+    space: { name: space, ...room },
+    own: onMount(at) ? "bare" : "step",
     wind: { level: wind, bright: day ? 0.6 + 0.4 * env.dawn : 0.4 },
-    city: { pos: CITY, level: city },
+    city: { pos: CITY, level: city, occ: occlusion(at, CITY) },
     crickets: { level: crickets },
     fire,
     crowd,
@@ -133,7 +143,7 @@ export function soundscapeAt(world, me) {
     steps,
     song: musicNow(world, me),
     summary: {
-      song: musicNow(world, me),
+      song: musicNow(world, me), space,
       wind: +wind.toFixed(3), city: +city.toFixed(3), crickets, fire: +Math.max(...fire.map((f) => f.level)).toFixed(3), fires: fire.length,
       crowd: +total.toFixed(3), throng: +throng.toFixed(3), present, walkers: steps.length, still: animalsStill(world.t, cal),
     },
@@ -148,9 +158,14 @@ export function soundscapeAt(world, me) {
  * (`at` is null in a slot nobody fills, with level 0). Pure: the same world and listener give the same list.
  */
 export function emittersAt(world, me, { radius = Infinity } = {}) {
-  const c = contextOf(world, me.y);
-  const hear = (at) => !at || !Number.isFinite(radius) || Math.hypot(at[0] - me.x, at[2] - me.z) <= radius;
-  const out = EMITTERS.filter((e) => e.kind === "sound").map((e) => ({ id: e.id, voice: e.voice, at: e.at, seed: e.seed, refDistance: e.refDistance, rolloff: e.rolloff, level: hear(e.at) ? +(e.gain * clamp(e.activeWhen(c))).toFixed(3) : 0 }));
+  const c = contextOf(world, me.y), at = ear(me);
+  const hear = (p) => !p || !Number.isFinite(radius) || Math.hypot(p[0] - me.x, p[2] - me.z) <= radius;
+
+  const beasts = animalsStill(world.t, world.calendar) || c.hush ? 0 : 1;
+  const out = EMITTERS.filter((e) => e.kind === "sound").map((e) => {
+    const level = hear(e.at) ? +(e.gain * clamp(e.activeWhen(c)) * (e.voice === "flock" ? beasts : 1)).toFixed(3) : 0;
+    return { id: e.id, voice: e.voice, at: e.at, seed: e.seed, refDistance: e.refDistance, rolloff: e.rolloff, level, occ: level > 0 ? occlusion(at, e.at) : 0 };
+  });
   const people = Object.values(world.people).filter((p) => p.visible && human(p.id));
   const reach = Number.isFinite(radius) ? Math.min(45, radius) : 45;
   for (const [kind, poses] of [["work", WORK_POSES], ["murmur", PRAYER_POSES]]) {
@@ -159,7 +174,8 @@ export function emittersAt(world, me, { radius = Infinity } = {}) {
       .sort((a, b) => a.d - b.d || (a.p.id < b.p.id ? -1 : 1)).slice(0, DYNAMIC_SLOTS);
     for (let i = 0; i < DYNAMIC_SLOTS; i += 1) {
       const n = nearest[i];
-      out.push({ id: `${kind}-${i + 1}`, voice: def.voice, at: n ? [n.p.pos[0], n.p.pos[1] + 1.2, n.p.pos[2]] : null, seed: def.seedBase + i, refDistance: def.refDistance, rolloff: def.rolloff, level: n ? def.gain : 0 });
+      const p = n ? [n.p.pos[0], n.p.pos[1] + 1.2, n.p.pos[2]] : null;
+      out.push({ id: `${kind}-${i + 1}`, voice: def.voice, at: p, seed: def.seedBase + i, refDistance: def.refDistance, rolloff: def.rolloff, level: n ? def.gain : 0, occ: p ? occlusion(at, p) : 0 });
     }
   }
   return out;
@@ -222,6 +238,7 @@ export function musicBetween(a, b, world, me) {
   pos[1] += 1.6;
   const level = clamp(0.9 * near(dist(pos, me), 14));
   if (level < 0.02) return out;
+  const occ = occlusion(ear(me), pos);
   const CYCLE = (SECTION + REST) * BEAT;
   for (const w of windows) {
     for (let k = Math.max(0, Math.floor((a - w.from) / CYCLE)); w.from + k * CYCLE <= b; k += 1) {
@@ -231,7 +248,7 @@ export function musicBetween(a, b, world, me) {
       const r = (n) => hash(key, "song", w.from, k, n);
       const emit = (beat, voice, d, up, len, gain) => {
         const t = start + beat * BEAT;
-        if (t > a && t <= b && t < w.to) out.push({ t, voice, freq: +pitch(d, up).toFixed(2), dur: +(len * BEAT / 1000).toFixed(2), level: +(level * gain).toFixed(3), pos });
+        if (t > a && t <= b && t < w.to) out.push({ t, voice, freq: +pitch(d, up).toFixed(2), dur: +(len * BEAT / 1000).toFixed(2), level: +(level * gain).toFixed(3), pos, occ });
       };
       for (const n of tune(beats, (j) => r(j))) emit(n.beat, "choir", n.d, 0, n.len, 1);
 
@@ -258,7 +275,7 @@ export function callsBetween(a, b, world, me) {
         if (t <= a || t > b) return;
         if (call.ground && zoneOf(pos[0], pos[2]) === "court") return; // no beast is ever heard in the court
         const level = clamp(call.level * near(dist(pos, me), call.ref));
-        if (level > 0.02) out.push({ t, id: call.id, pos, level: +level.toFixed(3) });
+        if (level > 0.02) out.push({ t, id: call.id, pos, level: +level.toFixed(3), occ: occlusion(ear(me), pos) });
       });
     }
   }

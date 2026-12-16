@@ -1,6 +1,6 @@
 # Credits and licences
 
-Buildings, sky, fire and smoke are built in code; every sound is made from code, either rendered offline (`app/assets/audio/`, below) or synthesised in the browser with Web Audio; text uses
+Buildings, sky, fire and smoke are built in code; the sounds are real recordings in the public domain and openly licensed instrument samples, cut and mixed offline (`app/assets/audio/`, below), with Web Audio synthesis standing in until they load; text uses
 the reader's own system fonts. The people are a figure family built in Blender by script (`app/assets/people/`, below);
 the plain figures drawn in code stand in for them only until it has loaded.
 
@@ -30,7 +30,30 @@ The English in the facts, the place notes, and the speech glosses is this projec
 
 ## Sounds
 
-The ambient sounds, calls, footsteps and the song's voices and instruments (`app/assets/audio/beds.mp3`, `shots.mp3`, `music.mp3` and `bank.json`) are original to this project: rendered from code by `app/scripts/audio/make_sounds.py` (numpy, scipy and ffmpeg's LAME encoder, seeded, so a run gives the same files). No recording, sample library or AI generator was used. They are this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`).
+The ambient beds, calls, footsteps and the song's voices and instruments (`app/assets/audio/beds.mp3`, `shots.mp3`, `music.mp3` and `bank.json`) are cut, layered, filtered and mixed by `app/scripts/audio/make_sounds.py` (numpy, scipy and ffmpeg's LAME encoder, seeded, so a run gives the same files) from the recordings below. `app/scripts/audio/recordings.py` fetches each package at a pinned version from the npm registry and checks its published SHA-512 before use. The mix is this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`); the recordings keep their own licences. The crowd's talk is layered from this project's own voice clips (Voices, below), cut into syllables too short to be words. The shofar, the doves' coo, the swifts and the wood set down are still rendered from code. No AI generator was used.
+
+| Sound | Recording | Author, source | Licence |
+| --- | --- | --- | --- |
+| Wind | Bed-Wind; Wind-Gust-Corridor | keweldog (Freesound 181801); joseph.larralde (Freesound 352421), via the `com.mavrodiev.asset-library` 1.4.0 package | CC0 1.0 |
+| Crickets at night | Bed-Crickets-Night | sengjinn (Freesound 175020), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Water (the laver, Siloam, Bethesda) | Bed-Stream | Nox_Sound (Freesound 548373), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Birds | Bed-Forest-Birds-Wind | Nox_Sound (Freesound 570492), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Fire's crackle and pops | Detail-Fire-Crackles; "Big Branching Fire #1" | ahriik (Freesound 508110), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` 1.4.0 | CC0 1.0 |
+| Drops | Detail-Drip; Drip-Single | Legnalegna55 (Freesound 543649); beskhu (Freesound 273870), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Footsteps, shod and barefoot | Footsteps-Concrete-Corridor | cris (Freesound 167685), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Latch and bolt | Door-Wood-Open-Close | amholma (Freesound 344360), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Sheep, lambs, goats (the flocks and their calls) | "Sheep #1", "Sheep #5", "Bleating Goat #1", "Dwarf goat bleating" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| The ox | "Cow moos #2, #4, #5" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Donkey | "Donkey, braying #1, #2" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Hammer, saw (the city at work) | "Nail and Hammer #1", "Saw Wood" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Ash raked | "Straw broom" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Jackals | "22_Lobo_aullando" (a wolf's howl, raised in pitch) | JoseAgudelo, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Songbirds' calls | "Robin #1, #5, #7" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| The great gate, the laver's wheel | "Creaking Door #2, #8" and Kenney's door sounds | BigSoundBank and Kenney, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Cymbal | orchestral cymbal | Versilian Studios (VCSL), via `@storytype/sounds-earshot` | CC0 1.0 |
+| Singers, lyre and harp, trumpet | FluidR3 GM "Choir Aahs", "Orchestral Harp", "Trumpet" | Frank Wen (FluidR3 GM), as rendered by Benjamin Gleitzman's midi-js-soundfonts, via the `pepperscore-sounds-complete` 0.1.0 package; changed: cut to single notes, layered, filtered and pitched | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) |
+
+`@storytype/sounds-earshot` (MIT, Leon Lin) renders each of its sounds from the CC0 recordings it names; only the ones made from recordings are used here.
 
 ## Voices
 

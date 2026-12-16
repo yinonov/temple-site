@@ -9,6 +9,11 @@ import { dayKey } from "./sky.js";
 import { hash } from "./schedule.js";
 import { F } from "./places.js";
 import { COURTYARD } from "../scene/courtyard.js";
+import { groundY } from "../story/ground.js";
+import { WEST_STREET } from "./mount.js";
+import { SILOAM } from "./siloam.js";
+import { BETHESDA } from "./north.js";
+import { UPPER_MARKET } from "./city-plan.js";
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -37,6 +42,8 @@ const lampLit = (c) => 1 - sstep(0.6, 0.9, c.dawn);
 
 const birdsOn = (c) => sstep(0.15, 0.45, c.dawn) * (c.day ? 1 - 0.7 * sstep(0.4, 3, c.hour) : 1);
 
+const trading = (c) => (c.day && !c.holy ? sstep(0.3, 1.2, c.hour) * (1 - 0.35 * sstep(5, 6.5, c.hour) * (1 - sstep(8, 9.5, c.hour))) * (1 - sstep(10.5, 11.8, c.hour)) : 0);
+
 const dustOn = (c) => c.lit * (1 - 0.7 * sstep(20, 60, c.sunDeg));
 
 const lamps = COURTYARD.dressing.filter((d) => d.prop === "lamp-stand");
@@ -58,6 +65,16 @@ export const EMITTERS = [
   ...banners.map((d, i) => ({ id: `cloth-wind-${i + 1}`, kind: "sound", voice: "cloth", at: [d.at[0], F + 2.6, d.at[1]], seed: seedOf(`cloth-wind-${i + 1}`), gain: 0.5, refDistance: 3, rolloff: 1.3, activeWhen: (c) => clamp(c.wind * 2.2) })),
   { id: "birds-sw", kind: "sound", voice: "birds", at: [-41.875, F + 11.25, -27.5], seed: seedOf("birds-sw"), gain: 0.5, refDistance: 6, rolloff: 1.1, activeWhen: birdsOn },
   { id: "birds-se", kind: "sound", voice: "birds", at: [0.625, F + 11.25, -21.25], seed: seedOf("birds-se"), gain: 0.5, refDistance: 6, rolloff: 1.1, activeWhen: birdsOn },
+
+
+  { id: "siloam-water", kind: "sound", voice: "pool", at: [(SILOAM.x0 + SILOAM.x1) / 2, SILOAM.water + 0.5, SILOAM.z0 + 4], seed: seedOf("siloam-water"), gain: 0.9, refDistance: 10, rolloff: 1, activeWhen: () => 1 },
+  { id: "bethesda-water", kind: "sound", voice: "pool", at: [(BETHESDA.south.x0 + BETHESDA.south.x1) / 2, BETHESDA.waterSouth + 0.5, (BETHESDA.south.z0 + BETHESDA.south.z1) / 2], seed: seedOf("bethesda-water"), gain: 0.6, refDistance: 10, rolloff: 1, activeWhen: () => 1 },
+
+
+  { id: "pens-flock", kind: "sound", voice: "flock", at: [-40, groundY(-40, -318) + 1.2, -318], seed: seedOf("pens-flock"), gain: 0.8, refDistance: 8, rolloff: 1, activeWhen: (c) => (c.day ? 1 : 0.2) },
+
+  { id: "west-street", kind: "sound", voice: "market", at: [WEST_STREET.x0 + 5, WEST_STREET.y + 1.6, 40], seed: seedOf("west-street"), gain: 0.7, refDistance: 12, rolloff: 1, activeWhen: trading },
+  { id: "upper-market", kind: "sound", voice: "market", at: [(UPPER_MARKET.x0 + UPPER_MARKET.x1) / 2, groundY((UPPER_MARKET.x0 + UPPER_MARKET.x1) / 2, (UPPER_MARKET.z0 + UPPER_MARKET.z1) / 2) + 1.6, (UPPER_MARKET.z0 + UPPER_MARKET.z1) / 2], seed: seedOf("upper-market"), gain: 0.9, refDistance: 18, rolloff: 1, activeWhen: trading },
 ];
 
 
