@@ -14,20 +14,20 @@ const HOLD = 4; // a last look at the goats before coming home
 export const FLIGHT = POS.at(-1)[0] + HOLD;
 const FADE = 1.2; // the cut home is a short fade
 
-/** The named sounds as they arrive over Jericho (seconds into the flight), with their fact ids. */
+
 export const RIPPLES = chapter.ripples.map((r) => ({ ...r, t: r.t - FROM + LEAD }));
-/** The goats' sneezes: [seconds, goat]. */
+
 export const SNEEZES = chapter.cues.filter((c) => c.id === "sneeze").map((c) => [c.t - FROM + LEAD, c.goat]);
-/** The moment the flight is offered, and for how long, after the great gate opens (milliseconds). */
+
 export const OFFER = { after: 0, for: 150000 };
 
 const mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const ease = (k) => k * k * (3 - 2 * k);
 
-/**
- * The camera `s` seconds into the flight, starting from `home` ([x, y, z] of the visitor's eyes, and `look`, a point
- * they were looking at). Returns { pos, look, zoom, smell, fade, done }.
- */
+
+
+
+
 export function flightAt(s, home) {
   if (s >= FLIGHT) return { pos: home.pos, look: home.look, zoom: 1, smell: 0, fade: 0, done: true };
   let pos = sampleTrack(POS, s), look = sampleTrack(LOOK, s);
@@ -36,7 +36,7 @@ export function flightAt(s, home) {
   return { pos, look, zoom: sampleTrack(ZOOM, s), smell: sampleTrack(SMELL, s), fade, done: false };
 }
 
-/** Names of the sounds and sneezes that fall in (a, b] seconds of the flight. */
+
 export function flightCuesBetween(a, b) {
   return [
     ...RIPPLES.filter((r) => r.t > a && r.t <= b).map((r) => ({ kind: "ripple", id: r.id, ripple: r })),

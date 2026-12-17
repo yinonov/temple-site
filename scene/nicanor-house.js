@@ -45,11 +45,11 @@ function addBox(geos, sx, sy, sz, x, y, z) {
   geos.push(g.toNonIndexed());
 }
 
-/**
- * Panelled leaves with studs, standing open flat against the east face, one each side of the opening and clear of it.
- * They stand on the top step of the
- * fifteen, which is wide enough to carry them (world/semicircle.js). One mesh, plus one instanced stud mesh.
- */
+
+
+
+
+
 export function buildNicanorDoors({ parent, floor, axis }) {
   const bronze = corinthianBronze();
   const geos = [];
@@ -81,7 +81,7 @@ export function buildNicanorDoors({ parent, floor, axis }) {
   return [mesh, stud];
 }
 
-/** Tower, deep reveal, lintel, cornice, flanking chambers, and the two wickets as openings. */
+
 export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = floor }) {
   const meshes = [];
   const [oz0, oz1] = NICANOR_OPEN;
@@ -126,14 +126,14 @@ export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = 
   return meshes;
 }
 
-/**
- * The gate's front toward the women's court. All of it is imagined, after the pinned look; the sources give the opening,
- * the bronze, the wickets and the two chambers, and Josephus that this gate excelled the plated ones. Two pilasters each
- * side of the leaves, from the women's court floor up to an entablature; an arch of voussoirs over the lintel with a
- * bronze fan in it; a row of small windows above. The trim is the smooth white stone, the capitals, the frieze's band
- * and the fan are bronze: this gate has no gold (Middot 2:3). Every member stands out from the east face by its own
- * amount, so no two faces share a plane.
- */
+
+
+
+
+
+
+
+
 export function buildNicanorFront({ span, trim, dark, parent, floor, base = floor }) {
   const meshes = [];
   const bronze = corinthianBronze();

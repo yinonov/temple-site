@@ -11,36 +11,36 @@ import { mat, pbrStone, herodianMaterial, stoneKit, bakedMap, cedarMaterial } fr
 import { placeOrder, STOA_PER_ROW, ORDER, ENTABLATURE } from "./order.js";
 import { STOA, STOA_LOCAL, STOA_SHIFT, TRUMPET_PLACE } from "../world/plaza-layout.js";
 
-/**
- * The footprint on the Mount (`STOA`), and in the stoa's own frame (`STOA_LOCAL`: x from -X to X, z as on the square Mount),
- * in which this file builds it before moving it to `STOA_SHIFT`. Kept in world/plaza-layout.js, where the walking model reads
- * the columns' feet. Since 2026-12-10 the stoa runs the whole south wall of Herod's oblong (world/mount.js), 338 m.
- */
+
+
+
+
+
 export { STOA, STOA_LOCAL, STOA_SHIFT };
-/** The stoa floor's occlusion map, north at v = 1, in the stoa's own frame. The same four numbers are in `masonry/stoa-floor-ao.json`.
- * It was baked for a stoa 298 m long; on the longer stoa it is stretched along x, so each bay keeps its own patch of shade. */
+
+
 export const STOA_FLOOR_AO = { x0: -149, x1: 149, z0: 112.8, z1: 149 };
-/**
- * How that map is applied. It is a skylight bake of a roofed hall (1 = open sky); the stored texels sit near 0.12–0.33.
- * three.js turns a texel into indirect light with `(texel - 1) * intensity + 1`, so an intensity near 1 zeros the
- * interior. The sun is not in this map: the shadow map draws it, and on the low tier the column ellipses do.
- * `contact` would multiply the same dark texels into the direct light as well, which is what put the floor out
- * when the shadow map is already drawing the roof. On a tier with no shadow map the sun would light the hall,
- * so that contact is applied only then (`buildRoyalStoa`).
- */
+
+
+
+
+
+
+
+
 export const STOA_FLOOR_LIGHT = { aoMapIntensity: 0.5, contact: 0 };
-/** How far the bake darkens direct light when there is no shadow map. Texels near 0.2 then leave about half the sun. */
+
 export const STOA_UNSHADOWED_CONTACT = 0.5;
-/** Indirect light left by a baked texel at `STOA_FLOOR_LIGHT.aoMapIntensity`. Above 0.4, a roofed texel still reads. */
+
 export const stoaIndirect = (texel) => (texel - 1) * STOA_FLOOR_LIGHT.aoMapIntensity + 1;
-/** The doorway in the stoa's west end (and the gap in the Mount's parapet and wall beside it), centred on Robinson's Arch's deck; in the stoa's own frame. */
+
 export const GATE = { z0: 122.8, z1: 131.2, h: 9 };
 const COL = { h: ORDER.shaft, base: ORDER.base, cap: ORDER.capital, floor: 0.12 };
 const TOP_COL = COL.floor + COL.base + COL.h + COL.cap; // the top of the capitals
 const BEAM = { y0: TOP_COL, y1: TOP_COL + 1.7 }; // the architrave over each row
 const AISLE_WALL_TOP = 16.2, NAVE = { z0: 122.3, z1: 137.2, base: BEAM.y1, eave: 29.8, ridge: 36 };
 
-/** A merged mesh builder: boxes and slopes, UVs in metres over `tile`. */
+
 export function builder(tile) {
   const pos = [], nor = [], uv = [], idx = [];
   const face = (p, n, u) => {
@@ -58,7 +58,7 @@ export function builder(tile) {
       face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], fy);
       face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], fy);
     },
-    /** A moulded strip along x, proud toward `dir` * z. Joins this builder's mesh, so it costs no extra draw. */
+
     mould(x0, x1, z, y0, dir, profile = ENTABLATURE) {
       for (let i = 0; i < profile.length - 1; i += 1) {
         const [ya, oa] = profile[i], [yb, ob] = profile[i + 1];
@@ -69,18 +69,18 @@ export function builder(tile) {
         face([[xa, y0 + ya, za], [xb, y0 + ya, za], [xb, y0 + yb, zb], [xa, y0 + yb, zb]], [0, ny / nlen, (nz / nlen) * dir], fx);
       }
     },
-    /** A flat sheet facing up (`up` true) or down. */
+
     sheet(x0, x1, y, z0, z1, up = true) {
       face(up ? [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]] : [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, up ? 1 : -1, 0], fy);
     },
-    /** A sloped sheet from (zA, yA) to (zB, yB) along x; its normal points up. UVs follow the slope. */
+
     slope(x0, x1, zA, yA, zB, yB) {
       const len = Math.hypot(zB - zA, yB - yA), nz = -(yB - yA) / len * Math.sign(zB - zA), ny = Math.abs(zB - zA) / len;
       const base = pos.length / 3;
       [[x0, yA, zA, 0, 0], [x1, yA, zA, x1 - x0, 0], [x1, yB, zB, x1 - x0, len], [x0, yB, zB, 0, len]].forEach(([x, y, z, u, v]) => { pos.push(x, y, z); nor.push(0, ny, nz); uv.push(u / tile, v / tile); });
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     },
-    /** A triangle in the plane x = x, facing +x (`dir` 1) or -x. */
+
     gable(x, zl, zr, y0, y1, dir) {
       const base = pos.length / 3, zm = (zl + zr) / 2;
       [[x, y0, zl], [x, y0, zr], [x, y1, zm]].forEach((q) => { pos.push(...q); nor.push(dir, 0, 0); uv.push(q[2] / tile, q[1] / tile); });
@@ -100,7 +100,7 @@ export function builder(tile) {
   };
 }
 
-/** Red clay tiles in courses, drawn in code (the same look as the court stoa's roof in temple.js). */
+
 function tileTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const g = c.getContext("2d");
@@ -114,12 +114,12 @@ function tileTexture() {
   return t;
 }
 
-/**
- * The coping stone found fallen below the south-west corner (Mazar's excavation, 1968): its two whole words, "to the place
- * of trumpeting", and the broken start of a third, cut on the face toward the roof, so a priest coming up reads them. The
- * letters are drawn in code in a square Hebrew hand; the stone's size follows the find (about 2.4 by 0.9 by 0.9 m), the
- * face it stood on and its place in the parapet are ours.
- */
+
+
+
+
+
+
 export const INSCRIBED = { len: 2.4, text: "לבית התקיעה לה" };
 function inscriptionTexture() {
   const c = document.createElement("canvas"); c.width = 512; c.height = 192;

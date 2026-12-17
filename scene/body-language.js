@@ -11,7 +11,7 @@ function turnWorld(bone, rot) {
 }
 function turnFromTo(bone, from, to) { q.setFromUnitVectors(from.normalize(), to.normalize()); turnWorld(bone, q); }
 
-/** Lay `st` (bodyIntent's numbers, smoothed) over a skeleton the mixer posed; `b` bones by name, `w` weight 0 to 1. */
+
 export function applyBody(lv, b, group, st, w) {
   lv.root.updateMatrixWorld(true);
   const h = group.rotation.y, intent = st;

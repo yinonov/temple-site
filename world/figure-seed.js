@@ -2,7 +2,7 @@
 
 
 
-/** A small 32-bit integer hash of a number and a string (FNV-1a over the id, mixed with the day, then avalanched). */
+
 export function hash(day, id) {
   let h = 0x811c9dc5 ^ (Math.trunc(day) >>> 0);
   h = Math.imul(h, 0x01000193) >>> 0;
@@ -13,21 +13,21 @@ export function hash(day, id) {
   return h >>> 0;
 }
 
-/** hash() as a number in [0, 1), optionally for a named facet of the same person ("height", "sash", ...). */
+
 export const unit = (day, id, facet = "") => hash(day, facet ? `${id}:${facet}` : id) / 4294967296;
 
-/** Ranges of the seeded body (applied to an asset about 1.72 m tall; see contracts/figure-asset.md). */
+
 export const BODY_RANGE = { height: [0.93, 1.07], build: [0.92, 1.1], shoulder: [0.95, 1.06] };
-/** Playback variation of every clip: how fast this person moves, within a few percent. */
+
 export const RATE_RANGE = [0.94, 1.06];
 
 const lerp = (a, b, k) => a + (b - a) * k;
-/** How far a person's width may differ from their height, as a ratio: beyond a few percent a scaled figure's head is visibly squashed or stretched. */
+
 export const BODY_ASPECT = [0.96, 1.05];
-/**
- * The scale a figure is drawn at, [x, y, z]: the seeded height, and a width that stays within BODY_ASPECT of it. The same in
- * x and z, so a head stays round. (Until the family carries its own build shapes, a heavier or slighter person is only this.)
- */
+
+
+
+
 export function bodyScale(body) {
   const w = body.height * Math.min(BODY_ASPECT[1], Math.max(BODY_ASPECT[0], body.build / body.height));
   return [w, body.height, w];
@@ -62,10 +62,10 @@ const WOMAN_MANTLE = ["#c9a24a", "#a8483a", "#4f6fa2", "#72925c", "#d9cfb8", "#8
 const CHILD_TUNIC = ["#e6dcc2", "#d8cba6", "#c9a24a", "#b9684f", "#7f8a62", "#7fa0c0", "#ddd4be"];
 const VILLAGE = ["#e6dcc2", "#d8cba6", "#c2ad82", "#a98a62", "#8e7a66", "#b05a42", "#3f5f8a", "#6f7a52", "#c4a050", "#d9cfb8", "#95563e", "#5a6c8c"], VILLAGE_SASH = ["#e8dcc0", "#4a3a2a", "#a98a62"];
 
-/**
- * Everything seeded about one person on one solar day: body, dress tints (the garment parts of garments.js), and the
- * motion variant (a phase into each loop, a playback rate, and a seed for idle fidgets). `look` is the cast look.
- */
+
+
+
+
 export function figureSeed(day, id, look = "priest", traits = {}) {
   const u = (facet) => unit(day, id, facet);
   const body = {
@@ -160,19 +160,19 @@ export function personFacets(day, id, look, traits = {}) {
   };
 }
 
-/**
- * The priest's sash as it reads from across the court: the mean of its embroidery (scarlet, blue and purple wool on white linen)
- * in the garment colour map, which the far figure is tinted by (figure-far.json "tints"). For anything that draws a priest
- * without that texture.
- */
+
+
+
+
+
 export const PRIEST_SASH_FAR = "#7d2547";
 
-/**
- * The colours of the plain stand-in for a person (scene/kit.js `figure()`), which is on screen only until the figure family
- * has loaded: the same palettes as the figure it stands in for (it once had its own, with a sash of six bright colours for the
- * priests and a blue cap for the Levites, which no figure wears). Day 0: a stand-in does not follow the rotation.
- */
-/** The high priest where his dress is not drawn (the far crowd, the stand-in): the blue of the robe, the gold of the ephod's band. */
+
+
+
+
+
+
 export const HIGH_PRIEST_FAR = { robe: "#2f5f9a", sash: "#b08a3c" };
 
 export function placeholderLook(who) {

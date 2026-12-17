@@ -10,7 +10,7 @@ import { WOMENS_GATE_X, LEAF } from "./gate-approaches.js";
 export const PRIESTS_RISE = cubits(2.5);
 export const PORCH_RISE = cubits(6);
 export const ISRAEL_DEPTH = cubits(11);
-/** Inner face of the court's east wall, where the eleven cubits of the court of Israel begin. */
+
 export const ISRAEL_EAST = 8;
 export const DUCHAN_PLATFORM = cubits(2);
 export const DUCHAN_TREAD = cubits(0.5);
@@ -27,14 +27,14 @@ const HALL_Z0 = -64.5;
 const HALL_Z1 = -52.5;
 const PORCH_WALL = -46.2; // the house face the porch stands against
 
-/** The twelve steps: four treads, a landing of three, four, a landing of three, four, a landing of four. */
+
 export const STEP_PARTS = [[4, 2], [3, 0], [4, 2], [3, 0], [4, 2], [4, 0]];
 
 export function porchSteps() {
   return { west: PORCH_FRONT, east: ALTAR_WEST, z0: -79.5, z1: -37.5 };
 }
 
-/** Cubits of rise, 0 at the altar and 6 at the porch, along a run of 22 cubits measured from the east. */
+
 export function riseCubits(along) {
   let at = 0, risen = 0;
   for (const [run, rise] of STEP_PARTS) {
@@ -64,7 +64,7 @@ export function porchStepY(x, court) {
   return porchFloor(court);
 }
 
-/** The duchan and the three half-cubit steps, from the court of Israel up to the priests. */
+
 export function duchanY(x, court) {
   const edge = israelWest();
   const y1 = metres(court + cubits(1));
@@ -76,9 +76,9 @@ export function duchanY(x, court) {
   return metres(y1 + n * cubits(0.5));
 }
 
-/** The flight's two sides step down as well: twelve steps of half a cubit, a cubit's tread each. No source says so; it is ours. */
+
 export const SIDE_RUN = cubits(12);
-/** Metres of rise left at `d` metres out from the flight's side: the full six cubits beside it, none twelve cubits out. */
+
 export function sideRise(d) {
   if (d >= SIDE_RUN) return 0;
   return cubits(0.5) * (12 - Math.floor(d / cubits(1) + 1e-9));
@@ -86,18 +86,18 @@ export function sideRise(d) {
 
 export const OPEN_NORTH = -90;
 export const OPEN_SOUTH = -27;
-/** Five steps of half a cubit from a walk down to the court of Israel: metres above that court at `d` metres out from the walk's edge. */
+
 export const WALK_STEP_COUNT = 5;
 export function walkSteps(d) {
   const k = Math.floor(d / cubits(0.5) + 1e-9) + 1;
   return k >= WALK_STEP_COUNT ? 0 : PRIESTS_RISE - k * cubits(0.5);
 }
 
-/**
- * The inner court's floor, apart from the ramp and the hearth (those are checked first).
- * The walks under the colonnades are at the priests' level: the sources do not give that pavement,
- * and a single beam cannot step down for the eleven cubits. The open floor keeps the two levels.
- */
+
+
+
+
+
 export function courtSurface(x, z, court) {
   if (x <= PORCH_FRONT && x >= PORCH_WALL && z >= HALL_Z0 && z <= HALL_Z1) return porchFloor(court);
   if (onPorchLevel(x, z)) return porchFloor(court); // the porch hall, the northern wicket, the cell and its opening (sanctuary-plan.js)
@@ -128,11 +128,11 @@ const d = BALCONY_DEPTH;
 const N0 = -98, N1 = -74, S0 = -43, S1 = -19, W0 = 11.5, W1 = 35.5, E0 = 65, E1 = 89; // the walls' and the chambers' faces
 
 const G0 = metres(WOMENS_GATE_X - cubits(5) - LEAF.w - 0.5), G1 = metres(WOMENS_GATE_X + cubits(5) + LEAF.w + 0.5);
-/**
- * The gallery's decks as rectangles [x0, x1, z0, z1], each with the rails on its open sides as [x0, x1, z0, z1] lines
- * (a rail runs along the line; one of the two spans is zero). The way through, z −63.5 to −53.5, is left open at the
- * east wall for the gate.
- */
+
+
+
+
+
 export const GALLERY = [
 
   { deck: [W1, G0, N0, N0 + d], rails: [[W1 + d, G0, N0 + d, N0 + d], [G0, G0, N0, N0 + d - 0.28]] },
@@ -154,12 +154,12 @@ export const GALLERY = [
   { deck: [E1 - d, E1, -53.5, S0 - d], rails: [[E1 - d, E1 - d, -53.5, S0 - d], [E1 - d + 0.28, E1, -53.5, -53.5]] },
 ].map((g) => ({ deck: g.deck.map(metres), rails: g.rails.map((r) => r.map(metres)) }));
 
-/** The women's court floor: level. The gallery is overhead and is not walked. Null when the point is not in that court. */
+
 export function womenFloor(x, z, women) {
   return women;
 }
 
-/** Where the laver sits: on the first landing, drawn south, so it has a flat tread. The spot on that landing is ours. */
+
 export function laverPose(court) {
   const s = porchSteps();
   const x = metres(s.east - cubits(5.5));

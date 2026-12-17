@@ -4,10 +4,10 @@
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-/**
- * `meta`: { duration, speed } of the clip being played (`want`: "walk", "carry", or any other). `speed` is the ground speed in
- * m/s, `build` the body's stride scale. Returns the new walk time in seconds.
- */
+
+
+
+
 export function stepWalk(walkT, { want, moving, speed, build, meta, dt }) {
   const dur = meta?.duration || 1;
 

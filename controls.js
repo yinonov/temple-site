@@ -12,29 +12,29 @@ import { inWicketWay } from "./world/sanctuary-plan.js";
 export const EYE = 1.6;
 const STEP = 0.6;
 
-/**
- * The visitor's pace and turn, in one place: `cruise`/`run` m/s, `accel`/`decel` m/s², `turn` rad/s, `fov` degrees.
- * The field of view is vertical, so on a portrait phone it gives a narrow horizontal slice whatever the number; 72° is what
- * the phone had before this phase and 62° felt like looking through a tube, while the desktop widens from 62° to 75° so the
- * court reads as a place you stand in. The detail-level switch is decided on a person's size on screen, which the field of
- * view cancels out of, so this number never moves the switch distance. `accel` and `decel` keep the times of the 2 m/s
- * walk (pace in 0.30 s, rest in 0.25 s). `maxMove` is the longest single move in metres: a frame's travel is cut into
- * moves no longer than this, each tested on its own, so a long frame at the hurry cannot step over a wall or a deck edge,
- * and the steepest stair (the fifteen steps, 0.37 m in a quarter metre) stays under the step the visitor can climb.
- */
+
+
+
+
+
+
+
+
+
+
 export const ME = { cruise: 3.0, run: 6.0, accel: 10.05, decel: 12.0, turn: 3.2, maxMove: 0.25, fov: { desktop: 75, phone: 72 } };
 
-/**
- * Whether a touch stick pushed to `magnitude` (0…1 of its travel) hurries: on at 0.9, and once on it stays on down to
- * 0.8, so a thumb resting near the rim does not flicker between the two paces.
- */
+
+
+
+
 export const hurryFromStick = (magnitude, wasHurrying = false) => magnitude >= (wasHurrying ? 0.8 : 0.9);
 
-/**
- * A touch stick's offset, already divided by its radius so the rim is 1.
- * A thumb resting inside `dead` does not creep. Past the dead zone the rim is still full scale,
- * so a full push still hurries.
- */
+
+
+
+
+
 export function stickAxes(dx, dy, dead = 0.14) {
   const m = Math.hypot(dx, dy);
   if (!(m > dead)) return { x: 0, y: 0, magnitude: 0 };
@@ -43,13 +43,13 @@ export function stickAxes(dx, dy, dead = 0.14) {
   return { x: dx * s, y: dy * s, magnitude };
 }
 
-/** Drag to look, in radians. A coarse pointer is a little slower, so a thumb does not spin the court. */
+
 export function lookDrag(dx, dy, coarse = false) {
   return { yaw: dx * (coarse ? 0.0031 : 0.0042), pitch: dy * (coarse ? 0.0024 : 0.0035) };
 }
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-/** `gateOpen()` says whether the great gate stands open: the Sanctuary is entered only then (and always left). */
+
 export function createWalker({ x = 0, z = -37.5, yaw = Math.PI / 2, pitch = -0.05 } = {}, { gateOpen = () => true } = {}) {
   const me = { x, z, yaw, pitch, y: floorY(x, z) + EYE, speed: 0 };
 
@@ -57,7 +57,7 @@ export function createWalker({ x = 0, z = -37.5, yaw = Math.PI / 2, pitch = -0.0
   const canStand = (nx, nz) => !stopsVisitor(nx, nz) && !shut(nx, nz) && floorY(nx, nz) - floorY(me.x, me.z) <= STEP + 1e-6;
   return {
     me,
-    /** Advance by dt seconds. `move` is { forward, right } in −1…1; `run` raises the pace. */
+
     step(dt, move, run = false) {
       const wants = Math.hypot(move.forward, move.right) > 1e-4;
       const before = me.speed;

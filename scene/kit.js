@@ -9,9 +9,9 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
-/** A part of the scene that never moves: its matrices are worked out once, and the frame's matrix update skips it
- * (a slow phone spent a twelfth of its frame recomputing the matrices of stone that never moves; profile.js, 2026-12-11).
- * Call it once the root is in its place under a parent that does not move either. */
+
+
+
 export function keepStill(root) {
   if (!root) return root;
   root.updateMatrixWorld(true);
@@ -19,8 +19,8 @@ export function keepStill(root) {
   root.matrixWorldAutoUpdate = false;
   return root;
 }
-/** Many meshes that never move folded into one mesh per material, under `parent` (which must not move either): each was a
- * draw of its own. Each mesh's geometry needs position, normal and uv; the meshes leave their parents. */
+
+
 export function foldStill(meshes, parent) {
   parent.updateMatrixWorld(true);
   const inverse = new THREE.Matrix4().copy(parent.matrixWorld).invert(), groups = new Map();
@@ -76,7 +76,7 @@ function canvasTexture(size, draw, repeat = true) {
   return tex;
 }
 
-/** Big drafted stones, two to a row and four rows to the tile. The tile multiplies the material colour. */
+
 export const ashlarTexture = () => canvasTexture(256, (g, n) => {
   const r = rng(7), bw = n / 2, bh = n / 4;
   const tone = Array.from({ length: 8 }, () => 224 + Math.floor(r() * 31));
@@ -93,7 +93,7 @@ export const ashlarTexture = () => canvasTexture(256, (g, n) => {
   }
 });
 
-/** Carved cedar coffers with rosettes (War 5.190; Ant 15.410). The pattern is ours (docs/decisions-log.md). */
+
 const cedarTex = {};
 export const cedarTexture = (size = 512) => cedarTex[size] ?? (cedarTex[size] = canvasTexture(size, (g, n) => {
   const r = rng(11), c = n / 2, beam = n * 0.07;
@@ -124,7 +124,7 @@ export const cedarTexture = (size = 512) => cedarTex[size] ?? (cedarTex[size] = 
 
 export const cedarMaterial = (fine = true) => mat("#ffffff", { map: cedarTexture(fine ? 512 : 256), roughness: 0.9 });
 
-/** A woven curtain, hanging in folds: deep blue with bands of purple, crimson and linen (colours imagined). */
+
 export const curtainTexture = () => canvasTexture(256, (g, n) => {
   g.fillStyle = "#34489a";
   g.fillRect(0, 0, n, n);
@@ -134,12 +134,12 @@ export const curtainTexture = () => canvasTexture(256, (g, n) => {
   for (let x = 0; x < n; x += 1) { const k = 0.5 + 0.5 * Math.cos((x / n) * Math.PI * 8); g.fillStyle = `rgba(0,0,0,${(0.24 * k).toFixed(3)})`; g.fillRect(x, 0, 1, n); } // folds
 });
 
-/**
- * The courts' floor: big square flags, eight to a row and a row to the tile, so that one flag is 0.9 m at the 7.2 m tile.
- * Tone moves a little from flag to flag and not at all in bands, because a floor of long light and dark strips reads as
- * planks from eye height (which is what the photographic paving did). Joints are drawn dark and thin, the arris catches
- * the sky, and the grain is a scatter of one- and two-pixel specks: our own drawing, no image.
- */
+
+
+
+
+
+
 export const flagstoneTexture = () => canvasTexture(1024, (g, n) => {
   const r = rng(41), s = n / 8, j = 2;
   g.fillStyle = "rgb(176,164,140)";
@@ -169,15 +169,15 @@ const FLAT_ON_LOW = new Set(["masonry/front-normal.jpg", "masonry/paving-normal.
 let lowTextures = false, flatNormals = false;
 export const setLowTextures = (low, { flatNormals: flat = false } = {}) => { lowTextures = low; flatNormals = Boolean(low && flat); };
 export const tierName = (rel) => (lowTextures && HALF.has(rel) ? rel.replace(/\.jpg$/, "-1k.jpg") : rel);
-/** A query switch that is on unless `?name=0` (or off unless `?name=1` when `dflt` is false). */
+
 export const flag = (name, dflt = false) => { const v = new URLSearchParams(location.search).get(name); return v === null ? dflt : v !== "0"; };
 const asset = (name, srgb) => (flatNormals && FLAT_ON_LOW.has(name) ? null : loadTexture(tierName(name), { srgb, wrap: true, anisotropy: flatNormals ? 4 : 16 }));
-/** A baked map (occlusion): linear data, clamped rather than repeated, on the second UV set. */
+
 export function bakedMap(rel) {
   return loadTexture(tierName(rel), { channel: 1 });
 }
 let stoneSets = null;
-/** Texture sets, each with the metres one repeat covers (`tile`). */
+
 export const stoneKit = () => stoneSets ?? (stoneSets = {
   marble: { name: "marble", map: asset("stone/marble-color.jpg", true), normalMap: asset("walls/stone-normal.jpg"), roughnessMap: asset("walls/stone-rough.jpg"), tile: 4.8 },
 
@@ -188,12 +188,12 @@ export const stoneKit = () => stoneSets ?? (stoneSets = {
 
   herodian: { name: "herodian", map: asset("masonry/herodian-color.jpg", true), normalMap: asset("masonry/herodian-normal.jpg", false), roughnessMap: asset("masonry/herodian-rough.jpg", false), aoMap: asset("masonry/herodian-ao.jpg", false), tile: 6.6 },
 });
-/**
- * The grade the stone gets, one set of uniforms shared by every stone material and driven by atmosphere.js: shade goes
- * cool and the lit face warm, by an amount that follows the sun (hue only; brightness is kept). `contact` (0..1) lets the
- * baked occlusion, where a material has one, also soften direct light: the map holds contact shadows the shadow map is
- * too coarse to draw.
- */
+
+
+
+
+
+
 export const GRADE = { shade: { value: new THREE.Color(1, 1, 1) }, light: { value: new THREE.Color(1, 1, 1) }, amount: { value: 0 } };
 export function gradeStone(material, { contact = 0, macro = 0, ageY = null, streaks = 0, wear = null, boss = false, minRough = 0, blocks = null, floors = null, limestone = false, slabs = 0 } = {}) {
 
@@ -286,11 +286,11 @@ export function gradeStone(material, { contact = 0, macro = 0, ageY = null, stre
   material.customProgramCacheKey = () => `stone-grade-${contact > 0 && material.aoMap ? contact : "n"}-${macro}-${ageY}-${streaks}-${boss}-${minRough}-${limestone ? "lime4" : "hue"}-${wear ? JSON.stringify(wear) : "w0"}-${blocks ? blocks.join("x") : "b0"}-${floors ? floors.join("y") : "f0"}-s${slabs}`;
   return material;
 }
-/**
- * Hammered gold sheet in panels of about a metre with thin seams (masonry/plates-*, build_masonry.py): colour, normal and an ORM
- * map whose blue is metalness (the seam is not metal), so it reads as metal in the sky's reflections and not as yellow paint.
- * Boxes tiled by `tileBox` repeat it every 2 m.
- */
+
+
+
+
+
 export function plateMaterial() {
   const orm = asset("masonry/plates-orm.jpg", false);
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", map: asset("masonry/plates-color.jpg", true), normalMap: asset("masonry/plates-normal.jpg", false), roughnessMap: orm, metalnessMap: orm, aoMap: orm, aoMapIntensity: 0.7, roughness: 1, metalness: 1, emissive: "#1a1203", envMapIntensity: 2.4 });
@@ -299,7 +299,7 @@ export function plateMaterial() {
   m.userData.set = "plates";
   return m;
 }
-/** The Mount's enclosure and the Royal Stoa: the Herodian tile, with its baked occlusion also softening the direct light. (The courts' walls are fine white ashlar, temple.js.) */
+
 export function herodianMaterial(color = "#efe6d2") {
   const set = stoneKit().herodian;
 
@@ -325,14 +325,14 @@ export const haloTexture = () => haloTex ?? (haloTex = canvasTexture(128, (g, n)
   g.fillRect(0, 0, n, n);
 }, false));
 
-/** A soft additive glow that always faces the camera. */
+
 export function halo(color, size, opacity = 1, parent) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture(), color, opacity, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
   s.scale.setScalar(size);
   parent?.add(s);
   return s;
 }
-/** The same glow lying flat (light spilling on a floor). */
+
 export function pool(color, sx, sz, opacity, parent) {
   const m = put(new THREE.PlaneGeometry(sx, sz), new THREE.MeshBasicMaterial({ map: haloTexture(), color, opacity, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }), 0, 0, 0, parent);
   m.rotation.x = -Math.PI / 2;
@@ -340,11 +340,11 @@ export function pool(color, sx, sz, opacity, parent) {
 }
 
 let contactTex = null;
-/**
- * The dark a thing makes where it meets the ground: opaque at the middle, gone by the rim. It multiplies what is under it
- * (MultiplyBlending), so it reads as occlusion on a pale floor at noon and on a dark one at night, in the colour of
- * whatever it darkens, instead of as a grey disc laid on top.
- */
+
+
+
+
+
 export const contactTexture = () => contactTex ?? (contactTex = canvasTexture(128, (g, n) => {
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, n, n);
@@ -357,7 +357,7 @@ export const contactTexture = () => contactTex ?? (contactTex = canvasTexture(12
   g.fillRect(0, 0, n, n);
 }, false));
 let contactMat = null, contactGeo = null;
-/** The one contact material and the flat quad every patch is drawn from: one texture, one program, one draw per group. */
+
 export const contactMaterial = () => contactMat ?? (contactMat = new THREE.MeshBasicMaterial({
   map: contactTexture(), blending: THREE.MultiplyBlending, transparent: true, premultipliedAlpha: true, depthWrite: false, fog: false, toneMapped: false,
   polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
@@ -365,7 +365,7 @@ export const contactMaterial = () => contactMat ?? (contactMat = new THREE.MeshB
 export const contactGeometry = () => contactGeo ?? (contactGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
 
 const blobM = new THREE.Matrix4(), blobQ = new THREE.Quaternion(), blobP = new THREE.Vector3(), blobS = new THREE.Vector3(), blobUp = new THREE.Vector3(0, 1, 0);
-/** One multiplied ellipse per column, stretched away from the sun. The low tier has no shadow map; high and medium hide these. */
+
 export function sunBlobs(feet) {
   const mesh = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), Math.max(1, feet.length));
   mesh.userData.feet = feet;
@@ -376,7 +376,7 @@ export function sunBlobs(feet) {
   mesh.receiveShadow = false;
   return mesh;
 }
-/** `feet` entries are [x, y, z, height]. The ellipse starts at the foot and runs opposite the sun, clamped so a low sun stays a stripe. */
+
 export function laySunBlobs(mesh, sun) {
   const hy = Math.hypot(sun.x, sun.z) || 1, alt = Math.max(sun.y, 0.06), feet = mesh.userData.feet;
   for (let i = 0; i < feet.length; i += 1) {
@@ -389,7 +389,7 @@ export function laySunBlobs(mesh, sun) {
   mesh.instanceMatrix.needsUpdate = true;
 }
 
-/** A flat contact patch `size` metres across, `y` above the floor it is laid on (a quad, a child of whatever it grounds). */
+
 export function contactPatch(size = 1, y = 0.02) {
   const m = put(contactGeometry(), contactMaterial(), 0, y, 0);
   m.scale.set(size, 1, size);
@@ -398,10 +398,10 @@ export function contactPatch(size = 1, y = 0.02) {
 }
 
 let footTex = null;
-/**
- * The gradient a wall's foot wears: white at the top, warm grey where the wall meets the floor. Laid on the wall face and
- * multiplied, it is the crisp line the baked occlusion is too soft to draw — the wall sits *in* the floor, not on it.
- */
+
+
+
+
 export const footGradientTexture = () => footTex ?? (footTex = canvasTexture(64, (g, n) => {
   const grad = g.createLinearGradient(0, 0, 0, n);
   grad.addColorStop(0, "#ffffff");
@@ -412,7 +412,7 @@ export const footGradientTexture = () => footTex ?? (footTex = canvasTexture(64,
   g.fillRect(0, 0, n, n);
 }, false));
 let footMat = null;
-/** The one wall-foot material: multiplied, so the band keeps the wall's hue at every hour. */
+
 export const footMaterial = () => footMat ?? (footMat = new THREE.MeshBasicMaterial({
   map: footGradientTexture(), blending: THREE.MultiplyBlending, transparent: true, premultipliedAlpha: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide,
 }));
@@ -449,10 +449,10 @@ const HEADWEAR = {
   },
 };
 
-/**
- * A robed picture-book figure, about two metres tall at scale 1, facing +z.
- * `prop(hand)` may hang something on the right hand.
- */
+
+
+
+
 export function figure({ robe = "#f6f1e4", sash = "#b23a48", skin = "#cf9f72", headwear = "turban", headColor = "#f6f1e4", beard = null, scale = 1, prop = null, phase = 0 } = {}) {
   const g = new THREE.Group();
   const body = new THREE.Group();
@@ -513,7 +513,7 @@ const POSES = {
   bow: [0.1, -0.14, 0.1, 0.14, 0.6, 0.3], // bending low, as the people did at each blast (Tamid 7:3)
 };
 
-/** Move a figure to its actor state: place, heading, pose. */
+
 export function poseFigure(f, actor, time, dt) {
   const [L, R] = f.arms;
   const s = Math.sin(time * 7 + f.phase);
@@ -556,7 +556,7 @@ export function poseFigure(f, actor, time, dt) {
   }
 }
 
-/** A goat, facing +x. Returns the parts the sneeze moves. */
+
 export function goat(color, scale = 1, { horns = null } = {}) {
   const g = new THREE.Group();
   const coat = mat(color), dark = mat("#3c3028"), eye = glow("#1c140e"), horn = horns ?? dark;

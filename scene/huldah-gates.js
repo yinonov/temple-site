@@ -105,7 +105,7 @@ export function buildHuldahGates({ detail = 1, shadows = true, fine = true } = {
   return g;
 }
 
-/** Merge geometries into one indexed geometry with position, normal and uv (each converted to indexed if it is not). */
+
 function merge(list) {
   const pos = [], nor = [], uv = [], idx = [];
   for (const geo of list) {

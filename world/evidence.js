@@ -330,5 +330,5 @@ export const ELEMENTS = [
   },
 ];
 
-/** The registry by id, for the view and for the tests. */
+
 export const ELEMENT_BY_ID = new Map(ELEMENTS.map((e) => [e.id, e]));

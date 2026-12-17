@@ -17,11 +17,11 @@ export function createBench({ params, canvas, scene, state }) {
   let t0 = null, last = null, done = false;
   const emulated = Boolean(navigator.webdriver) || params.has("emulated");
 
-  /**
-   * The scripted walk: a slow circle, so every heading is seen and the same place is passed again and again. The circle's
-   * radius is the pace over the turn: 5.7 m at the 2 m/s walk, 8.6 m since the pace rose to 3 m/s on 2026-11-12 (spec 011).
-   * Reports from before that date walked the smaller circle and are not comparable with later ones.
-   */
+
+
+
+
+
   const input = (s) => ({ forward: 1, turn: 0.35 * (s < 0 ? 0 : 1) });
 
 
@@ -93,9 +93,9 @@ export function createBench({ params, canvas, scene, state }) {
   document.addEventListener("visibilitychange", () => beat((last - (t0 ?? last)) / 1000, deltas.length, { visibility: document.visibilityState }));
   return {
     get active() { return !done; },
-    /** Called right after the frame is drawn: takes a pending still. */
+
     afterRender() { if (wantStill) { takeStill(wantStill); wantStill = null; } },
-    /** Called every frame with the rAF timestamp, the frame count and whether the visitor has entered. Returns the walk input. */
+
     frame(ms, frames, entered) {
       if (done) return null;
       if (t0 === null) {
@@ -116,12 +116,12 @@ export function createBench({ params, canvas, scene, state }) {
   };
 }
 
-/**
- * `?alive=1` (bench.js --alive): is the courtyard actually moving? Every `every` ms, right after a frame is drawn, copy the canvas
- * and compare each region (screen rectangles from main.js: fire, smoke, cloth, sky, and a control patch of paving that must stay
- * still) with the same region at the last sample. The camera does not move, so any difference is the scene's own motion.
- * Results: `window.__alive = { samples, regions: { category: [ [mean absolute difference per pixel, 0 to 255, per sample] ... ] } }`.
- */
+
+
+
+
+
+
 export function createAliveProbe({ canvas, regions, every = 500 }) {
   const copy = document.createElement("canvas"), g = copy.getContext("2d", { willReadFrequently: true });
   let last = -Infinity, rects = null, prev = null, samples = 0;

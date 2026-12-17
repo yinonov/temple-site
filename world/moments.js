@@ -19,20 +19,20 @@ function on(key, ids) {
   return compileDay(key).active.filter((r) => ids.includes(r.id) && r.start >= from && r.start < to).sort((a, b) => a.start - b.start)
     .map((r) => ({ id: r.id, name: NAME_OF[r.id] ?? r.id, at: r.start - LEAD, start: r.start, end: r.end, view: VIEW.get(r.id) ?? null }));
 }
-/** The first day after `key` (within `limit` days) whose calendar at noon passes `test`. */
+
 function nextDay(key, limit, test) {
   for (let k = key + 1; k <= key + limit; k += 1) if (test(calendarAt(dayStart(k) + NOON))) return k;
   return null;
 }
 
-/** The moments of the day that instant `t` falls in, in order. */
+
 export const dayMoments = (t) => on(dayKey(t), DAILY);
 
-/**
- * What lies ahead of instant `t`: `shabbat`, the next Shabbat's showbread; `festival`, the first moment of the next festival
- * day that has one of its own (Rosh Hashanah or a pilgrim festival), with that festival's id. Slower than `dayMoments`
- * (it compiles those days), so the page asks for it after the day's list is shown.
- */
+
+
+
+
+
 export function aheadMoments(t) {
   const key = dayKey(t);
   const sk = nextDay(key, 7, (c) => c.weekday === 6);

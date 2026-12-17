@@ -27,7 +27,7 @@ const fragmentShader = `
     #include <colorspace_fragment>
   }`;
 
-/** A mesh to add to the scene at once; its maps arrive a moment later. `update(air, sunDir, fogColor)` each frame; `position` follows the camera. */
+
 export function buildBackdrop({ raise = 0 } = {}) {
   const mesh = new THREE.Group(); // an empty group until the maps arrive, so a frame never draws a mesh without geometry
   const material = new THREE.ShaderMaterial({

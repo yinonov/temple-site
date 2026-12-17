@@ -24,26 +24,26 @@ const F = metres(WOMEN + cubits(7.5));
 const PF = metres(F + cubits(2.5));
 
 export const STEP = cubits(0.5); // rise and tread (Middot 2:3)
-/** The court wall's outer face and inner face on each side, and which way is out. */
+
 
 
 export const FACE = { north: { outer: -100, inner: -98, pave: -98, out: -1 }, south: { outer: -17, inner: -19, pave: -18.5, out: 1 } };
 export const TERRACE = { deep: 2.6, parapet: { thick: 0.3, high: cubits(2) } }; // ours
-/** Risers from the hel to the threshold: twenty-seven. The last tread is the hel itself. */
+
 export const FLIGHT_RISERS = Math.round((F - HEL) / STEP);
 export const FLIGHT_RUN = metres((FLIGHT_RISERS - 1) * STEP);
-/** Inside the opening: five treads from the outer face to the walks' pavement, the first the threshold; five risers. */
+
 export const PASSAGE = { risers: Math.round((PF - F) / STEP) };
 export const passageTread = (side) => metres(Math.abs(FACE[side].pave - FACE[side].outer) / PASSAGE.risers);
 export const LEAF = { w: cubits(5), t: 0.18, off: 0.02 }; // each leaf half the opening; thickness ours
 
-/** The Chamber of the Hearth's gate to the hel, cut through the court's north wall behind the hall's own door. */
+
 export const WALL_DOORS = [{ id: "beit-hamoked-hel", side: "north", x0: HEL_DOOR.x0, x1: HEL_DOOR.x1, h: HALL_DOOR.h }];
 export const wallDoorGaps = (side) => WALL_DOORS.filter((d) => d.side === side).map((d) => ({ x0: d.x0, x1: d.x1 }));
 
 const outerAt = (side, d) => metres(FACE[side].outer + FACE[side].out * d);
 
-/** Each side's terrace: x0..x1 along the wall (the outer edges of its end towers), and its outer edge in z. */
+
 export const TERRACES = ["north", "south"].map((side) => {
   const towers = COURT_GATES.filter((g) => g.side === side).map(towerPlan);
   const x0 = Math.min(...towers.map((t) => t.x0)), x1 = Math.max(...towers.map((t) => t.x1));
@@ -55,21 +55,21 @@ export const TERRACES = ["north", "south"].map((side) => {
   };
 });
 
-/** The openings a visitor climbs through: the seven gates and the hall's door. */
+
 export const PASSAGES = [
   ...COURT_GATES.map((g) => ({ id: g.id, side: g.side, ...gateSpan(g) })),
   ...WALL_DOORS.map((d) => ({ id: d.id, side: d.side, x0: d.x0, x1: d.x1 })),
 ];
 
 const slab = (face, side, t) => { const out = FACE[side].out, a = metres(face + out * LEAF.off), b = metres(face + out * (LEAF.off + t)); return [Math.min(a, b), Math.max(a, b)]; };
-/** The two leaves of each gate, open against the tower's outer face: [x0, x1, z0, z1]. */
+
 export function openLeaves() {
   return COURT_GATES.flatMap((g) => {
     const { x0, x1 } = gateSpan(g), z = slab(towerPlan(g).outer, g.side, LEAF.t);
     return [[metres(x0 - LEAF.w), x0, ...z], [x1, metres(x1 + LEAF.w), ...z]];
   });
 }
-/** The hall's gate to the hel has one cedar leaf, swung out onto the terrace against the wall east of the opening (ours). */
+
 export const HALL_LEAF = { t: 0.08, h: metres(PF - F + HALL_DOOR.h) };
 export const hallLeaves = () => WALL_DOORS.map((d) => [d.x1, metres(d.x1 + HALL_DOOR.w), ...slab(FACE[d.side].outer, d.side, HALL_LEAF.t)]);
 export const LEAF_HEIGHT = GATE_HEIGHT;
@@ -77,13 +77,13 @@ export const LEAF_HEIGHT = GATE_HEIGHT;
 
 export const WOMENS_GATE_X = 50;
 const WG = { x0: metres(WOMENS_GATE_X - cubits(5)), x1: metres(WOMENS_GATE_X + cubits(5)) };
-/** Twelve steps, from the wall's centre line out, like the east gate's (places.js HEL_STEPS). */
+
 export const WOMENS_SIDE_STEPS = [
   { side: "north", x0: WG.x0, x1: WG.x1, top: -99, foot: metres(-99 - cubits(6)), wallOuter: -100 },
   { side: "south", x0: WG.x0, x1: WG.x1, top: -18, foot: metres(-18 + cubits(6)), wallOuter: -17 },
 ];
 export const WOMENS_GATES = WOMENS_SIDE_STEPS.map((s) => ({ side: s.side, x0: s.x0, x1: s.x1, y0: WOMEN, y1: metres(WOMEN + GATE_HEIGHT) }));
-/** Their leaves, open against the court's side of the wall, clear of the gate's frame (ours). The gallery stops short of them. */
+
 export function womensLeaves() {
   return WOMENS_SIDE_STEPS.flatMap((s) => {
     const inner = FACE[s.side].inner, a = metres(inner - FACE[s.side].out * 0.08), b = metres(inner - FACE[s.side].out * (0.08 + LEAF.t));
@@ -95,10 +95,10 @@ const CHEEK = 0.3;
 
 const between = (v, a, b) => v >= Math.min(a, b) && v <= Math.max(a, b);
 
-/**
- * The floor height over the approaches, or null where none of them is. Checked before the zones (places.js floorY),
- * because the terrace and the flights lie in the hel and the passages straddle the court's edge.
- */
+
+
+
+
 export function approachY(x, z) {
   for (const s of WOMENS_SIDE_STEPS) {
     if (x >= s.x0 && x <= s.x1 && between(z, s.top, s.foot)) return metres(WOMEN + (HEL - WOMEN) * (Math.abs(z - s.top) / Math.abs(s.foot - s.top)));
@@ -118,11 +118,11 @@ export function approachY(x, z) {
   return null;
 }
 
-/**
- * What stops the visitor on the approaches, as [x0, x1, z0, z1]: the parapet along each terrace and down the outer side
- * of its flights; the flight's inner side where it runs past the court's corner; the open leaves; and the low walls
- * beside the women's court's two new flights.
- */
+
+
+
+
+
 export function approachWalls() {
   const out = [];
   for (const t of TERRACES) {

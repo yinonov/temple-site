@@ -28,20 +28,20 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (k) => k * k * k * (k * (k * 6 - 15) + 10);
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
-/** The camera on the circle at an angle (0 is due south of the middle, a quarter turn is due east): { pos, look }. `centre` moves
- * the circle, for stills of the city only (`?orbit=x,z` in main.js); the visitor's view from above is always round the Mount. */
+
+
 export function orbitPose(angle, scale = 1, centre = OVERVIEW.centre, aim = OVERVIEW.aim) {
   const [cx, cz] = centre, r = OVERVIEW.radius * scale;
   return { pos: [cx + r * Math.sin(angle), OVERVIEW.height * scale, cz + r * Math.cos(angle)], look: [cx + aim * Math.sin(angle), 0, cz + aim * Math.cos(angle)] };
 }
 
-/** The angle the view opens at: on the visitor's side of the Mount, so the rise goes up and back, not across. */
+
 export function openingAngle(x, z) {
   const [cx, cz] = OVERVIEW.centre;
   return Math.hypot(x - cx, z - cz) < 1 ? Math.PI / 3 : Math.atan2(x - cx, z - cz);
 }
 
-/** Where the visitor's own eye is and looks: `home` is { x, y, z, yaw, pitch } (the walker's `me`). */
+
 export function eyePose({ x, y, z, yaw, pitch }) {
   return { pos: [x, y, z], look: [x - Math.sin(yaw) * Math.cos(pitch) * 10, y + Math.sin(pitch) * 10, z - Math.cos(yaw) * Math.cos(pitch) * 10] };
 }
@@ -61,13 +61,13 @@ function clearFrom(home, angle, scale) {
   return hi;
 }
 
-/**
- * The camera `s` seconds into the rise from `home` to the circle at `angle`, or into the return (`back`), which is the
- * same path the other way. Returns { pos, look, zoom, fade, done }; `fade` is how dark the screen is (0 to 1) and
- * `zoom` divides the field of view (1 at the eye, the long lens on the circle).
- * With `cut` the part of the path below `minHeight` is never shown: the screen darkens over the eye's own view, and
- * opens again with the camera already above the roof.
- */
+
+
+
+
+
+
+
 export function transitionAt(s, home, angle, { back = false, cut = underRoof(home.x, home.z), scale = 1 } = {}) {
   const T = OVERVIEW.rise, F = OVERVIEW.fade, D = OVERVIEW.dark, t = clamp01(s / T) * T, f = back ? T - t : t; // `f`: seconds from the eye
   const done = s >= T;
@@ -77,31 +77,31 @@ export function transitionAt(s, home, angle, { back = false, cut = underRoof(hom
   return { ...along(k0 + (1 - k0) * (g / (T - F - D)), home, angle, scale), fade: clamp01(1 - g / F), done };
 }
 
-/**
- * The seconds to sample for a cut. `transitionAt` is fully dark on an instant (`OVERVIEW.fade` on the way up,
- * `rise - fade - dark` on the way down). A slow frame can jump from before that instant to after it, and the
- * screen then never reaches 1. Until `black` (that frame has been drawn), a sample past the instant is held on it.
- * Pure: the caller keeps `black` and the wall clock.
- */
+
+
+
+
+
+
 export function cutClock(s, { back = false, black = false } = {}) {
   if (black) return s;
   const hold = back ? OVERVIEW.rise - OVERVIEW.fade - OVERVIEW.dark : OVERVIEW.fade;
   return s > hold ? hold : s;
 }
 
-/** Whether a camera position is clear of every building: outside every footprint of ROOFS, or above its top by the margin. */
+
 export function clear([x, y, z]) {
   return ROOFS.every(([x0, x1, z0, z1, top]) => x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1 || y >= top + OVERVIEW.margin);
 }
 
 const SANCTUARY = ROOFS[0], EDGE = 3; // the Sanctuary's whole block; how far in from the parapet's line the Mount's floor may be landed on
-/** Whether a visitor coming down from above may be set on this spot: on the Mount's floor, in no wall, and nowhere in the Sanctuary. */
+
 export function canLand(x, z) {
   if (!onMount(x, z, EDGE) || blocked(x, z)) return false;
   const [x0, x1, z0, z1] = SANCTUARY;
   return (x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1) && Number.isFinite(floorY(x, z));
 }
-/** The nearest spot to a picked point where the visitor may be set down: the point itself, or the closest ring around it that has one. */
+
 export function landingNear(x, z) {
   const px = Math.min(MOUNT.east - EDGE, Math.max(MOUNT.west + EDGE, x)), pz = Math.min(MOUNT.south - EDGE, Math.max(MOUNT.north + EDGE, z)); // a pick off the Mount comes to its edge first
   if (canLand(px, pz)) return [px, pz];
@@ -115,11 +115,11 @@ export function landingNear(x, z) {
   return null;
 }
 
-/**
- * Where a line of sight from the camera first meets the Mount: a roof of ROOFS or the floor. `from` is the camera and
- * `toward` any point further along the line. Returns [x, z], or null if the line meets nothing within reach. A pick on a
- * roof is a pick of that building, not of the ground the line would reach behind it.
- */
+
+
+
+
+
 export function sightHit(from, toward, reach = 2500) {
   const d = toward.map((v, i) => v - from[i]), len = Math.hypot(...d);
   if (!(len > 0) || d[1] >= 0) return null;

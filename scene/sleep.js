@@ -7,10 +7,10 @@
 import * as THREE from "three";
 import { BEDS, KEY_SLAB, garmentsOf, inHall, restHeight } from "../world/beit-hamoked.js";
 
-/** Whether a person is drawn lying down: asleep and not walking. */
+
 export const lying = (actor) => actor.pose === "sleep" && !actor.moving;
 const BACK = 0.13; // the figure's origin is at the soles; laid back, the body reaches this far below it
-/** How far above a lying person's floor the figure's origin goes: the depth of the back, and the bench or step under him. */
+
 export const lieLift = (x, z) => BACK + (inHall(x, z) ? restHeight(x, z) : 0);
 
 
@@ -18,7 +18,7 @@ const WOOL = ["#b7a587", "#8a7558", "#6f6656", "#9c8f7a", "#7e5a48", "#a39a86"].
 const hashOf = (id) => { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const LINEN = new THREE.Color("#ece6d8"), MAT = new THREE.Color("#8d7a5c");
 
-/** A blanket: half a flattened cylinder along +z from just past the soles to the shoulders. */
+
 function blanketGeometry() {
   const len = 1.5, g = new THREE.CylinderGeometry(0.29, 0.29, len, 12, 1, false, Math.PI / 2, Math.PI);
   g.rotateX(Math.PI / 2); // the cylinder's axis along z, its curved half upward
@@ -27,7 +27,7 @@ function blanketGeometry() {
   return g;
 }
 
-/** The blankets and the folded garments; `update(people)` each frame with the world's people. Returns { group, update, count }. */
+
 export function createSleepers(scene, capacity = 40) {
   const group = new THREE.Group();
   group.name = "sleepers";
@@ -47,7 +47,7 @@ export function createSleepers(scene, capacity = 40) {
   return {
     group,
     get count() { return drawn; },
-    /** `drawn`: the people drawn this frame, [{ id, actor: { pos, heading, pose, moving, visible } }]. */
+
     update(drawnPeople) {
       let n = 0, g = 0;
       for (const { id, actor: a } of drawnPeople) {

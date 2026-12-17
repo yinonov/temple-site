@@ -3,14 +3,14 @@
 
 
 
-/** The settings each tier names (data-model.md, Quality tier). Starting values, tuned from bench reports. */
+
 export const TIERS = {
   high: { pixelRatioMax: 1.75, pixelBudgetMP: 2.2, shadowMap: 2048, post: "bloom", figureLod: { near: 14, mid: 45 }, lifeEffects: "all", textureSet: "2k", maxFigures: 20, maxCrowd: 200, aboveCrowd: 600, seen: 150, aliveRadius: 1 },
   medium: { pixelRatioMax: 1.5, pixelBudgetMP: 1.5, shadowMap: 2048, post: "none", figureLod: { near: 10, mid: 35 }, lifeEffects: "reduced", textureSet: "1k", maxFigures: 14, maxCrowd: 80, aboveCrowd: 300, seen: 70, aliveRadius: 1 },
   low: { pixelRatioMax: 1.0, pixelBudgetMP: 0.9, shadowMap: 0, post: "none", figureLod: { near: 6, mid: 25 }, lifeEffects: "minimal", textureSet: "1k", maxFigures: 12, maxCrowd: 40, aboveCrowd: 120, seen: 55, aliveRadius: 1 },
 };
 
-/** Ring distances in metres. `model` is the bird's-eye setting: nobody is near or mid, so the crowd draws everyone inside `seen`. */
+
 export function ringRadii(settings, mode = "walk") {
   const k = settings?.aliveRadius ?? 1;
   const seen = (settings?.seen ?? 90) * k;
@@ -20,14 +20,14 @@ export function ringRadii(settings, mode = "walk") {
 const ORDER = ["high", "medium", "low"];
 const LIFE = ["all", "reduced", "minimal"];
 
-/**
- * `{ software, touch, minScreenSide, dpr, deviceMemoryGB?, cores?, saveData?, probeFrameMs?, override? }` → `{ name, settings }`.
- * `override` (from `?tier=`) is for tests and screenshots only.
- * A phone (a coarse pointer and a short side under 500) starts low. Safari does not report device memory, so waiting
- * on that number left every phone on medium. A tablet, or a small screen without a coarse pointer, starts medium unless
- * it is short of memory, already slow, saving data, or has four cores or fewer. A desktop is not pulled down by those;
- * one drawing on a laptop's mid-range chip or on Intel's plain integrated graphics starts medium.
- */
+
+
+
+
+
+
+
+
 export function selectTier({ software = false, touch = false, minScreenSide = 1000, deviceMemoryGB, cores, saveData = false, probeFrameMs, override, gpu = "", dpr = 1 } = {}) {
   const pick = (name) => ({ name, settings: structuredClone(TIERS[name]) });
   if (override && TIERS[override]) return pick(override);
@@ -49,24 +49,24 @@ export function selectTier({ software = false, touch = false, minScreenSide = 10
 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 
-/**
- * How many device pixels to draw for a canvas of `cssW` by `cssH`: the screen's own density, capped by the tier and by a budget
- * of megapixels (a 2019 Retina laptop would otherwise draw four million pixels of physically based shading).
- */
+
+
+
+
 export const pixelRatioFor = (settings, dpr, cssW, cssH) => Math.max(0.5, Math.min(dpr, settings.pixelRatioMax, Math.sqrt((settings.pixelBudgetMP * 1e6) / Math.max(1, cssW * cssH))));
 
-/**
- * Watches frame times and steps presentation down, never up: the ring radius first, then the post pass, pixel ratio, shadow resolution, figure LOD
- * distances, how many figures are animated, life effects, then the tier name (each in the order of what costs the device most
- * for the least to look at). For the first twelve seconds it calibrates: one-second windows, no rest after a step, and a bigger
- * jump the slower the frames (a device at 15 fps does not spend a minute finding its tier). After that, a window is two seconds
- * and a step is followed by one unjudged window (the step's own hitch). While calibrating, a window is `earlyWindowMs`
- * (one second, unless a touch device is still behind the welcome and is given a shorter one). "Slow" is a window median
- * over 36 ms: a device the browser holds at 30 fps (33.3 ms) already meets the floor. `settle()` is the welcome lifting:
- * after it, the shadow map and the tier name stay as they are, so the picture the visitor is already looking at does not
- * pop. Reach, pixels, detail and life may still step down. Feed it every frame with `feed(frameMs, elapsedMs)`; it returns
- * the steps it took (an array), or null. `state.settings` is what to draw with.
- */
+
+
+
+
+
+
+
+
+
+
+
+
 export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibrateUntilMs = 12000, earlyWindowMs = 1000, slowMs = 36, settings } = {}) {
   const state = { name, settings: settings ? structuredClone(settings) : structuredClone(TIERS[name]), steps: [] };
   let stage = 0, windowStart = warmupMs, samples = [], settling = false, quiet = false;
@@ -127,7 +127,7 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
   }
   return {
     state,
-    /** The welcome has lifted. Shadow size and the tier name are left alone from here. */
+
     settle() { quiet = true; },
     feed(frameMs, elapsedMs) {
       if (elapsedMs < warmupMs) return null;
@@ -147,7 +147,7 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
   };
 }
 
-/** Reads the device for `selectTier`. Browser only. `?tier=` overrides, for tests and screenshots. */
+
 export function readDevice(renderer) {
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
   const params = new URLSearchParams(location.search);

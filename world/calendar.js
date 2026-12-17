@@ -43,7 +43,7 @@ export function daysInMonth(m, y) {
   return 30;
 }
 
-/** Fixed day number of a Hebrew date (months numbered from Nisan = 1; the year starts at Tishrei = 7). */
+
 export function fixedFromHebrew(y, m, d) {
   let days = newYear(y) + d - 1;
   if (m < 7) {
@@ -65,7 +65,7 @@ export function hebrewFromFixed(fixed) {
 export const fixedFromDayKey = (key) => key + UNIX_FIXED;
 export const weekday = (fixed) => mod(fixed, 7); // 0 = Sunday … 6 = Shabbat
 
-/** Name of a month, in English or Hebrew, telling Adar of a plain year from Adar I of a leap year. */
+
 export function monthName(m, y, lang = "en") {
   if (m === 12 && isLeap(y)) return lang === "he" ? "אדר א׳" : "Adar I";
   return (lang === "he" ? MONTHS_HE : MONTHS)[m];
@@ -103,10 +103,10 @@ function festivalsOn(fixed) {
   return out;
 }
 
-/**
- * The calendar at an instant in Jerusalem. The Hebrew day begins at sunset; Shabbat runs from Friday sunset to
- * Saturday nightfall, and so does a holy festival day.
- */
+
+
+
+
 export function calendarAt(ms) {
   const key = dayKey(ms);
   const sun = solarDay(key);

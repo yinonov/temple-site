@@ -12,7 +12,7 @@ export const WALK = 1.15; // metres per second
 const MIN = 60000;
 const EXITS = ["eastGate", "huldahWest", "huldahEast", "kiponus", "taddi"];
 
-/** A deterministic number in [0, 1) from any list of integers or strings. */
+
 export function hash(...parts) {
   let h = 2166136261;
   for (const p of parts) for (const ch of String(p)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
@@ -74,7 +74,7 @@ const AWAY_GAP = 40 * MIN;
 const homeOf = (id) => spot(CAST_BY_ID.get(id).home, Number(id.replace(/\D/g, "")) || 0, 16);
 
 const compiled = new Map();
-/** Claims, overlays, sounds and marks for every routine instance that can touch a day. Cached per day. */
+
 export function compileDay(key) {
   if (compiled.has(key)) return compiled.get(key);
   const claims = new Map(CAST.map((c) => [c.id, []]));
@@ -145,7 +145,7 @@ export function compileDay(key) {
   return day;
 }
 
-/** Who of talking group `g` has the word at t (spec 023): a hashed turn every few seconds, now and then nobody (null). */
+
 export function talkerAt(day, g, t) {
   const SLOT = 3500 + hash(g, "slot") * 5000, s = Math.floor((t + hash(g, "phase") * SLOT) / SLOT), k = `${g}|${s}`;
   if (day.turns.has(k)) return day.turns.get(k);
@@ -198,7 +198,7 @@ function wanderAt(c, t, id) {
   return { ...along(pts, walked), moving: true };
 }
 
-/** Where one person is at t and what they do: position, heading, pose, moving, visible, say, kind, chat, since. */
+
 export function personAt(id, t) {
   const person = CAST_BY_ID.get(id);
   if (person.passer) return passerAt(id, t);

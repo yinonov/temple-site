@@ -15,7 +15,7 @@ import { SILOAM, siloamInsets, STEPPED_STREET } from "../world/siloam.js";
 
 const INSIDE = [-500, 500], INSIDE_SECOND = [-400, -150]; // a point inside the old city and one inside the second wall, to tell a wall's outer face from its inner
 
-/** Lowest drawn land under a footprint given by its corners and centre. */
+
 const lowest = (pts) => Math.min(...pts.map(([x, z]) => landY(x, z)));
 const highest = (pts) => Math.max(...pts.map(([x, z]) => landY(x, z)));
 

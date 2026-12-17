@@ -14,10 +14,10 @@ function curve(p0, p1, p2, p3, k) {
   return Array.isArray(p1) ? p1.map((_, i) => f(p0[i], p1[i], p2[i], p3[i])) : f(p0, p1, p2, p3);
 }
 
-/**
- * Sample a keyed track at time t. `ease` false gives linear motion (used for walking).
- * A key marked "flow" is reached along a smooth curve through its neighbours (used for the flight).
- */
+
+
+
+
 export function sampleTrack(keys, t, ease = true) {
   if (!keys || keys.length === 0) return undefined;
   if (t <= keys[0][0]) return keys[0][1];
@@ -67,7 +67,7 @@ function actorAt(keys, t) {
   return { pos, moving, heading, pose: moving ? (prev[2] === "carry" ? "carry" : "walk") : prev[2] ?? "stand" };
 }
 
-/** Everything the scene and the UI need to draw time t. */
+
 export function stateAt(chapter, time) {
   const t = clamp(time, 0, chapter.duration);
   const env = {};
@@ -87,32 +87,32 @@ export function stateAt(chapter, time) {
   };
 }
 
-/** Sound and effect cues with a < cue.t <= b, in order. */
+
 export function cuesBetween(chapter, a, b) {
   return chapter.cues.filter((c) => c.t > a && c.t <= b);
 }
 
-/** The next moment after t where the story waits for a tap (the end of a beat), or the end of the chapter. */
+
 export function nextStop(chapter, t) {
   for (const beat of chapter.beats) if (beat.end > t) return beat.end;
   return chapter.duration;
 }
 
-/** Where a tap during playback jumps to: the start of the next narration line, never past the next stop. */
+
 export function skipTarget(chapter, t) {
   const stop = nextStop(chapter, t);
   const next = chapter.lines.find((l) => l.t > t + 0.05);
   return next && next.t < stop ? next.t : stop;
 }
 
-/** Parse `?t=<seconds>`; returns null when absent or invalid. */
+
 export function parseStartTime(search, duration) {
   const raw = new URLSearchParams(search).get("t");
   if (raw === null || raw.trim() === "" || !Number.isFinite(Number(raw))) return null;
   return clamp(Number(raw), 0, duration);
 }
 
-/** Structural problems in a chapter (empty array when it is well formed). */
+
 export function validateChapter(chapter) {
   const errors = [];
   let cursor = 0;

@@ -2,7 +2,7 @@
 
 
 
-/** The kind of work each pose stands for when a step does not say. */
+
 export const KIND_OF_POSE = {
   carry: "carry",           // wood, or the offering, up the ramp or across the court
   rake: "sweep",            // ash and the court's dust
@@ -19,7 +19,7 @@ export const KIND_OF_POSE = {
   hold: "guard",            // a watchman at a post
 };
 
-/** `step` is a routine step ({ pose, kind? }). Returns the task label, or null for someone merely standing or sleeping. */
+
 export function taskKind(step) {
   if (step.kind) return step.kind;
   return KIND_OF_POSE[step.pose] ?? null;

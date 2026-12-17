@@ -12,16 +12,16 @@ const manifest = await fetch(`${ASSETS}manifest.json`).then((r) => (r.ok ? r.jso
 const images = new THREE.TextureLoader();
 let ktx2 = null;
 
-/** Call once with the renderer, before textures are asked for. */
+
 export function initTextures(renderer) {
   if (ktx2) return;
   ktx2 = new KTX2Loader().setTranscoderPath(import.meta.resolve("three/addons/libs/basis/")).detectSupport(renderer);
 }
 
-/**
- * `rel` is a path under assets/ (the .jpg name). `flipY` is the orientation the image would have had as a plain image (true,
- * three's default, for BoxGeometry-style UVs; false for glTF-style UVs). Options: srgb, wrap (repeat), anisotropy, channel, onLoad, onError (called when the file fails to load).
- */
+
+
+
+
 export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, anisotropy = 8, channel = 0, onLoad, onError } = {}) {
   const entry = manifest?.textures?.[rel];
   const file = entry && ktx2 ? (flipY ? entry.flip : entry.plain) : null;
@@ -48,15 +48,15 @@ export function loadTexture(rel, { srgb = false, flipY = true, wrap = false, ani
   return t;
 }
 
-/** A GLTFLoader that reads Meshopt-compressed meshes. */
+
 export function meshLoader() {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 }
 
-/**
- * The first mesh of a loaded glTF as plain float geometry in the scene's own units. Meshopt output is quantized (normalized
- * integers plus a node transform to restore the size), so the attributes are expanded and the transform baked in.
- */
+
+
+
+
 export function meshGeometry(gltf) {
   gltf.scene.updateMatrixWorld(true);
   let mesh = null;

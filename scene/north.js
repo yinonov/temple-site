@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { landY } from "./land-grid.js";
 import { BETHESDA, ISRAEL_POOL, STRUTHION, TOWERS_POOL, PRIEST_MONUMENT, NORTH_POOLS, bethesdaInsets } from "../world/north.js";
 
-/** Adds the pools to `parts` (lists of geometries by material: stone, street, water, dark) with the caller's `box`. */
+
 export function addNorthPools(parts, box, fine) {
   const safe = (list, x0, x1, y0, y1, z0, z1) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01 && z1 - z0 > 0.01) box(list, x0, x1, y0, y1, z0, z1); };
 

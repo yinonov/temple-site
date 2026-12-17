@@ -25,7 +25,7 @@ function scaleUv(geo, su, sv) {
   return geo;
 }
 
-/** The same surface seen from inside: each triangle's winding reversed and its normals turned in. */
+
 function inward(source) {
   const geo = source.index ? source.toNonIndexed() : source;
   for (const name of ["position", "normal", "uv"]) {
@@ -41,7 +41,7 @@ function inward(source) {
   return geo;
 }
 
-/** The walls, the roof, the drum and the dome, the court door's frame and the shut gate to the hel. */
+
 function buildShell({ span, g, floor, wall, front, white, marble, dark, cedar, bronze }) {
   const [X0, X1, Z0, Z1] = FOOTPRINT, [CX, CZ] = HALL.centre;
   const top = floor + HEIGHT, roofTop = top + ROOF, spring = roofTop + DRUM, lintel = floor + DOOR.h;
@@ -90,7 +90,7 @@ function buildShell({ span, g, floor, wall, front, white, marble, dark, cedar, b
     span(X1 - cw, X1 + c, roofTop, roofTop + ch, Z0, Z1 - cw, front),
     span(X0 + cw, X1 - cw, roofTop, roofTop + ch, Z0, Z0 + cw, front),
   );
-  /** A band on the court face and round onto both ends: from y0 to y1, standing `p` off the wall. */
+
   const band = (y0, y1, p, material) => m.push(
     span(X0 - p, X1 + p, y0, y1, Z1, Z1 + p, material),
     span(X1, X1 + p, y0, y1, E, Z1, material),
@@ -173,13 +173,13 @@ function buildShell({ span, g, floor, wall, front, white, marble, dark, cedar, b
   return m;
 }
 
-/** Where the hearth's logs lie and the flames stand: the top of its kerb. */
+
 const KERB = cubits(0.5);
 
-/**
- * What is in the hall: the ledges, the line in the floor, the slab with its ring, the hearth, the stones in the
- * north-eastern alcove, and the head of the way down in the north-western one. Nothing here moves or glows.
- */
+
+
+
+
 function buildInside({ span, g, floor, white, marble, plinth, dark, cedar, bronze }) {
   const m = [];
   const [CX, CZ] = HEARTH.at;
@@ -256,7 +256,7 @@ function buildInside({ span, g, floor, white, marble, plinth, dark, cedar, bronz
 }
 const LAMP_HEIGHT = cubits(2);
 
-/** Cones as one mesh: `at` is [[x, y, z, height], …], each cone standing on its y. */
+
 function flameMesh(at, material, parent) {
   const geos = at.map(([x, y, z, h]) => new THREE.ConeGeometry(h * 0.3, h, 6).translate(x, y + h / 2, z).toNonIndexed());
   const merged = new THREE.BufferGeometry();
@@ -273,12 +273,12 @@ function flameMesh(at, material, parent) {
   return mesh;
 }
 
-/**
- * The fire's light, as far as the hall itself carries it: the flames on the hearth, a glow round them, warm light on the
- * floor, a glow in the court door and a spill on the pavement before it, and a flame on each lamp of the way down.
- * All imagined, like the fire's place. Nothing here keeps time: `update` is given the flicker and the night by the scene,
- * which reads both from the instant (life-clock.js), so every visitor sees the same fire.
- */
+
+
+
+
+
+
 function buildGlow({ g, floor }) {
   const [CX, CZ] = HEARTH.at, [hx0, hx1, hz0, hz1] = HALL.rect, bed = floor + KERB + 0.09;
 
@@ -297,7 +297,7 @@ function buildGlow({ g, floor }) {
   const lampFlames = flameMesh(WAY_DOWN.lamps.map(([x, z]) => [x, lampTop, z, 0.12]), flame("#ffc35a", 0.95), g);
   const lampHalos = WAY_DOWN.lamps.map(([x, z]) => { const h = halo("#ffcf7a", 0.9, 0.5, g); h.position.set(x, lampTop + 0.08, z); return h; });
 
-  /** `flicker`: flameFlicker of the life clock (about 0.2 to 1). `night`: 0 by day, 1 by night. */
+
   const update = (flicker, night = 0) => {
     const f = Math.min(1, Math.max(0, flicker));
     fire.scale.set(1, 0.7 + 0.5 * f, 1);
@@ -308,7 +308,7 @@ function buildGlow({ g, floor }) {
     spill.material.opacity = (0.2 + 0.25 * night) * (0.7 + 0.5 * f);
     for (const h of lampHalos) h.material.opacity = 0.4 + 0.2 * f;
   };
-  /** The weaker tiers draw less: on `minimal` the floor's glow and the lamps' glows are not drawn. */
+
   const setLevel = (level) => {
     const full = level !== "minimal";
     floorGlow.visible = full;
@@ -317,13 +317,13 @@ function buildGlow({ g, floor }) {
   return { update, setLevel, glows: [fire, fireHalo, floorGlow, doorGlow, spill, lampFlames, ...lampHalos], lightAt: [CX, floor + cubits(2.5), CZ] };
 }
 
-/**
- * Builds the hall into `g`. `kit`: { span, g, floor, wall, front, white, marble, plinth, dark, cedar, bronze }, the
- * scene's own helpers and materials (temple.js); `floor` is the pavement the hall stands on.
- * Returns `stone`, the meshes that are the element (temple.js folds them into one mesh per material); `glows`, the
- * flames and glows, which stay their own objects; `update(flicker, night)` and `setLevel(lifeEffects)` for the scene;
- * and `lightAt`, where the scene hangs the fire's light.
- */
+
+
+
+
+
+
+
 export function buildBeitHamoked(kit) {
   const stone = [...buildShell(kit), ...buildInside(kit)];
   return { stone, ...buildGlow(kit) };

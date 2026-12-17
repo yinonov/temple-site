@@ -2,7 +2,7 @@
 
 
 
-/** How long the glide takes when it is watched through, in seconds. Under ten, and short enough to skip. */
+
 export const ARRIVAL_SECONDS = 8;
 
 const ease = (u) => {
@@ -15,11 +15,11 @@ const ease = (u) => {
 const FROM = [34, 16, -78];
 const LOOK_FROM = [-12, 9, -58.5];
 
-/**
- * Pose at progress `u` (0 at the first moment, 1 when the visitor has arrived).
- * `home` is the walkable start: `{ x, y, z, yaw, pitch? }`.
- * Returns `{ pos: [x, y, z], look: [x, y, z], done }`.
- */
+
+
+
+
+
 export function arrivalPose(u, home) {
   const t = ease(u);
   const yaw = home.yaw ?? 0;

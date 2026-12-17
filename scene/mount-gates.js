@@ -13,7 +13,7 @@ import { landY } from "./land-grid.js";
 import { MOUNT_GATES, MOUNT_GATE_FRAME as F, SIDE_FRAME, gateS, gateHalf } from "../world/mount.js";
 import { PORTICO } from "../world/plaza-layout.js";
 
-/** The gatehouse's reference heights: the portico's back wall top (scene/porticoes.js PORTICO_HEIGHTS.wall) and that wall's thickness. */
+
 const TOWER = { wallTop: PORTICO.high + 3.5, wall: 1.5 };
 
 
@@ -27,7 +27,7 @@ function at(side, s, off) {
   return p;
 }
 
-/** The ground beside the wall at `s`: the drawn land near the face (what the stair has to reach) and the lowest of the two shapes under its depth (where its stones stop). */
+
 function groundAt(side, s) {
   const near = (() => { const [x, z] = at(side, s, 0.5); return landY(x, z); })();
   let low = Infinity;
@@ -35,10 +35,10 @@ function groundAt(side, s) {
   return { near, low };
 }
 
-/**
- * A gate's stair: its steps, each { a0, a1, top } as distances along the side (a0 < a1), going away from the landing in
- * the direction(s) the gate gives, down to the drawn ground. Also the span along the wall the gate takes, stairs included.
- */
+
+
+
+
 export function gateLayout(gate) {
   const s0 = gateS(gate), half = gateHalf(gate), { rise, run } = F.step;
   const steps = [];
@@ -56,7 +56,7 @@ export function gateLayout(gate) {
   return { s0, half, steps, span };
 }
 
-/** Each side's spans [sa, sb] along its `t` that the gates take, for the wall's pilasters and moulding to break over. */
+
 export function mountGateSpans(side) {
   return MOUNT_GATES.filter((g) => g.side === side).map((g) => gateLayout(g).span);
 }
@@ -82,13 +82,13 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
       geo.applyMatrix4(toWorld);
       list.push(geo);
     };
-    /** A box in the gate's frame: along the wall a0..a1, up y0..y1, out from the face d0..d1. */
+
     const box = (list, a0, a1, y0, y1, d0, d1) => {
       const b = new THREE.BoxGeometry(a1 - a0, y1 - y0, d1 - d0);
       b.translate((a0 + a1) / 2, (y0 + y1) / 2, (d0 + d1) / 2);
       put(list, b);
     };
-    /** Merlons along a0..a1 on a top at y, between d0 and d1 out from the face: 0.9 m wide, 1.2 m high, 1.8 m apart, a row on each edge (ours). */
+
     const crenels = (a0, a1, y, d0, d1) => {
       const n = Math.max(2, Math.round((a1 - a0) / 1.8));
       for (let i = 0; i < n; i += 1) {
@@ -150,7 +150,7 @@ export function buildMountGates({ detail = 1, shadows = true, fine = true } = {}
   return g;
 }
 
-/** Merge geometries into one indexed geometry with position, normal and uv (each converted to indexed if it is not). */
+
 function merge(list) {
   const pos = [], nor = [], uv = [], idx = [];
   for (const geo of list) {

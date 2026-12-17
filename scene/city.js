@@ -31,7 +31,7 @@ function facadeTexture() {
   return t;
 }
 
-/** The city group: walls, roofs, stair huts, cypress, olive. */
+
 export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 to 1) thins the lots on weaker tiers; the layout of the lots that remain is unchanged
   const city = new THREE.Group();
   city.name = "city";

@@ -26,7 +26,7 @@ return mix(mix(fhash(vec2(i.x, y0)), fhash(vec2(i.x + 1.0, y0)), f.x), mix(fhash
 const ASH = new THREE.Color("#c9c4bb"), ASH_DARK = new THREE.Color("#8d8780"), CHAR = new THREE.Color("#1b1612");
 const COAL = new THREE.Color("#2a211c"), CUT = new THREE.Color("#b08f66");
 
-/** Triangles with per-vertex colour, heat and coal flag. */
+
 function builder() {
   const pos = [], nor = [], col = [], heat = [], coal = [];
   return {
@@ -55,7 +55,7 @@ function builder() {
   };
 }
 
-/** An indexed (smooth) mound on an ellipse; heightAt(d 0..1 to the rim, angle). */
+
 function mound(cx, cz, rx, rz, rings, segs, heightAt) {
   const pos = [cx, heightAt(0, 0), cz], idx = [];
   for (let ri = 1; ri <= rings; ri += 1) for (let si = 0; si < segs; si += 1) {
@@ -74,7 +74,7 @@ function mound(cx, cz, rx, rz, rings, segs, heightAt) {
   return geo;
 }
 
-/** The ash heap, scorched toward the great pyre. */
+
 function addTapuach(b) {
   const reach = TAPUACH.r * 1.12;
   const geo = mound(TAPUACH.x, TAPUACH.z, reach, reach, 12, 36, (d, a) => ashHeight(d * reach, a) + 0.006 + 0.012 * (1 - d));
@@ -93,7 +93,7 @@ function addTapuach(b) {
     (v) => 0.35 * eastFoot(v));
 }
 
-/** Coals under a pyre; `heap` raises the middle. */
+
 function addCoalBed(b, pyre, heap) {
   const rx = pyre.half[0] * 1.3, rz = pyre.half[1] * 1.3;
   const geo = mound(pyre.x, pyre.z, rx, rz, 7, 28, (d, a) => 0.014 + heap * (1 - d * d) + (d < 1 ? 0.03 * jit(Math.round(a * 9), Math.round(d * 7)) * (1 - d) : 0));
@@ -102,7 +102,7 @@ function addCoalBed(b, pyre, heap) {
   b.add(geo, (v) => tmp.copy(ASH).lerp(COAL, inner(v)), () => 0, (v) => inner(v));
 }
 
-/** One log, burnt and glowing from below. */
+
 function addLog(b, log, k) {
   const geo = new THREE.CylinderGeometry(log.r, log.r * (0.9 + 0.15 * jit(k, 21)), log.len, 7, 1, false);
   geo.rotateY(jit(k, 22) * Math.PI);

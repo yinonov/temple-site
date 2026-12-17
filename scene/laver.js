@@ -20,10 +20,10 @@ const maps = (set, metalness) => {
   });
 };
 
-/**
- * Stand the model on the drawn laver's place. `temple` is what `buildTemple` returned; `at` is the foot of the basin,
- * `shadows` whether it casts them. Hides the drawn stand, moves its water, and gives `temple.wheel` to the model's wheel.
- */
+
+
+
+
 export async function loadLaver(temple, at, { shadows = true } = {}) {
   const gltf = await meshLoader().loadAsync(URL_GLB);
   const model = gltf.scene;

@@ -54,10 +54,10 @@ export const COURTYARD = {
 
 const inside = ([x0, x1, z0, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 
-/**
- * Problems with a slice description (an empty list is a pass). `known` holds `facts` (ids), `props` (ids of the dressing
- * kit and older props), `credited` (a predicate: is this file named in credits.md?) and `exclusions` (exclusions.json).
- */
+
+
+
+
 export function validateCourtyard(c, { facts, props, credited, exclusions }) {
   const problems = [];
   const { x0, x1, z0, z1 } = c.bounds;

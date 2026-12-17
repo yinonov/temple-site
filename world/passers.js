@@ -27,7 +27,7 @@ const ROUTES = [
   { w: 1.5, pts: (j, d, o) => [...POOL, TOP, [-70, DBL.z1 + 8 + j * 3], [-20, TRI.z1 + 7 + j * 2], [24 + j * 6, TRI.z1 + 2], [24 + j * 6, TRI.z0 - 0.4], [mid(d[2]) + j, IN]], gate: TD },
 ];
 
-/** One walk: its points (in or out), its start (ms) and pace, or null. */
+
 function walkOf(id, key, k) {
   const r = (n) => u(id, key, k, n), out = r(1) < 0.5;
   let pick = r(2) * ROUTES.reduce((a, b) => a + b.w, 0), R = ROUTES[0];
@@ -46,7 +46,7 @@ const lens = new WeakMap();
 const lengthOf = (pts) => { let n = lens.get(pts); if (n === undefined) { n = 0; for (let i = 1; i < pts.length; i += 1) n += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.set(pts, n); } return n; };
 const cache = new Map();
 
-/** The ground under a walker (x, z): the street, the stairs, the plaza, the stepped street or the land. */
+
 export function passerY(x, z) {
   if (southFlightAt(x, z)) return southStepY(z);
   if (southPlazaAt(x, z)) return SOUTH_STEPS.foot;
@@ -57,7 +57,7 @@ export function passerY(x, z) {
   return landY(x, z);
 }
 
-/** Where passer `id` is at instant t, in the shape of schedule.js personAt. */
+
 export function passerAt(id, t) {
   const key = dayKey(t), day = solarDay(key), slot = u(id, "slot") * PERIOD;
   const k = Math.floor((t - day.sunrise - slot) / PERIOD), start = day.sunrise + slot + k * PERIOD + u(id, key, k, 6) * 3 * MIN;

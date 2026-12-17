@@ -16,14 +16,14 @@ import { mountGateSpans } from "./mount-gates.js";
 const PILASTER_EVERY = 12, PILASTER_W = 2.2, PILASTER_OUT = 1.0;
 const CORNICE = { h: 1.1, out: 1.2 }, STRING = { top: -2.6, h: 0.7, out: 1.3 };
 const ROW = 2.2, BATTER = 0, DARK = 1, TILE = 6.6; // the face is one plane (no course proud of the one above) in one tone; the tile is three 2.2 m courses
-/** How far down the pilasters run from the string course, and the moulding they stand on. Ours. */
+
 const PILASTER_DROP = 8.8, BASE = { h: 0.55, out: PILASTER_OUT + 0.25 };
 const TOP = "#fbf3df", FOOT = "#d9c9a6"; // a white cap, a dust-stained foot: paler than the ground, so the wall stands out of it
 
-/**
- * The four sides of Herod's oblong platform (world/mount.js): outward normal `n`, the direction `t` along the wall, the
- * middle of the side on the wall's face, and half the side's length, so the wall can be built once and turned.
- */
+
+
+
+
 const CX = (MOUNT_FACE.west + MOUNT_FACE.east) / 2, CZ = (MOUNT_FACE.north + MOUNT_FACE.south) / 2;
 const HX = (MOUNT_FACE.east - MOUNT_FACE.west) / 2, HZ = (MOUNT_FACE.south - MOUNT_FACE.north) / 2;
 const SIDES = [
@@ -36,7 +36,7 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
   const c0 = new THREE.Color(TOP), c1 = new THREE.Color(FOOT), tmp = new THREE.Color();
   const tone = (y, f = 1) => tmp.copy(c0).lerp(c1, Math.min(1, Math.max(0, -y / 32))).multiplyScalar(f);
 
-  /** A quad from four world points (counter-clockwise seen from outside, i.e. along `normal`), UVs in metres / TILE. */
+
   const quad = (p, normal, u0, v0, u1, v1, f = 1) => {
     const base = pos.length / 3;
     const [a, b, , d] = p, ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ad = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
@@ -49,7 +49,7 @@ export function buildEnclosure({ detail = 1, shadows = true } = {}) {
 
   const step = detail < 0.5 ? 6 : 3;
   for (const [k, { name, n, t, mid, half }] of SIDES.entries()) {
-    /** World point on this side: `s` along the wall, `off` outward from the face, `y` up. */
+
     const at = (s, off, y) => [mid[0] + n[0] * off + t[0] * s, y, mid[1] + n[2] * off + t[2] * s];
 
 

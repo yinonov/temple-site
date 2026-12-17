@@ -18,7 +18,7 @@ const BLOCKS = [
   [-4.5, 3.4, -70, -46.25, 28],
 ];
 
-/** Where person `i` stands: a jittered grid in its block, the same for everyone every day (a hash of the index, no chance). */
+
 function stand(i) {
   let k = i;
   for (const [x0, x1, z0, z1, n] of BLOCKS) {

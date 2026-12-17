@@ -99,7 +99,7 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
       sparkCountU.value = sparksN;
       sparkGeo.setDrawRange(0, sparksN);
     },
-    /** `clock` is lifeClock, `wind` is windLevel, `dir` is the day's lean in radians, `day` is 0 at night and 1 at noon. */
+
     update(clock, wind, dir, day, calm = false) {
       clockU.value = clock;
       windU.value = wind;

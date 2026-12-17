@@ -20,10 +20,10 @@ const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * 
 const seedOf = (id) => Math.floor(hash("emitter", id) * 1e6);
 const WINTER = new Set([8, 9, 10, 11, 12, 13]);
 
-/**
- * The wind at the visitor's height: calm at night and dawn, rising through the afternoon, rougher in winter; each day has its
- * own temper. (Moved here from soundscape.js so that the cloth and the wind's sound agree.)
- */
+
+
+
+
 export function windLevel(world, y = 0) {
   const { time, calendar: cal } = world;
   const day = time.part === "day";
@@ -31,7 +31,7 @@ export function windLevel(world, y = 0) {
   return clamp(hourly * (WINTER.has(cal.month) ? 1.35 : 1) * (0.75 + 0.5 * hash(dayKey(world.t), "wind")) * (y > 10 ? 1.25 : 1));
 }
 
-/** What `activeWhen` reads: the sky and calendar at an instant (never the wall clock). */
+
 export function contextOf(world, y = 0) {
   const { env, time, calendar: cal } = world;
   return { dawn: env.dawn, sunDeg: env.sun, lit: sstep(0.2, 2.4, env.sun), day: time.part === "day", hour: time.hour, month: cal.month, holy: cal.holy, hush: env.hush === 1, embers: env.embers, wind: windLevel(world, y) };
@@ -50,7 +50,7 @@ const lamps = COURTYARD.dressing.filter((d) => d.prop === "lamp-stand");
 const banners = COURTYARD.dressing.filter((d) => d.prop === "banner");
 const flameAt = ([x, z]) => [x, F + 1.66, z]; // the top of a lamp stand's bowl (1.6 m, build_dressing.py)
 
-/** @type {Array<{ id: string, kind: "sound" | "flame" | "smoke" | "dust" | "bird", at: number[], seed: number, activeWhen: (c: object) => number, voice?: string, gain?: number, refDistance?: number, rolloff?: number }>} */
+
 export const EMITTERS = [
   ...lamps.flatMap((d, i) => [
     { id: `lamp-flame-${i + 1}`, kind: "flame", at: flameAt(d.at), seed: seedOf(`lamp-flame-${i + 1}`), activeWhen: lampLit },

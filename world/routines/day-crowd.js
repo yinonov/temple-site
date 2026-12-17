@@ -27,7 +27,7 @@ const AREAS = [
 
 const u = (key) => hash(23, key) / 4294967296;
 
-/** The centre of cluster `k` of an area: a jittered grid, the same every day. */
+
 function cluster(a, k) {
   const [name, x0, x1, z0, z1, , n] = a;
   const cols = Math.ceil(Math.sqrt((n * (x1 - x0)) / (z1 - z0))), rows = Math.ceil(n / cols);

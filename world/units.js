@@ -9,29 +9,29 @@
 
 
 
-/** Metres to the cubit. Six handbreadths, as the sources count them. */
+
 export const CUBIT = 0.6;
-/** Metres to the handbreadth (a tefach). `CUBIT / 6`. */
+
 export const HANDBREADTH = 0.1;
 
 
 
 const mm = (metres) => Math.round(metres * 1000) / 1000;
 
-/** A count of cubits, in metres. */
+
 export const cubits = (n) => mm(n * CUBIT);
-/** A count of handbreadths, in metres. */
+
 export const hands = (n) => mm(n * HANDBREADTH);
-/** A computed length in metres, rounded to the millimetre: sums of derived sizes must not carry float dust. */
+
 export const metres = (n) => mm(n);
 
-/** The value of an anchor citation the owner has not yet supplied. `check:app` refuses it. */
+
 export const ANCHOR_UNSET = "UNSET — owner to supply";
 
-/**
- * The declared standard, as the visitor reads it in the reconstruction view. The sentence is generated from this object
- * in both languages; it never restates a number by hand.
- */
+
+
+
+
 export const STANDARD = {
   authority: {
     name: "The Temple Institute",
@@ -55,7 +55,7 @@ export const STANDARD = {
   tolerance: 0.05,
 };
 
-/** The standard as one sentence, in the visitor's language. */
+
 export function standardSentence(lang = "en") {
   const a = STANDARD.authority;
   if (lang === "he") {

@@ -9,7 +9,7 @@ import { zoneOf } from "./places.js";
 import factsFile from "../content/facts.json" with { type: "json" };
 
 const ALTERNATIVES = new Map(factsFile.facts.filter((f) => f.alternatives?.length).map((f) => [f.id, f.alternatives[0]]));
-/** The competing reading a fact records, in the visitor's language. */
+
 const alternative = (factId, lang = "en") => {
   const found = ALTERNATIVES.get(factId);
   if (!found) throw new Error(`note asks for the alternative of ${factId}, which records none`);
@@ -430,7 +430,7 @@ export const NOTES = [
 
 const inside = (x, z) => zoneOf(x, z) === "heichal";
 
-/** Notes readable at (x, z) at a moment when `routines` are running, nearest first. */
+
 export function notesAt(x, z, routines = []) {
   const running = new Set(routines.map((r) => r.id));
 

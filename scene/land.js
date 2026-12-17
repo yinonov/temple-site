@@ -183,11 +183,11 @@ export function buildLand(rippleCount, { cityDetail = 1, shadows = true } = {}) 
   return { g, goats, update, goatGround: gy };
 }
 
-/**
- * Jerusalem around the Mount, as scenery only: the upper and lower city to the west and south, a few houses on the
- * north, three tall towers far to the west. Seeded, so every visitor sees the same city. Placement and look are
- * imagination; nothing here is a map.
- */
+
+
+
+
+
 function buildCity() {
   const city = new THREE.Group();
   let seed = 4242;

@@ -10,7 +10,7 @@ import { mat, pbrStone, stoneKit } from "./kit.js";
 
 import { ANTONIA } from "../world/antonia-plan.js";
 
-/** Footprint outside the north wall (world/antonia-plan.js): x from X0 to X1, z from Z0 (far, north) to Z1 (against the wall). */
+
 export { ANTONIA };
 
 export function buildAntonia({ detail = 1, shadows = true, fine = true } = {}) {

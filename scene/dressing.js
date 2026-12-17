@@ -12,7 +12,7 @@ const METAL = { "ash-pan": { metalness: 0.65, roughness: 0.5 }, "lamp-stand": { 
 
 const FOOT = { banner: 0.7, "lamp-stand": 0.75, basket: 1, "water-vessel": 1.1, "ash-pan": 1.15, bench: 2.1, "wood-stack": 2.2 };
 
-/** `life` (life.js), when given, makes the banners' cloth sway. */
+
 export async function loadDressing(slice, { F, shadows = true, life = null } = {}) {
   const group = new THREE.Group();
   group.name = "dressing";

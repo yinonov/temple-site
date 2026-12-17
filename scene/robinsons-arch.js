@@ -10,7 +10,7 @@ import { groundY } from "../story/ground.js";
 import { mat, pbrStone, stoneKit } from "./kit.js";
 import { MOUNT, FACE } from "../world/mount.js";
 
-/** 23 m north of the south-west corner, as the surviving springer stands near the corner; `face` is the west wall's distance west of x 0. */
+
 export const ARCH = { ZC: MOUNT.south - 23, W: 15, face: -FACE.west, reach: 22, span: 13.5, deck: -0.3, crown: 1.8, band: 2.2, leg: 3 };
 const STAIR = { w: 8, rise: 0.3, run: 0.46, max: 96 };
 
@@ -113,7 +113,7 @@ export function buildRobinsonsArch({ detail = 1, shadows = true, fine = true } =
   return g;
 }
 
-/** Merge indexed geometries that share the same attributes (position, normal, uv) into one. */
+
 export function mergeBoxes(list) {
   const pos = [], nor = [], uv = [], idx = [];
   for (const b of list) {

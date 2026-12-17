@@ -3,12 +3,12 @@
 import { cubits, metres } from "../world/units.js";
 import { STEP_PARTS, porchSteps, priestsFloor, israelWest, DUCHAN_PLATFORM, DUCHAN_TREAD, OPEN_NORTH, OPEN_SOUTH, WALK_STEP_COUNT } from "../world/court-levels.js";
 
-/**
- * The flight, and the steps that return down its two sides (ours; see `sideRise` in world/court-levels.js). Every point's
- * height is the lower of the flight's and the side steps', so the two meet in a hip at each outer corner. A step of the
- * flight runs out sideways as far as the side steps stand higher than it; a side step runs east as far as the flight
- * stands at least as high as it. No two tops share a plane.
- */
+
+
+
+
+
+
 export function buildPorchSteps({ span, wall, court }) {
   const meshes = [];
   const s = porchSteps();
@@ -39,7 +39,7 @@ export function buildPorchSteps({ span, wall, court }) {
   return meshes;
 }
 
-/** The one-cubit step, the duchan, and three half-cubit steps, across the open court. */
+
 export function buildDuchan({ span, wall, court }) {
   const edge = israelWest();
   const y1 = metres(court + cubits(1));
@@ -55,7 +55,7 @@ export function buildDuchan({ span, wall, court }) {
   return meshes;
 }
 
-/** The priests' floor, from the court pavement up two and a half cubits, stopping at the steps and the porch. */
+
 export function buildPriestsSlab({ span, wall, steps = wall, court, paving = null }) {
   const PF = priestsFloor(court);
   const edge = metres(israelWest() - DUCHAN_PLATFORM - 3 * DUCHAN_TREAD);

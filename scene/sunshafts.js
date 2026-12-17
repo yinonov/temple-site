@@ -38,7 +38,7 @@ export function createSunShafts() {
   pass.render = (renderer, writeBuffer, readBuffer, ...rest) => { pass.uniforms.tDepth.value = readBuffer.depthTexture; render(renderer, writeBuffer, readBuffer, ...rest); };
   return {
     pass,
-    /** Aim at the sun and set how strong, from the sun's direction (unit vector toward it) and the camera. `scale` is the tier's budget. */
+
     update(camera, sunDir, scale = 1) {
 
       camera.updateMatrixWorld();

@@ -9,7 +9,7 @@ export const PILLAR_HEIGHT = cubits(3); // imagined: the Mishnah says short, not
 export const TABLE_HEIGHT = cubits(1.5); // imagined
 export const RING_RADIUS = cubits(0.5); // imagined
 
-/** Rings, pillars and tables for an altar `{ x, z, half }`. Pure. */
+
 export function slaughterLayout(altar) {
   const north = altar.z - altar.half;
   const ringsSouth = north - cubits(8);
@@ -33,7 +33,7 @@ export function slaughterLayout(altar) {
   return { rings, pillars, tables, ringsSouth, ringsNorth, tableSouth, tableNorth, pillarSouth, pillarNorth };
 }
 
-/** Footprints a walker goes around. Appended after the walls the routes already know. */
+
 export function slaughterWalls(layout) {
   const p = cubits(0.4), t = cubits(1);
   return [

@@ -40,7 +40,7 @@ export const CAST = [
 ];
 export const CAST_BY_ID = new Map(CAST.map((c) => [c.id, c]));
 
-/** Pick cast ids: "officer", ["p0", "p1"], or { group: "p", from: 0, count: 4 }. */
+
 export function who(spec) {
   if (typeof spec === "string") return [spec];
   if (Array.isArray(spec)) return spec;

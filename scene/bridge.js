@@ -9,7 +9,7 @@ import { mergeBoxes } from "./robinsons-arch.js";
 
 const CROWN = 1.8, BAND = 2.2, LEG = 3; // deck to the arch's crown, the masonry between two tiers, an arch's straight leg (as at Robinson's Arch)
 
-/** The lowest ground across the bridge's width at x (the drawn land and the smooth shape both), less a footing. */
+
 const footAt = (x) => {
   const { z, w } = BRIDGE;
   let m = Infinity;
@@ -17,7 +17,7 @@ const footAt = (x) => {
   return m - 2;
 };
 
-/** Where the bridge ends on the west: the first point past the arches where the hill has come up to the deck. */
+
 export function bridgeLayout() {
   const { span, pier } = BRIDGE, r = span / 2, east = FACE.west + 0.6;
   const bays = [];

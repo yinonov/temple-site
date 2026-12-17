@@ -20,7 +20,7 @@ const imagined = (he, gloss) => ({ he, gloss, imagined: true });
 const PRIESTS = CAST.filter((c) => /^p\d+$/.test(c.id)).map((c) => c.id);
 const P = (from, count) => PRIESTS.slice(from, from + count);
 
-/** The officer's rounds of the night (Middot 1:2): from post to post with torches, greeted at each. */
+
 function rounds() {
   const stops = [];
 
@@ -50,7 +50,7 @@ function rounds() {
 const SLEEPERS = { elders: ["p14", "p15"], young: P(0, 10), locker: "p11" };
 const NITZOTZ_UP = [-88, -96.5], AVTINAS_UP = [-50, -21]; // below the upper rooms, inside the court; hidden there
 const lie = (who, b, at) => ({ who, at, dur: "until", place: b.feet, pose: "sleep", face: bedFace(b) });
-/** The priests' night from `at` (minutes from the routine's anchor), until the routine ends. */
+
 function priestsNight(at) {
   const beds = BEDS.filter((b) => b.role === "young");
   return [
@@ -62,13 +62,13 @@ function priestsNight(at) {
     { who: "p10", at, dur: "until", place: AVTINAS_UP, hidden: true },
   ];
 }
-/**
- * Before the lottery (Tamid 1:1–2): whoever wishes to clear the altar rises early and immerses before the officer comes,
- * goes down by the way under the house to the immersion room, comes up, dries, dresses and sits by his brothers; the
- * officer knocks, they open, and he calls the lottery (the clearing below, at dawn −92). The minutes are ours; the risers
- * are the twelve who cast lots, as many as are in the house. Sitting is shown standing by the fire: the figures have no
- * seated pose yet.
- */
+
+
+
+
+
+
+
 const RISERS = [...SLEEPERS.young, SLEEPERS.locker];
 const WAY_DOWN_HEAD = [-63.6, -95.55]; // before the head of the way down (world/beit-hamoked.js WAY_DOWN), out of sight below it
 const WAKING = {
@@ -113,7 +113,7 @@ function songPauses(from, dur, bowing) {
   return steps;
 }
 
-/** The priest on the corner's roof, three blasts over the city, then down again. */
+
 function shabbatTrumpet(id, anchor, days) {
   return {
     id, anchor, days, note: "josephus-bj-4-582-trumpet",
@@ -124,7 +124,7 @@ function shabbatTrumpet(id, anchor, days) {
   };
 }
 
-/** The lottery, the search by torchlight, the lone priest at the altar (Tamid 1:2–2:1; Yoma 2:1–2). */
+
 function clearing(id, anchor, days, note, extra) {
   return {
     id,
@@ -157,7 +157,7 @@ function clearing(id, anchor, days, note, extra) {
   };
 }
 
-/** The afternoon offering in outline, `hour` being when it is offered: up the ramp, then the song and the trumpets. */
+
 function afternoon(id, hour, days, note, pauses = false) {
   return {
     id,

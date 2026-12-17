@@ -13,27 +13,27 @@ import { CAST_BY_ID } from "./cast.js";
 
 export const WATCH_COUNT = 24;
 export const FAMILY_COUNT = 7; // a beit av per weekday
-/** Seeded alignment of the 24-watch cycle to real weeks (imagined, fixed forever: changing it would change who everyone is). */
+
 export const WATCH_ALIGNMENT = hash(8, "watch-alignment") % WATCH_COUNT;
-/** The day a recurring person is seeded on: fixed, so a priest has the same face every time his family serves. */
+
 export const SEED_DAY = 0;
 
 const mod = (a, n) => ((a % n) + n) % n;
-/** Weeks run Sunday to Shabbat; the watch changes at the end of Shabbat (imagined to the day, the sources say only "on Shabbat"). */
+
 const weekOf = (dayKey) => { const f = fixedFromDayKey(dayKey); return Math.floor((f - weekday(f)) / 7); };
 
-/** Which of the 24 watches serves on this day (0-23). */
+
 export const watchOn = (dayKey) => mod(weekOf(dayKey) + WATCH_ALIGNMENT, WATCH_COUNT);
-/** Which family of the watch serves on this day (0-6; the weekday). */
+
 export const familyOn = (dayKey) => weekday(fixedFromDayKey(dayKey));
 
-/**
- * Who a cast entry is on a day: { watch, beitAv, seedDay, seedId }. Feed (seedDay, seedId, look, traits) to figureSeed.
- * - "watch" slots: the watch and family serving that day (the incoming slots: the next day's, i.e. next week's watch on Shabbat).
- * - "festival" slots: priests of all the watches, the same each festival (watch spread across the 24).
- * - "permanent" posts: the same officer every day.
- * - everyone else (pilgrims, visitors, Levites, traders): new each day, keyed on the day, as before.
- */
+
+
+
+
+
+
+
 export function identityOf(entry, dayKey) {
   switch (entry.rotation) {
     case "watch": {
@@ -53,10 +53,10 @@ export function identityOf(entry, dayKey) {
   }
 }
 
-/**
- * The seeded person for a cast id on a day, rotation-true: officers are the same every day, priests are the watch and family
- * that serve that day, everyone else is new each day. The scene calls this in place of figureSeed(dayKey, id, look).
- */
+
+
+
+
 export function personSeed(id, dayKey, look) {
   const entry = CAST_BY_ID.get(id);
   if (!entry) return figureSeed(dayKey, id, look);

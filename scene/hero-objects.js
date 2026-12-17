@@ -11,7 +11,7 @@ import { loadMenorah } from "./menorah.js";
 import { loadLaver } from "./laver.js";
 import { priestsFloor, porchFloor } from "../world/court-levels.js";
 
-/** The registry elements this module places a model over; `evidence.test.js` checks each still has its entry in the registry. */
+
 export const HERO_ELEMENTS = ["menorah", "laver", "colonnades", "altar"];
 
 const CAPITAL_URL = new URL("../assets/props/capital/capital.glb", import.meta.url).href;
@@ -22,11 +22,11 @@ const SHAFT_FULL = 7.75, SHAFT_CAPPED = 6.65;
 const ALTAR_DIR = "props/altar/";
 const ALTAR_URL = new URL(`../assets/${ALTAR_DIR}altar.glb`, import.meta.url).href;
 
-/**
- * The altar and its ramp, lime-washed stone, and the thin red band round its middle (Middot 3:1). A 3 m tiling stone set on
- * the first UV set, and a mask on the second (R occlusion, G wear, B soot and stain), so no 19 m texture is needed. The drawn
- * altar stays as the fallback and is hidden only once this has loaded. The red band is the model's own `band` node.
- */
+
+
+
+
+
 async function loadAltar(temple, at, { shadows }) {
   const gltf = await meshLoader().loadAsync(ALTAR_URL);
   const model = gltf.scene;
@@ -64,7 +64,7 @@ async function loadAltar(temple, at, { shadows }) {
   return model;
 }
 
-/** One capital on every shaft of the two colonnades, as a single instanced mesh. */
+
 async function loadCapital(temple, { shadows, reconstruction }) {
 
   if (temple.order && temple.order !== "off") return null;
@@ -97,7 +97,7 @@ async function loadCapital(temple, { shadows, reconstruction }) {
   return mesh;
 }
 
-/** Load every hero model over its stand-in. Failures are logged and leave the drawn object. */
+
 export function loadHeroObjects(temple, places, { F, shadows, reconstruction }) {
   const fail = (what) => (e) => console.warn(`${what} model failed`, e);
   if (flag("menorah", true)) {

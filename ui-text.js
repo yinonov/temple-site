@@ -25,7 +25,7 @@ const timeOf = (t, lang) => new Intl.DateTimeFormat(lang === "he" ? "he-IL" : "e
 const dayOf = (c, lang) => (lang === "he" ? `${hebrewNumber(c.day)} ב${c.monthNameHe}` : `${c.day} ${c.monthName}`);
 const dateOf = (c, lang) => `${UI[lang].weekday[c.weekday]}, ${dayOf(c, lang)}`;
 
-/** One line of the clock's list: its time, the day ahead it falls on (with its calendar `c`, for a moment ahead), its name. */
+
 export function momentText(m, lang, c = null) {
   const when = c ? `${m.festival ? FESTIVAL[lang][m.festival] ?? "" : UI[lang].shabbat}, ${dayOf(c, lang)} · ` : "";
   return `<b>${timeOf(m.start, lang)}</b> ${when}${MOMENT[lang][m.name] ?? m.name}`;

@@ -31,7 +31,7 @@ export function buildCourtGates({ span, wall, dark = wall, floor, base = floor, 
   return meshes;
 }
 
-/** The tower: two piers from the hel to the top, the wall over the opening, a cornice and a parapet, and slit windows. */
+
 function tower(gate, { span, wall, dark, floor, base }) {
   const { x0, x1 } = gateSpan(gate);
   const t = towerPlan(gate);

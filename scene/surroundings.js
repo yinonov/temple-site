@@ -17,7 +17,7 @@ const hash = (n) => {
   return h - Math.floor(h);
 };
 
-/** One olive, about 3.5 m tall and 4.5 m across at scale 1: a leaning trunk and three crown lumps, coloured per vertex. */
+
 export function oliveGeometry() {
   const parts = [];
   const add = (geo, color) => {
@@ -48,11 +48,11 @@ export function oliveGeometry() {
   return geo;
 }
 
-/**
- * Where the olives stand: groves on the ridge's west face and its crest, east of the Kidron's bed, in cells of 50 m of
- * which half are planted near the valley and fewer up the hill, the trees in rows 9 m apart with a metre or two of play. Seeded, no chance:
- * thinning a tier drops trees and never moves one that remains.
- */
+
+
+
+
+
 
 
 export const EAST_PATH = Object.freeze({ z: MOUNT_GATES.find((g) => g.id === "shushan").at, half: 1.6 });
@@ -63,14 +63,14 @@ const clear = (x, z, pad = 0) => Math.abs(z - EAST_PATH.z) < EAST_PATH.half + 1 
 
 const LEVELS = [[-19, -23, -27, -31, -35, -39, -43, -47, -51].map((h) => [h, 167, 283]), [-50, -45, -40, -35, -30, -25].map((h) => [h, 287, 350])].flat();
 const TERRACE_Z = [MOUNT.north + 20, MOUNT.south - 18];
-/** Where the ground stands at height h along the line z, between x0 and x1 (the slope is one-way there), or null. */
+
 function contourX(h, z, x0, x1) {
   const f = (x) => groundY(x, z) - h, s0 = Math.sign(f(x0));
   if (s0 === Math.sign(f(x1))) return null;
   for (let i = 0; i < 30; i += 1) { const m = (x0 + x1) / 2; if (Math.sign(f(m)) === s0) x0 = m; else x1 = m; }
   return (x0 + x1) / 2;
 }
-/** The dry-stone walls, in 10 m stretches along their contours, broken where a wall has fallen or a way goes through. */
+
 export function terraceWalls() {
   const out = [];
   LEVELS.forEach(([h, lo, hi], k) => {
@@ -82,7 +82,7 @@ export function terraceWalls() {
   });
   return out;
 }
-/** Scrub on the slope below the east wall, between the terraces' walls. Seeded, thinned by tier like the olives. */
+
 export function scrubPlaces({ detail = 1 } = {}) {
   const out = [];
   for (let i = 0; i < 900; i += 1) {
@@ -106,7 +106,7 @@ const groveCell = (gx, gz) => gx === 290 ? hash(gx * 0.37 + gz * 1.91) >= 0.3 : 
 const OUTER = [[-1200, -960, -700, 1200], [-960, 250, -1300, -760], [-960, 100, 990, 1200]]; // x0, x1, z0, z1
 const outerOpen = (x, z, pad = 0) => !builtUp(x, z) && wallDistance(x, z) > 45 + pad && !reservedForMonuments(x, z, 3 + pad);
 const outerCell = (gx, gz) => OUTER.some(([x0, x1, z0, z1]) => gx >= x0 && gx < x1 && gz >= z0 && gz < z1) && hash(gx * 0.53 + gz * 1.37 + 9) >= 0.93 && outerOpen(gx + 25, gz + 25, 20);
-/** 1 on a planted grove's plot, 0 on the bare hillside: the land under the trees is ploughed, darker red earth. */
+
 export function groveAt(x, z) {
   const gx = 340 + Math.floor((x - 340) / 50) * 50, gz = -420 + Math.floor((z + 420) / 50) * 50;
   if (x < 280) { const ox = Math.floor(x / 50) * 50, oz = Math.floor(z / 50) * 50; return outerCell(ox, oz) && outerOpen(x, z) ? 1 : 0; }

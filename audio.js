@@ -44,11 +44,11 @@ export function createAudio() {
     env(f, t, peak, 0.01, dur);
     s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.2);
   }
-  /**
-   * A horn: a bright saw and an octave square through two resonances, entering a little flat and settling on the
-   * pitch, with the brightness opening after the attack, as a player's breath does. `rough` adds a ragged edge (a
-   * ram's horn) and `breath` a rush of air at the start.
-   */
+
+
+
+
+
   function horn(f0, f1, dur, peak, delay = 0, { attack = 0.06, rough = 0, breath = 0 } = {}) {
     const t = ctx.currentTime + delay, g = ctx.createGain(), lp = ctx.createBiquadFilter(), oscs = [];
     g.gain.setValueAtTime(0.0001, t);
@@ -71,7 +71,7 @@ export function createAudio() {
     for (const o of oscs) { o.start(t); o.stop(t + dur + 0.3); }
     if (breath) burst(3500, 0.8, 0.25, breath, delay, "bandpass");
   }
-  /** A wavering voice: a tone with vibrato, through one formant. */
+
   function bleat(f0, f1, dur, peak, delay = 0, formant = 1100, rate = 7) {
     const t = ctx.currentTime + delay, o = ctx.createOscillator(), lfo = ctx.createOscillator(), depth = ctx.createGain(), f = ctx.createBiquadFilter();
     o.type = "sawtooth";
@@ -121,7 +121,7 @@ export function createAudio() {
     bare: () => { burst(320, 0.9, 0.08, 0.22, 0, "lowpass"); },
   };
 
-  /** One note of the Levites' song (world/soundscape.js), `delay` seconds from now, from `pos`. */
+
   function note(ev, delay = 0) {
     const t = ctx.currentTime + Math.max(0, delay), out = ctx.createGain();
     beds.song ??= through(ev.pos, ev.occ ?? 0, mus);
@@ -166,7 +166,7 @@ export function createAudio() {
   const wallCut = (occ) => 0.12 ** Math.min(occ, 1) * 0.6 ** Math.max(0, occ - 1);
   const wallLoss = (occ) => 0.4 ** Math.min(occ, 1) * 0.7 ** Math.max(0, occ - 1);
   const farSend = (d) => Math.min(2, 0.5 * ((1 + d / 15) ** 0.5 - 1));
-  /** A place a sound comes from: filter → level → panner → `out`, with a send from the filter to the room's tail. */
+
   function through(pos, occ = 0, out = amb, att = null) {
     const lp = ctx.createBiquadFilter(), dry = ctx.createGain(), send = ctx.createGain(), p = panner(pos);
     lp.type = "lowpass"; lp.Q.value = 0.5;
@@ -176,7 +176,7 @@ export function createAudio() {
     aim(sp, pos, occ, 0);
     return sp;
   }
-  /** Move a place (smoothly over `tau` seconds, or at once) and set its filter, level and send for where the listener is. */
+
   function aim(sp, pos, occ = 0, tau = 0.3) {
     if (!pos) return;
     const d = dist3(pos), att = sp.att ? sp.att(d) : 1;
@@ -184,7 +184,7 @@ export function createAudio() {
     if (tau) { place(sp.p, pos, tau); set(sp.lp.frequency, f, tau); set(sp.dry.gain, g, tau); set(sp.send.gain, w, tau); }
     else { place(sp.p, pos); sp.lp.frequency.value = f; sp.dry.gain.value = g; sp.send.gain.value = w; }
   }
-  /** The room's tail: a convolver with its impulse, faded in over the one before when the listener changes room. */
+
   function room(name) {
     if (!rooms || roomName === name || !SPACES[name]) return;
     roomName = name;
@@ -210,7 +210,7 @@ export function createAudio() {
       else { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; }
     } else p.setPosition(x, y, z);
   }
-  /** A looping noise bed: noise → filter(s) → gain → (panner) → ambience bus. */
+
   function bed(filters, pos = null) {
     const s = noise(), g = ctx.createGain();
     g.gain.value = 0;
@@ -222,7 +222,7 @@ export function createAudio() {
     s.start(0, Math.random() * 1.5);
     return { s, f: fs, g, sp };
   }
-  /** Speech-like babble: two formant bands, their loudness wandering at syllable rate. */
+
   function babble() {
     const b = bed([["bandpass", 520, 2.2]]), b2 = ctx.createBiquadFilter();
     b2.type = "bandpass"; b2.frequency.value = 1650; b2.Q.value = 3;
@@ -299,7 +299,7 @@ export function createAudio() {
   let listenerAt = [0, 0, 0];
   const dist3 = (a) => Math.hypot(a[0] - listenerAt[0], a[1] - listenerAt[1], a[2] - listenerAt[2]);
   const set = (param, v, tau = 0.4) => param.setTargetAtTime(v, ctx.currentTime, tau);
-  /** Play a voice into `out` (a node): one of its rendered takes at a slightly different speed, or else its synthesis. */
+
   function into(out, id) {
     if (id === "bleat" && Math.random() < 0.3) id = "lamb";
     const shot = bank?.shots[id], buf = shot && bank.buf[shot[0]];
@@ -327,7 +327,7 @@ export function createAudio() {
   }
   const bedsByName = () => [...beds.wind.map((w) => [w, "wind"]), [beds.throng, "throng"], [beds.city, "city"], [beds.crickets, "crickets"],
     ...beds.fire.map((f) => [f, "fire"]), ...beds.crowd.map((c) => [c, "crowd"]), ...[...chains.values()].filter((c) => c.src).map((c) => [c, c.def.bed.rec])];
-  /** Feed a bed (or an emitter's chain) from its rendered stretch instead of its noise. */
+
   function swap(b, name) {
     if (b.tx || !bank?.beds[name] || !bank.buf[0]) return;
     const out = ctx.createGain(), dest = b.gain ?? b.g; // an emitter's chain, or a bed
@@ -352,7 +352,7 @@ export function createAudio() {
       tx.at = t + len - x;
     }
   }
-  /** A rendered note of `name` at `freq` from `t`, held for `hold` seconds (or left to ring when 0); false if none is loaded. */
+
   function sampled(name, freq, t, hold, peak, out) {
     const n = bank?.notes[name], buf = n && bank.buf[n[0]];
     if (!buf) return false;
@@ -373,10 +373,10 @@ export function createAudio() {
 
   return {
     get state() { return ctx ? ctx.state : "off"; },
-    /** Quiet mode: the Mount stays as it is, without sound. */
+
     get muted() { return muted; },
     mute(v) { muted = v; if (ctx) master.gain.setTargetAtTime(v ? 0 : 0.8, ctx.currentTime, 0.08); },
-    /** How loud the Mount is right now (RMS of the mix), for tests. */
+
     get level() {
       if (!meter) return 0;
       const a = new Float32Array(meter.fftSize);
@@ -417,7 +417,7 @@ export function createAudio() {
       setTimeout(load, 1500); // after the tap has done its work
       return ctx.resume();
     },
-    /** Where the visitor stands and faces (`yaw` as in the walker: 0 faces −z). */
+
     listen(me) {
       if (!ctx) return;
       const k = me.x * 7 + me.z * 13 + me.y * 3 + me.yaw * 11;
@@ -431,7 +431,7 @@ export function createAudio() {
         l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0;
       } else { l.setPosition(me.x, me.y, me.z); l.setOrientation(fx, 0, fz, 0, 1, 0); }
     },
-    /** Take in a soundscape (a few times a second). */
+
     hear(sc, time) {
       if (!ctx || !beds) return;
       if (sc.space) room(sc.space.name);
@@ -462,7 +462,7 @@ export function createAudio() {
       });
       beds.fires = sc.fire;
     },
-    /** Take in the courtyard's emitters (`emittersAt` in world/soundscape.js), a few times a second. */
+
     emitters(list) {
       if (!ctx || !beds) return;
       for (const e of list) {
@@ -475,16 +475,16 @@ export function createAudio() {
         set(c.gain.gain, c.def.bed ? on * c.def.bed.level : 1, 0.5);
       }
     },
-    /**
-     * What each emitter is doing now, for tests: its own level (on or off, no distance), how far it is from the listener, and the
-     * measured loudness of its panner's output on each ear when a probe is attached (`probe`).
-     */
+
+
+
+
     emitterReport() {
       const out = {};
       for (const [id, c] of chains) out[id] = { level: c.level ?? 0, distance: c.e.at ? +dist3(c.e.at).toFixed(2) : null, heard: c.probe ? c.probe() : null };
       return out;
     },
-    /** Attach two analysers to an emitter's panner output (left and right) so a test can measure what reaches each ear. */
+
     probe(id) {
       const c = chains.get(id);
       if (!c || c.probe) return Boolean(c);
@@ -497,7 +497,7 @@ export function createAudio() {
       c.probe = () => ({ left: +rms(an[0]).toFixed(5), right: +rms(an[1]).toFixed(5) });
       return true;
     },
-    /** Every frame: footfalls (others' and the visitor's own) and the fire's crackle. */
+
     tick(dt, speed) {
       if (!ctx || !beds || ctx.state !== "running") return;
       for (const tx of grains) feed(tx);
@@ -527,9 +527,9 @@ export function createAudio() {
         }
       });
     },
-    /** How many spoken clips have started (for tests). */
+
     get spoken() { return spoken; },
-    /** Say a recorded line (made at authoring time, see scripts/voices.js) from where the speaker stands. */
+
     async speak(url, { pos, level = 1, rate = 1 } = {}) {
       if (!ctx || ctx.state !== "running") return;
       if (!clips.has(url)) clips.set(url, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? ctx.decodeAudioData(b) : null)).catch(() => null));
@@ -542,14 +542,14 @@ export function createAudio() {
       src.start();
       spoken += 1;
     },
-    /** Sound the notes of the song that fall due (`delay` seconds ahead of now). */
+
     note(ev, delay = 0) { if (ctx && ctx.state === "running") note(ev, delay); },
-    /** Hold the Mount down to a whisper (during the flight to Jericho), or bring it back. */
+
     duck(v) { if (!ctx || v === duck) return; duck = v; set(amb.gain, AMB * v, 0.5); set(mus.gain, v, 0.5); },
-    /**
-     * Play a sound: quieter with distance (`gain` 0…1) and, given a position, from where it is, through `occ` walls
-     * (worked out here from the listener's place when not given).
-     */
+
+
+
+
     play(id, gain = 1, pos = null, occ = null) {
       if (!ctx || ctx.state !== "running" || !(voices[id] || bank?.shots[id])) return;
       const g = ctx.createGain();

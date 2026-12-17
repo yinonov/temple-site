@@ -8,10 +8,10 @@ import {
 
 const between = (a, b) => [Math.min(a, b), Math.max(a, b)];
 
-/**
- * The terraces, flights, parapets and passage steps of the court's north and south sides, and the gates' open gold leaves
- * and the hall's cedar one. `floor` is the court's threshold (F), `base` the hel.
- */
+
+
+
+
 export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, cedar = wall, bronze = leaf, floor, base }) {
   const m = [];
   const high = TERRACE.parapet.high;
@@ -52,7 +52,7 @@ export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, ced
   return m;
 }
 
-/** The women's court's north and south gates: their steps down to the hel, their low walls, frames and open leaves. */
+
 export function buildWomensSideGates({ span, wall, steps = wall, leaf = wall, base, women }) {
   const m = [];
 

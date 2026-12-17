@@ -7,11 +7,11 @@ import * as THREE from "three";
 import { put } from "./kit.js";
 import { HOLE, HOLES, SLAB, RING } from "../world/altar-drain.js";
 
-/**
- * @param {{ span: Function, g: THREE.Object3D, floor: number, at: [number, number], marble: THREE.Material, dark: THREE.Material, iron: THREE.Material }} o
- *   `at` is the altar's centre (x, z) and `floor` the priests' pavement.
- * @returns {{ holes: THREE.Mesh[], slab: THREE.Mesh, ring: THREE.Mesh[], joint: THREE.Mesh[] }}
- */
+
+
+
+
+
 export function buildAltarDrain({ span, g, floor, at: [AX, AZ], marble, dark, iron }) {
   const y0 = floor + HOLE.sill, y1 = y0 + HOLE.h;
   const holes = HOLES.map((h) => span(AX + h.x - HOLE.w / 2, AX + h.x + HOLE.w / 2, y0, y1, AZ + h.z, AZ + h.z + HOLE.proud, dark));

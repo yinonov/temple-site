@@ -16,7 +16,7 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const near = (d, ref) => clamp(ref / Math.max(ref, d)); // 1 within `ref` metres, then falling off as 1/d
 const dist = (a, me) => Math.hypot(a[0] - me.x, a[2] - me.z);
 const ear = (me) => [me.x, me.y ?? 1.6, me.z];
-/** Inside the Mount's walls. No one walks there shod: "he may not enter the Temple Mount with his staff or his shoes" (Berakhot 9:5). */
+
 const onMount = ([x, , z]) => x > MOUNT.west && x < MOUNT.east && z > MOUNT.north && z < MOUNT.south;
 
 
@@ -28,15 +28,15 @@ const OLIVES = [[640, 40, -120], [610, 36, 90]]; // the ridge's near slope (stor
 export const CITY = [-420, 20, 160];
 export const SITES = [...PENS, ...DOVES, ...ROOF, ...OLIVES, CITY];
 
-/** Months of the Hebrew year when the swifts are here (Adar to Tammuz) and when the crickets sing (Iyar to Tishrei). */
+
 const SWIFTS = new Set([12, 13, 1, 2, 3, 4]);
 const CRICKETS = new Set([2, 3, 4, 5, 6, 7]);
 
-/**
- * When the animals are still: through the morning offering and the afternoon one (an hour before to well after), all
- * morning on Shabbat and festival days, from midday on the eve of Pesach, and on Yom Kippur. No call is ever timed to
- * the slaughter.
- */
+
+
+
+
+
 export function animalsStill(t, cal) {
   if (cal.festivals.some((f) => f.id === "yom-kippur")) return true;
   const key = dayKey(t), day = solarDay(key);
@@ -50,11 +50,11 @@ export function animalsStill(t, cal) {
   return afternoon !== undefined && t >= afternoon - 75 * MIN && t < afternoon + 40 * MIN;
 }
 
-/**
- * The calls of animals, birds and the city, as data. Each has sites, a slot length in seconds and a chance per slot
- * and site; `ground` marks beasts (never heard from the court); `when` says whether it can be heard at all; `ref` is
- * how near (metres) it is at full level.
- */
+
+
+
+
+
 export const CALLS = [
   { id: "bleat", ground: true, sites: PENS, every: 9, chance: 0.3, level: 0.55, ref: 25, when: (c) => !c.still && !c.hush },
 
@@ -76,10 +76,10 @@ function context(world, t) {
 
 const human = (id) => { const look = CAST_BY_ID.get(id)?.look; return look && look !== "ox"; };
 
-/**
- * The beds at an instant: continuous sounds with a place and a level, in fixed slots (wind, city, crickets, three
- * fires, three crowd voices, three walkers). `me` is the listener ({x, y, z}).
- */
+
+
+
+
 export function soundscapeAt(world, me) {
   const { env, calendar: cal, time, people } = world;
   const day = time.part === "day";
@@ -151,12 +151,12 @@ export function soundscapeAt(world, me) {
 }
 
 
-/**
- * The positioned sound sources at an instant, as { id, voice, at, seed, refDistance, rolloff, level } with `level` 0 to 1
- * for the sound being on at all (not for distance: the listener's panners attenuate by `refDistance` and `rolloff`, see
- * emitters.js). Fixed ones come from the data; people at work and at prayer are heard where they stand, the nearest two of each
- * (`at` is null in a slot nobody fills, with level 0). Pure: the same world and listener give the same list.
- */
+
+
+
+
+
+
 export function emittersAt(world, me, { radius = Infinity } = {}) {
   const c = contextOf(world, me.y), at = ear(me);
   const hear = (p) => !p || !Number.isFinite(radius) || Math.hypot(p[0] - me.x, p[2] - me.z) <= radius;
@@ -190,7 +190,7 @@ const MODE = [0, 1, 4, 5, 7, 8, 10]; // semitones above the tonic: the "Phrygian
 const TONIC = 146.83; // D3
 const pitch = (d, up = 0) => TONIC * 2 ** ((12 * Math.floor(d / 7) + MODE[((d % 7) + 7) % 7] + 12 * up) / 12);
 
-/** The song windows of a day: [from, to) of every routine step that sings, except around the eve of Pesach. */
+
 const windowCache = new Map();
 export function songWindows(key) {
   if (!windowCache.has(key)) windowCache.set(key, computeWindows(key));
@@ -202,7 +202,7 @@ function computeWindows(key) {
     .map((s) => ({ from: s.t, to: s.t + s.dur, who: s.who, routine: s.routine }));
 }
 
-/** One section of the song: the tune of `beats` beats, as { beat, len, d } (d = scale degree from the tonic). */
+
 function tune(beats, r) {
   const notes = [];
   let d = [0, 2, 4][Math.floor(r(0) * 3)], beat = 0, i = 1;
@@ -217,7 +217,7 @@ function tune(beats, r) {
   return notes;
 }
 
-/** Whether the Levites are singing now, and how loudly it reaches the visitor (0 when they are not). */
+
 function musicNow(world, me) {
   const w = songWindows(dayKey(world.t)).find((x) => x.from <= world.t && world.t < x.to);
   if (!w) return 0;
@@ -226,7 +226,7 @@ function musicNow(world, me) {
   return +clamp(0.9 * near(Math.hypot(singers[0].pos[0] - me.x, singers[0].pos[2] - me.z), 14)).toFixed(3);
 }
 
-/** Notes of the song that start in (a, b], each with its voice, pitch, length and where it comes from. */
+
 export function musicBetween(a, b, world, me) {
   if (!(b > a) || b - a > 10000) return [];
   const key = dayKey(b), out = [];
@@ -259,7 +259,7 @@ export function musicBetween(a, b, world, me) {
   return out.sort((x, y) => x.t - y.t);
 }
 
-/** Calls that start in (a, b], each with where it comes from and how loud it is for `me`. */
+
 export function callsBetween(a, b, world, me) {
   if (!(b > a) || b - a > 10000) return [];
   const ctx = context(world, b);

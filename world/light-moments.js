@@ -9,14 +9,14 @@
 
 import { dayKey, solarDay, sunPosition } from "./sky.js";
 
-/** Azimuth (degrees clockwise from north) of the gate axis: due east. */
+
 export const GATE_AXIS = 90;
 
-/**
- * The instant on the solar day containing `ms` when the sun stands on the gate axis: on the rising side, between
- * sunrise and noon. `atSunrise` marks the winter days whose due-east crossing is below the horizon; the moment is then
- * the sunrise. `altitude` and `azimuth` are the sun's at the returned instant.
- */
+
+
+
+
+
 export function gateAxisMoment(ms) {
   const day = solarDay(dayKey(ms));
   const azimuthAt = (t) => sunPosition(t).azimuth;

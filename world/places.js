@@ -58,13 +58,13 @@ export const PORCH_FRONT_FACE = metres(PORCH_BACK + cubits(16));
 export const PORCH_FOOT = metres(PORCH_FRONT_FACE + 0.65);
 export const HOUSE_NORTH = metres(SANCTUARY_AXIS - cubits(35));
 export const HOUSE_SOUTH = metres(SANCTUARY_AXIS + cubits(35));
-/** The four engaged pilasters of the front (z of each), and how far their bases stand out from the face and to each side. */
+
 export const PORCH_PILASTERS = { z: [-83.75, -71.5, -45.5, -33.25], out: 1.45, half: 2.05 };
 
 
 export const PORCH_PILLARS = [];
 
-/** The golden lamp stands of the water-drawing in the women's court (Mishnah Sukkah 5:2); placement and count ours. */
+
 export const LAMP_STANDS = [[41, -80], [41, -37], [58, -80], [58, -37]]; // moved in from x 30 and 70 to stand clear of the corner chambers (spec 009)
 
 
@@ -96,7 +96,7 @@ const stairY = (s, x) => s.top + (s.foot - s.top) * ((x - s.x0) / (s.x1 - s.x0))
 const STONE = { z0: -55.225, z1: -54.525, steps: [[-64.1, -63.4], [-64.125, -63.625], [-64.15, -63.85]], rise: 0.12 };
 const menorahStone = (x, z) => (z < STONE.z0 || z > STONE.z1 ? 0 : STONE.steps.filter(([x0, x1]) => x >= x0 && x <= x1).length * STONE.rise);
 
-/** Which part of the Mount a point is in. */
+
 export function zoneOf(x, z) {
   const H = HEICHAL;
   if ((x >= H.x0 && x <= H.x1 && z >= H.z0 && z <= H.z1) || (x > H.door[0] && x <= H.door[1] && z >= H.door[2] && z <= H.door[3])) return "heichal";
@@ -107,7 +107,7 @@ export function zoneOf(x, z) {
   return "mount";
 }
 
-/** Floor height under a point: courts, the fifteen steps, the two stairs of the terraces, the altar ramp and its top. */
+
 export function floorY(x, z) {
   if (x < ARCH_DECK.sill && x >= ARCH_DECK.x0 && z > ARCH_DECK.z0 && z < ARCH_DECK.z1) return ARCH_DECK.y;
   const T = TRUMPET_PLACE.walk; // the roof on the south-west corner, outside the platform's walkable edge
@@ -130,10 +130,10 @@ export function floorY(x, z) {
   return 0;
 }
 
-/**
- * Places. `at` is the centre; `spread` lays a group out around it (metres between people); `face` is a point people
- * there turn toward. `quote` marks a place whose name comes from a source (see facts.json).
- */
+
+
+
+
 export const PLACES = {
 
   altarTop: { at: [-13.75, -55.75], spread: 1.6, face: [-13.75, -58.5] },
@@ -204,7 +204,7 @@ export const POSTS = [
   [-60, -104], [-60, -13], [-108.5, -58.5],
 ].map((p, i) => ({ id: `post${i}`, at: typeof p === "string" ? PLACES[p].at : p }));
 
-/** Where member `i` of `n` stands at a place. */
+
 export function spot(placeId, i = 0, n = 1) {
   const p = PLACES[placeId] ?? { at: placeId, spread: 1 };
   const [cx, cz] = p.at;
@@ -315,12 +315,12 @@ function aroundOne(BLOCK, a, b) {
   return best ?? [a, b];
 }
 
-/** Beyond the outer curtain: never walked, never drawn. */
+
 export const beyondCurtain = (x, z) => x < HEICHAL.curtain && x > -96.5 && z > -88.5 && z < -28.5;
-/** Inside the Sanctuary building, beyond the porch: the hall, its doorway, and the walls (where the hidden go). */
+
 export const inSanctuary = (x, z) => x > -96.5 && x < -36.6 && z > -88.5 && z < -28.5 && !(x > HEICHAL.door[1] && (Math.abs(z - SANCTUARY_AXIS) < cubits(10) || (x < PORCH_INNER && z > PORCH_HALL.z0 && z < PORCH_HALL.z1))); // the porch, its gate and its hall, are open; its back wall (with the doors) is the line
 
-/** Whether someone may stand at (x, z) while staying in `zone`: inside it and clear of what must be walked around. */
+
 export function standable(x, z, zone) {
   if (area(zoneOf(x, z)) !== zone) return false;
   if (blocked(x, z)) return false;
@@ -328,11 +328,11 @@ export function standable(x, z, zone) {
 }
 
 const ORDER = ["heichal", "court", "women", "hel", "mount"];
-/**
- * A walking route [[x, z], …] from a to b. The Chamber of the Hearth has one way in, its door to the court
- * (Middot 1:7; people are not routed through its gate to the hel, which the visitor can use): a route with one end inside goes by the step outside the door and the
- * step inside it, and inside the hall it walks around the fire.
- */
+
+
+
+
+
 export function route(a, b) {
   if (!a || !b) throw new Error(`route: bad args ${JSON.stringify(a)} ${JSON.stringify(b)}`);
 
@@ -449,12 +449,12 @@ export const WALLS = [
 
   [SIDES.west + 0.9, SIDES.west + 1.5, ARCH_DECK.z0, ARCH_GATE[0]], [SIDES.west + 0.9, SIDES.west + 1.5, ARCH_GATE[1], ARCH_DECK.z1],
 ];
-/**
- * Every roofed or built footprint a camera must stay above, as [x0, x1, z0, z1, top]: the rectangles are drawn a little
- * wide and the tops a little high, because this table is for keeping a view out of buildings, not for measuring them.
- * The view from above (scene/overview-camera.js) reads it twice: to know whether the visitor stands under a roof, and to
- * prove that no pose of the camera is inside or below one. The Holy of Holies lies inside the first rectangle.
- */
+
+
+
+
+
+
 export const ROOFS = [
   [-96.5, -36.6, -88.5, -28.5, metres(F + cubits(100))], // the Sanctuary, porch to back wall, a hundred cubits high (Middot 4:6)
   [-102, 6.75, -98.9, -92.7, priestsFloor(F) + 9.5], [-102, 6.75, -24.7, -18.5, priestsFloor(F) + 10.2], // the court's north and south colonnades, on the priests' pavement
@@ -468,7 +468,7 @@ export const ROOFS = [
   ...BUILT_CHAMBERS.map((c) => [...c.rect, c.element === "womens-court-chambers" ? WOMEN + 9 : F + 14]), // scene/chambers.js HEIGHT, and a little
   [HALL[0] - 0.5, HALL[1] + 0.5, HALL[2] - 0.5, HALL[3] + 0.5, metres(priestsFloor(F) + HALL_HEIGHT + HALL_ROOF + HALL_DRUM + HALL_DOME + 1)], // the Chamber of the Hearth, to the crown of its dome
 ];
-/** Whether a point on the ground is under a roof. */
+
 export const underRoof = (x, z) => ROOFS.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 
 const R = 0.3; // the visitor's radius
@@ -525,17 +525,17 @@ export const VISITOR_WALLS = [
 
 
 let plaza = plazaStops(1);
-/** The detail the platform was drawn at (scene/world-scene.js), so that the visitor is stopped by what is drawn and by nothing else. */
+
 export const setPlazaDetail = (detail) => { plaza = plazaStops(detail); };
 const onPlaza = (x, z) => plaza.rects.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || plaza.circles.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + R);
-/** Whether the visitor is stopped at (x, z): by a wall, by what is shut to a visitor, or by what stands on the platform. */
+
 export const stopsVisitor = (x, z) => blocked(x, z) || inAshHeap(x, z) || roomStops(x, z, R) || VISITOR_WALLS.some(([x0, x1, z0, z1]) => x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) || (zoneOf(x, z) === "mount" && onPlaza(x, z));
 
-/**
- * Whether a standing person is behind a wall from the eye. The rectangles are the ones walking already refuses
- * (`WALLS`); gate openings are the gaps between them. The segment's endpoints do not count, so a person standing
- * in a gateway is not hidden by the jamb they touch, and a very short gap is left open. Pure.
- */
+
+
+
+
+
 function segmentHitsRect(ax, az, bx, bz, [x0, x1, z0, z1]) {
   let t0 = 0, t1 = 1;
   const dx = bx - ax, dz = bz - az;
@@ -556,5 +556,5 @@ export function sightBlocked(eye, person) {
   for (const w of WALLS) if (w[1] >= lx && w[0] <= hx && w[3] >= lz && w[2] <= hz && segmentHitsRect(ax, az, bx, bz, w)) return true; // walls off the segment's box first
   return false;
 }
-/** Inside a wall's own footprint (no margin): for checking where people walk. */
+
 export const inWall = (x, z) => WALLS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);

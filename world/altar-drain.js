@@ -6,24 +6,24 @@
 
 import { cubits } from "./units.js";
 
-/** The foundation's outer south-west corner: 16 cubits west and 16 south of the altar's centre. */
+
 export const CORNER = { x: -cubits(16), z: cubits(16) };
 
-/** One hole: a narrow slot at the foot of the foundation. `proud` is how far the dark face stands off the stone. */
+
 export const HOLE = { w: 0.05, h: 0.16, sill: 0.02, proud: 0.004 };
 const MID = cubits(0.5), APART = 0.2; // the pair is centred on the corner block's south face, 20 cm from slot to slot
 
-/**
- * The two holes, side by side in the corner block's south face, as two nostrils are. `x`, `z` is the middle of the slot.
- * Not in its west face: the first of the twelve porch steps stands against the altar's west side and covers that foot.
- */
+
+
+
+
 export const HOLES = [
   { face: "south", x: CORNER.x + MID - APART / 2, z: CORNER.z },
   { face: "south", x: CORNER.x + MID + APART / 2, z: CORNER.z },
 ];
 
 const SIDE = cubits(1), GAP = cubits(0.5);
-/** The slab: a cubit by a cubit, in line with the corner block and half a cubit south of it. `rect` is x0, x1, z0, z1. */
+
 export const SLAB = {
   side: SIDE,
   rect: [CORNER.x, CORNER.x + SIDE, CORNER.z + GAP, CORNER.z + GAP + SIDE],
@@ -32,5 +32,5 @@ export const SLAB = {
   joint: 0.03, // the dark joint round it
 };
 
-/** The ring lying on the slab: 17 cm across its middle line, a rod of 3.2 cm. */
+
 export const RING = { radius: 0.085, tube: 0.016 };

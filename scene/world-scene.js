@@ -55,15 +55,15 @@ const DEG = Math.PI / 180;
 const FAR_CAPACITY = 600; // the far crowd's instances: the high tier's cap from above (tiers.js aboveCrowd), which covers a festival
 if (flag("haze", true)) installHaze(); // height-thinned fog, before any material compiles
 
-/** Direction to a body at altitude/azimuth (degrees) in the layout frame (x east, y up, z south). */
+
 const skyDir = (v, alt, az) => v.set(Math.sin(az * DEG) * Math.cos(alt * DEG), Math.sin(alt * DEG), -Math.cos(az * DEG) * Math.cos(alt * DEG));
 
 
 
 const RECONSTRUCTION_TINT = { inferred: "#8fa9c9", unsettled: "#c9a06a" };
 
-/** The reconstruction view: a material override only (`parts`: element id to the meshes with its own material, kept apart by
- * temple.js). Off is the ordinary scene byte for byte; switching off restores every material; nothing is stored. */
+
+
 function createReconstruction(parts = new Map()) {
   const entries = new Map(); // element id → { kind, roots }
   for (const e of ELEMENTS) {
@@ -109,9 +109,9 @@ function createReconstruction(parts = new Map()) {
 
   return {
     on: () => on,
-    /** What the view knows: one row per inferred or unsettled element, and the meshes it would tint. */
+
     elements: () => [...entries].map(([id, e]) => ({ id, evidence: e.kind, meshes: e.roots.size })),
-    /** Meshes that stand in for an inferred element but arrive later (the dressed-stone wall bays). */
+
     register(id, ...roots) {
       const entry = entries.get(id);
       if (!entry) return;
@@ -484,12 +484,12 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   let pendingRead = null;
   const resizeNow = () => { renderer.setSize(size[0], size[1], false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size[0], size[1]); } };
 
-  /**
-   * Draw the world at one moment, seen from `eye` ({ x, y, z, yaw, pitch }). `flight`, when the visitor follows the
-   * sound to Jericho, takes the camera instead: { s, pos, look, zoom, smell } (see world/jericho.js). The view from
-   * above uses the same door with { pos, look, above: true, target: [x, z] } (scene/overview-camera.js): while `above` is
-   * set everyone is drawn as the far crowd wherever they are on the Mount, and the sun's shadows cover the whole of it.
-   */
+
+
+
+
+
+
   function update(world, eye, dt, time, flight = null) {
     if (lost) return; // no half-drawn frame: while the context is away nothing is drawn, and the world waits with it
     frameAt = performance.now(); frameMs = frameAt - lastFrame; lastFrame = frameAt;
@@ -742,18 +742,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   return {
     update,
     camera,
-    /** The reconstruction view: what is built from the sources, what is inferred. Appearance only (world-scene.js). */
+
     reconstruction,
-    /** True while the graphics context is away (a driver reset, a laptop woken): nothing is drawn until it is back. */
+
     lost: () => lost,
-    /**
-     * False until the programs are compiled and the figures have arrived (or failed): until then the arrival screen keeps
-     * its button shut, so that nobody walks into a place that is still being drawn.
-     */
+
+
+
+
     ready: () => warmed && figuresSettled,
-    /** How far the welcome's preparations have come, 0…1: the programs, then the figures. The bar on the welcome reads it. */
+
     progress: () => (warmed && figuresSettled ? 1 : warmed ? 0.72 : figuresSettled ? 0.45 : 0.12),
-    /** The welcome has lifted (or a test pinned the instant). The shadow map and the tier name stay from here. */
+
     settleTier: () => governor.settle(),
     resize(w, h) {
       size = [w, h]; cssSize = [innerWidth, innerHeight]; renderer.setPixelRatio(pixelRatio());
@@ -763,18 +763,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       camera.fov = portrait ? ME.fov.phone : ME.fov.desktop;
       camera.updateProjectionMatrix();
     },
-    /** Colour at screen points, read on the next frame (tests). A point off the buffer comes back null. */
+
     read(points) { return new Promise((resolve) => { pendingRead = { points, resolve }; }); },
-    /** Mean colour of an n×n grid of the frame, read on the next frame (tests). */
+
     frameMean(n = 8) { return new Promise((resolve) => { pendingRead = { grid: Math.max(2, n | 0), resolve }; }); },
-    /** Draws and triangles of the frame just drawn. */
+
     stats() { const r = renderer.info.render; return { draws: r.calls, triangles: r.triangles, tier: tier.name }; },
-    /** Screen position of a world point, or null when it is behind the camera. */
+
     project(pos, w, h) {
       tmp.set(...pos).project(camera);
       return tmp.z > 1 || tmp.z < -1 ? null : { x: (tmp.x * 0.5 + 0.5) * w, y: (-tmp.y * 0.5 + 0.5) * h };
     },
-    /** Where a screen point meets the floor plane at height `planeY`, or null when it points at the sky. */
+
     ground(sx, sy, w, h, planeY) {
       const dir = new THREE.Vector3((sx / w) * 2 - 1, -(sy / h) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
       if (dir.y > -0.02) return null;
@@ -784,11 +784,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     info: () => renderer.info.render,
     setDrawing: (on) => { drawing = Boolean(on); },
     renderMs: () => { const v = renderMs; renderMs = 0; return v; }, // the drawing's own CPU time since the last call (profile.js)
-    /** The courtyard's life effects (flame, smoke, cloth, dust, birds), or null with `?life=0`. */
+
     life,
-    /** The tier in force ("high", "medium", "low") and the settings the governor has left it with. */
-    /** For measuring: how many objects the scene holds, and how many a matrix update walks. */
-    /** Draw calls per part in this view: each part hidden once, the scene drawn plainly, the calls it saved (profile.js). */
+
+
+
     drawShare: () => {
       const calls = () => { renderer.render(scene, camera); return renderer.info.render.calls; };
       const base = calls(), out = [];
@@ -807,18 +807,18 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       const inTemple = temple.g.children.map((c, i) => [`${c.name || c.type}#${i}`, shownIn(c)]).filter(([, n]) => n > 4).map(([k, n]) => `${k}=${n}`);
       return { all, walked, parts, drawable, inTemple }; },
     tier: () => ({ name: tier.name, settings: tier.settings, steps: tier.steps }),
-    /** How many people are drawn by skinned rigs, and at which level of detail. */
+
     figureProbe: () => (rigs ? rigs.probe() : []),
-    /** `?lodlog=1` only: every detail-level change of this session, as `{ id, frame, coverage, from, to, d }` (tests). */
+
     lodLog: () => (rigs ? rigs.lodLog() : []),
-    /** Every person who could be a figure, nearest first, with how fully a rig draws them and whether the far level does (tests). */
+
     figureList: () => lastList(),
     figures: () => ({ ...(rigs ? rigs.info() : { size: 0, drawn: 0, near: 0, mid: 0 }), far: far ? far.info().drawn : 0, farState, farCost: far ? far.info().costMs : 0, rings: ringCounts }),
-    /** The ring distances in force, and the mode (`walk`, or `model` for a future bird's-eye where everyone is the far crowd). */
+
     rings: () => ringRadii(tier.settings, ringMode),
     setRingMode(mode) { ringMode = mode === "model" ? "model" : "walk"; },
     renderer,
-    /** A goat sneezes `s` seconds into the flight. */
+
     sneeze(goat, s) { if (land.goats[goat]) land.goats[goat].sneeze = s; },
   };
 }

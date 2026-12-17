@@ -15,7 +15,7 @@ import { FAMILY_DIR, DRESS_DIRS, DRESS_FAR } from "./figure-family.js";
 
 const dirUrl = (dir) => new URL(`../assets/${dir}/`, import.meta.url).href;
 
-/** The bone texture: `count` poses over each clip of `rows`, 4 texels a bone; and the bones' names in order. */
+
 export function boneRows(family, rows) {
   const root = cloneSkinned(family.mid);
   let host = null;
@@ -51,7 +51,7 @@ export function boneRows(family, rows) {
   return { texture, names: skeleton.bones.map((b) => b.name), frames };
 }
 
-/** A far figure's geometry: position, normal, colour, and for each vertex two bones (as rows of the texture's order) and their weights. */
+
 function farGeometry(gltf, names) {
   gltf.scene.updateMatrixWorld(true);
   let mesh = null;
@@ -78,7 +78,7 @@ function farGeometry(gltf, names) {
   return geometry;
 }
 
-/** Loads the far figures and the table of rows, and fills the bone texture from `family`'s clips. */
+
 export async function loadFar(family) {
   const loader = meshLoader(), base = dirUrl(FAMILY_DIR);
   const [gltf, info, ...dressed] = await Promise.all([
@@ -153,11 +153,11 @@ function farMaterial(far, tints) {
   return m;
 }
 
-/** Which far figure draws a person: their dress's, if it has one; otherwise the family's own. */
+
 export const farClass = (seed, classes) => (seed.dress && classes[seed.dress] ? seed.dress : "");
 
-/** `capacity` instances of each class. `place(list, ctx)` each frame, nearest first: `{ id, look, actor, d, dayKey, fade }`, `fade`
- * the far level's share (1 when no rig has them); `ctx`: { seconds, dt, meta, cap }. */
+
+
 export function createFarCrowd(scene, far, { capacity = 200, shadows = false } = {}) {
   const sets = {};
   for (const [name, cls] of Object.entries(far.classes)) {
@@ -206,9 +206,9 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
 
   return {
     mesh,
-    /** The far walk phase of a person (seconds into the walk cycle), for a rig to carry on from. */
+
     walkTOf: (id) => people.get(id)?.st.walkT,
-    /** Update everyone's state and draw those the far level is showing. Returns the set of ids drawn. */
+
     place(list, ctx) {
       const { seconds, dt, meta, cap } = ctx, rows = far.info.rows;
       const t0 = performance.now(); // what re-posing the far crowd costs a frame (FR-009 at FR-007's cost; measuring only)
@@ -263,7 +263,7 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
       cost += (performance.now() - t0 - cost) * 0.05; // smoothed, like the rigs' own cost figures
       return out;
     },
-    /** `costMs` is what the last few frames' re-posing of the far crowd took (`posed` instances a frame); `classes`: how many of each far figure are drawn. */
+
     info: () => ({ drawn, posed: drawn, costMs: +cost.toFixed(3), capacity, triangles: far.info.triangles, vertices: far.info.vertices, frames: far.info.frames, classes: Object.fromEntries(Object.entries(sets).map(([name, s]) => [name || "family", s.n])) }),
   };
 }

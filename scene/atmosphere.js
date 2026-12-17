@@ -11,7 +11,7 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-/** "#rrggbb" to linear RGB. */
+
 export const rgb = (hex) => [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
@@ -23,19 +23,19 @@ for (const [i, b] of BANDS.entries()) {
   if (i && !(b.at > BANDS[i - 1].at)) throw new Error(`look.json: band ${b.id} at ${b.at} does not come after ${BANDS[i - 1].id}`);
 }
 
-/**
- * How quickly the haze thins with height above the paving, per metre, for the shader in `haze.js` (built once, so it takes
- * the first band's; every band says the same today). The courtyard sits in the thick of it, the wall tops above it.
- */
+
+
+
+
 export const HAZE_FALLOFF = BANDS[0].haze.falloff;
 
-/**
- * `{ dawn, sun }`: `dawn` 0 (night) to 1 (full day) and `sun` the sun's altitude in degrees (world.env). Returns
- * `{ fog, hemi, sun, exposure, envIntensity, haze, grade }`.
- *
- * `dawn` is still accepted because the world hands it over — `world.js` derives it from this same altitude — but the bands
- * carry the whole curve, so the light is a function of the sun's height alone.
- */
+
+
+
+
+
+
+
 export function atmosphereAt({ sun: sunDeg }) {
 
   let lo = 0, hi = LAST;

@@ -25,7 +25,7 @@ export const COURT_GATES = [
 
 export const gateSpan = (gate) => ({ x0: metres(gate.x - HALF), x1: metres(gate.x + HALF) });
 
-/** Solid pieces of a wall from x0 to x1, the openings of `side` cut out, and any other gaps `extra` ([{ x0, x1 }]). */
+
 export function splitRun(x0, x1, side, extra = []) {
   const gaps = [...COURT_GATES.filter((g) => g.side === side).map(gateSpan), ...extra].sort((a, b) => a.x0 - b.x0);
   const out = [];
@@ -66,7 +66,7 @@ export function wicketGaps() {
 
 export const GATE_TOWER = { pier: cubits(3.5), proud: 0.35, skin: 0.06, rise: cubits(40) };
 
-/** The tower's plan: x0..x1 along the wall, and its outer and inner faces. */
+
 export function towerPlan(gate) {
   const { x0, x1 } = gateSpan(gate);
   const north = gate.side === "north";
@@ -76,7 +76,7 @@ export function towerPlan(gate) {
   return { x0: metres(x0 - GATE_TOWER.pier), x1: metres(x1 + GATE_TOWER.pier), z0: Math.min(outer, inner), z1: Math.max(outer, inner), outer, inner, zc };
 }
 
-/** Cheeks that stand proud of the wall, beside each opening. The opening itself stays clear. */
+
 export function gateJambs() {
   const rects = [];
   for (const gate of COURT_GATES) {
@@ -95,11 +95,11 @@ export function gateJambs() {
   return rects;
 }
 
-/**
- * Collision for the gatehouse: the piers and the chambers are solid, the opening is not. The two wickets are shut doors
- * in the piers' west faces (scene/nicanor-house.js), not ways through: a way through a pier came out 3.3 m above the
- * fifteen steps, and whoever took it could not get back.
- */
+
+
+
+
+
 export function nicanorWalls() {
   const rects = [];
   for (const [z0, z1] of NICANOR_PIERS) rects.push([NICANOR_WEST, NICANOR_EAST, z0, z1]);

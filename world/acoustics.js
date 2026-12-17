@@ -21,11 +21,11 @@ import { inHall } from "./beit-hamoked.js";
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const within = ([x0, x1, z0, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 
-/**
- * Each room's sound: `rt` the reverberation time in seconds (to −60 dB), `pre` the gap before the tail, `taps` the first
- * reflections as [delay s, gain], `wet` how much of everything reaches the tail, `damp` how fast the highs die (the tail's
- * brightness at its end as a share of its start), and `wind` how much of the wind outside reaches the ear there.
- */
+
+
+
+
+
 export const SPACES = Object.freeze({
   hall: Object.freeze({ rt: 2.8, pre: 0.03, wet: 0.42, damp: 0.12, wind: 0.08, taps: [[0.031, 0.5], [0.047, 0.42], [0.068, 0.35], [0.093, 0.3], [0.121, 0.22]] }),
   chamber: Object.freeze({ rt: 0.8, pre: 0.004, wet: 0.3, damp: 0.25, wind: 0.12, taps: [[0.008, 0.5], [0.013, 0.42], [0.019, 0.3], [0.027, 0.24]] }),
@@ -37,7 +37,7 @@ export const SPACES = Object.freeze({
 
 const COLONNADES = ROOFS.slice(1, 3); // the court's north and south colonnades (places.js)
 
-/** Which room a point is in (x, z on the plan, y its height). */
+
 export function spaceOf(x, y, z) {
   if (inSanctuary(x, z) && y < F + 50) return "hall";
   if (inHall(x, z)) return "hall";
@@ -66,7 +66,7 @@ export const OCCLUDERS = WALLS.flatMap((w) => {
   return top === null ? [] : [Object.freeze({ rect: w, top })];
 });
 
-/** Where the segment a→b (on the plan) passes through a rectangle, as the middle of its stretch inside (0…1), or null. */
+
 function crossing(ax, az, bx, bz, [x0, x1, z0, z1]) {
   let t0 = 0, t1 = 1;
   const dx = bx - ax, dz = bz - az;
@@ -80,10 +80,10 @@ function crossing(ax, az, bx, bz, [x0, x1, z0, z1]) {
   return t1 > t0 && t0 < 0.98 && t1 > 0.02 ? (t0 + t1) / 2 : null;
 }
 
-/**
- * How much wall stands between two points ([x, y, z]): one for each wall crossed whose top is three metres or more above
- * the line at the crossing, less for a wall the line nearly clears, nothing through a gateway or over a wall. At most 3.
- */
+
+
+
+
 export function occlusion(a, b) {
   const [ax, ay, az] = a, [bx, by, bz] = b;
   const lx = Math.min(ax, bx), hx = Math.max(ax, bx), lz = Math.min(az, bz), hz = Math.max(az, bz);
@@ -99,10 +99,10 @@ export function occlusion(a, b) {
   return +n.toFixed(2);
 }
 
-/**
- * A room's impulse response, made from seeded noise: the first reflections, then a tail that falls 60 dB in `rt` and
- * darkens as it goes. Two channels (left, right), at `rate` samples a second. Pure: the same room gives the same tail.
- */
+
+
+
+
 export function impulse(name, rate) {
   const s = SPACES[name], len = Math.max(1, Math.floor(rate * (s.pre + s.rt * 1.05)));
   let seed = 0x9e3779b1 ^ name.length * 2654435761;

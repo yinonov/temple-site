@@ -6,23 +6,23 @@
 
 import * as THREE from "three";
 
-/** Shaft length in metres: 27 English feet. Josephus, Antiquities 15.410, paraphrased (fact `josephus-aj-15-410-order`). */
+
 export const SHAFT_FEET = 27;
 export const FOOT_M = 0.3048;
 export const SHAFT_M = Math.round(SHAFT_FEET * FOOT_M * 1000) / 1000; // 8.230
-/**
- * Girth. The text says three men with arms outstretched could just meet around a pillar. An arm-span of 1.70 m is
- * imagined (the text gives no measure); the circumference is three of those, and the diameter follows.
- */
+
+
+
+
 export const ARM_SPAN_M = 1.7;
 export const SHAFT_DIAMETER = Math.round((3 * ARM_SPAN_M) / Math.PI * 1000) / 1000; // 1.624
-/** Base and capital heights are ours, chosen so base + shaft + capital still equals the 9.9 m the stoa's beam already sat on. */
+
 export const ORDER = { base: 0.42, shaft: SHAFT_M, capital: 1.25 };
 export const ORDER_H = Math.round((ORDER.base + ORDER.shaft + ORDER.capital) * 1000) / 1000; // 9.900
-/** The court colonnade's order is the same column, scaled to the 7.75 m the beam already occupies. Imagined fit. */
+
 export const COURT_ORDER_H = 7.75;
 export const COURT_SCALE = COURT_ORDER_H / ORDER_H;
-/** Four equal rows cannot make Josephus's 162, so each row has 40 (160 in all). The 162 is recorded on the fact. */
+
 export { STOA_PER_ROW } from "../world/plaza-layout.js"; // 40: kept where the walking model reads the columns' feet
 
 const R = SHAFT_DIAMETER / 2; // 0.812 at the bottom of the shaft
@@ -38,7 +38,7 @@ function geo(pos, nor, uv, idx) {
   return g;
 }
 
-/** CCW quad. `uv` is eight numbers, or omitted for a 0–1 quad. */
+
 function quad(pos, nor, uv, idx, corners, normal, uvs) {
   const b = pos.length / 3;
   const u = uvs ?? [0, 0, 1, 0, 1, 1, 0, 1];
@@ -56,7 +56,7 @@ function box(pos, nor, uv, idx, x0, x1, y0, y1, z0, z1) {
   f([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0]);
 }
 
-/** A ring of quads between two loops of points (each loop closed). */
+
 function band(pos, nor, uv, idx, a, b) {
   const n = a.length;
   for (let i = 0; i < n; i += 1) {
@@ -115,11 +115,11 @@ function bellLoop(t, seg) {
   return pts;
 }
 
-/**
- * A leaf: a thin wedge leaning out from the bell, closed on its face, its two sides and its top (its back is inside the
- * bell). It was one face with nothing behind it, so from below and behind a leaf was not there. Imagined acanthus, not a
- * botanical model.
- */
+
+
+
+
+
 function leaf(pos, nor, uv, idx, angle, y0, y1, r0, r1) {
   const c = Math.cos(angle), s = Math.sin(angle);
   const w0 = 0.10, w1 = 0.16, rin = r0 - 0.08;
@@ -131,10 +131,10 @@ function leaf(pos, nor, uv, idx, angle, y0, y1, r0, r1) {
   tri([a[0], b[0], k[0]], [-s, 0, c]); tri([a[1], k[1], b[1]], [s, 0, -c]); // the two sides
 }
 
-/**
- * High keeps more flutes, a second ring of leaves and corner volutes. Low is the phone and the software renderer:
- * fewer sides, and still a base, a fluted shaft and a capital rather than a plain cylinder.
- */
+
+
+
+
 const geometryCache = new Map();
 export function createOrderGeometries(lod = "high") {
   if (geometryCache.has(lod)) return geometryCache.get(lod);
@@ -221,17 +221,17 @@ function offsetTorus(pos, nor, uv, idx, cx, y, cz, major, tube, nMaj, nTube) {
   }
 }
 
-/** Triangle count of one column at this level of detail (base + shaft + capital, shared by every instance). */
+
 export function orderTriangles(lod = "high") {
   const g = createOrderGeometries(lod);
   const tris = (geo) => geo.index.count / 3;
   return { base: tris(g.base), shaft: tris(g.shaft), capital: tris(g.capital), total: tris(g.base) + tris(g.shaft) + tris(g.capital) };
 }
 
-/**
- * Stand one order on each foot `[x, y, z]`. `scale` is 1 for the stoa and `COURT_SCALE` for the court colonnade.
- * Three instanced meshes, so the whole colonnade is three draw calls whatever the count.
- */
+
+
+
+
 export function placeOrder(feet, { lod = "high", scale = 1, material, shadows = true } = {}) {
   const parts = createOrderGeometries(lod);
   const group = new THREE.Group();
@@ -254,10 +254,10 @@ export function placeOrder(feet, { lod = "high", scale = 1, material, shadows = 
   return { group, ...meshes };
 }
 
-/**
- * A moulded strip along x. `profile` is `[y, out]` from the bottom; `out` is multiplied by `dir` (+1 toward +z).
- * Imagined profile: fasciae, a corona, a cyma. One mesh, merged with the stone when the caller uses the wall material.
- */
+
+
+
+
 export const ENTABLATURE = [[0, 0], [0.16, 0.04], [0.32, 0.08], [0.48, 0.09], [0.58, 0.20], [0.74, 0.26], [0.875, 0.12]];
 
 export function profileGeometry({ x0, x1, z, y0, dir = 1, profile = ENTABLATURE, tile = 6.6 } = {}) {
@@ -276,11 +276,11 @@ export function profileGeometry({ x0, x1, z, y0, dir = 1, profile = ENTABLATURE,
   return geo(pos, nor, uv, idx);
 }
 
-/**
- * Jambs and a lintel on one face of a gate. The opening itself (z0..z1, y0..y1) stays clear: the moulding sits on
- * the pier and above the opening. `face` is the wall's x, `out` is +1 or -1, the direction proud of that face.
- * The profile is imagined; the opening's ten by twenty cubits are Middot's and are not changed here.
- */
+
+
+
+
+
 export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, tile = 6.6 } = {}) {
   const pos = [], nor = [], uv = [], idx = [];
   const bands = [[0, 0.12], [0.18, 0.26], [0.36, 0.42], [0.52, 0.18]]; // out from the face, then the strip's width. Proud enough to read at the gate.
@@ -319,7 +319,7 @@ export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, 
   return g;
 }
 
-/** A cornice along the top of a wall run, both long faces. `run` is `{ x0, x1, z0, z1, y0, h }` from temple.js. */
+
 export function wallCorniceGeometry(runs, { tile = 6.6 } = {}) {
   const pos = [], nor = [], uv = [], idx = [];
   const profile = [[0, 0], [0.18, 0.10], [0.36, 0.22], [0.55, 0.28], [0.72, 0.12]];

@@ -9,13 +9,13 @@ import { ROUTINES } from "./routines.js";
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const sstep = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 
-/** Lighting inputs derived from the real sun: `dawn` 0 (night) to 1 (full day), the sun's altitude and azimuth. */
+
 export function lightAt(t) {
   const { altitude, azimuth } = sunPosition(t);
   return { dawn: sstep(-18, 8, altitude), sun: altitude, azimuth };
 }
 
-/** Whether the great gate stands open, from the day's marks (opened at sunrise, shut at sunset). */
+
 function gateAt(t, day) {
   let open = 0;
   for (const m of day.marks) {
@@ -26,11 +26,11 @@ function gateAt(t, day) {
   return open;
 }
 
-/**
- * The world at instant `t`. With `{ eye: { x, z }, radius }` the same world is returned and `people` keeps full
- * records only for those within `radius` metres of the eye (ground distance). Everyone included matches the full
- * evaluation. The frame loop asks for the full world, so who is on the Mount does not depend on where one visitor stands.
- */
+
+
+
+
+
 export function worldAt(t, query) {
   const world = worldFull(t);
   const radius = query?.radius;
@@ -79,7 +79,7 @@ function worldFull(t) {
   };
 }
 
-/** Sounds that start in (a, b]. */
+
 export function soundsBetween(a, b) {
   const out = new Map();
   for (const key of new Set([dayKey(a), dayKey(b)])) for (const s of compileDay(key).sounds) if (s.t > a && s.t <= b) out.set(`${s.t}:${s.id}:${s.who}`, s);
@@ -100,7 +100,7 @@ const VANTAGES = [
 ];
 const yawOf = ([ex, ez], [lx, lz]) => Math.atan2(-(lx - ex), -(lz - ez));
 
-/** How much life a vantage looks at: people within 4-35 m and 40 degrees of where it faces (moving ones count more). */
+
 function lifeFrom(v, people) {
   const yaw = yawOf(v.eye, v.look);
   let n = 0;
@@ -114,7 +114,7 @@ function lifeFrom(v, people) {
   return n;
 }
 
-/** How many different kinds of work are being done within 15 m of a vantage's eye (spec 008: arrive where the court is busiest). */
+
 function varietyAt(v, people) {
   const kinds = new Set();
   for (const p of Object.values(people)) if (p.visible && p.kind && Math.hypot(p.pos[0] - v.eye[0], p.pos[2] - v.eye[1]) <= 15) kinds.add(p.kind);
@@ -122,10 +122,10 @@ function varietyAt(v, people) {
 }
 const VARIETY_WEIGHT = 8;
 
-/**
- * Where to set down a visitor arriving at t: facing the most recently begun routine that has a view, or else the
- * vantage that looks at the most life right now. A pure function of the instant, so everyone arrives at the same view.
- */
+
+
+
+
 export function arrivalAt(t) {
   const w = worldAt(t);
   const running = w.routines.filter((r) => ROUTINES.find((x) => x.id === r.id)?.view).sort((a, b) => b.start - a.start);
@@ -137,5 +137,5 @@ export function arrivalAt(t) {
   return viewPose(view);
 }
 
-/** Where a routine's `view` sets a visitor down: on its eye, facing its look. */
+
 export const viewPose = (view) => ({ x: view.eye[0], z: view.eye[1], yaw: yawOf(view.eye, view.look) });

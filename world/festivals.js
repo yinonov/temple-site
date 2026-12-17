@@ -9,7 +9,7 @@ const P = (from, count) => PRIESTS.slice(from, from + count);
 const has = (cal, id) => cal.festivals.find((f) => f.id === id);
 const WALK = 1.15 * 60; // metres a minute
 
-/** A festival's whole Hebrew day, from the sunset before to sunset: a marker its notes can hang on. */
+
 const wholeDay = (id, festival) => ({ id, anchor: { at: "sunset", day: -1 }, until: { at: "sunset" }, days: (cal) => Boolean(has(cal, festival)), steps: [] });
 
 

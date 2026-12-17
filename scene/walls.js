@@ -27,14 +27,14 @@ export async function loadWalls() {
   return bays;
 }
 
-/** How a wall of height h is stood from bays: one bay, or, where one would stretch its courses by half again or more, two
- * stacked, the lower without its merlons so that its cornice runs on as a string course. Each tier's [y offset, height]. */
+
+
 export function wallTiers(h) {
   const n = Math.max(1, Math.round(h / BODY));
   return Array.from({ length: n }, (_, i) => [(h * i) / n, h / n]);
 }
 
-/** A bay's geometry without the merlons above its cornice: the lower tier of a stacked wall. */
+
 export function withoutMerlons(geometry) {
   const p = geometry.attributes.position, src = geometry.index ? geometry.index.array : Array.from({ length: p.count }, (_, i) => i), keep = [];
   for (let i = 0; i < src.length; i += 3) {
@@ -47,7 +47,7 @@ export function withoutMerlons(geometry) {
   return out;
 }
 
-/** Stand bays along each run ({ x0, x1, z0, z1, y0, h }), the way temple.js laid its plain walls. */
+
 export function wallInstances(bays, runs, { shadows = true } = {}) {
   const placements = bays.map(() => ({ top: [], lower: [] }));
   runs.forEach((r, k) => {

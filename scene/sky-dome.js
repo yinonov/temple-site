@@ -65,7 +65,7 @@ export function createSkyMaterial() {
   return new THREE.ShaderMaterial({ uniforms, vertexShader: S.vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, fog: false });
 }
 
-/** Called each frame: the sun's direction (unit), its altitude in degrees, and the moon's direction when it is up. */
+
 export function setSkySun(material, sunDir, sunDeg, dawn, moonDir = null) {
   const u = material.uniforms;
   u.sunDir.value.copy(sunDir);

@@ -1011,11 +1011,11 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
-/**
- * One mesh from independent flat quads. Each quad is `[[four corners], [eight uv numbers], [normal]]`, corners as
- * [x, y, z]. Foot bands and contact patches are shade only: they multiply into what is under them and never join the
- * merged stonework, so the whole of them costs one draw call each.
- */
+
+
+
+
+
 function flatMesh(quads, material, order = 0) {
   const pos = [], uv = [], nrm = [], idx = [];
   for (const [corners, uvs, n] of quads) {
@@ -1049,7 +1049,7 @@ function mergeStatic(root, dynamic) {
   for (const [material, geos] of groups) root.add(new THREE.Mesh(foldGeometries(geos), material));
 }
 
-/** Meshes under `parent` folded into one mesh per material in `parent`'s frame; the originals leave the scene. */
+
 function foldInto(meshes, parent) {
   if (meshes.length < 2) return [];
   parent.updateMatrixWorld(true);
@@ -1063,7 +1063,7 @@ function foldInto(meshes, parent) {
   return [...groups].map(([material, geos]) => { const mesh = new THREE.Mesh(foldGeometries(geos), material); parent.add(mesh); return mesh; });
 }
 
-/** One geometry from many, unindexed, keeping position, normal, uv and (when all have it) uv1, which carries the baked court occlusion. */
+
 function foldGeometries(list) {
   const geos = list.map((geo) => (geo.index ? geo.toNonIndexed() : geo));
   const merged = new THREE.BufferGeometry();
@@ -1079,11 +1079,11 @@ function foldGeometries(list) {
   return merged;
 }
 
-/**
- * Sukkot's willows standing at the altar's sides with their tops bent over it (Mishnah Sukkah 4:5); the golden lamp
- * stands of the water-drawing in the women's court, four bowls and four ladders each (Sukkah 5:2); and Chanukah lamps
- * along the walls (imagined). Shapes, sizes and counts are ours.
- */
+
+
+
+
+
 function buildFestive(places, gold, cedar) {
   const { F, TOP } = places;
   const [AX, , AZ] = places.ALTAR;
@@ -1142,7 +1142,7 @@ function buildFestive(places, gold, cedar) {
   return { willows, stands, flames, glows, chanukah };
 }
 
-/** Merge every opaque mesh under `group` (nested or not) into one mesh per material, keeping `keep` as they are. */
+
 function flatten(group, keep = new Set()) {
   group.updateMatrixWorld(true);
   const inv = group.matrixWorld.clone().invert(), byMat = new Map(), drop = [];

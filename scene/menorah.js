@@ -5,10 +5,10 @@ import { meshLoader } from "./textures.js";
 
 const URL_GLB = new URL("../assets/props/menorah/menorah.glb", import.meta.url).href;
 
-/**
- * Stand the model at the drawn menorah's place, warm its gold, and put the flames on its seven lamps.
- * `temple` is what `buildTemple` returned; `at` is the foot of the stand, `shadows` whether it casts them.
- */
+
+
+
+
 export async function loadMenorah(temple, at, { shadows = true } = {}) {
   const gltf = await meshLoader().loadAsync(URL_GLB);
   const model = gltf.scene;

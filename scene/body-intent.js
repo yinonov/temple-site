@@ -8,8 +8,8 @@ export const BONES = ["spine1", "spine2", "neck", "head", "upperarmL", "forearmL
 
 const OWN = new Set(["bow", "raise", "rake", "push", "crank", "trim", "reach", "carry", "play", "sleep", "hold"]);
 
-/** Head `yaw`/`pitch` (radians from heading `h`, down +), hand targets `R`/`L` (metres from the shoulder) and weights `wR`/`wL`,
- * upper-back `lean`. `s` seconds, `ph` the person's phase, `focus` the speaker a listener watches or null. */
+
+
 export function bodyIntent(actor, s, ph, focus, h) {
   const out = bodyRaw(actor, s, ph, focus);
   if (out.look) {

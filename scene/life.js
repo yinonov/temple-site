@@ -18,7 +18,7 @@ const DUST_BOX = [18, 7, 18];
 
 function seeded(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 
-/** Attribute `sway` on a banner's geometry: 0 on the pole and bar, growing with the height below the bar on the cloth (squared, as it drapes). */
+
 export function addSwayWeights(geometry) {
   const pos = geometry.getAttribute("position"), n = pos.count;
   let top = -Infinity, bottom = Infinity;
@@ -291,7 +291,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
 
   return {
     group,
-    /** A banner's material: the cloth below the bar sways with the wind (weights from `addSwayWeights`). */
+
     sway(material) {
       const prior = material.onBeforeCompile;
       material.onBeforeCompile = (shader, renderer) => {
@@ -313,7 +313,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
       material.customProgramCacheKey = ((key) => () => `${key?.() ?? ""}-sway`)(material.customProgramCacheKey?.bind(material));
       return material;
     },
-    /** Once a frame: `world` (the instant and sky), `eye` (where the camera is) and `sunDir` (a unit vector toward the sun). */
+
     update(world, eye, sunDir, rings) {
       const clock = lifeClock(world.t), c = contextOf(world, eye.y);
       const seen = rings?.seen ?? Infinity, mid = rings?.mid ?? Infinity;
@@ -349,14 +349,14 @@ export function createLife({ scene, calm = false, level = "all" }) {
       birds.visible = birdGeo.instanceCount > 0;
       birds.material.uniforms.uColor.value.set(c.dawn < 0.15 ? "#0c0b0e" : "#1d1a18");
     },
-    /** For the bench: where the lit flames are right now (world metres). */
+
     litFlames: () => FLAMES.filter((_, i) => flameOn[i] > 0.3).map((e) => e.at),
     amounts: () => ({ ...amounts }),
-    /** What is drawn this frame: lit flames, birds in the air, dust points, smoke plumes (for tests). */
+
     shown: () => ({ flames: flameOn.filter((v) => v > 0.3).length, birds: birdGeo.instanceCount, dust: dust.visible ? Math.round(amounts.dust * dustLitU.value) : 0, smoke: smoke.visible ? Math.round(smokeOn.reduce((a, v) => a + (v > 0.3 ? 1 : 0), 0)) : 0, motes: motes.visible ? amounts.motes : 0 }),
     swayAmount: (wind) => swayAmount(wind, calm),
     amplitude: () => amplitude(calm),
-    /** The governor's life-effects step (world-scene.js): fewer dust points, no lamp light, no smoke as the tier falls. */
+
     setLevel,
     wrap: WRAP,
   };

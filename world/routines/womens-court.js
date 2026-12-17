@@ -13,7 +13,7 @@ const FACE_FRONT = [-44, -58.5]; // toward the court of Israel and the Sanctuary
 const RECT = [38, 62, -72, -45]; // x0, x1, z0, z1 of the open floor of the women's court, between the four corner chambers (Middot 2:5, spec 009) and clear of the steps
 const u = (key) => hash(31, key) / 4294967296;
 
-/** The centre of family `k`: a jittered grid, the same every day. */
+
 export function familyCentre(k) {
   const [x0, x1, z0, z1] = RECT, cols = 4, rows = 2;
   const c = k % cols, r = Math.floor(k / cols);

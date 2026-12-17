@@ -18,7 +18,7 @@ export async function loadHero() {
   return { body, beardMesh, clips: Object.fromEntries(anim.animations.map((c) => [c.name, c])) };
 }
 
-/** The clip a person plays, from what the world says they are doing. */
+
 const clipFor = (actor) => actor.moving || actor.pose === "walk" ? "Walk_Formal_Loop"
   : actor.pose === "carry" ? "Idle_Torch_Loop"
   : ["ask", "listen"].includes(actor.pose) ? "Idle_Talking_Loop"
@@ -26,7 +26,7 @@ const clipFor = (actor) => actor.moving || actor.pose === "walk" ? "Walk_Formal_
   : ["reach", "wash", "rake"].includes(actor.pose) ? "Interact"
   : "Idle_Loop";
 
-/** A garment mesh placed in the rest pose, then fastened to a bone so it follows the body. */
+
 function fasten(model, boneName, mesh, fact, part) {
   mesh.userData.fact = fact;
   mesh.userData.part = part;
@@ -96,7 +96,7 @@ export function hero(kit, { robe = "#f6f1e4", sash = "#b23a48", skin = 0, headwe
   return { g, hero: true, mixer, actions, weights: {}, phase, skinned };
 }
 
-/** Pose a person for this instant: move to the actor's place and heading, and blend to the clip the actor's state asks for. */
+
 export function poseHero(f, actor, worldSeconds, dt) {
   const want = clipFor(actor), k = dt ? Math.min(1, dt * 7) : 1;
   for (const [name, action] of Object.entries(f.actions)) {

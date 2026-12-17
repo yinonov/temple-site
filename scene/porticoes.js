@@ -16,18 +16,18 @@ import { BRIDGE_SPAN } from "../world/mount.js";
 
 export const PORTICO_HEIGHTS = { column: PORTICO.high, beam: PORTICO.high + 1.7, roof: PORTICO.high + 2.3, wall: PORTICO.high + 3.5 };
 const FLOOR = 0.05, WALL_T = 1.5, PILASTER_EVERY = 12;
-/** The merlons on the back walls: width along the wall, height, depth from the wall's outer face, and spacing. Ours. */
+
 export const MERLON = Object.freeze({ w: 0.9, h: 1.2, d: 0.7, every: 1.8 });
 
-/** How much of the floor's light is left under the roof, by depth from the back wall: deepest at the wall, none lost 3 m past the eave. Ours. */
+
 export const ROOF_SHADE = [[0, 0.6], [0.55, 0.7], [1, 0.84], [1.17, 1]]; // [depth as a share of the thirty cubits, light left]
 
-/**
- * The shade a roof keeps whatever the hour: the sky it hides. One sheet a hand above the paving under each portico,
- * multiplied into the floor (as the dark under a figure is, kit.js), so the paving's own pattern shows through it. It is
- * not the sun's shadow, which the shadow map draws on the tiers that have one; on the low tier it is all the shade the
- * porticoes have. Light, not stone: the flaw checks leave it out (solid-scene.js).
- */
+
+
+
+
+
+
 function roofShade(L, D, S) {
   const pos = [], col = [], idx = [], Y = 0.085;
   const strip = (point) => { // point(depth, t) -> [x, z], t = 0 and 1 at the strip's two ends

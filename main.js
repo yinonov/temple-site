@@ -424,7 +424,7 @@ function riseAbove() {
   document.body.classList.add("above");
   paintAbove();
 }
-/** Come down: to where the visitor stood, or to `spot` ([x, z]) if they picked one. */
+
 function comeDown(spot = null) {
   if (!above || above.phase === "returning") return;
 
@@ -649,7 +649,7 @@ function frame(ms) {
 }
 requestAnimationFrame(frame);
 
-/** People within 40 m whose heads are on screen (how alive the view is right now). */
+
 function inView() {
   if (!world) return 0;
   let n = 0;
@@ -661,11 +661,11 @@ function inView() {
   return n;
 }
 
-/**
- * Screen rectangles where the courtyard should be alive right now, for `bench.js --alive`: the lit lamp flames, the smoke above
- * them, the banners' cloth, a patch of open sky for the flock, and (as a control that must stay still) a patch of the pillar at the left. A region that is
- * off screen is left out.
- */
+
+
+
+
+
 function aliveRegions() {
   const w = innerWidth, h = innerHeight, R = 34;
   const at = (pos, r = R) => {
@@ -697,17 +697,17 @@ window.__temple = {
     draws: scene.info().calls, triangles: scene.info().triangles, inView: inView(), figures: scene.figures(), lost: scene.lost(), emitters: audio.emitterReport(), life: scene.life ? { ...scene.life.amounts(), shown: scene.life.shown() } : null, reducedMotion,
   }),
   tier: () => scene.tier().name,
-  /** The tier and what the governor has stepped down so far (measurements). */
+
   governor: () => ({ name: scene.tier().name, steps: scene.tier().steps.map((s) => { const v = (x) => (typeof x === "number" ? +x.toFixed(3) : typeof x === "object" ? JSON.stringify(x) : x); return `${s.what} ${v(s.from)}→${v(s.to)}`; }) }),
-  /** The reconstruction view: whether it is on, and what it would tint (tests). */
+
   reconstruction: () => ({ on: reconstruct.on(), elements: reconstruct.elements() }),
   setReconstruction: (v) => { reconstruct.set(Boolean(v)); paintReconstruction(); return reconstruct.on(); },
-  /** Attach left and right analysers to a sound emitter's output (tests); its levels then show in `state().emitters[id].heard`. */
+
   probe: (id) => audio.probe(id),
   figureProbe: () => scene.figureProbe(),
-  /** Every detail-level change of this session, with the numbers it was decided on (only with `?lodlog`). */
+
   lodLog: () => scene.lodLog(),
-  /** False until the place is compiled and its people are in: the arrival screen's button waits on it. */
+
   ready: () => scene.ready(),
   cost: () => { const k = Math.max(1, cost.n), r = { frames: cost.n, all: cost.all / k, world: cost.world / k, scene: cost.scene / k, render: scene.renderMs() / k }; Object.assign(cost, { n: 0, all: 0, world: 0, scene: 0 }); return r; }, // profile.js: ms per frame since the last call
   draw: (on) => scene.setDrawing(on), // profile.js only: false skips the drawing to time the rest of the frame
@@ -715,18 +715,18 @@ window.__temple = {
   census: () => scene.census(),
   drawShare: () => scene.drawShare(),
   place: (x, z, yaw) => { walker.place(x, z, yaw); feel.snap(walker.me); },
-  /** Where a point of the world is on the screen (tests). */
+
   project: (pos) => scene.project(pos, innerWidth, innerHeight),
-  /** Colour of world points on the next frame (tests). Off-screen points are null. */
+
   floorSample: (points) => scene.read(points.map((p) => scene.project(p, innerWidth, innerHeight))),
-  /** Mean colour of the frame (tests). */
+
   frameMean: (n) => scene.frameMean(n),
-  /** Draws and triangles of the last frame (tests). */
+
   stats: () => scene.stats(),
   alive: aliveRegions,
-  /** The eye's frame-to-frame record (only with `?feelLog`), and what the smoothing is doing now. */
+
   feelLog: () => feelLog,
-  /** Screen position of the nearest visible person within 25 m who is on screen (to tap on). */
+
   personOnScreen: () => {
     let best = null;
     for (const p of Object.values(world?.people ?? {})) {

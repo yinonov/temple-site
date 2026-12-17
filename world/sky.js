@@ -6,7 +6,7 @@ export const JERUSALEM = { lat: 31.778, lon: 35.235 };
 const RAD = Math.PI / 180;
 const DAY_MS = 86400000;
 
-/** Angles below the horizon that mark the day's events (degrees of solar altitude). */
+
 export const EVENTS = {
   dawn: -16.1, // first light (alot hashachar), the reckoning recorded in facts.json
   sunrise: -0.833, // upper limb at the horizon, with refraction
@@ -18,7 +18,7 @@ function julianCentury(ms) {
   return (ms / DAY_MS + 2440587.5 - 2451545) / 36525;
 }
 
-/** Sun's declination (radians) and the equation of time (minutes) at an instant. */
+
 function solar(ms) {
   const T = julianCentury(ms);
   const L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
@@ -37,7 +37,7 @@ function solar(ms) {
   return { decl, eot };
 }
 
-/** The sun's altitude and azimuth (degrees; azimuth clockwise from north) over Jerusalem at an instant. */
+
 export function sunPosition(ms, { lat, lon } = JERUSALEM) {
   const { decl, eot } = solar(ms);
   const utcMinutes = ((ms % DAY_MS) + DAY_MS) % DAY_MS / 60000;
@@ -51,21 +51,21 @@ export function sunPosition(ms, { lat, lon } = JERUSALEM) {
   return { altitude, azimuth: (az + 360) % 360 };
 }
 
-/** The local solar day containing an instant, as an integer key (days since 1970 at Jerusalem's mean solar time). */
+
 export function dayKey(ms, { lon } = JERUSALEM) {
   return Math.floor((ms + (lon / 15) * 3600000) / DAY_MS);
 }
-/** Instant of local mean midnight that starts a day key. */
+
 export const dayStart = (key, { lon } = JERUSALEM) => key * DAY_MS - (lon / 15) * 3600000;
 
-/** Solar noon (ms) of a day key. */
+
 function solarNoon(key, place = JERUSALEM) {
   let noon = dayStart(key, place) + DAY_MS / 2;
   for (let i = 0; i < 2; i += 1) noon = dayStart(key, place) + DAY_MS / 2 - solar(noon).eot * 60000;
   return noon;
 }
 
-/** The instant the sun crosses `angle` on the rising (dir −1) or setting (dir +1) side of a day's noon. */
+
 function crossing(key, angle, dir, place = JERUSALEM) {
   const noon = solarNoon(key, place);
   let t = noon;
@@ -80,7 +80,7 @@ function crossing(key, angle, dir, place = JERUSALEM) {
 }
 
 const days = new Map();
-/** The solar events of a day (instants in ms) and the length of its seasonal hours. Cached per day. */
+
 export function solarDay(key, place = JERUSALEM) {
   const id = `${key}:${place.lat}:${place.lon}`;
   if (days.has(id)) return days.get(id);
@@ -98,10 +98,10 @@ export function solarDay(key, place = JERUSALEM) {
   return day;
 }
 
-/**
- * Where an instant falls in Temple time: the seasonal hour of the day (0 at sunrise, 12 at sunset), or of the night
- * (0 at sunset, 12 at the next sunrise), and which third of the night (the watches) it is.
- */
+
+
+
+
 export function seasonalTime(ms) {
   const key = dayKey(ms);
   const today = solarDay(key);
@@ -111,5 +111,5 @@ export function seasonalTime(ms) {
   return { part: "night", hour, watch: Math.min(3, Math.floor(hour / 4) + 1), day: today };
 }
 
-/** The instant of seasonal hour `h` of a day (sunrise + h hours). */
+
 export const atHour = (day, h) => day.sunrise + h * day.hour;

@@ -5,17 +5,17 @@
 
 
 
-/** Half the box's side, metres. `walk` was 36 until item 5: a wall or the Sanctuary across a court cast nothing. */
+
 export const SHADOW_REACH = { walk: 64, above: 180 };
 
 const norm = ([x, y, z]) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/**
- * `{ eye: [x, y, z], dir: [x, y, z] (the view), sun: [x, y, z] (toward the sun), mapSize, mode, target? }` →
- * `{ target: [x, 0, z], reach }`. `mode` is "walk", "air" or "above"; "above" is given its `target` ([x, z]).
- */
+
+
+
+
 export function shadowBox({ eye, dir, sun, mapSize, mode = "walk", target = null, reach: forced = null }) {
   let reach, at;
   if (mode === "above") { reach = SHADOW_REACH.above; at = [target[0], 0, target[1]]; }
@@ -34,7 +34,7 @@ export function shadowBox({ eye, dir, sun, mapSize, mode = "walk", target = null
   return { target: snap(at, sun, (2 * reach) / Math.max(1, mapSize)), reach };
 }
 
-/** `at` moved to a whole number of texels along the two axes of the map, as the sun's camera holds them (up is +y). */
+
 export function snap(at, sun, texel) {
   const f = norm([-sun[0], -sun[1], -sun[2]]);
   let r = cross(f, [0, 1, 0]);

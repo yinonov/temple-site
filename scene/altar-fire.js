@@ -3,7 +3,7 @@
 import { cubits } from "../world/units.js";
 import { flameFlicker } from "./life-clock.js";
 
-/** A number in [0, 1) from two integers: the same everywhere and for everyone. */
+
 export function jit(i, k = 0) {
   let h = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(k + 7, 0x85ebca6b)) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
@@ -11,10 +11,10 @@ export function jit(i, k = 0) {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
 }
 
-/** The ash heap in the middle of the hearth. Its size is ours: the Bavli calls the "three hundred kor" an overstatement. */
+
 export const TAPUACH = { x: 0, z: 0, r: cubits(4), h: cubits(2) };
 
-/** The heap's height at a distance from its middle: a low mound, steepest at mid-slope, nothing at its foot. */
+
 export function ashHeight(d, angle = 0) {
   const lump = 1 + 0.08 * Math.sin(angle * 3 + 1.3) + 0.05 * Math.sin(angle * 7 + 0.4);
   const u = Math.min(1, d / (TAPUACH.r * lump));
@@ -30,11 +30,11 @@ export const PYRES = [
   { id: "incense", x: -cubits(11), z: cubits(8.5), half: [cubits(0.9), cubits(0.8)], log: 0.4, sheet: 0.32 },
 ];
 
-/** The woods Tamid 2:3 says were used: fig, walnut, pine. Bark colour, linear-ish sRGB hex. */
+
 export const WOODS = { fig: "#8c857a", walnut: "#5e4c3d", pine: "#74513a" };
 const WOOD_ORDER = ["fig", "walnut", "pine"];
 
-/** Every log: { pyre, course, x, y, z, len, r, along, yaw, wood, char (burnt 0..1), heat (glow 0..1) }. */
+
 export function pyreLogs() {
   const out = [];
   let n = 0;
@@ -86,7 +86,7 @@ export const EMBER_COUNTS = { all: 40, reduced: 20, minimal: 8 };
 
 const INCENSE_FLAMES = new Set([1, 8]);
 
-/** The flames in an order whose prefix still holds one on each pyre: { i, pyre, x, z, h (height), w (width) }. */
+
 export function flameSheets(n = FLAME_COUNTS.all) {
   const out = [];
   for (let i = 0; i < n; i += 1) {
@@ -106,7 +106,7 @@ export function flameSheets(n = FLAME_COUNTS.all) {
   return out;
 }
 
-/** One ember at `clock` (seconds within the minute): whole cycles per minute, so 0 and 60 match. */
+
 export function emberAt(clock, i) {
   const pyre = i % 5 === 4 ? PYRES[1] : PYRES[0];
   const turns = (i % 5) + 1;
@@ -121,7 +121,7 @@ export function emberAt(clock, i) {
   };
 }
 
-/** Brightness around 1. The flame shader repeats `flameFlicker`'s sines; this is the light. */
+
 export function fireGlow(clock, calm = false) {
   return flameFlicker(clock, 1, calm) / 0.6;
 }

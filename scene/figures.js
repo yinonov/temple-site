@@ -29,7 +29,7 @@ const LODLOG = typeof location !== "undefined" && new URLSearchParams(location.s
 const FADE = 0.25; // seconds to blend between clips
 const FADE_RIG = 0.3; // seconds for the far figure to hand a person over (the rig is drawn whole immediately)
 
-/** The clip a pose (and walking) calls for. */
+
 
 const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold: "idle", listen: "idle", peek: "idle", sleep: "idle", chat: "idle", wash: "idle", rake: "work-a", push: "work-a", crank: "work-a", trim: "work-b", bow: "bow", raise: "pray" };
 
@@ -37,7 +37,7 @@ export const clipFor = (actor) => (actor.pose === "carry" || (actor.pose === "pl
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const LIE_S = 1.2; // seconds to lie down or get up
 
-/** Loads the two levels of detail, the clips and their metadata, the parts' material hints and their textures (shared by every rig). */
+
 export async function loadFigureFamily() {
   const loader = meshLoader();
   const [near, mid, motions, meta, parts] = await Promise.all([
@@ -54,8 +54,8 @@ export async function loadFigureFamily() {
 }
 
 const dresses = new Map();
-/** A dress (DRESS_DIRS), loaded when first worn: levels, material hints, textures (dress-parts.json "shared" reuses the
- * family's), the parts it hides and `held` (dress-held.glb). Null if it fails: the family's own garments are drawn. */
+
+
 export function loadDress(name, family = null) {
   if (!dresses.has(name)) {
     let loading;
@@ -77,7 +77,7 @@ export function loadDress(name, family = null) {
 
 const partName = (o) => o.userData?.name ?? o.name;
 
-/** A dress's skinned meshes for one level of one rig, bound to its skeleton by bone name. */
+
 function dressLevel(level, template, dress, materials) {
   const host = Object.values(level.parts)[0], skeleton = host.skeleton, index = new Map(skeleton.bones.map((b, i) => [b.name, i]));
   const out = {};
@@ -157,7 +157,7 @@ function skinLight(m) {
   m.customProgramCacheKey = () => "skin-lit-2";
 }
 
-/** The material of one part for one rig, from figure-parts.json (the textures are shared, the colour is the rig's own). */
+
 function partMaterial(family, name) {
   const cfg = family.parts[name], t = cfg.textures ?? {};
   const skin = name === "body" || name.startsWith("body."); // the family's skin, and the skin a dress brings (body.limbs, body.woman, body.child)
@@ -176,8 +176,8 @@ function partMaterial(family, name) {
   return m;
 }
 
-/** A pool of `size` rigs. `place(candidates, ...)` each frame, nearest first (`{ id, look, actor, d, dayKey, walkT? }`), returns
- * a Map of who it drew to the hand-over (0 to 1: how much the rig holds, the rest the far figure's). */
+
+
 export function createFigureRigs(scene, family, { size, shadows = true }) {
   const rigs = [];
   for (let i = 0; i < size; i += 1) {
@@ -492,12 +492,12 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   return {
     size,
     get loaded() { return true; },
-    /** A drawn person's walk phase (seconds into the walk cycle), for the far figure to carry on from. */
+
     walkTOf(id) { return byId.get(id)?.walkT; },
-    /** The governor lowers how many people are drawn as animated figures. */
+
     setLimit(n) { limit = n; },
     setShadows(on) { shadowsOn = on; setShadowsAll(); for (const r of rigs) r.cast = undefined; },
-    /** Warm-up: draw one rig's two levels at `pos` so the programs compile behind the arrival screen; it stays, hidden. */
+
     park(pos) {
       const r = rigs[0];
       r.group.position.set(pos[0], pos[1], pos[2]);
@@ -507,7 +507,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       return r.group;
     },
     unpark() { const r = rigs[0]; r.group.visible = r.near.root.visible = r.mid.root.visible = false; },
-    /** `world`: { seconds, frame }. `lod`: { near, mid } distances in metres, `fovY` the vertical field of view in degrees. */
+
     place(candidates, world, dt, lod) {
       for (const k of Object.keys(acc)) acc[k] = 0;
 
@@ -577,7 +577,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       for (const k of Object.keys(acc)) cost[k] += (acc[k] - cost[k]) * 0.05;
       return drawn;
     },
-    /** For measuring: each drawn person's position, ground speed, level, coverage and the world position of both feet. */
+
     probe() {
       const out = [], v = new THREE.Vector3();
       for (const r of rigs) {
@@ -588,7 +588,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
       }
       return out;
     },
-    /** `?lodlog=1` only: every level change, as `{ id, frame, coverage, from, to, d }` (the contract's review surface). */
+
     lodLog: () => (LODLOG ? switchLog : []),
     info() { return { cost: Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, +v.toFixed(2)])), size, drawn: byId.size, near: rigs.filter((r) => r.id && r.level === 0).length, mid: rigs.filter((r) => r.id && r.level === 1).length }; },
   };

@@ -21,7 +21,7 @@ export const SCALE = 300 / 262.5;
 const REF = { lat: 31.775739, lon: 35.234719, x: MOUNT.west, z: MOUNT.south - 23 }; // Robinson's Arch, on the west wall
 const M_LAT = 110900, M_LON = 94650; // metres in a degree at Jerusalem's latitude
 
-/** A place on the modern map, in this world's x (east) and z (south). */
+
 export function fromMap(lat, lon) {
   return [Math.round((REF.x + (lon - REF.lon) * M_LON * SCALE) * 10) / 10, Math.round((REF.z - (lat - REF.lat) * M_LAT * SCALE) * 10) / 10];
 }
@@ -30,11 +30,11 @@ const cubits = (n) => n * 0.6;
 
 const PHASAEL_AT = fromMap(31.776083, 35.228036); // the Citadel's north-east tower, on Phasael's base
 
-/**
- * Herod's three towers (War 5.161–171, paraphrased). Each lists its storeys from the ground up, in cubits, as Josephus
- * gives them; the plan of each is square. Hippicus and Mariamne stand beside Phasael on the wall's line: which side
- * each stood is argued, and this follows the common reading (Hippicus at the corner to the west, Mariamne to the east).
- */
+
+
+
+
+
 export const HEROD_TOWERS = [
   {
     id: "hippicus", at: [PHASAEL_AT[0] - 52, PHASAEL_AT[1] - 10], side: cubits(25),
@@ -54,12 +54,12 @@ export const HEROD_TOWERS = [
 ];
 export const towerHeight = (t) => t.storeys.reduce((s, x) => s + x.h, 0);
 
-/**
- * The old wall, from the Xystus round by the west and the south to the Temple's east portico. Josephus runs its north
- * line from Hippicus to the Xystus, then by the council house to the west portico (War 5.144): the council house is not
- * built, so the line stops at the Xystus's corner (scene/city-walls.js), south of where the bridge to the Temple
- * (scene/bridge.js) comes up onto the hill.
- */
+
+
+
+
+
+
 export const FIRST_WALL = [
   [XYSTUS.x0 - 2, XYSTUS.z1 + 2], // at the Xystus (War 5.144), its south-west corner
   [-560, 140],
@@ -76,55 +76,55 @@ export const FIRST_WALL = [
   [MOUNT.east, MOUNT.south + 4], // at the Mount's south-east corner, under the east portico
 ];
 
-/** The old wall's last stretch, from the Xystus to the council house and from it to the west portico (War 5.144). */
+
 export const WALL_EAST = [[[XYSTUS.x1 + 1, 100], [COUNCIL.x0, 88]], [[COUNCIL.x1, 88], [FACE.west, 88]]];
 
-/**
- * The old wall's height, thickness and towers. Josephus gives the old wall no thickness and, but along the stretch that
- * carries Herod's towers, no height: these are the third wall's ten cubits wide and twenty high with battlements of two
- * (War 5.153–155), and its towers' twenty cubits square, solid to twenty with rooms over them (5.156; the rooms' ten
- * cubits are ours). The count, sixty, is his for the old wall (5.158). Where the three towers stand he says the old wall
- * rose thirty cubits (5.172): that stretch, from Mariamne to Hippicus, is built so.
- */
+
+
+
+
+
+
+
 export const WALL = { h: cubits(20), hTowers: cubits(30), t: cubits(10), merlon: cubits(2), towers: 60, towerSide: cubits(20), towerH: cubits(30) };
 
-/**
- * Herod's palace, inside the towers on the south (War 5.176–181, paraphrased): walled round to thirty cubits, with towers at
- * equal distances, great halls, porticoes one beyond another, green courts, groves and canals. Its length north to south
- * follows the excavated platform (about 300 m, scaled); its width, the two wings, the garden and its canal are ours, after
- * the Holyland Model's reading.
- */
+
+
+
+
+
+
 export const PALACE = (() => {
 
   const x0 = -962, z0 = PHASAEL_AT[1] + cubits(20) + 6;
   return { x0, x1: x0 + 152, z0, z1: z0 + Math.round(300 * SCALE), wall: cubits(30), t: 3, towerEvery: 42, towerSide: 9, wing: 64 };
 })();
 
-/**
- * The second wall (War 5.146, 5.158): from the gate Gennath in the old wall's north line, round the northern quarter
- * only, to the Antonia; fourteen towers on it (Niese's Greek; Whiston's English has forty). Its course is argued. This
- * follows the reading of the prevailing models: north along the valley east of Golgotha, which stayed outside it, to
- * where the Damascus Gate stands (remains of it are reported there), then south-east to the Antonia. The gate's place
- * on the old wall, every point between and the wall's size (the old wall's) are ours.
- */
+
+
+
+
+
+
+
 export const SECOND_WALL = [
   [-590, 143.2], [-612, -130], [-640, -400], [-655, -520], [-560, -545], [-430, -470], [-330, -400], [-236, -349], [ANTONIA.X0 - 9, ANTONIA.Z0 + 9],
 ];
 export const SECOND_WALL_TOWERS = 14;
-/**
- * Two gates Josephus names in the old wall (War 5.145-146): the gate of the Essenes, where the wall turns from the west
- * to the south, and Gennath, where the second wall began. `at` is a point on the wall's line; the opening (4 by 6 m) is
- * ours, and so is each gate's exact place: the Essenes' gate near the gate dug up on Mount Zion's south-west slope,
- * Gennath just west of the second wall's start.
- */
+
+
+
+
+
+
 export const CITY_GATES = [
   { id: "gennath", at: [-604, 144.6], w: 4, h: 6 },
   { id: "essenes", at: [FIRST_WALL[6][0] + 62, FIRST_WALL[6][1] + (62 * (930 - FIRST_WALL[6][1])) / (-480 - FIRST_WALL[6][0])], w: 4, h: 6 },
 ];
-/**
- * Two openings in the second wall, which Josephus gives no gates: one at its northern turn, where the roads north
- * leave the city to this day, and one toward Bezetha. Each stands between two of the wall's towers. Places ours.
- */
+
+
+
+
 export const SECOND_WALL_GATES = [
   { id: "north", at: [-578, -540.26], w: 4, h: 6 },
   { id: "bezetha", at: [-347, -411.9], w: 4, h: 6 },
@@ -147,11 +147,11 @@ const inRing = (ring, x, z) => {
   }
   return inside;
 };
-/** Distance from (x, z) to the second wall's line. */
+
 export const secondWallDistance = (x, z) => lineDistance([SECOND_WALL], x, z);
-/** Whether (x, z) is in the northern quarter the second wall closes: between it, the old wall's north line and the Mount. */
+
 export const insideSecondWall = (x, z) => inRing([...SECOND_WALL, [MOUNT.west, ANTONIA.Z0 + 9], [MOUNT.west, 95], FIRST_WALL[0], FIRST_WALL[1]], x, z);
-/** Whether (x, z) is north of the old wall's north line (from Hippicus to the Xystus and on to the Mount). */
+
 export function northOfOldWall(x, z) {
   const L = [HEROD_TOWERS[0].at, HEROD_TOWERS[1].at, HEROD_TOWERS[2].at, FIRST_WALL[1], FIRST_WALL[0], [MOUNT.west, 95]];
   if (x < L[0][0] || x > MOUNT.east) return false;
@@ -159,18 +159,18 @@ export function northOfOldWall(x, z) {
   for (let i = 0; i + 1 < L.length; i += 1) if (x <= L[i + 1][0]) return z < L[i][1] + ((x - L[i][0]) / (L[i + 1][0] - L[i][0])) * (L[i + 1][1] - L[i][1]);
   return false;
 }
-/**
- * Bezetha, the new city (War 5.148-151): the houses that had crept out north of the Temple and the Antonia, with no wall
- * round them until Agrippa began one. This world shows the city before that wall. Its reach is ours.
- */
+
+
+
+
 export const inNewCity = (x, z) => northOfOldWall(x, z) && !insideSecondWall(x, z) && x > -645 && z < -350 && z > -720 && x < 135;
-/**
- * Whether houses stand at (x, z): inside the old wall, inside the second wall, or in the new city north of them.
- * Never east of the Mount: its east wall is the city's edge over the Kidron.
- */
+
+
+
+
 export const builtUp = (x, z) => !(x > MOUNT.east && z < MOUNT.south) && !outsideOldWall(x, z) && (!northOfOldWall(x, z) || insideSecondWall(x, z) || inNewCity(x, z));
 
-/** Distance from (x, z) to the old wall's line. */
+
 export function wallDistance(x, z) {
   let best = Infinity;
   for (const line of [FIRST_WALL, ...WALL_EAST]) for (let i = 0; i + 1 < line.length; i += 1) {
@@ -182,7 +182,7 @@ export function wallDistance(x, z) {
   return best;
 }
 
-/** Whether (x, z) lies outside the old wall on the west or the south: west of its west line, or south of its south line. */
+
 export function outsideOldWall(x, z) {
 
   const ring = [...FIRST_WALL.slice(4), [MOUNT.west, MOUNT.south], [MOUNT.west, HEROD_TOWERS[0].at[1]]];
@@ -196,30 +196,30 @@ export function outsideOldWall(x, z) {
   return z > HEROD_TOWERS[0].at[1] || x < HEROD_TOWERS[0].at[0];
 }
 
-/** Ground kept clear of houses: the wall's line and its towers, the three towers, the palace, and the bridge to the Mount. */
-/**
- * The roads out of the gates, as lines of points on the ground: from Gennath west past the pool of the towers
- * toward the coast, from the gate of the Essenes south toward Bethlehem, and from the second wall's north gate
- * north. Their courses are ours.
- */
+
+
+
+
+
+
 export const ROADS = Object.freeze([
   Object.freeze({ id: "west", half: 2.5, line: [[-604, 136], [-622, 116], [-760, 112], [-900, 104], [-1010, 62], [-1190, 24]] }),
   Object.freeze({ id: "south", half: 2.5, line: [[CITY_GATES[1].at[0], CITY_GATES[1].at[1] + 6], [-792, 990], [-830, 1110], [-870, 1236]] }),
   Object.freeze({ id: "north", half: 2.5, line: [[-579.5, -546], [-596, -640], [-588, -770], [-610, -1000], [-650, -1356]] }),
 ]);
-/**
- * The upper market: Josephus says the western hill was called the upper market in his day (War 5.137, fact
- * josephus-bj-5-137-upper-market). An open paved square on the hill's flattest ground, shops and a portico on its two
- * long sides. Its place, size and form are ours.
- */
+
+
+
+
+
 export const UPPER_MARKET = Object.freeze({ x0: -572, x1: -508, z0: 186, z1: 234, shop: 5, portico: 4.5 });
-/**
- * The great house dug on the upper city's east slope, facing the Mount (Avigad's excavations in the Jewish Quarter,
- * 1969-83): some six hundred square metres round a paved court, a hall on the west, a lower storey of baths and stores
- * on the east where the ground falls. Its place is the dig's, from the modern map; its heights and roofs are ours.
- */
+
+
+
+
+
 export const MANSION = Object.freeze({ x: -408, z: 281, w: 24, d: 26, wing: 8, side: 6 });
-/** How far (x, z) is from the nearest road's middle line. */
+
 export function roadDistance(x, z) {
   let best = Infinity;
   for (const r of ROADS) for (let i = 0; i < r.line.length - 1; i += 1) {

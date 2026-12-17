@@ -35,7 +35,7 @@ const plinth = (g, x, y, z, w, h, d, F) => {
   g.add(m);
 };
 
-/** `lamp`: one lamp on a plinth. `props`: a row of five along z, about a metre apart, facing the visitor to the west. */
+
 export function buildLab(kind, { F }, at = [1.0, -47.0]) {
   const g = new THREE.Group(), [x, z] = at;
   if (kind === "lamp") {

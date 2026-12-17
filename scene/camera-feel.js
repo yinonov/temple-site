@@ -13,12 +13,12 @@ const TAU = Math.PI * 2;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const KEYS = ["x", "y", "z", "yaw", "pitch"];
 
-/**
- * `calm` is `prefers-reduced-motion` (no bob, and a shorter follow so the view never trails the visitor's own input).
- * `tau` is the follower's time constant in seconds (about 75 ms); `dt` the fixed step; `maxSteps` bounds the work a
- * long frame can cause (the rest of that frame's time is dropped, a stall never replays). `stride` is the distance covered
- * by one full bob (two steps), so the bob stays locked to the footfalls however fast the visitor walks.
- */
+
+
+
+
+
+
 export function createCameraFeel({ calm = false, tau = 0.075, dt = 1 / 120, maxSteps = 12, stride = 1.6, bob = 0.022, snapDistance = 6 } = {}) {
   const tauEff = calm ? Math.min(tau, 0.06) : tau;
   const w = 1 / tauEff; // natural frequency of the critically damped spring
@@ -52,9 +52,9 @@ export function createCameraFeel({ calm = false, tau = 0.075, dt = 1 / 120, maxS
 
   return {
     eye,
-    /** Put the eye exactly on `t` (arrival, a placed visitor, the end of a flight). */
+
     snap: reset,
-    /** Advance by `frameDt` seconds toward `t` ({ x, y, z, yaw, pitch }, the walker's own); `eye` is then current. */
+
     step(frameDt, t) {
       if (!started || Math.hypot(t.x - cur.x, t.z - cur.z) > snapDistance) reset(t);
       const fdt = Math.max(frameDt, 1e-6);
