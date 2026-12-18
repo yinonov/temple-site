@@ -257,6 +257,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const land = buildLand(RIPPLES.length, { cityDetail: tier.name === "low" ? 0.35 : tier.name === "medium" ? 0.6 : 1, shadows: tier.settings.shadowMap > 0 }); // the city is thinned on the weaker tiers
   const rippleTimes = RIPPLES.map((r) => r.t);
   scene.add(temple.g, land.g);
+  const cityLamps = land.g.children.find((c) => c.name === "city")?.userData.lamps; // lamplight in the windows by night (scene/city-lamps.js)
   for (const c of land.g.children) if (c.name === "city" || c.name === "surroundings") keepStill(c); // the houses and the olives never move
 
 
@@ -702,6 +703,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (f.held?.userData.flames) for (const fl of f.held.userData.flames) fl.visible = dawn < 0.6;
     }
     land.update(flight?.s ?? -1000, time, flight?.smell ?? 0, rippleTimes);
+    cityLamps?.(1 - sstep(0.12, 0.45, dawn), world.t, world.sun);
     life?.update(world, eye, sunDir, radii);
     if (!drawing) { /* profile.js: the frame's own work without the drawing, to tell the CPU's share from the GPU's */ }
     else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera); renderMs += performance.now() - r0; }

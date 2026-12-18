@@ -9,6 +9,7 @@ import { onMount } from "../world/mount.js";
 import { builtUp, northOfOldWall, reservedForMonuments } from "../world/city-plan.js";
 import { buildCityWalls } from "./city-walls.js";
 import { oliveGeometry } from "./surroundings.js";
+import { lampPanes, lampShare, PANE } from "./city-lamps.js";
 
 const STONE = ["#e9dcc0", "#e0d1b2", "#efe3c9", "#d8c8a6", "#e6d3ad", "#dccbb0", "#d2bf9c", "#f4eee0", "#f6f0e4", "#d9b98c", "#cfae82"];
 
@@ -147,5 +148,20 @@ export function buildCity({ detail = 1, shadows = true } = {}) { // `detail` (0 
 
 
   instanced(oliveGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), olives, (o) => { q.setFromAxisAngle(up, o.x * 1.7 + o.z); m.compose(new THREE.Vector3(o.x, landY(o.x, o.z) - 0.15, o.z), q, new THREE.Vector3(o.s / 3, o.s / 3.2, o.s / 3)); }, (o) => c.setScalar(OLIVE_TINT[o.tone]));
+
+  const lit = [], at = new THREE.Vector3(), size = new THREE.Vector3();
+  walls.forEach((o, i) => { const y0 = seat(o); for (const p of lampPanes(i)) lit.push({ o, y0, ...p }); });
+  lit.sort((a, b) => a.rank - b.rank);
+  const lampMat = new THREE.MeshBasicMaterial({ color: "#ff9a3c", transparent: true, depthWrite: false });
+  const lamps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), lampMat, Math.max(1, lit.length));
+  lit.forEach(({ o, y0, face, u, v, rank }, i) => {
+    const a = face * Math.PI / 2, W = face % 2 ? o.d : o.w, out = (face % 2 ? o.w : o.d) / 2 + 0.06, along = (u - 0.5) * W;
+    at.set(Math.sin(a) * out + Math.cos(a) * along, v * o.h, Math.cos(a) * out - Math.sin(a) * along).applyAxisAngle(up, o.yaw);
+    m.compose(at.set(at.x + o.x, at.y + y0, at.z + o.z), q.setFromAxisAngle(up, o.yaw + a), size.set(PANE[0] * W, PANE[1] * o.h, 1));
+    lamps.setMatrixAt(i, m); lamps.setColorAt(i, c.setScalar(0.75 + 0.6 * ((rank * 7919) % 1)));
+  });
+  lamps.name = "city-lamps"; lamps.frustumCulled = false; lamps.visible = false;
+  city.add(lamps);
+  city.userData.lamps = (glow, t, sun) => { lamps.visible = glow > 0.01 && lit.length > 0; lampMat.opacity = glow; lamps.count = Math.round(lit.length * lampShare(t, sun)); };
   return city;
 }
