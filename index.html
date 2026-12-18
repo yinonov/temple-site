@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1030">
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="./assets/ui/welcome-wide.jpg" media="(orientation: landscape)">
+<link rel="preload" as="image" href="./assets/ui/welcome-tall.jpg" media="(orientation: portrait)">
+<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/frank-ruhl-libre-900.woff2" crossorigin>
 <title>הר הבית, עכשיו · The Temple Mount, now</title>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <style>
@@ -106,24 +109,79 @@
   body.above #above { border-color: var(--gold); color: var(--gold); }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; }
 
-  /* Arrival. The still is this project's own picture of the court; the dark over it keeps the title readable before the image arrives. */
-  #enter { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
-    background:
-      linear-gradient(180deg, rgba(7, 11, 31, .55), rgba(7, 11, 31, .82)),
-      url("./assets/ui/arrival.jpg") center 42% / cover no-repeat,
-      #070b1f; }
-  #load { position: absolute; inset-inline: 18%; bottom: max(22px, calc(var(--bottom) + 8px)); height: 2px; background: rgba(255, 243, 214, .28); }
-  #load i { display: block; height: 100%; width: 0; background: var(--gold); }
-  #enter h1 { margin: 0; font-size: clamp(36px, 8vw, 72px); text-shadow: 0 2px 24px rgba(255, 170, 80, .6); }
-  #enter p { margin: 0; font-size: clamp(16px, 2.4vw, 21px); max-width: 32em; }
-  #enter .small { font-size: clamp(13px, 1.7vw, 15px); opacity: .8; font-style: italic; }
-  #go { margin-top: 8px; padding: 14px 36px; font-size: clamp(19px, 2.8vw, 26px); font-weight: 700; color: var(--ink); background: linear-gradient(#ffe3a0, var(--gold));
-    border: 0; border-radius: 99px; box-shadow: 0 6px 0 #9a6a14, 0 10px 30px rgba(255, 170, 60, .45); }
-  #go:disabled { opacity: .45; box-shadow: none; cursor: default; }
+  /* Arrival. A poster of the place, drawn by this project from the very eye the glide starts at (scene/arrival.js
+     WELCOME), so the first paint is the Mount itself: the picture is in the page's first bytes, the 3D loads behind it.
+     The words sit in the open sky on the right; the dark comes only where they stand. */
+  @font-face { font-family: "Frank Ruhl Libre Web"; font-weight: 400; font-display: swap; src: url("./assets/fonts/frank-ruhl-libre-400.woff2") format("woff2"); }
+  @font-face { font-family: "Frank Ruhl Libre Web"; font-weight: 900; font-display: swap; src: url("./assets/fonts/frank-ruhl-libre-900.woff2") format("woff2"); }
+  #enter, #veil { position: fixed; inset: 0; background: #0b0f24 url("./assets/ui/welcome-wide.jpg") center / cover no-repeat; }
+  @media (orientation: portrait) { #enter, #veil { background-image: url("./assets/ui/welcome-tall.jpg"); } }
+  #enter { z-index: 6; overflow: hidden; color: #fff8ea; font-family: "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif; }
+  #enter::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to left, rgba(8, 10, 26, .86) 0%, rgba(8, 10, 26, .72) 28%, rgba(8, 10, 26, .38) 46%, rgba(8, 10, 26, .08) 62%, rgba(8, 10, 26, 0) 72%),
+      linear-gradient(to top, rgba(8, 10, 26, .5) 0%, rgba(8, 10, 26, 0) 28%); }
+  #veil { z-index: 5; pointer-events: none; transition: opacity 1.4s ease; }
+  #veil.gone { opacity: 0; }
+  #enter .panel { position: absolute; right: clamp(24px, 6vw, 104px); top: 50%; transform: translateY(-50%); width: min(560px, 46vw);
+    display: flex; flex-direction: column; gap: 18px; text-align: start; animation: rise .9s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } }
+  #enter .head, #enter .body { display: flex; flex-direction: column; gap: 16px; }
+  #live { margin: 0; min-height: 1.2em; display: flex; align-items: center; gap: 10px; font: 600 14px/1.2 system-ui, sans-serif; color: #f6d48c; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+  #live:empty { visibility: hidden; }
+  #live::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff6a4d; box-shadow: 0 0 0 0 rgba(255, 106, 77, .6); animation: beat 2.4s ease-out infinite; }
+  @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(255, 106, 77, .55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255, 106, 77, 0); } }
+  #live b { font-variant-numeric: tabular-nums; color: #fff8ea; }
+  #enter h1 { margin: 0; font-weight: 900; font-size: clamp(54px, 7.2vw, 116px); line-height: .98; letter-spacing: -.01em; text-shadow: 0 2px 34px rgba(0, 0, 0, .35); }
+  #enter h1 span { display: block; }
+  :root[dir="ltr"] #enter h1 { font-size: clamp(48px, 5.8vw, 92px); }
+  #enter .lead { margin: 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; color: rgba(255, 248, 234, .9); text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+  #enter .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 6px; }
+  #go { min-height: 60px; padding: 0 38px; display: inline-flex; align-items: center; gap: 14px; font-size: clamp(20px, 1.7vw, 24px); font-weight: 900; color: var(--ink);
+    background: linear-gradient(#ffe7a6, var(--gold)); border: 0; border-radius: 99px; box-shadow: 0 12px 36px rgba(224, 169, 58, .42), inset 0 1px 0 rgba(255, 255, 255, .65);
+    transition: transform .2s ease, box-shadow .2s ease, filter .4s ease; }
+  #go::after { content: "←"; font-family: system-ui, sans-serif; font-weight: 700; }
+  :root[dir="ltr"] #go::after { content: "→"; }
+  #go:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(224, 169, 58, .55), inset 0 1px 0 rgba(255, 255, 255, .65); }
+  #go:focus-visible, #reconstruct:focus-visible, #enter-lang:focus-visible { outline: 3px solid #fff8ea; outline-offset: 3px; }
+  #go:disabled { opacity: .62; filter: saturate(.5); box-shadow: none; cursor: progress; }
+  #reconstruct { min-height: 44px; padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, .08); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 16px; }
+  #reconstruct[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  #load { width: min(240px, 100%); height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 243, 214, .22); transition: opacity .8s ease; }
+  #load i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s ease; }
+  #enter.ready #load { opacity: 0; }
+  #enter .fine { margin: 0; max-width: 34em; font-size: 13.5px; line-height: 1.45; color: rgba(255, 248, 234, .7); }
+  #enter .note { font-style: italic; }
+  #enter-lang { position: absolute; top: var(--top); left: var(--edge); min-width: 44px; min-height: 44px; padding: 8px 16px; border-radius: 99px;
+    background: rgba(8, 10, 26, .45); border: 1px solid var(--line); backdrop-filter: blur(6px); font: 15px system-ui, sans-serif; }
+  @media (pointer: coarse) { #reconstruct-hint { display: none; } }
+  /* An upright screen: the name in the sky over the Sanctuary, the rest at the foot of the picture. */
+  @media (orientation: portrait) and (max-width: 1100px) {
+    #enter::before { background: linear-gradient(to bottom, rgba(8, 10, 26, .72) 0%, rgba(8, 10, 26, .2) 24%, rgba(8, 10, 26, 0) 36%,
+      rgba(8, 10, 26, 0) 50%, rgba(8, 10, 26, .78) 70%, rgba(8, 10, 26, .95) 100%); }
+    #enter .panel { inset: 0; width: auto; transform: none; padding: calc(var(--top) + 64px) 22px calc(var(--bottom) + 12px); gap: 12px; animation-name: rise-up; }
+    @keyframes rise-up { from { opacity: 0; transform: translateY(14px); } }
+    #enter .head { gap: 10px; margin-bottom: auto; }
+    #enter .body { gap: 12px; }
+    #enter h1 { font-size: clamp(42px, 12.4vw, 64px); }
+    #enter .lead { font-size: 16px; line-height: 1.5; }
+    #enter .cta { margin-top: 2px; }
+    #go { flex: 1 1 100%; justify-content: center; }
+    #reconstruct { flex: 1 1 100%; }
+    #load { width: 100%; }
+    #enter .fine { font-size: 12.5px; }
+  }
+  /* A phone on its side: the same column, smaller, and only what fits. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    #enter .panel { width: min(520px, 56vw); gap: 10px; }
+    #enter .head, #enter .body { gap: 8px; }
+    #enter h1 { font-size: clamp(34px, 5.6vw, 52px); }
+    #enter .lead { font-size: 14.5px; line-height: 1.45; }
+    #go { min-height: 48px; padding: 0 26px; }
+    #enter .fine { font-size: 12px; }
+    #touch-hint, #reconstruct-hint { display: none; }
+  }
   #skip { position: fixed; z-index: 5; bottom: var(--bottom); left: 50%; transform: translateX(-50%); min-height: 44px; padding: 8px 18px; border-radius: 99px;
     background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; }
-  #reconstruct { margin-top: 4px; min-height: 44px; padding: 10px 22px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: clamp(15px, 2vw, 18px); }
-  #reconstruct[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
   /* The reconstruction view's caption: it says what the tint means and whose readings the measurements follow. Shown
      only with the view on, so the Mount with it off is the Mount as it was. It hangs under the clock and shares its right
      edge: the clock is the only other fixed thing up there, and a centred bar ran under it at tablet width. */
@@ -164,15 +222,26 @@
 <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 <div id="keys" data-he="חצים או WASD להליכה · גררו כדי להסתכל · Shift כדי למהר · V למבט מלמעלה" data-en="Arrows or WASD to walk · drag to look · Shift to hurry · V for the view from above"></div>
 <div id="enter">
-  <h1 data-he="הר הבית, עכשיו" data-en="The Temple Mount, now"></h1>
-  <p data-he="המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג." data-en="The Temple lives on Jerusalem's clock: what happens here now is what would happen at this hour. The watch at night, the service at dawn, Shabbat and festivals on their days."></p>
-  <p class="small" data-he="הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור." data-en="The figures, the looks and the hours in between are imagined; what the sources tell is marked with its source."></p>
-  <button id="go" data-he="היכנסו" data-en="Enter" disabled>…</button>
-  <button id="reconstruct" aria-pressed="false" data-he="מה מן המקורות ומה הנחה" data-en="What is sourced, and what is inferred"></button>
-  <p class="small" id="touch-hint" data-he="דחפו את הידית כדי ללכת, ועד הסוף כדי למהר · גררו כדי להסתכל" data-en="Push the stick to walk, all the way to hurry · drag to look"></p>
-  <p class="small" id="reconstruct-hint" data-he="אפשר להחליף בכל רגע במקש I" data-en="Press I at any time to switch it"></p>
-  <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
+  <button id="enter-lang" type="button" data-he="English" data-en="עברית">English</button>
+  <div class="panel">
+    <div class="head">
+      <p id="live"></p>
+      <h1><span data-he="הר הבית," data-en="The Temple Mount,">הר הבית,</span> <span data-he="עכשיו" data-en="now">עכשיו</span></h1>
+    </div>
+    <div class="body">
+      <p class="lead" data-he="המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג." data-en="The Temple lives on Jerusalem's clock: what happens here now is what would happen at this hour. The watch at night, the service at dawn, Shabbat and festivals on their days.">המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג.</p>
+      <div class="cta">
+        <button id="go" data-he="היכנסו" data-en="Enter" disabled>היכנסו</button>
+        <button id="reconstruct" aria-pressed="false" data-he="מה מן המקורות ומה הנחה" data-en="What is sourced, and what is inferred">מה מן המקורות ומה הנחה</button>
+      </div>
+      <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
+      <p class="fine" id="touch-hint" data-he="דחפו את הידית כדי ללכת, ועד הסוף כדי למהר · גררו כדי להסתכל" data-en="Push the stick to walk, all the way to hurry · drag to look"></p>
+      <p class="fine" id="reconstruct-hint" data-he="אפשר להחליף בכל רגע במקש I" data-en="Press I at any time to switch it"></p>
+      <p class="fine note" data-he="הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור." data-en="The figures, the looks and the hours in between are imagined; what the sources tell is marked with its source.">הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור.</p>
+    </div>
+  </div>
 </div>
+<div id="veil" hidden></div>
 <button id="skip" hidden data-he="דלגו" data-en="Skip"></button>
 <main id="plain" hidden><h1 id="plain-title"></h1><p id="plain-lead"></p><div id="plain-clock"></div><div id="plain-notes"></div><p id="plain-disclaimer"></p><button id="plain-lang"></button></main>
 <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#0b1030;color:#fff3d6;z-index:9">הר הבית, עכשיו דורש JavaScript. · The Temple Mount, now needs JavaScript.</p></noscript>

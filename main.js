@@ -2,7 +2,7 @@
 
 import { createWorldScene } from "./scene/world-scene.js";
 import { createWalker, hurryFromStick, stickAxes, lookDrag } from "./controls.js";
-import { arrivalPose, ARRIVAL_SECONDS } from "./scene/arrival.js";
+import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
 import { OVERVIEW, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
 import { createAudio } from "./audio.js";
@@ -13,7 +13,7 @@ import { soundscapeAt, callsBetween, musicBetween, emittersAt } from "./world/so
 import { notesAt, NOTES } from "./world/notes.js";
 import { flightAt, flightCuesBetween, OFFER, FLIGHT } from "./world/jericho.js";
 import { CAST } from "./world/cast.js";
-import { UI, clockText, momentText } from "./ui-text.js";
+import { UI, clockText, momentText, liveText } from "./ui-text.js";
 import { F, ALTAR, RAMP, HEICHAL, LAVER } from "./world/places.js";
 import { priestBookmark } from "./world/bookmarks.js";
 import { STANDARD } from "./world/units.js";
@@ -144,6 +144,7 @@ function setLang(next) {
   paintNow();
   paintAbove();
   $("stage").setAttribute("aria-label", UI[lang].canvas);
+  if (!entered) $("live").innerHTML = liveText(worldAt(now()), lang);
   $("note").setAttribute("aria-label", UI[lang].noteRegion);
   paintSound();
   paintReconstruction();
@@ -198,18 +199,27 @@ $("reconstruct-off").addEventListener("click", toggleReconstruction);
 addEventListener("keydown", (e) => { if (e.code === "KeyI" && !e.metaKey && !e.ctrlKey && !e.altKey) toggleReconstruction(); });
 
 
-let arriving = false, arrivalT0 = 0;
+let arriving = false, arrivalT0 = 0, arrivalFrom = WELCOME.wide;
 const MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 function startArrival() {
   if (reducedMotion || params.has("still") || params.has("at") || params.has("enter")) return;
   arriving = true;
   arrivalT0 = performance.now();
+
+
+  arrivalFrom = innerWidth < innerHeight ? WELCOME.tall : WELCOME.wide;
   $("skip").hidden = false;
+  const veil = $("veil");
+  veil.hidden = false;
+  veil.addEventListener("transitionend", () => { veil.hidden = true; }, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add("gone")));
+  setTimeout(() => { veil.hidden = true; }, 2500); // the dissolve's end, even where no transition runs
 }
 function endArrival() {
   if (!arriving) return;
   arriving = false;
   $("skip").hidden = true;
+  $("veil").hidden = true;
   feel.snap(walker.me);
   lastNote = null;
 }
@@ -228,6 +238,7 @@ $("go").addEventListener("click", () => {
 });
 $("skip").addEventListener("click", endArrival);
 $("lang").addEventListener("click", () => setLang(lang === "he" ? "en" : "he"));
+$("enter-lang").addEventListener("click", () => setLang(lang === "he" ? "en" : "he"));
 
 let folded = matchMedia("(max-width: 520px), (max-height: 500px)").matches;
 const fold = (v) => { folded = v; $("note").classList.toggle("folded", folded); $("note-fold").textContent = folded ? "▴" : "▾"; };
@@ -539,7 +550,7 @@ function frame(ms) {
     $("load-bar").style.width = `${Math.round(p * 100)}%`;
     $("load").setAttribute("aria-valuenow", String(Math.round(p * 100)));
   }
-  if ($("go").disabled && scene.ready()) $("go").disabled = false; // compiled and peopled: the Mount can be entered
+  if ($("go").disabled && scene.ready()) { $("go").disabled = false; $("enter").classList.add("ready"); } // compiled and peopled: the Mount can be entered
   if (scene.lost()) { // the graphics context is away (a driver reset, a laptop woken): the calm black, and nothing drawn
     lostFade = true;
     $("fade").style.opacity = "1";
@@ -611,7 +622,7 @@ function frame(ms) {
   $("follow").hidden = offered === null || Boolean(flight) || Boolean(above); // an offer that comes while the visitor is above waits for them below
   let glide = null;
   if (arriving && !flight && !above) {
-    const pose = arrivalPose((ms - arrivalT0) / (ARRIVAL_SECONDS * 1000), walker.me);
+    const pose = arrivalPose((ms - arrivalT0) / (ARRIVAL_SECONDS * 1000), walker.me, arrivalFrom);
     if (pose.done) endArrival();
     else glide = { pos: pose.pos, look: pose.look, zoom: 1, arrival: true };
   }
@@ -640,6 +651,7 @@ function frame(ms) {
   audio.duck(flight ? 0.15 : above ? 0.5 : 1);
   audio.tick(dt, entered && !flight && !above ? walker.me.speed : 0);
   if (frames % 15 === 0) $("clock").innerHTML = clockText(world, lang, shift !== 0);
+  if (!entered && frames % 15 === 0) $("live").innerHTML = liveText(world, lang);
   showSpeech(world);
   showNote(world);
   frames += 1;

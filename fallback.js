@@ -24,7 +24,7 @@ function render() {
   const world = worldAt(Date.now() + offset);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-  $("plain-title").textContent = $("enter").querySelector("h1").dataset[lang];
+  $("plain-title").textContent = [...$("enter").querySelectorAll("h1 span")].map((part) => part.dataset[lang]).join(" "); // the welcome's name, set there in two parts
   $("plain-lead").textContent = UI[lang].plain;
   $("plain-clock").innerHTML = clockText(world, lang);
   $("plain-notes").replaceChildren(...notesNow(world).map((n) => {
@@ -37,7 +37,7 @@ function render() {
     card.append(kind, text);
     return card;
   }));
-  $("plain-disclaimer").textContent = $("enter").querySelector(".small").dataset[lang];
+  $("plain-disclaimer").textContent = $("enter").querySelector(".note").dataset[lang];
   $("plain-lang").textContent = UI[lang].lang;
   document.title = $("plain-title").textContent;
 }

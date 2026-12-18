@@ -1,7 +1,7 @@
 # Credits and licences
 
 Buildings, sky, fire and smoke are built in code; the sounds are real recordings in the public domain and openly licensed instrument samples, cut and mixed offline (`app/assets/audio/`, below), with Web Audio synthesis standing in until they load; text uses
-the reader's own system fonts. The people are a figure family built in Blender by script (`app/assets/people/`, below);
+the reader's own system fonts, except the welcome screen, which is set in Frank Ruhl Libre (`app/assets/fonts/`, below). The people are a figure family built in Blender by script (`app/assets/people/`, below);
 the plain figures drawn in code stand in for them only until it has loaded.
 
 | Item | Source | Licence |
@@ -23,7 +23,9 @@ the plain figures drawn in code stand in for them only until it has loaded.
 | Three.js addons 0.179.1 for Take A (2026-10-27): `objects/Sky.js` (`vendor/three/addons`) | three.js authors, copied unmodified from the same npm package (checksums in `vendor/three/SHA256SUMS`) | MIT |
 | N8AO 2.0.1 (`vendor/n8ao/N8AO.js`, the package's bundled `dist` file, unmodified), vendored 2026-10-27 from the npm tarball `n8ao-2.0.1` | GitHub user N8python, github.com/N8python/n8ao (the `author` field in `package.json` is empty and no copyright line is in the tarball or the repository) | Checked 2026-10-27: the repository's `LICENSE` file is Creative Commons CC0 1.0 Universal (GitHub reports CC0-1.0) and is copied beside the file; `package.json` (tarball and repository master) says `"license": "ISC"`. Both permit commercial use and redistribution, and neither requires more than keeping the notice; the two do not agree on the name of the licence and no ISC text with a copyright holder exists to quote, so the line is treated as **permissive but not clearly stated**: kept for the Take A experiment on `take/005-a` only, credit given to N8python, and to be replaced or confirmed with the author before any merge. |
 | Layout snapshot `layout.json` | This project's own solved geometry | Project's own work |
-| Welcome still `app/assets/ui/arrival.jpg` (2026-12-14) | A still of the courts and the Sanctuary from the east, from this project's own render (view `welcome` in `app/scripts/views.js`, drawn on temple-box), for the welcome screen | Project's own work |
+| Welcome pictures `app/assets/ui/welcome-wide.jpg`, `welcome-tall.jpg` (2026-12-18) | Stills of the Sanctuary and the courts from high over the south-east, in the afternoon, from this project's own render (view `welcome` in `app/scripts/views.js`; the upright one at 900×1600 from the same eye, looking a little lower), warmed and given a vignette offline | Project's own work |
+| Gallery picture `app/assets/ui/thumb.jpg` (2026-12-18) | The wide welcome picture with the name set on it in Frank Ruhl Libre, for the artifact gallery and link previews | Project's own work |
+| Frank Ruhl Libre 400 and 900 (`app/assets/fonts/frank-ruhl-libre-*.woff2`), the welcome screen's face | The Frank Ruhl Libre Project Authors (github.com/fontef/frankruhllibre), the variable font from the google/fonts repository, cut to the two weights and to Hebrew, Latin and punctuation (fontTools) | SIL Open Font License 1.1 (`app/assets/fonts/OFL.txt`) |
 
 Bavli Yoma 20b and Bavli Menachot 28b (the lampstand's height and decorations) are cited by locator and paraphrased in our own words; no text of the vendored CC BY-SA files is reproduced.
 The English in the facts, the place notes, and the speech glosses is this project's wording, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). It is not Dr. Joshua Kulp's Mishnah Yomit, and it is not a quotation of Barclay. Kulp's English is not in this tree.
