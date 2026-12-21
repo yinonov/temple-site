@@ -8,12 +8,15 @@
 <link rel="preload" as="image" href="./assets/ui/welcome-wide.jpg" media="(orientation: landscape)">
 <link rel="preload" as="image" href="./assets/ui/welcome-tall.jpg" media="(orientation: portrait)">
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/frank-ruhl-libre-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/temple-headings-700.woff2" crossorigin>
 <title>הר הבית, עכשיו · The Temple Mount, now</title>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <style>
   :root {
     --ink: #2b1d12; --paper: #fff6e2; --gold: #e0a93a; --glass: rgba(16, 14, 34, .62); --line: rgba(255, 240, 200, .35); --light: #fff3d6;
     font-family: "Frank Ruhl Libre", "David", "Georgia", "Times New Roman", serif;
+    /* Headings: Hebrew in the headings' face (Keter YG, after the Aleppo Codex; credits.md), Latin in the welcome's face. */
+    --heading: "Temple Headings", "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif;
     --edge: max(12px, env(safe-area-inset-left)); --top: max(12px, env(safe-area-inset-top)); --bottom: max(12px, env(safe-area-inset-bottom));
   }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; color: var(--light); -webkit-tap-highlight-color: transparent; touch-action: none; }
@@ -33,6 +36,7 @@
   #moments { position: fixed; top: calc(var(--top) + 72px); inset-inline-start: var(--edge); z-index: 6; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
     overflow: auto; padding: 6px; border-radius: 14px; background: rgba(16, 14, 34, .9); border: 1px solid var(--line); backdrop-filter: blur(6px); }
   #moments h2 { margin: 8px 10px 4px; font: 600 12px system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+  :root[dir="rtl"] #moments h2 { font: 700 16px var(--heading); letter-spacing: 0; opacity: .85; }
   #moments button { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: start; font-size: 15px; line-height: 1.3; }
   #moments button:hover, #moments button[aria-current] { background: rgba(255, 240, 200, .13); }
   #moments button b { display: inline-block; min-width: 3.4em; }
@@ -49,7 +53,7 @@
   /* The text page, where WebGL is missing. */
   #plain { position: fixed; inset: 0; overflow: auto; padding: 24px var(--edge); background: #0b1030; line-height: 1.5; }
   #plain > * { max-width: 40em; margin-inline: auto; }
-  #plain h1 { font-size: clamp(28px, 6vw, 44px); margin-block: 8px 12px; }
+  #plain h1 { font-family: var(--heading); font-size: clamp(28px, 6vw, 44px); margin-block: 8px 12px; }
   #plain-clock { font-size: 18px; padding: 10px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
   #plain-notes { display: grid; gap: 12px; margin-block: 16px; }
   #plain-notes article { padding: 12px 14px; border-radius: 6px; background: rgba(250, 244, 230, .94); color: var(--ink); border-inline-start: 5px solid var(--gold); }
@@ -73,6 +77,7 @@
     box-shadow: 0 8px 30px rgba(0, 0, 0, .35); font-size: 15px; line-height: 1.45; max-height: 40vh; overflow: auto; }
   #note.folded p { display: none; }
   #note header { cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #8a5a1c; }
+  :root[dir="rtl"] #note header { font: 700 16px var(--heading); letter-spacing: 0; }
   #note header button { margin-inline-start: auto; min-width: 44px; min-height: 44px; margin-block: -10px; border: 0; background: none; color: inherit; font-size: 16px; }
   #note p { margin: 6px 0 0; }
   #note .imagined { font-style: italic; }
@@ -102,6 +107,7 @@
   #heard { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 2; pointer-events: none; text-align: center; font-size: clamp(22px, 4vw, 34px);
     font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); white-space: nowrap; padding: 8px 22px 10px; border-radius: 16px; background: var(--glass);
     backdrop-filter: blur(6px); border: 1px solid var(--line); }
+  :root[dir="rtl"] #heard { font-family: var(--heading); }
   #heard small { display: block; font: 600 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
   body.flying #stick, body.flying #keys, body.flying #above { visibility: hidden; }
   /* The view from above: a view and not a map, so nothing is laid over it but the way back down. */
@@ -114,6 +120,10 @@
      The words sit in the open sky on the right; the dark comes only where they stand. */
   @font-face { font-family: "Frank Ruhl Libre Web"; font-weight: 400; font-display: swap; src: url("./assets/fonts/frank-ruhl-libre-400.woff2") format("woff2"); }
   @font-face { font-family: "Frank Ruhl Libre Web"; font-weight: 900; font-display: swap; src: url("./assets/fonts/frank-ruhl-libre-900.woff2") format("woff2"); }
+  /* The headings' face: Keter YG Bold cut to Hebrew (app/scripts/subset-heading-font.py keeps this range in step). Only Hebrew
+     and its punctuation come from it, so English headings stay in Frank Ruhl Libre. */
+  @font-face { font-family: "Temple Headings"; font-weight: 700 900; font-display: swap; src: url("./assets/fonts/temple-headings-700.woff2") format("woff2");
+    unicode-range: U+0020-0022, U+0027-0029, U+002C-002E, U+003A-003B, U+003F, U+00A0, U+0591-05C7, U+05D0-05EA, U+05F0-05F4, U+2018-2019, U+201C-201D, U+25CC, U+FB1D-FB4F; }
   #enter, #veil { position: fixed; inset: 0; background: #0b0f24 url("./assets/ui/welcome-wide.jpg") center / cover no-repeat; }
   @media (orientation: portrait) { #enter, #veil { background-image: url("./assets/ui/welcome-tall.jpg"); } }
   #enter { z-index: 6; overflow: hidden; color: #fff8ea; font-family: "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif; }
@@ -131,7 +141,7 @@
   #live::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff6a4d; box-shadow: 0 0 0 0 rgba(255, 106, 77, .6); animation: beat 2.4s ease-out infinite; }
   @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(255, 106, 77, .55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255, 106, 77, 0); } }
   #live b { font-variant-numeric: tabular-nums; color: #fff8ea; }
-  #enter h1 { margin: 0; font-weight: 900; font-size: clamp(54px, 7.2vw, 116px); line-height: .98; letter-spacing: -.01em; text-shadow: 0 2px 34px rgba(0, 0, 0, .35); }
+  #enter h1 { margin: 0; font-family: var(--heading); font-weight: 900; font-size: clamp(54px, 7.2vw, 116px); line-height: .98; letter-spacing: -.01em; text-shadow: 0 2px 34px rgba(0, 0, 0, .35); }
   #enter h1 span { display: block; }
   :root[dir="ltr"] #enter h1 { font-size: clamp(48px, 5.8vw, 92px); }
   #enter .lead { margin: 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; color: rgba(255, 248, 234, .9); text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
