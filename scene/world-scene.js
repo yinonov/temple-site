@@ -538,7 +538,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
     const facing = Math.max(0, -Math.sin(camera.rotation.y) * sunDir.x - Math.cos(camera.rotation.y) * sunDir.z) / Math.max(0.0001, Math.hypot(sunDir.x, sunDir.z));
     scene.fog.color.setRGB(...air.fog.color.map((v, i) => lerp(v, air.haze.toward[i], air.haze.strength * facing * facing)), THREE.LinearSRGBColorSpace);
-    scene.fog.density = air.fog.density * (flag("haze", true) ? 0.95 : 1) * (flight && !flight.arrival ? 0.4 : 1); // the far land stays clear in flight; the arrival glide keeps the court's own air
+    scene.fog.density = air.fog.density * (flag("haze", true) ? 0.95 : 1) * (flight && !flight.arrival ? 0.4 * (flight.clear ?? 1) : 1); // the far land stays clear in flight; the arrival glide keeps the court's own air. `clear` thins it as the view from above pulls back, so the Mount is as clear from afar as from the circle
     const lit = tierLight(tier.name, air);
     lit.exposure *= K("x"); lit.sun *= K("s"); lit.hemi *= K("h");
     hemi.color.setRGB(...air.hemi.color, THREE.LinearSRGBColorSpace);

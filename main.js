@@ -583,7 +583,10 @@ function stepAbove() {
     if (due && above.phase !== "above") above.late = (above.late ?? 0) + 1;
   }
   if (above.phase === "above" && above.took === undefined) above.took = performance.now() - above.t0;
-  return { pos: v.pos, look: v.look, zoom: v.zoom, above: true, target: above.free ? above.free.target : above.centre ?? OVERVIEW.centre };
+
+  const span = (pose) => Math.hypot(...pose.pos.map((n, i) => n - pose.look[i]));
+  const out = above.free && above.phase === "above" ? span(v) : 0, circle = out ? span(orbitPose(above.angle, above.scale, above.centre, above.aim)) : 0;
+  return { pos: v.pos, look: v.look, zoom: v.zoom, above: true, clear: out > circle ? circle / out : 1, target: above.free ? above.free.target : above.centre ?? OVERVIEW.centre };
 }
 
 if (params.has("above") && entered) {

@@ -143,7 +143,8 @@ export function sightHit(from, toward, reach = 2500) {
 export const FREE = {
   tilt: [(15 * Math.PI) / 180, (85 * Math.PI) / 180], // from a low look across the Mount to nearly straight down
   lens: 2.5, // how much longer the lens may get once the camera is as close as it may come
-  far: 1.35, // how much further than the circle the camera may go
+  far: 1.35, // how much further than the circle the camera may go, and at least `farthest`
+  farthest: 1400, // metres from the middle of the frame: the whole city inside its walls, and the Mount small in it (2026-12-21)
   pad: 160, // how far past the Mount's walls the middle of the frame may be slid, to see the city round it
   clearance: 60, // metres above the land under the camera, wherever it is (the Mount of Olives rises 74 m)
   settle: 0.6, // seconds: the glide back to the circle before coming down, or on "back to the circle"
@@ -153,7 +154,7 @@ export const FREE = {
 export function freeFrom(angle, scale = 1, centre = OVERVIEW.centre, aim = OVERVIEW.aim) {
   const { pos, look } = orbitPose(angle, scale, centre, aim);
   const h = pos[1] - look[1], run = Math.hypot(pos[0] - look[0], pos[2] - look[2]), dist = Math.hypot(h, run);
-  return { target: [look[0], look[2]], tilt: Math.atan2(h, run), dist, lens: 1, far: dist * FREE.far };
+  return { target: [look[0], look[2]], tilt: Math.atan2(h, run), dist, lens: 1, far: Math.max(dist * FREE.far, FREE.farthest) };
 }
 
 
