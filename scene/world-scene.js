@@ -461,7 +461,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   }
 
   const tmp = new THREE.Vector3(), moonDir = new THREE.Vector3();
-  let portrait = false;
+  let portrait = false, lens = 1; // `lens`: the walker's own zoom (controls.js LENS), set by main.js
 
   let frameCount = 0, shadowAbove = false;
   const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || 2); // the map is drawn every other frame, which pays for its wider box; `?ss=1` for measurements
@@ -507,7 +507,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (testCam.length) { camera.position.set(testCam[0], testCam[1], testCam[2]); camera.lookAt(testCam[3], testCam[4], testCam[5]); } // tests and offline renders only (`?cam=x,y,z,tx,ty,tz`)
     }
 
-    const fov = (portrait ? ME.fov.phone : ME.fov.desktop) / (flight?.zoom ?? 1);
+
+    const fov = (portrait ? ME.fov.phone : ME.fov.desktop) / (flight ? flight.zoom ?? 1 : lens);
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     skyDir(sunDir, sunDeg, azimuth);
 
@@ -762,9 +763,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       resizeNow();
       camera.aspect = w / h;
       portrait = w < h;
-      camera.fov = portrait ? ME.fov.phone : ME.fov.desktop;
+      camera.fov = (portrait ? ME.fov.phone : ME.fov.desktop) / lens;
       camera.updateProjectionMatrix();
     },
+
+    setLens(k) { lens = k; },
 
     read(points) { return new Promise((resolve) => { pendingRead = { points, resolve }; }); },
 

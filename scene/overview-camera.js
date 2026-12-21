@@ -9,6 +9,7 @@
 
 import { ROOFS, underRoof, stopsVisitor as blocked, floorY } from "../world/places.js";
 import { MOUNT, onMount } from "../world/mount.js";
+import { groundY } from "../story/ground.js";
 
 const MARGIN = 10;
 export const OVERVIEW = {
@@ -48,11 +49,12 @@ export function eyePose({ x, y, z, yaw, pitch }) {
 
 
 
+
 function along(k, home, angle, scale) {
-  const from = eyePose(home), to = orbitPose(angle, scale), e = ease(clamp01(k));
+  const from = eyePose(home), to = orbitPose(angle, scale), e = ease(clamp01(k)), lens = home.lens ?? 1;
   const y = from.pos[1] + (to.pos[1] - from.pos[1]) * e;
   const h = clamp01((y - OVERVIEW.minHeight) / (to.pos[1] - OVERVIEW.minHeight)), side = h * h * (3 - 2 * h);
-  return { pos: [from.pos[0] + (to.pos[0] - from.pos[0]) * side, y, from.pos[2] + (to.pos[2] - from.pos[2]) * side], look: mix(from.look, to.look, e), zoom: 1 + (OVERVIEW.zoom - 1) * e };
+  return { pos: [from.pos[0] + (to.pos[0] - from.pos[0]) * side, y, from.pos[2] + (to.pos[2] - from.pos[2]) * side], look: mix(from.look, to.look, e), zoom: lens + (OVERVIEW.zoom - lens) * e };
 }
 
 function clearFrom(home, angle, scale) {
@@ -72,7 +74,7 @@ export function transitionAt(s, home, angle, { back = false, cut = underRoof(hom
   const T = OVERVIEW.rise, F = OVERVIEW.fade, D = OVERVIEW.dark, t = clamp01(s / T) * T, f = back ? T - t : t; // `f`: seconds from the eye
   const done = s >= T;
   if (!cut) return { ...along(f / T, home, angle, scale), fade: 0, done };
-  if (f < F) return { ...eyePose(home), zoom: 1, fade: f / F, done };
+  if (f < F) return { ...eyePose(home), zoom: home.lens ?? 1, fade: f / F, done };
   const k0 = clearFrom(home, angle, scale), g = Math.max(0, f - F - D); // `g`: seconds since the dark began to lift
   return { ...along(k0 + (1 - k0) * (g / (T - F - D)), home, angle, scale), fade: clamp01(1 - g / F), done };
 }
@@ -129,4 +131,85 @@ export function sightHit(from, toward, reach = 2500) {
     if (y <= Math.max(roof, floorY(x, z))) return [x, z];
   }
   return null;
+}
+
+
+
+
+
+
+
+
+export const FREE = {
+  tilt: [(15 * Math.PI) / 180, (85 * Math.PI) / 180], // from a low look across the Mount to nearly straight down
+  lens: 2.5, // how much longer the lens may get once the camera is as close as it may come
+  far: 1.35, // how much further than the circle the camera may go
+  pad: 160, // how far past the Mount's walls the middle of the frame may be slid, to see the city round it
+  clearance: 60, // metres above the land under the camera, wherever it is (the Mount of Olives rises 74 m)
+  settle: 0.6, // seconds: the glide back to the circle before coming down, or on "back to the circle"
+};
+
+
+export function freeFrom(angle, scale = 1, centre = OVERVIEW.centre, aim = OVERVIEW.aim) {
+  const { pos, look } = orbitPose(angle, scale, centre, aim);
+  const h = pos[1] - look[1], run = Math.hypot(pos[0] - look[0], pos[2] - look[2]), dist = Math.hypot(h, run);
+  return { target: [look[0], look[2]], tilt: Math.atan2(h, run), dist, lens: 1, far: dist * FREE.far };
+}
+
+
+export function freePose({ target: [tx, tz], tilt, dist, lens }, angle) {
+  const run = dist * Math.cos(tilt);
+  return { pos: [tx + run * Math.sin(angle), dist * Math.sin(tilt), tz + run * Math.cos(angle)], look: [tx, 0, tz], zoom: OVERVIEW.zoom * lens };
+}
+
+
+export function highEnough(pos) {
+  return pos[1] >= OVERVIEW.minHeight && pos[1] >= groundY(pos[0], pos[2]) + FREE.clearance && clear(pos);
+}
+
+
+export function nearest(free, angle) {
+  let d = OVERVIEW.minHeight / Math.sin(free.tilt);
+  for (let i = 0; i < 400 && !highEnough(freePose({ ...free, dist: d }, angle).pos); i += 1) d += 4;
+  return d;
+}
+
+
+export function clampFree(free, angle) {
+  const [lo, hi] = FREE.tilt;
+  const tilt = Math.min(hi, Math.max(lo, free.tilt));
+  const target = [Math.min(MOUNT.east + FREE.pad, Math.max(MOUNT.west - FREE.pad, free.target[0])), Math.min(MOUNT.south + FREE.pad, Math.max(MOUNT.north - FREE.pad, free.target[1]))];
+  const next = { ...free, tilt, target, lens: Math.min(FREE.lens, Math.max(1, free.lens)) };
+  const near = nearest(next, angle);
+  next.dist = Math.max(near, Math.min(free.far, free.dist));
+  return next;
+}
+
+
+
+
+
+
+
+export function zoomFree(free, angle, factor, anchor = null) {
+  if (!(factor > 0) || factor === 1) return free;
+  let { dist, lens } = free;
+  if (factor > 1) {
+    const d = Math.max(Math.min(dist, nearest(free, angle)), dist / factor);
+    lens = Math.min(FREE.lens, lens * (factor / (dist / d)));
+    dist = d;
+  } else {
+    const l = Math.max(1, lens * factor);
+    dist = Math.min(Math.max(dist, free.far), dist * ((l / lens) / factor));
+    lens = l;
+  }
+  const by = (free.dist / dist) * (lens / free.lens); // how much nearer the picture now is
+  const target = anchor && by !== 1 ? free.target.map((v, i) => anchor[i] + (v - anchor[i]) / by) : free.target;
+  return clampFree({ ...free, dist, lens, target }, angle);
+}
+
+
+export function settleAt(from, to, k) {
+  const e = ease(clamp01(k));
+  return { pos: mix(from.pos, to.pos, e), look: mix(from.look, to.look, e), zoom: from.zoom + (to.zoom - from.zoom) * e };
 }

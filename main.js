@@ -1,9 +1,9 @@
 
 
 import { createWorldScene } from "./scene/world-scene.js";
-import { createWalker, hurryFromStick, stickAxes, lookDrag } from "./controls.js";
+import { createWalker, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
 import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
-import { OVERVIEW, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit } from "./scene/overview-camera.js";
+import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit, freeFrom, freePose, clampFree, zoomFree, settleAt } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
 import { createAudio } from "./audio.js";
 import { worldAt, soundsBetween, arrivalAt, viewPose } from "./world/world.js";
@@ -247,17 +247,34 @@ $("note").querySelector("header").addEventListener("click", () => fold(!folded))
 
 
 const keys = new Set();
-addEventListener("keydown", (e) => { if (!e.target.closest?.("button")) keys.add(e.code); if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault(); });
+addEventListener("keydown", (e) => { if (!e.target.closest?.("button") && !e.ctrlKey && !e.metaKey) keys.add(e.code); if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault(); });
 addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
 const looks = new Map();
-canvas.addEventListener("pointerdown", (e) => { if (!momentsEl.hidden) openMoments(false); looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); canvas.setPointerCapture?.(e.pointerId); audio.start(); });
+
+let pinch = null;
+
+let walkLens = 1;
+const setWalkLens = (k) => { walkLens = clampLens(k, innerWidth < innerHeight); scene.setLens(walkLens); };
+canvas.addEventListener("pointerdown", (e) => {
+  if (!momentsEl.hidden) openMoments(false);
+
+  looks.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), slide: e.button === 1 || e.button === 2 || e.shiftKey });
+  if (looks.size > 1) { for (const q of looks.values()) q.multi = true; pinch = null; } // a finger of a pinch is never a tap
+  canvas.setPointerCapture?.(e.pointerId); audio.start();
+});
+canvas.addEventListener("contextmenu", (e) => e.preventDefault()); // the right button slides the view from above
 canvas.addEventListener("pointermove", (e) => {
   const p = looks.get(e.pointerId);
-  if (!p || flight || looks.size > 1) return; // a second finger does not spin the view
-  if (above) { // from above a drag turns the view around the Mount
-    if (above.phase === "above") above.angle -= (e.clientX - p.x) * 0.006;
+  if (!p || flight) return;
+  if (looks.size > 1) { p.x = e.clientX; p.y = e.clientY; twoFingers(); return; }
+  if (above) { // from above a drag turns the view around the Mount, and up and down changes how high the angle is
+    if (above.phase === "above") {
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (p.slide) slideAbove(p.x, p.y, e.clientX, e.clientY);
+      else { turnAbove(-dx * 0.006); if (dy) tiltAbove(dy * 0.005); }
+    }
     p.x = e.clientX; p.y = e.clientY;
     return;
   }
@@ -269,12 +286,38 @@ canvas.addEventListener("pointermove", (e) => {
   p.x = e.clientX; p.y = e.clientY;
 });
 addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+function twoFingers() {
+  const [a, b] = [...looks.values()];
+  const was = pinch;
+  pinch = { d: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mid: [(a.x + b.x) / 2, (a.y + b.y) / 2] };
+  if (!was || !(was.d > 0) || !(pinch.d > 0)) return;
+  const k = pinch.d / was.d;
+  if (above) {
+    if (above.phase !== "above") return;
+    slideAbove(was.mid[0], was.mid[1], pinch.mid[0], pinch.mid[1]);
+    const twist = Math.atan2(Math.sin(pinch.ang - was.ang), Math.cos(pinch.ang - was.ang));
+    if (twist) turnAbove(twist); // the view turns with the fingers
+    if (k !== 1) zoomAbove(k, pinch.mid[0], pinch.mid[1]);
+  } else if (entered && !arriving) setWalkLens(walkLens * k);
+}
+
+
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (!entered || flight) return;
+  const delta = Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1) * (e.ctrlKey ? 4 : 1)));
+  const k = Math.exp(-delta * 0.0015);
+  if (above) { if (above.phase === "above") zoomAbove(k, e.clientX, e.clientY); }
+  else if (!arriving) setWalkLens(walkLens * k);
+}, { passive: false });
 addEventListener("gesturestart", (e) => e.preventDefault());
 const endLook = (e) => {
   const p = looks.get(e.pointerId);
   looks.delete(e.pointerId);
+  if (looks.size < 2) pinch = null;
 
-  if (e.type === "pointerup" && p && !flight && entered && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8 && performance.now() - p.t0 < 450) (above ? pickFromAbove : tap)(e.clientX, e.clientY);
+  if (e.type === "pointerup" && p && !p.multi && !flight && entered && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8 && performance.now() - p.t0 < 450) (above ? pickFromAbove : tap)(e.clientX, e.clientY);
 };
 canvas.addEventListener("pointerup", endLook);
 canvas.addEventListener("pointercancel", endLook);
@@ -429,7 +472,7 @@ function paintAbove() {
 function riseAbove() {
   if (above || flight || !entered) return;
   const { x, y, z, yaw, pitch } = walker.me;
-  above = { phase: "rising", t0: performance.now(), home: { x, y, z, yaw, pitch }, angle: openingAngle(x, z), scale: innerWidth < innerHeight ? OVERVIEW.tall : 1 };
+  above = { phase: "rising", t0: performance.now(), home: { x, y, z, yaw, pitch, lens: walkLens }, angle: openingAngle(x, z), scale: innerWidth < innerHeight ? OVERVIEW.tall : 1 };
   keys.clear(); endStick();
   target = null; pinned = null; lastNote = null;
   document.body.classList.add("above");
@@ -439,11 +482,52 @@ function riseAbove() {
 function comeDown(spot = null) {
   if (!above || above.phase === "returning") return;
 
+  if (above.phase === "settling") { above.settle.then = { spot }; return; }
+  if (above.phase === "above" && above.free) { settleAbove({ spot }); return; }
+
   const into = above.phase === "rising" ? Math.min(OVERVIEW.rise, (performance.now() - above.t0) / 1000) : OVERVIEW.rise;
   if (spot && above.phase === "above") above.home = { ...above.home, x: spot[0], z: spot[1], y: floorY(spot[0], spot[1]) + EYE, landed: true };
   above.phase = "returning";
   above.black = false; // the way down owes its own fully dark frame, even if the rise already drew one
   above.t0 = performance.now() - (OVERVIEW.rise - into) * 1000;
+}
+
+
+const freeView = () => (above.free ??= clampFree(freeFrom(above.angle, above.scale, above.centre, above.aim), above.angle));
+function turnAbove(d) { above.angle += d; if (above.free) above.free = clampFree(above.free, above.angle); }
+function tiltAbove(d) { const f = freeView(); above.free = clampFree({ ...f, tilt: f.tilt + d }, above.angle); }
+function zoomAbove(k, sx = null, sy = null) {
+  const anchor = sx === null ? null : scene.ground(sx, sy, innerWidth, innerHeight, 0);
+  above.free = zoomFree(freeView(), above.angle, k, anchor);
+}
+
+function slideAbove(sx0, sy0, sx1, sy1) {
+  const g0 = scene.ground(sx0, sy0, innerWidth, innerHeight, 0), g1 = scene.ground(sx1, sy1, innerWidth, innerHeight, 0);
+  if (!g0 || !g1) return; // a point on the sky slides nothing
+  const f = freeView(), cap = f.dist * 0.5;
+  let dx = g0[0] - g1[0], dz = g0[1] - g1[1];
+  const m = Math.hypot(dx, dz);
+  if (m > cap) { dx *= cap / m; dz *= cap / m; } // near the horizon a few pixels are a long way: no leap
+  above.free = clampFree({ ...f, target: [f.target[0] + dx, f.target[1] + dz] }, above.angle);
+}
+
+function steerAbove(dt) {
+  const on = (...c) => (c.some((k) => keys.has(k)) ? 1 : 0);
+  const fwd = on("KeyW", "ArrowUp") - on("KeyS", "ArrowDown"), side = on("KeyD", "ArrowRight") - on("KeyA", "ArrowLeft");
+  const turn = on("KeyQ") - on("KeyE"), tilt = on("KeyR") - on("KeyF"), zoom = on("Equal", "NumpadAdd") - on("Minus", "NumpadSubtract");
+  if (turn) turnAbove(turn * dt);
+  if (tilt) tiltAbove(tilt * dt * 0.8);
+  if (zoom) zoomAbove(Math.exp(zoom * dt * 1.4));
+  if (fwd || side) {
+    const f = freeView(), a = above.angle, s = (f.dist * 0.7 * dt) / f.lens;
+    above.free = clampFree({ ...f, target: [f.target[0] + (-Math.sin(a) * fwd + Math.cos(a) * side) * s, f.target[1] + (-Math.cos(a) * fwd - Math.sin(a) * side) * s] }, above.angle);
+  }
+}
+
+function settleAbove(then = null) {
+  if (!above.free) { if (then) comeDown(then.spot); return; }
+  above.settle = { from: freePose(above.free, above.angle), t0: performance.now(), then };
+  above.phase = "settling";
 }
 function pickFromAbove(sx, sy) {
   if (above?.phase !== "above") return;
@@ -464,7 +548,16 @@ function stepAbove() {
   if (opts.cut && above.phase !== "above") s = cutClock(s, { back, black: blackAlready });
   let v, riseDone = false;
   if (above.phase === "rising") { v = transitionAt(s, above.home, above.angle, opts); riseDone = v.done; }
-  else if (above.phase === "above") v = { ...orbitPose(above.angle, above.scale, above.centre, above.aim), zoom: OVERVIEW.zoom, fade: 0 };
+  else if (above.phase === "above") v = above.free ? { ...freePose(above.free, above.angle), fade: 0 } : { ...orbitPose(above.angle, above.scale, above.centre, above.aim), zoom: OVERVIEW.zoom, fade: 0 };
+  else if (above.phase === "settling") {
+    const k = reducedMotion ? 1 : (performance.now() - above.settle.t0) / (FREE.settle * 1000);
+    v = { ...settleAt(above.settle.from, { ...orbitPose(above.angle, above.scale, above.centre, above.aim), zoom: OVERVIEW.zoom }, k), fade: 0 };
+    if (k >= 1) {
+      const then = above.settle.then;
+      above.settle = null; above.free = null; above.phase = "above";
+      if (then) comeDown(then.spot);
+    }
+  }
   else {
     v = transitionAt(s, above.home, above.angle, { ...opts, back: true });
     if (v.done && !(opts.cut && !blackAlready)) { // a cut that has not yet drawn its black frame waits one more
@@ -490,7 +583,7 @@ function stepAbove() {
     if (due && above.phase !== "above") above.late = (above.late ?? 0) + 1;
   }
   if (above.phase === "above" && above.took === undefined) above.took = performance.now() - above.t0;
-  return { pos: v.pos, look: v.look, zoom: v.zoom, above: true, target: above.centre ?? OVERVIEW.centre };
+  return { pos: v.pos, look: v.look, zoom: v.zoom, above: true, target: above.free ? above.free.target : above.centre ?? OVERVIEW.centre };
 }
 
 if (params.has("above") && entered) {
@@ -498,7 +591,7 @@ if (params.has("above") && entered) {
 
 
   const orbit = (params.get("orbit") ?? "").split(",").map(Number), near = Number(params.get("near"));
-  above = { phase: "above", t0: performance.now(), home: { x, y, z, yaw, pitch }, angle: (Number(params.get("above")) * Math.PI) / 180, scale: (innerWidth < innerHeight ? OVERVIEW.tall : 1) * (near > 0 && near <= 1 ? near : 1), ...(near > 0 && near <= 1 ? { aim: 0 } : {}), ...(orbit.length === 2 && orbit.every(Number.isFinite) ? { centre: orbit } : {}) };
+  above = { phase: "above", t0: performance.now(), home: { x, y, z, yaw, pitch, lens: walkLens }, angle: (Number(params.get("above")) * Math.PI) / 180, scale: (innerWidth < innerHeight ? OVERVIEW.tall : 1) * (near > 0 && near <= 1 ? near : 1), ...(near > 0 && near <= 1 ? { aim: 0 } : {}), ...(orbit.length === 2 && orbit.every(Number.isFinite) ? { centre: orbit } : {}) };
   document.body.classList.add("above");
   paintAbove();
 }
@@ -517,6 +610,7 @@ addEventListener("keydown", (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === ABOVE_KEY) (above ? comeDown() : riseAbove());
   else if (e.code === "Escape" && above) comeDown();
+  else if (e.code === "Digit0" || e.code === "Numpad0") { if (above?.phase === "above") settleAbove(); else if (!above && !flight) setWalkLens(1); } // back to the circle, or the plain lens
 });
 $("follow").addEventListener("click", startFlight);
 $("back").addEventListener("click", endFlight);
@@ -536,7 +630,7 @@ function stepFlight() {
   return { ...view, s };
 }
 
-const resize = () => scene.resize(innerWidth, innerHeight);
+const resize = () => { scene.resize(innerWidth, innerHeight); setWalkLens(walkLens); };
 addEventListener("resize", resize);
 resize();
 
@@ -596,6 +690,10 @@ function frame(ms) {
   const turn = (keys.has("ArrowLeft") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0) + (scripted?.turn ?? 0) / ME.turn;
   if (turn && !flight && !above && !arriving) walker.look(turn * dt * ME.turn, 0);
 
+  const lensKey = (keys.has("Equal") || keys.has("NumpadAdd") ? 1 : 0) - (keys.has("Minus") || keys.has("NumpadSubtract") ? 1 : 0);
+  if (lensKey && entered && !flight && !above && !arriving) setWalkLens(walkLens * Math.exp(lensKey * dt * 1.4));
+  if (above?.phase === "above" && !flight) steerAbove(dt);
+
 
 
   const push = Math.hypot(stick.x, stick.y);
@@ -624,7 +722,7 @@ function frame(ms) {
   if (arriving && !flight && !above) {
     const pose = arrivalPose((ms - arrivalT0) / (ARRIVAL_SECONDS * 1000), walker.me, arrivalFrom);
     if (pose.done) endArrival();
-    else glide = { pos: pose.pos, look: pose.look, zoom: 1, arrival: true };
+    else glide = { pos: pose.pos, look: pose.look, zoom: walkLens, arrival: true };
   }
   const view = flight ? stepFlight() : above ? stepAbove() : glide;
   const eye = view ? walker.me : feel.step(dt, walker.me);
@@ -705,7 +803,7 @@ window.__temple = {
     visible: world ? Object.values(world.people).filter((p) => p.visible).length : 0,
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,
-    flight: flight ? Number(flight.s.toFixed(1)) : null, above: above?.phase ?? null, aboveTook: above?.took ?? null, darkest: above?.darkest ?? 0, rise: above ? { scheduled: OVERVIEW.rise * 1000, cut: above.cut ?? null, phase: above.phase, frames: above.frames ?? 0, late: above.late ?? 0, darkest: above.darkest ?? 0, took: above.took ?? null } : null, fade: Number($("fade").style.opacity || 0), clock: now(), offered: offered !== null, camera: scene.camera.position.toArray().map((v) => Number(v.toFixed(2))), shabbat: world?.calendar.shabbat, audio: audio.state, muted: audio.muted, spoken: audio.spoken, walking: target !== null, pinned: pinned?.note.id ?? null, loudness: Number(audio.level.toFixed(4)), sound: heard?.scape.summary ?? null,
+    flight: flight ? Number(flight.s.toFixed(1)) : null, above: above?.phase ?? null, lens: Number(walkLens.toFixed(3)), fov: Number(scene.camera.fov.toFixed(2)), free: above?.free ? { tilt: Number(above.free.tilt.toFixed(3)), dist: Number(above.free.dist.toFixed(1)), lens: Number(above.free.lens.toFixed(3)), target: above.free.target.map((v) => Number(v.toFixed(1))) } : null, aboveTook: above?.took ?? null, darkest: above?.darkest ?? 0, rise: above ? { scheduled: OVERVIEW.rise * 1000, cut: above.cut ?? null, phase: above.phase, frames: above.frames ?? 0, late: above.late ?? 0, darkest: above.darkest ?? 0, took: above.took ?? null } : null, fade: Number($("fade").style.opacity || 0), clock: now(), offered: offered !== null, camera: scene.camera.position.toArray().map((v) => Number(v.toFixed(2))), shabbat: world?.calendar.shabbat, audio: audio.state, muted: audio.muted, spoken: audio.spoken, walking: target !== null, pinned: pinned?.note.id ?? null, loudness: Number(audio.level.toFixed(4)), sound: heard?.scape.summary ?? null,
     draws: scene.info().calls, triangles: scene.info().triangles, inView: inView(), figures: scene.figures(), lost: scene.lost(), emitters: audio.emitterReport(), life: scene.life ? { ...scene.life.amounts(), shown: scene.life.shown() } : null, reducedMotion,
   }),
   tier: () => scene.tier().name,

@@ -28,6 +28,19 @@ export const ME = { cruise: 3.0, run: 6.0, accel: 10.05, decel: 12.0, turn: 3.2,
 
 
 
+
+
+export const LENS = { wide: { desktop: 100, phone: 106 }, close: 28 };
+
+export function clampLens(lens, portrait = false) {
+  const base = portrait ? ME.fov.phone : ME.fov.desktop;
+  return Math.min(base / LENS.close, Math.max(base / (portrait ? LENS.wide.phone : LENS.wide.desktop), lens));
+}
+
+
+
+
+
 export const hurryFromStick = (magnitude, wasHurrying = false) => magnitude >= (wasHurrying ? 0.8 : 0.9);
 
 
