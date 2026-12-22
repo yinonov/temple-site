@@ -20,7 +20,7 @@ export async function loadMenorah(temple, at, { shadows = true } = {}) {
     o.castShadow = shadows;
     o.receiveShadow = true;
     o.material.emissive = new THREE.Color("#3a2806");
-    o.material.color = new THREE.Color("#ffd98a");
+    o.material.color = new THREE.Color("#f2c05a");
     o.material.metalness = 0.7;
   });
   temple.g.add(model);
