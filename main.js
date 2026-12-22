@@ -1,7 +1,7 @@
 
 
 import { createWorldScene } from "./scene/world-scene.js";
-import { createWalker, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
+import { createWalker, createLean, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
 import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
 import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit, freeFrom, freePose, clampFree, zoomFree, settleAt } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
@@ -251,6 +251,8 @@ addEventListener("keydown", (e) => { if (!e.target.closest?.("button") && !e.ctr
 addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
+
+const lean = createLean();
 const looks = new Map();
 
 let pinch = null;
@@ -283,6 +285,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return;
   const drag = lookDrag(e.clientX - p.x, e.clientY - p.y, coarse);
   walker.look(drag.yaw, drag.pitch);
+  lean.looked();
   p.x = e.clientX; p.y = e.clientY;
 });
 addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -691,7 +694,7 @@ function frame(ms) {
 
 
   const turn = (keys.has("ArrowLeft") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0) + (scripted?.turn ?? 0) / ME.turn;
-  if (turn && !flight && !above && !arriving) walker.look(turn * dt * ME.turn, 0);
+  if (turn && !flight && !above && !arriving) { walker.look(turn * dt * ME.turn, 0); lean.looked(); }
 
   const lensKey = (keys.has("Equal") || keys.has("NumpadAdd") ? 1 : 0) - (keys.has("Minus") || keys.has("NumpadSubtract") ? 1 : 0);
   if (lensKey && entered && !flight && !above && !arriving) setWalkLens(walkLens * Math.exp(lensKey * dt * 1.4));
@@ -704,6 +707,9 @@ function frame(ms) {
   let walkF = Math.max(-1, Math.min(1, forward)), walkR = Math.max(-1, Math.min(1, right));
   if (stick.hurry && push > 0) { const m = Math.hypot(walkF, walkR) || 1; walkF /= m; walkR /= m; }
   if (entered && !flight && !above && !arriving) walker.step(step, { forward: walkF, right: walkR }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
+
+  if (entered && !flight && !above && !arriving && !target && !scripted) walker.look(lean.step(dt, { forward: walkF, right: walkR }, { from: stick.id !== null ? "stick" : "keys", speed: walker.me.speed }), 0);
+  else lean.reset();
   frame.prev = ms;
   const t = now();
   const w0 = performance.now();
@@ -827,7 +833,7 @@ window.__temple = {
   figureList: () => scene.figureList(),
   census: () => scene.census(),
   drawShare: () => scene.drawShare(),
-  place: (x, z, yaw) => { walker.place(x, z, yaw); feel.snap(walker.me); },
+  place: (x, z, yaw) => { walker.place(x, z, yaw); lean.reset(); feel.snap(walker.me); },
 
   project: (pos) => scene.project(pos, innerWidth, innerHeight),
 

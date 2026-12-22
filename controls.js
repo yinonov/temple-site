@@ -41,6 +41,49 @@ export function clampLens(lens, portrait = false) {
 
 
 
+
+
+
+
+
+
+export const ALIGN = { stick: 1.2, keys: 0.5, follow: 6, hold: 0.8, ease: 0.6 };
+
+
+export const walkOffset = (forward, right) => Math.atan2(-right, forward);
+
+
+export function alignRate(forward, right, from = "keys") {
+  if (!(Math.hypot(forward, right) > 1e-3)) return 0;
+  if (from !== "stick" && !(forward > 1e-3 && Math.abs(right) > 1e-3)) return 0;
+  return (from === "stick" ? ALIGN.stick : ALIGN.keys) * Math.sin(walkOffset(forward, right));
+}
+
+
+
+
+
+export function createLean() {
+  let rate = 0, since = Infinity;
+  return {
+    get rate() { return rate; },
+    looked() { since = 0; rate = 0; },
+    reset() { rate = 0; },
+    step(dt, move, { from = "keys", speed = ME.cruise } = {}) {
+      if (!(dt > 0)) return 0;
+      since += dt;
+      const own = clamp((since - ALIGN.hold) / ALIGN.ease, 0, 1);
+      const want = alignRate(move.forward, move.right, from) * own * clamp(speed / ME.cruise, 0, 1);
+      rate += (want - rate) * Math.min(1, dt * ALIGN.follow);
+      return rate * dt;
+    },
+  };
+}
+
+
+
+
+
 export const hurryFromStick = (magnitude, wasHurrying = false) => magnitude >= (wasHurrying ? 0.8 : 0.9);
 
 
