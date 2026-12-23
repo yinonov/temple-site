@@ -4,9 +4,9 @@
 
 
 export const COLUMN_PERIOD = 15; // seconds; four cycles a minute
-export const SPARK_PERIOD = 10;
+export const SPARK_PERIOD = 4; // a flight; it burns for the first 70% of it, and flies on about half its flights
 export const COLUMN_COUNTS = { all: 64, reduced: 36, minimal: 18 };
-export const SPARK_COUNTS = { all: 22, reduced: 12, minimal: 8 };
+export const SPARK_COUNTS = { all: 12, reduced: 7, minimal: 4 };
 
 
 export const columnDir = (unit) => (unit - 0.5) * 1.2;
@@ -39,8 +39,21 @@ export function columnPuff(clock, i, count, wind, dir = 0.4) {
 }
 
 
+export const sparkHash = (i, n) => { const v = i * 0.618034 + n * 0.414214; return v - Math.floor(v); };
+
+
+
+
+
+
 export function columnSpark(clock, i, count) {
-  const k = ((clock / SPARK_PERIOD) + i / Math.max(1, count)) % 1;
-  const a = i * 2.4 + k * 3;
-  return { k, x: Math.cos(a) * (0.55 + k * 1.5), y: 1.1 + k * 7.5, z: Math.sin(a) * (0.55 + k * 1.5), on: k < 0.88 };
+  const t = clock / SPARK_PERIOD + i / Math.max(1, count);
+  const whole = Math.floor(t), k = t - whole;
+  const flights = 60 / SPARK_PERIOD;
+  const n = ((whole % flights) + flights) % flights;
+  const on = k < 0.7 && sparkHash(i, n) < 0.5;
+  const u = k / 0.7, rise = 1 - (1 - u) * (1 - u);
+  const a = i * 2.4 + n * 1.3 + u * 1.2;
+  const r = 0.4 + u * 1.3;
+  return { k, n, x: Math.cos(a) * r, y: 1.4 + rise * 6.5, z: Math.sin(a) * r, on, a: on ? Math.min(1, u / 0.05) * Math.pow(1 - u, 1.5) : 0 };
 }

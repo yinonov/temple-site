@@ -1,7 +1,8 @@
 
 
 import * as THREE from "three";
-import { COLUMN_COUNTS, SPARK_COUNTS } from "./altar-column.js";
+import { COLUMN_COUNTS, SPARK_COUNTS, SPARK_PERIOD } from "./altar-column.js";
+import { SPARK_DOT_GLSL, SPARK_SIZE_GLSL, trackHalfHeight } from "./spark-points.js";
 
 const TAU = "const float TAU = 6.2831853;";
 
@@ -63,28 +64,37 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
   for (let i = 0; i < n; i += 1) index[i] = i;
   sparkGeo.setAttribute("aIndex", new THREE.BufferAttribute(index, 1));
   sparkGeo.setDrawRange(0, sparkCountU.value);
+  const halfH = { value: 450 };
   const sparks = new THREE.Points(sparkGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uClock: clockU, uCount: sparkCountU, uPx: { value: 1 } },
-    vertexShader: `${TAU}
+    uniforms: { uClock: clockU, uCount: sparkCountU, uHalfH: halfH },
+    vertexShader: `${TAU}${SPARK_SIZE_GLSL}
       attribute float aIndex;
-      uniform float uClock; uniform float uCount; uniform float uPx;
-      varying float vA;
+      uniform float uClock; uniform float uCount;
+      varying float vA; varying float vU;
       void main() {
-        float k = fract(uClock / 10.0 + aIndex / max(uCount, 1.0));
-        float a = aIndex * 2.4 + k * 3.0;
-        vec3 p = vec3(cos(a) * (0.55 + k * 1.5), 1.1 + k * 7.5, sin(a) * (0.55 + k * 1.5));
+        float t = uClock / ${SPARK_PERIOD.toFixed(1)} + aIndex / max(uCount, 1.0);
+        float whole = floor(t), k = t - whole;
+        float n = mod(whole, ${(60 / SPARK_PERIOD).toFixed(1)});
+        float on = (k < 0.7 && fract(aIndex * 0.618034 + n * 0.414214) < 0.5) ? 1.0 : 0.0;
+        float u = k / 0.7, rise = 1.0 - (1.0 - u) * (1.0 - u);
+        float a = aIndex * 2.4 + n * 1.3 + u * 1.2;
+        float r = 0.4 + u * 1.3;
+        vec3 p = vec3(cos(a) * r, 1.4 + rise * 6.5, sin(a) * r);
         vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (k < 0.88 ? 1.0 : 0.0) * clamp(uPx * 4.5 / max(-mv.z, 0.4), 1.5, 9.0);
-        vA = (k < 0.88 ? 1.0 : 0.0) * (1.0 - k) * 0.9;
+        gl_PointSize = on * sparkPx(0.045 * (1.0 - 0.45 * u), -mv.z);
+        vA = on * min(1.0, u / 0.05) * pow(max(1.0 - u, 0.0), 1.5);
+        vU = u;
       }`,
-    fragmentShader: `varying float vA;
+    fragmentShader: `${SPARK_DOT_GLSL}
+      varying float vA; varying float vU; varying float vFade;
       void main() {
-        float r = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(1.0, 0.72, 0.35, smoothstep(1.0, 0.15, r) * vA);
+        vec3 col = vU < 0.35 ? mix(vec3(1.0, 0.86, 0.55), vec3(1.0, 0.45, 0.1), vU / 0.35) : mix(vec3(1.0, 0.45, 0.1), vec3(0.6, 0.12, 0.02), min(1.0, (vU - 0.35) / 0.65));
+        gl_FragColor = vec4(col, sparkDot() * vA * vFade);
       }`,
   }));
+  trackHalfHeight(sparks, halfH);
   sparks.frustumCulled = false;
   sparks.renderOrder = 5;
   sparks.name = "altar-sparks";

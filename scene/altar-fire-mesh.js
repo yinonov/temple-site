@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { createAltarColumn } from "./altar-plume.js";
 import { halo } from "./kit.js";
-import { EMBER_COUNTS, FLAME_COUNTS, PYRES, TAPUACH, WOODS, ashHeight, emberAt, fireGlow, flameSheets, jit, pyreLogs } from "./altar-fire.js";
+import { SPARK_DOT_GLSL, SPARK_SIZE_GLSL, trackHalfHeight } from "./spark-points.js";
+import { EMBER_COUNTS, FLAME_COUNTS, PYRES, TAPUACH, WOODS, ashHeight, emberAt, fireGlow, flameSheets, jit, pyreLogs, sparkHeat } from "./altar-fire.js";
 
 const FLICK = `
 float s = fract(SEED * 0.37);
@@ -234,17 +235,35 @@ gl_FragColor = vec4(col * body * bright, body * cover);
   flames.name = "altar-flames";
   group.add(flames);
 
+
   const emberPos = new Float32Array(EMBER_COUNTS.all * 3);
   const emberCol = new Float32Array(EMBER_COUNTS.all * 3);
+  const emberSize = new Float32Array(EMBER_COUNTS.all);
   const emberGeo = new THREE.BufferGeometry();
   emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
   emberGeo.setAttribute("color", new THREE.BufferAttribute(emberCol, 3));
+  emberGeo.setAttribute("aSize", new THREE.BufferAttribute(emberSize, 1));
   emberGeo.setDrawRange(0, EMBER_COUNTS.all);
-  const embers = new THREE.Points(emberGeo, new THREE.PointsMaterial({
-    size: 0.07, vertexColors: true, transparent: true, depthWrite: false,
-    blending: THREE.AdditiveBlending, toneMapped: false, sizeAttenuation: true,
+  const halfH = { value: 450 };
+  const embers = new THREE.Points(emberGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, vertexColors: true,
+    uniforms: { uHalfH: halfH },
+    vertexShader: `${SPARK_SIZE_GLSL}
+attribute float aSize;
+varying vec3 vCol;
+void main() {
+vCol = color; vFade = 0.0;
+vec4 mv = modelViewMatrix * vec4(position, 1.0);
+gl_Position = projectionMatrix * mv;
+gl_PointSize = aSize > 0.0 ? sparkPx(aSize, -mv.z) : 0.0;
+}`,
+    fragmentShader: `${SPARK_DOT_GLSL}
+varying vec3 vCol; varying float vFade;
+void main() { gl_FragColor = vec4(vCol, sparkDot() * vFade); }`,
   }));
+  trackHalfHeight(embers, halfH);
   embers.frustumCulled = false;
+  embers.renderOrder = 5;
   embers.name = "altar-embers";
   group.add(embers);
 
@@ -273,10 +292,13 @@ gl_FragColor = vec4(col * body * bright, body * cover);
       for (let i = 0; i < n; i += 1) {
         const e = emberAt(clock, i);
         emberPos[i * 3] = e.x; emberPos[i * 3 + 1] = e.y; emberPos[i * 3 + 2] = e.z;
-        emberCol[i * 3] = e.a; emberCol[i * 3 + 1] = (0.45 + 0.4 * (1 - e.a)) * e.a; emberCol[i * 3 + 2] = 0.12 * e.a;
+        const [r, g, b] = sparkHeat(e.k);
+        emberCol[i * 3] = r * e.a; emberCol[i * 3 + 1] = g * e.a; emberCol[i * 3 + 2] = b * e.a;
+        emberSize[i] = e.a > 0.004 ? 0.05 * (1 - 0.45 * e.k) : 0;
       }
       emberGeo.attributes.position.needsUpdate = true;
       emberGeo.attributes.color.needsUpdate = true;
+      emberGeo.attributes.aSize.needsUpdate = true;
       const glow = fireGlow(clock, calm);
       const heat = 0.75 + 0.55 * Math.min(1, Math.max(0, heatIn));
       hearth.uniforms.uClock.value = clock;

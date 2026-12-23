@@ -82,7 +82,7 @@ export function pyreLogs() {
 }
 
 export const FLAME_COUNTS = { all: 14, reduced: 7, minimal: 3 };
-export const EMBER_COUNTS = { all: 40, reduced: 20, minimal: 8 };
+export const EMBER_COUNTS = { all: 32, reduced: 16, minimal: 6 };
 
 const INCENSE_FLAMES = new Set([1, 8]);
 
@@ -107,18 +107,37 @@ export function flameSheets(n = FLAME_COUNTS.all) {
 }
 
 
+
+
+
+
+
+export const EMBER_FLIGHTS = [20, 24, 30, 40];
 export function emberAt(clock, i) {
   const pyre = i % 5 === 4 ? PYRES[1] : PYRES[0];
-  const turns = (i % 5) + 1;
-  const ang = i * 2.39996323 + (clock / 60) * Math.PI * 2 * turns;
-  const rad = (0.15 + (i % 7) * 0.12) * pyre.log;
-  const rise = ((clock / 60) * (2 + (i % 3)) + (i % 11) / 11) % 1;
+  const flights = EMBER_FLIGHTS[i % EMBER_FLIGHTS.length];
+  const t = (clock / 60) * flights + jit(i, 31);
+  const whole = Math.floor(t), k = t - whole;
+  const n = ((whole % flights) + flights) % flights; // which flight of the minute
+  const seed = i * 97 + n;
+  const live = jit(seed, 33) < 0.45 ? 1 : 0;
+  const rise = 1 - (1 - k) * (1 - k); // fast off the fire, slowing as it cools
+  const lift = (1.2 + 2.4 * jit(seed, 35)) * Math.max(pyre.sheet, 0.4);
+  const drift = (jit(seed, 36) - 0.5) * 1.4 * k + Math.sin(k * 9 + i) * 0.1 * k;
   return {
-    x: pyre.x + Math.cos(ang) * rad,
-    y: 0.6 + rise * (5.5 * Math.max(pyre.sheet, 0.4)),
-    z: pyre.z + Math.sin(ang) * rad * 0.75,
-    a: (1 - rise) * (0.35 + 0.65 * ((i % 5) / 4)),
+    x: pyre.x + (jit(seed, 34) - 0.5) * 1.6 * pyre.half[0] + drift,
+    y: 0.7 + rise * lift,
+    z: pyre.z + (jit(seed, 37) - 0.5) * 1.6 * pyre.half[1] + drift * 0.6,
+    a: live * Math.min(1, k / 0.06) * Math.pow(1 - k, 1.6),
+    k,
   };
+}
+
+
+export function sparkHeat(k) {
+  const mix = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+  const HOT = [1, 0.86, 0.55], MID = [1, 0.45, 0.1], COOL = [0.6, 0.12, 0.02];
+  return k < 0.35 ? mix(HOT, MID, k / 0.35) : mix(MID, COOL, Math.min(1, (k - 0.35) / 0.65));
 }
 
 
