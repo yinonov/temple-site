@@ -620,7 +620,8 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     cityLamps?.(1 - sstep(0.12, 0.45, dawn), world.t, world.sun);
     life?.update(world, eye, sunDir, radii);
     if (!drawing) { /* profile.js: the frame's own work without the drawing, to tell the CPU's share from the GPU's */ }
-    else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera); renderMs += performance.now() - r0; }
+    else if (held) prepare(); // the welcome covers the canvas and the first visit's files are still arriving (see hold below)
+    else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera); renderMs += performance.now() - r0; if (warmed && figuresSettled) drawn = true; }
     if (pendingRead) {
       const job = pendingRead;
       pendingRead = null;
@@ -650,7 +651,44 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
         job.resolve(out);
       }
     }
-    if (!fixedTier) for (const step of governor.feed(frameMs, frameAt - started) ?? []) applyGovernor(step);
+    if (!fixedTier && !held) for (const step of governor.feed(frameMs, frameAt - started) ?? []) applyGovernor(step);
+  }
+
+
+
+
+
+
+
+
+
+  let held = false, drawn = false, swept = -Infinity;
+  const linked = new WeakSet(), uploaded = new WeakMap(), textures = new Set();
+  const MAPS = ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap", "alphaMap", "bumpMap", "lightMap"];
+  function prepare(budgetMs = 12) {
+    const t0 = performance.now();
+    if (t0 - swept > 500) { // the scene's textures, looked for twice a second: models and people keep arriving
+      swept = t0;
+      scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) for (const k of MAPS) if (m?.[k]?.isTexture) textures.add(m[k]); });
+    }
+    for (const program of renderer.info.programs) {
+      if (performance.now() - t0 > budgetMs) return;
+      if (linked.has(program) || (program.isReady && parallelLink && !program.isReady())) continue;
+      program.getUniforms(); // finishes the link (WebGLProgram's first use)
+      linked.add(program);
+    }
+    for (const texture of textures) {
+      if (performance.now() - t0 > budgetMs) return;
+      if (texture.version === 0 || uploaded.get(texture) === texture.version) continue; // not arrived, or up already
+      renderer.initTexture(texture);
+      uploaded.set(texture, texture.version);
+    }
+  }
+  const parallelLink = Boolean(renderer.getContext().getExtension("KHR_parallel_shader_compile"));
+  function hold(on) {
+    on = Boolean(on);
+    if (held && !on) { started = performance.now(); lastFrame = started; } // the governor's warm-up and calibration start with the drawing
+    held = on;
   }
 
   warm(); // everything is in the scene and the light is final: compile it now, behind the arrival screen
@@ -664,9 +702,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
 
 
-    ready: () => warmed && figuresSettled,
+    ready: () => warmed && figuresSettled && drawn,
 
-    progress: () => (warmed && figuresSettled ? 1 : warmed ? 0.72 : figuresSettled ? 0.45 : 0.12),
+    progress: () => (warmed ? 0.4 : 0) + (figuresSettled ? 0.4 : 0) + (drawn ? 0.2 : 0), // drawn: a frame after both
+
+    hold,
 
     settleTier: () => governor.settle(),
     resize(w, h) {

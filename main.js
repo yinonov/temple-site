@@ -22,6 +22,7 @@ import { EYE, ME } from "./controls.js";
 import { createCameraFeel } from "./scene/camera-feel.js";
 import { COURTYARD } from "./scene/courtyard.js";
 import { EMITTERS } from "./world/emitters.js";
+import { setStage, stopBar, arrivedShare, markWaiting, takeOverPress } from "./boot.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -60,6 +61,9 @@ let lastNote = null;
 
 const benchPromise = params.has("bench") ? import("./scene/bench.js") : null;
 
+
+
+if (!params.has("at") && !params.has("enter")) $("live").innerHTML = liveText(worldAt(now()), lang);
 const layout = await (await fetch("./content/layout.json")).json();
 const canvas = $("stage");
 const scene = createWorldScene(canvas, layout, { F, TOP: ALTAR.top, ALTAR: [ALTAR.x, ALTAR.top, ALTAR.z], RAMP, LAVER, HEICHAL }, CAST, { lowPower });
@@ -228,16 +232,42 @@ function endArrival() {
 }
 $("enter").hidden = entered;
 if (entered) scene.settleTier();
-$("go").addEventListener("click", () => {
+
+setStage(() => scene.progress());
+
+
+
+const HOLD_MS = 20000;
+const filesArriving = () => { const s = arrivedShare(); return s !== null && s < 1 && performance.now() < HOLD_MS; };
+
+
+
+let entering = false;
+function enter() {
+  entering = false;
   entered = true;
+  stopBar();
   document.body.classList.add("in");
   $("enter").hidden = true;
-  audio.start();
+  audio.start(); // already running when the press itself came here; otherwise this asks, and a later touch or key resumes it
   ensureVoices();
   scene.settleTier();
   startArrival();
   paintAbove();
+}
+$("go").addEventListener("click", () => {
+  if (entered || entering) return;
+  audio.start();
+  if (scene.ready()) { enter(); return; }
+  entering = true;
+  markWaiting();
 });
+
+
+if (takeOverPress() && !entered) {
+  entering = true;
+  addEventListener("keydown", () => audio.start(), { once: true });
+}
 $("skip").addEventListener("click", endArrival);
 $("lang").addEventListener("click", () => { openMenu(false); setLang(lang === "he" ? "en" : "he"); });
 $("enter-lang").addEventListener("click", () => setLang(lang === "he" ? "en" : "he"));
@@ -656,12 +686,9 @@ let last = performance.now(), lastT = now(), musicT = lastT + LOOK, callT = last
 const cost = { n: 0, all: 0, world: 0, scene: 0, rest: 0 }; // ms per frame, summed: profile.js reads where the frame's own time goes
 function frame(ms) {
   const began = performance.now();
-  if (!entered) {
-    const p = scene.progress();
-    $("load-bar").style.width = `${Math.round(p * 100)}%`;
-    $("load").setAttribute("aria-valuenow", String(Math.round(p * 100)));
-  }
-  if ($("go").disabled && scene.ready()) { $("go").disabled = false; $("enter").classList.add("ready"); } // compiled and peopled: the Mount can be entered
+  scene.hold(!entered && filesArriving());
+  if (!entered && scene.ready() && !$("enter").classList.contains("ready")) $("enter").classList.add("ready"); // compiled and peopled: the bar has done its work
+  if (entering && scene.ready()) enter(); // pressed early: the Mount is ready now, so in
   if (scene.lost()) { // the graphics context is away (a driver reset, a laptop woken): the calm black, and nothing drawn
     lostFade = true;
     $("fade").style.opacity = "1";
