@@ -317,7 +317,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return;
   const drag = lookDrag(e.clientX - p.x, e.clientY - p.y, coarse);
   walker.look(drag.yaw, drag.pitch);
-  lean.looked();
+  lean.looked(drag.yaw);
   p.x = e.clientX; p.y = e.clientY;
 });
 addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -732,7 +732,7 @@ function frame(ms) {
 
 
   const turn = (keys.has("ArrowLeft") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0) + (scripted?.turn ?? 0) / ME.turn;
-  if (turn && !flight && !above && !arriving) { walker.look(turn * dt * ME.turn, 0); lean.looked(); }
+  if (turn && !flight && !above && !arriving) { walker.look(turn * dt * ME.turn, 0); lean.looked(turn * dt * ME.turn); }
 
   const lensKey = (keys.has("Equal") || keys.has("NumpadAdd") ? 1 : 0) - (keys.has("Minus") || keys.has("NumpadSubtract") ? 1 : 0);
   if (lensKey && entered && !flight && !above && !arriving) setWalkLens(walkLens * Math.exp(lensKey * dt * 1.4));
@@ -744,10 +744,14 @@ function frame(ms) {
   stick.hurry = stick.id !== null && hurryFromStick(push, stick.hurry);
   let walkF = Math.max(-1, Math.min(1, forward)), walkR = Math.max(-1, Math.min(1, right));
   if (stick.hurry && push > 0) { const m = Math.hypot(walkF, walkR) || 1; walkF /= m; walkR /= m; }
-  if (entered && !flight && !above && !arriving) walker.step(step, { forward: walkF, right: walkR }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
 
-  if (entered && !flight && !above && !arriving && !target && !scripted) walker.look(lean.step(dt, { forward: walkF, right: walkR }, { from: stick.id !== null ? "stick" : "keys", speed: walker.me.speed }), 0);
-  else lean.reset();
+
+  let walk = { forward: walkF, right: walkR };
+  if (entered && !flight && !above && !arriving && !target && !scripted) {
+    walk = lean.step(dt, walk, { from: stick.id !== null ? "stick" : "keys", speed: walker.me.speed, yaw: walker.me.yaw });
+    if (walk.turn) walker.look(walk.turn, 0);
+  } else lean.reset();
+  if (entered && !flight && !above && !arriving) walker.step(step, { forward: walk.forward, right: walk.right }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
   frame.prev = ms;
   const t = now();
   const w0 = performance.now();
