@@ -273,7 +273,7 @@ $("lang").addEventListener("click", () => { openMenu(false); setLang(lang === "h
 $("enter-lang").addEventListener("click", () => setLang(lang === "he" ? "en" : "he"));
 
 let folded = matchMedia("(max-width: 520px), (max-height: 500px)").matches;
-const fold = (v) => { folded = v; $("note").classList.toggle("folded", folded); $("note-fold").textContent = folded ? "▴" : "▾"; };
+const fold = (v) => { folded = v; $("note").classList.toggle("folded", folded); $("note-fold").setAttribute("aria-expanded", String(!folded)); };
 fold(folded);
 $("note").querySelector("header").addEventListener("click", () => fold(!folded));
 

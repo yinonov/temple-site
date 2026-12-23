@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1030">
+<meta name="theme-color" content="#070b1f">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="./assets/ui/welcome-wide.jpg" media="(orientation: landscape)">
 <link rel="preload" as="image" href="./assets/ui/welcome-tall.jpg" media="(orientation: portrait)">
@@ -14,149 +14,217 @@
 <link rel="modulepreload" href="./entry.js">
 <link rel="modulepreload" href="./boot.js">
 <style>
+  /* The design system (docs/design-system.md). Every colour, size, gap, corner, shadow and duration below comes from these
+     tokens; a component takes a value from here and never writes its own. One night-glass family for what stays on screen,
+     one paper family for what the sources say, and gold for what to press. */
   :root {
-    --ink: #2b1d12; --paper: #fff6e2; --gold: #e0a93a; --glass: rgba(16, 14, 34, .62); --line: rgba(255, 240, 200, .35); --light: #fff3d6;
-    font-family: "Frank Ruhl Libre", "David", "Georgia", "Times New Roman", serif;
-    /* Headings: Hebrew in the headings' face (Keter YG, after the Aleppo Codex; credits.md), Latin in the welcome's face. */
+    /* Colour: the night glass. */
+    --night: #070b1f;                          /* the page behind the world, the text page, the browser's bar */
+    --glass: rgba(16, 14, 34, .62);            /* islands and glass buttons over the world */
+    --glass-strong: rgba(16, 14, 34, .92);     /* what opens from an island: the moments, the menu */
+    --line: rgba(255, 240, 200, .32);          /* the edge of every glass surface */
+    --line-soft: rgba(255, 240, 200, .18);     /* dividers inside glass */
+    --tint: rgba(255, 240, 200, .12);          /* a row under the pointer, the help box */
+    --tint-strong: rgba(255, 240, 200, .2);    /* a row that is open or current */
+    --light: #fff3d6;                          /* text on glass and on the picture */
+    --light-muted: rgba(255, 243, 214, .76);   /* second lines, hints */
+    --light-faint: rgba(255, 243, 214, .6);    /* what is not yet offered */
+    /* Colour: gold, for what to press and what is now. */
+    --gold: #e0a93a; --gold-light: #ffe5a3; --gold-deep: #9a6a14;
+    /* Colour: paper, for what the sources say. */
+    --paper: #fbf5e6; --paper-foot: #f2e9d4; --ink: #2b1d12; --ink-accent: #8a5a1c; --ink-line: rgba(138, 90, 28, .28);
+    --signal: #ff6a4d;                         /* the live dot, and nothing else */
+
+    /* Type: one text face for everything, the headings' face for headings. */
+    --font: "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif;
+    /* Headings: Hebrew in the headings' face (Keter YG, after the Aleppo Codex; credits.md), Latin in the text face. */
     --heading: "Temple Headings", "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif;
-    --edge: max(12px, env(safe-area-inset-left)); --top: max(12px, env(safe-area-inset-top)); --bottom: max(12px, env(safe-area-inset-bottom));
+    --t-xs: 12px; --t-sm: 13.5px; --t-body: 15px; --t-ui: 16px; --t-lg: 18px; --t-xl: 20px;
+    --t-d3: clamp(22px, 4vw, 34px); --t-d2: clamp(28px, 6vw, 44px);
+    --w-regular: 400; --w-strong: 700; --w-display: 900;
+
+    /* Space, size and corners. */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+    --hit: 44px; --hit-row: 52px; --hit-lg: 60px;
+    --island: 48px;                            /* both top islands are this tall */
+    --r-xs: 6px; --r-sm: 10px; --r-md: 16px; --r-pill: 999px;
+
+    /* Depth. */
+    --blur: blur(6px);
+    --shadow-raise: 0 8px 30px rgba(0, 0, 0, .35);
+    --shadow-gold: 0 10px 30px rgba(224, 169, 58, .42), inset 0 1px 0 rgba(255, 255, 255, .6);
+    --shadow-gold-up: 0 14px 40px rgba(224, 169, 58, .55), inset 0 1px 0 rgba(255, 255, 255, .6);
+    --glow-gold: 0 0 34px 8px rgba(255, 200, 90, .7);
+
+    /* Motion. */
+    --fast: .15s; --base: .25s; --slow: .8s; --scene: 1.4s; --loop: 2.4s;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+
+    /* The arrow of the icon set (24 grid, stroke 2.4, round ends), for places where words replace an element's content. */
+    --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+
+    --edge: max(var(--s-3), env(safe-area-inset-left)); --top: max(var(--s-3), env(safe-area-inset-top)); --bottom: max(var(--s-3), env(safe-area-inset-bottom));
+    --below-island: calc(var(--top) + var(--island) + var(--s-2)); /* where what opens from an island starts */
+    font-family: var(--font);
   }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b1f; color: var(--light); -webkit-tap-highlight-color: transparent; touch-action: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--light); -webkit-tap-highlight-color: transparent; touch-action: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
   [hidden] { display: none !important; }
   button { font: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* Components. */
+  /* Glass: a surface over the world. */
+  #clock, #bar, #moments, #menu, #back, #skip, #enter-lang, #plain-lang, #plain-clock, #heard { border: 1px solid var(--line); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+  /* A glass button: a secondary action, in words. */
+  #back, #skip, #enter-lang, #plain-lang { min-height: var(--hit); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); background: var(--glass); font-size: var(--t-ui); }
+  /* A gold button: the one thing to press. Two sizes: the welcome's and every other. */
+  #go, #follow, #now { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); border: 0; border-radius: var(--r-pill); color: var(--ink);
+    background: linear-gradient(var(--gold-light), var(--gold)); box-shadow: var(--shadow-gold); font-weight: var(--w-strong); white-space: nowrap;
+    transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+  #follow, #now { min-height: var(--hit); padding: 0 var(--s-4); font-size: var(--t-ui); }
+  #go:not(:disabled):hover, #follow:hover, #now:hover { transform: translateY(-2px); box-shadow: var(--shadow-gold-up); }
+  /* An icon: drawn on a 24 grid, stroked, round ends; 16 inside words, 22 on its own. */
+  .icon, #bar svg, .chev { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .chev, .icon { width: 16px; height: 16px; }
+  /* An eyebrow: names what follows (a list's part, a note's kind, what is heard). The same in both languages. */
+  #moments h2, #note header, #heard small, #plain-notes small { font: var(--w-strong) var(--t-ui) var(--heading); letter-spacing: 0; text-transform: none; }
+  /* A row: one choice in an open list. */
+  #moments button, #menu > button { display: block; width: 100%; min-height: var(--hit); padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-sm); background: none;
+    text-align: start; font-size: var(--t-ui); line-height: 1.3; transition: background var(--fast) var(--ease); }
+  #moments button:hover, #moments button[aria-current], #menu > button:hover { background: var(--tint); }
+  /* A badge: one word that names the day. */
+  #clock .day, #plain-clock .day { display: inline-block; margin-inline-start: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--gold); color: var(--ink);
+    font-size: var(--t-sm); font-weight: var(--w-strong); }
 
   /* Where and when: Jerusalem time, the Hebrew date, the hour of the Temple day. */
   /* The top of the frame holds two islands and nothing else that stays (2026-12-23): when it is on the start side (the
      clock, which opens the day's moments), how to look on the end side (the view from above, sound, and one menu for the
-     rest). The middle is kept for passing offers (the flight to Jericho and the way back). */
-  #when { position: fixed; top: var(--top); inset-inline-start: var(--edge); z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;
+     rest). The middle is kept for passing offers (the flight to Jericho and the way back). Both islands are the same height
+     and the same shape, and what opens from either starts at the same line under them. */
+  #when { position: fixed; top: var(--top); inset-inline-start: var(--edge); z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-2);
     max-width: calc(100vw - 2 * var(--edge) - 380px); }
-  #clock { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border-radius: 14px; background: var(--glass); text-align: start;
-    border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; line-height: 1.35; }
+  #clock { display: flex; align-items: center; gap: var(--s-3); min-height: var(--island); padding: var(--s-1) var(--s-5) var(--s-1) var(--s-4); border-radius: var(--r-pill);
+    background: var(--glass); text-align: start; font-size: var(--t-body); line-height: 1.3; }
+  :root[dir="rtl"] #clock { padding: var(--s-1) var(--s-4) var(--s-1) var(--s-5); }
+  #clock b { font-size: var(--t-lg); }
   /* The clock says it opens: a word and a chevron at its end ("moments"), the chevron alone where room is short. */
-  #clock .more { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 14px; font-weight: 700; color: var(--gold); white-space: nowrap; }
-  .chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .2s ease; }
+  #clock .more { display: inline-flex; align-items: center; gap: var(--s-1); flex: none; font-size: var(--t-sm); font-weight: var(--w-strong); color: var(--gold); white-space: nowrap; }
+  .chev { transition: transform var(--base) var(--ease); }
   #clock[aria-expanded="true"] .chev { transform: rotate(180deg); }
   #clock.shifted { border-color: var(--gold); }
-  #clock .not-now { margin-inline-start: 8px; font-size: 13px; font-weight: 700; color: var(--gold); }
+  #clock .not-now { margin-inline-start: var(--s-2); font-size: var(--t-sm); font-weight: var(--w-strong); color: var(--gold); }
   /* The clock's moments: step to a turn of the day, and back to now. */
-  #now { min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 0; font-weight: 700; color: var(--ink); background: linear-gradient(#ffe3a0, var(--gold)); }
-  #moments { position: fixed; top: calc(var(--top) + 72px); inset-inline-start: var(--edge); z-index: 6; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
-    overflow: auto; padding: 6px; border-radius: 14px; background: rgba(16, 14, 34, .9); border: 1px solid var(--line); backdrop-filter: blur(6px); }
-  #moments h2 { margin: 8px 10px 4px; font: 600 12px system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
-  :root[dir="rtl"] #moments h2 { font: 700 16px var(--heading); letter-spacing: 0; opacity: .85; }
-  #moments button { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: start; font-size: 15px; line-height: 1.3; }
-  #moments button:hover, #moments button[aria-current] { background: rgba(255, 240, 200, .13); }
+  #now { min-height: var(--island); }
+  #moments { position: fixed; top: var(--below-island); inset-inline-start: var(--edge); z-index: 6; box-sizing: border-box; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
+    overflow: auto; padding: var(--s-2); border-radius: var(--r-md); background: var(--glass-strong); box-shadow: var(--shadow-raise); }
+  #moments h2 { margin: var(--s-2) var(--s-3) var(--s-1); color: var(--light-muted); }
   #moments button b { display: inline-block; min-width: 3.4em; }
-  #moments .back-now { font-weight: 700; color: var(--gold); }
-  #moments .ahead { margin: 6px 10px; opacity: .6; }
-  #moments .day-line { display: none; margin: 8px 10px 2px; font-size: 14px; opacity: .85; }
-  #clock b { font-size: 18px; }
-  #clock .day, #plain-clock .day { display: inline-block; margin-inline-start: 6px; padding: 0 8px; border-radius: 99px; background: var(--gold); color: var(--ink); font-size: 13px; font-weight: 700; }
+  #moments .back-now { font-weight: var(--w-strong); color: var(--gold); }
+  #moments .ahead { margin: var(--s-2) var(--s-3); color: var(--light-faint); }
+  #moments .day-line { display: none; margin: var(--s-2) var(--s-3) var(--s-1); font-size: var(--t-sm); color: var(--light-muted); }
   /* One capsule: the view from above with its word, sound as its icon alone (one of the few icons everyone reads), and the
      menu. The buttons are 44 px or more; the capsule's glass is the only surface. */
-  #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); display: flex; align-items: center; z-index: 5; padding: 1px;
-    border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); }
-  #bar > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0;
-    border-radius: 99px; background: none; font-size: 16px; white-space: nowrap; }
-  #bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  #bar .sep { width: 1px; height: 24px; background: rgba(255, 240, 200, .25); flex: none; }
-  #above { font-weight: 700; }
+  #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); display: flex; align-items: center; z-index: 5; height: var(--island); box-sizing: border-box; padding: 1px;
+    border-radius: var(--r-pill); background: var(--glass); }
+  #bar > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-width: var(--hit); min-height: var(--hit); padding: 0 var(--s-3); border: 0;
+    border-radius: var(--r-pill); background: none; font-size: var(--t-ui); white-space: nowrap; transition: background var(--fast) var(--ease); }
+  #bar > button:hover { background: var(--tint); }
+  #bar svg { width: 22px; height: 22px; }
+  #bar .sep { width: 1px; height: 24px; background: var(--line-soft); flex: none; }
+  #above { font-weight: var(--w-strong); }
   #above[hidden] + .sep { display: none !important; }
   #above .short, #above .down, body.above #above .up { display: none; }
   body.above #above .down { display: inline; }
-  #sound { padding: 0 !important; width: 44px; }
+  #sound { padding: 0 !important; width: var(--hit); }
   #sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
-  #menu-btn[aria-expanded="true"] { background: rgba(255, 240, 200, .18); }
+  #menu-btn[aria-expanded="true"] { background: var(--tint-strong); }
   /* The menu: what is used once a visit, or now and then, one press away and named in words. */
-  #menu { position: fixed; top: calc(var(--top) + 58px); inset-inline-end: var(--edge); z-index: 6; width: min(330px, calc(100vw - 2 * var(--edge))); max-height: 70vh;
-    overflow: auto; padding: 6px; border-radius: 16px; background: rgba(16, 14, 34, .92); border: 1px solid var(--line); backdrop-filter: blur(6px);
+  #menu { position: fixed; top: var(--below-island); inset-inline-end: var(--edge); z-index: 6; box-sizing: border-box; width: min(330px, calc(100vw - 2 * var(--edge))); max-height: 70vh;
+    overflow: auto; padding: var(--s-2); border-radius: var(--r-md); background: var(--glass-strong); box-shadow: var(--shadow-raise);
     display: flex; flex-direction: column; gap: 2px; }
-  #menu > button { display: flex; flex-direction: column; align-items: stretch; gap: 1px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 10px;
-    background: none; text-align: start; font-size: 16px; line-height: 1.3; }
-  #menu > button:hover { background: rgba(255, 240, 200, .13); }
-  #menu b { font-weight: 700; }
-  #menu small { font-size: 13.5px; opacity: .78; }
-  #menu hr { width: calc(100% - 24px); margin: 4px 12px; border: 0; border-top: 1px solid rgba(255, 240, 200, .2); }
-  #help { margin: 0 12px 6px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 240, 200, .08); font-size: 14px; line-height: 1.6; }
+  #menu > button { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-height: var(--hit-row); }
+  #menu b { font-weight: var(--w-strong); }
+  #menu small { font-size: var(--t-sm); color: var(--light-muted); }
+  #menu hr { width: calc(100% - 2 * var(--s-3)); margin: var(--s-1) var(--s-3); border: 0; border-top: 1px solid var(--line-soft); }
+  #help { margin: 0 var(--s-3) var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--tint); font-size: var(--t-sm); line-height: 1.6; }
   #help p { margin: 0; }
-  #help kbd { font: 600 12px system-ui, sans-serif; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); }
+  #help kbd { font: var(--w-strong) var(--t-xs) var(--font); padding: 1px var(--s-1); border-radius: var(--r-xs); border: 1px solid var(--line); }
   @media (pointer: coarse) { #help .keys { display: none; } }
   @media (pointer: fine) { #help .touch { display: none; } }
-  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   /* The text page, where WebGL is missing. */
-  #plain { position: fixed; inset: 0; overflow: auto; padding: 24px var(--edge); background: #0b1030; line-height: 1.5; }
+  #plain { position: fixed; inset: 0; overflow: auto; padding: var(--s-5) var(--edge); background: var(--night); line-height: 1.5; }
   #plain > * { max-width: 40em; margin-inline: auto; }
-  #plain h1 { font-family: var(--heading); font-size: clamp(28px, 6vw, 44px); margin-block: 8px 12px; }
-  #plain-clock { font-size: 18px; padding: 10px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
-  #plain-notes { display: grid; gap: 12px; margin-block: 16px; }
-  #plain-notes article { padding: 12px 14px; border-radius: 6px; background: rgba(250, 244, 230, .94); color: var(--ink); border-inline-start: 5px solid var(--gold); }
+  #plain h1 { font-family: var(--heading); font-size: var(--t-d2); margin-block: var(--s-2) var(--s-3); }
+  #plain-clock { font-size: var(--t-lg); padding: var(--s-2) var(--s-4); border-radius: var(--r-md); background: var(--glass); }
+  #plain-notes { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
+  #plain-notes article { padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); border-inline-start: 4px solid var(--gold); }
   #plain-notes article.imagined p { font-style: italic; }
-  #plain-notes small { font: 600 12px system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #8a5a1c; }
-  #plain-notes p { margin: 4px 0 0; }
-  #plain-disclaimer { font-size: 14px; opacity: .8; font-style: italic; }
-  #plain-lang { min-height: 44px; padding: 8px 18px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); margin-block: 12px; }
+  #plain-notes small { color: var(--ink-accent); }
+  #plain-notes p { margin: var(--s-1) 0 0; }
+  #plain-disclaimer { font-size: var(--t-sm); color: var(--light-muted); font-style: italic; }
+  #plain-lang { margin-block: var(--s-3); }
 
   /* Speech: only what people say aloud, drawn above their heads. */
   #bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
-  .bubble { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; max-width: min(260px, 60vw); padding: 7px 12px 8px; border-radius: 16px;
+  .bubble { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; max-width: min(260px, 60vw); padding: 6px var(--s-3) var(--s-2); border-radius: var(--r-md);
     background: var(--paper); color: var(--ink); border: 2px solid var(--ink); text-align: center; line-height: 1.25; box-shadow: 0 3px 0 rgba(43, 29, 18, .45); }
   .bubble::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -9px; border: 7px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
-  .bubble .said { display: block; font-size: 20px; font-weight: 700; }
-  .bubble .gloss { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
+  .bubble .said { display: block; font-size: var(--t-xl); font-weight: var(--w-strong); }
+  .bubble .gloss { display: block; font-size: var(--t-sm); opacity: .75; margin-top: 2px; }
 
-  /* Place notes: what is known about where you stand. A card, never a bubble. */
-  #note { position: fixed; inset-inline-end: var(--edge); bottom: calc(var(--bottom) + 4px); width: min(380px, calc(100vw - 2 * var(--edge) - 150px));
-    padding: 12px 14px 12px; border-radius: 6px; background: rgba(250, 244, 230, .94); color: var(--ink); border-inline-start: 5px solid var(--gold);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, .35); font-size: 15px; line-height: 1.45; max-height: 40vh; overflow: auto; }
+  /* Place notes: what is known about where you stand. A paper card, never a bubble. */
+  #note { position: fixed; inset-inline-end: var(--edge); bottom: calc(var(--bottom) + var(--s-1)); width: min(380px, calc(100vw - 2 * var(--edge) - 150px)); box-sizing: border-box;
+    padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); border-inline-start: 4px solid var(--gold);
+    box-shadow: var(--shadow-raise); font-size: var(--t-body); line-height: 1.45; max-height: 40vh; overflow: auto; }
   #note.folded p { display: none; }
-  #note header { cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #8a5a1c; }
-  :root[dir="rtl"] #note header { font: 700 16px var(--heading); letter-spacing: 0; }
-  #note header button { margin-inline-start: auto; min-width: 44px; min-height: 44px; margin-block: -10px; border: 0; background: none; color: inherit; font-size: 16px; }
+  #note header { cursor: pointer; display: flex; align-items: center; gap: var(--s-2); color: var(--ink-accent); }
+  #note header button { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: auto; min-width: var(--hit); min-height: var(--hit); margin-block: -10px; margin-inline-end: calc(-1 * var(--s-2));
+    padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: inherit; }
+  #note header .icon { width: 20px; height: 20px; transition: transform var(--base) var(--ease); }
+  #note.folded header .icon { transform: rotate(180deg); }
   #note p { margin: 6px 0 0; }
   #note .imagined { font-style: italic; }
   /* The line under a note: what here comes from the sources, and what is ours. It stays in view at the note's foot while a
      long note scrolls above it, so it is read even when the note is not read to the end. */
-  #note-line { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 6px 14px 10px; background: rgba(243, 235, 216, .98);
-    border-top: 1px solid rgba(138, 90, 28, .28); font-size: .87em; line-height: 1.4; }
+  #note-line { position: sticky; bottom: calc(-1 * var(--s-3)); margin: var(--s-2) calc(-1 * var(--s-4)) calc(-1 * var(--s-3)); padding: 6px var(--s-4) var(--s-2); background: var(--paper-foot);
+    border-top: 1px solid var(--ink-line); font-size: var(--t-sm); line-height: 1.4; }
   #note-line p { margin: 3px 0 0; }
-  #note-line b { color: #8a5a1c; }
+  #note-line b { color: var(--ink-accent); }
   #note.folded #note-line { display: none; }
 
   /* Touch: a stick to walk with. Dragging anywhere else looks around. */
   #stick { position: fixed; inset-inline-start: calc(var(--edge) + 6px); bottom: calc(var(--bottom) + 6px); width: 112px; height: 112px; border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); border: 1.5px solid var(--line); touch-action: none; }
-  #knob { position: absolute; left: 36px; top: 36px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 243, 214, .55); border: 1.5px solid #fff; }
-  #keys { position: fixed; inset-inline-start: var(--edge); bottom: var(--bottom); font: 13px system-ui, sans-serif; opacity: .7; pointer-events: none; }
+  #knob { position: absolute; left: 36px; top: 36px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 243, 214, .55); border: 1.5px solid var(--light); }
+  #keys { position: fixed; inset-inline-start: var(--edge); bottom: var(--bottom); font-size: var(--t-sm); color: var(--light-muted); pointer-events: none; }
   body:not(.in) #stick { visibility: hidden; }
   @media (pointer: fine) { #stick, #touch-hint { display: none; } }
-  @media (pointer: coarse) { #keys { display: none; } #note { width: calc(100vw - 2 * var(--edge) - 140px); font-size: 14px; } }
+  @media (pointer: coarse) { #keys { display: none; } #note { width: calc(100vw - 2 * var(--edge) - 140px); --t-body: 14px; } }
   @media (max-width: 520px) and (orientation: portrait) {
     #note { inset-inline: var(--edge); bottom: calc(var(--bottom) + 132px); width: auto; max-height: 30vh; }
     /* An upright phone: one row. The clock keeps the time and the hour of the Temple day; the date moves to the head of the
        moments list; the view from above takes its short word. */
-    #when { max-width: calc(100vw - 2 * var(--edge) - 214px); } #clock { font-size: 13px; gap: 8px; padding: 4px 10px; } #clock b { font-size: 16px; }
+    #when { max-width: calc(100vw - 2 * var(--edge) - 206px); } #clock { font-size: var(--t-sm); gap: var(--s-1); padding-inline: var(--s-3) !important; white-space: nowrap; } #clock b { font-size: var(--t-ui); }
     #clock .where, #clock .date, #clock .not-now, #clock .more .word { display: none; }
-    #above .long, #menu-btn .word { display: none; } #above .short { display: inline; } #bar > button { padding: 0 12px; }
-    #moments { top: calc(var(--top) + 56px); max-height: 52vh; }
+    #above .long, #menu-btn .word { display: none; } #above .short { display: inline; }
+    #moments { max-height: 52vh; }
     #moments .day-line { display: block; }
-    #follow, #back { top: calc(var(--top) + 60px); }
   }
+  /* The narrowest phones: the clock may take a third line rather than run under the capsule. */
+  @media (max-width: 379px) and (orientation: portrait) { #clock { white-space: normal; } }
 
-  /* The Jericho flight: an offer when the great gate opens, a way back, the name of each sound as it arrives. */
-  #follow, #back { position: fixed; top: calc(var(--top) + 72px); left: 50%; transform: translateX(-50%); z-index: 3; min-height: 44px; padding: 10px 22px;
-    border-radius: 99px; font-size: 18px; font-weight: 700; white-space: nowrap; }
-  #follow { color: var(--ink); background: linear-gradient(#ffe3a0, var(--gold)); border: 0; box-shadow: 0 4px 0 #9a6a14, 0 8px 24px rgba(255, 170, 60, .4);
-    animation: beckon 2.4s ease-in-out infinite; }
-  #back { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 16px; }
-  @keyframes beckon { 50% { box-shadow: 0 4px 0 #9a6a14, 0 0 34px 8px rgba(255, 200, 90, .75); } }
-  #heard { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 2; pointer-events: none; text-align: center; font-size: clamp(22px, 4vw, 34px);
-    font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); white-space: nowrap; padding: 8px 22px 10px; border-radius: 16px; background: var(--glass);
-    backdrop-filter: blur(6px); border: 1px solid var(--line); }
+  /* The Jericho flight: an offer when the great gate opens, a way back, the name of each sound as it arrives. Offers sit in
+     the middle, one line under the islands. */
+  #follow, #back { position: fixed; top: var(--below-island); left: 50%; transform: translateX(-50%); z-index: 3; }
+  #follow:hover { transform: translateX(-50%) translateY(-2px); }
+  #follow { padding: 0 var(--s-5); font-size: var(--t-lg); animation: beckon var(--loop) ease-in-out infinite; }
+  @keyframes beckon { 50% { box-shadow: var(--shadow-gold), var(--glow-gold); } }
+  #heard { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 2; pointer-events: none; text-align: center; font-size: var(--t-d3);
+    font-weight: var(--w-strong); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); white-space: nowrap; padding: var(--s-2) var(--s-5) 10px; border-radius: var(--r-md); background: var(--glass); }
   :root[dir="rtl"] #heard { font-family: var(--heading); }
-  #heard small { display: block; font: 600 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  #heard small { display: block; color: var(--light-muted); }
   body.flying #stick, body.flying #keys { visibility: hidden; }
   body.flying #above, body.flying #above + .sep { display: none; }
   /* The view from above: a view and not a map, so nothing is laid over it but the way back down. */
@@ -173,78 +241,77 @@
      and its punctuation come from it, so English headings stay in Frank Ruhl Libre. */
   @font-face { font-family: "Temple Headings"; font-weight: 700 900; font-display: swap; src: url("./assets/fonts/temple-headings-700.woff2") format("woff2");
     unicode-range: U+0020-0022, U+0027-0029, U+002C-002E, U+003A-003B, U+003F, U+00A0, U+0591-05C7, U+05D0-05EA, U+05F0-05F4, U+2018-2019, U+201C-201D, U+25CC, U+FB1D-FB4F; }
-  #enter, #veil { position: fixed; inset: 0; background: #0b0f24 url("./assets/ui/welcome-wide.jpg") center / cover no-repeat; }
+  #enter, #veil { position: fixed; inset: 0; background: var(--night) url("./assets/ui/welcome-wide.jpg") center / cover no-repeat; }
   @media (orientation: portrait) { #enter, #veil { background-image: url("./assets/ui/welcome-tall.jpg"); } }
-  #enter { z-index: 6; overflow: hidden; color: #fff8ea; font-family: "Frank Ruhl Libre Web", "Frank Ruhl Libre", "David", Georgia, serif; }
+  #enter { z-index: 6; overflow: hidden; color: var(--light); }
   #enter::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to left, rgba(8, 10, 26, .86) 0%, rgba(8, 10, 26, .72) 28%, rgba(8, 10, 26, .38) 46%, rgba(8, 10, 26, .08) 62%, rgba(8, 10, 26, 0) 72%),
-      linear-gradient(to top, rgba(8, 10, 26, .5) 0%, rgba(8, 10, 26, 0) 28%); }
-  #veil { z-index: 5; pointer-events: none; transition: opacity 1.4s ease; }
+    background: linear-gradient(to left, rgba(7, 11, 31, .86) 0%, rgba(7, 11, 31, .72) 28%, rgba(7, 11, 31, .38) 46%, rgba(7, 11, 31, .08) 62%, rgba(7, 11, 31, 0) 72%),
+      linear-gradient(to top, rgba(7, 11, 31, .5) 0%, rgba(7, 11, 31, 0) 28%); }
+  #veil { z-index: 5; pointer-events: none; transition: opacity var(--scene) ease; }
   #veil.gone { opacity: 0; }
   #enter .panel { position: absolute; right: clamp(24px, 6vw, 104px); top: 50%; transform: translateY(-50%); width: min(560px, 46vw);
-    display: flex; flex-direction: column; gap: 18px; text-align: start; animation: rise .9s ease-out both; }
+    display: flex; flex-direction: column; gap: 18px; text-align: start; animation: rise .9s var(--ease) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } }
-  #enter .head, #enter .body { display: flex; flex-direction: column; gap: 16px; }
-  #live { margin: 0; min-height: 1.2em; display: flex; align-items: center; gap: 10px; font: 600 14px/1.2 system-ui, sans-serif; color: #f6d48c; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+  #enter .head, #enter .body { display: flex; flex-direction: column; gap: var(--s-4); }
+  #live { margin: 0; min-height: 1.2em; display: flex; align-items: center; gap: 10px; font-size: var(--t-body); font-weight: var(--w-strong); line-height: 1.2; color: var(--gold-light); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
   #live:empty { visibility: hidden; }
-  #live::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff6a4d; box-shadow: 0 0 0 0 rgba(255, 106, 77, .6); animation: beat 2.4s ease-out infinite; }
+  #live::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--signal); animation: beat var(--loop) ease-out infinite; }
   @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(255, 106, 77, .55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255, 106, 77, 0); } }
-  #live b { font-variant-numeric: tabular-nums; color: #fff8ea; }
-  #enter h1 { margin: 0; font-family: var(--heading); font-weight: 900; font-size: clamp(54px, 7.2vw, 116px); line-height: .98; letter-spacing: -.01em; text-shadow: 0 2px 34px rgba(0, 0, 0, .35); }
+  #live b { font-variant-numeric: tabular-nums; color: var(--light); }
+  #enter h1 { margin: 0; font-family: var(--heading); font-weight: var(--w-display); font-size: clamp(54px, 7.2vw, 116px); line-height: .98; letter-spacing: -.01em; text-shadow: 0 2px 34px rgba(0, 0, 0, .35); }
   #enter h1 span { display: block; }
   :root[dir="ltr"] #enter h1 { font-size: clamp(48px, 5.8vw, 92px); }
-  #enter .lead { margin: 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; color: rgba(255, 248, 234, .9); text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
-  #enter .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 6px; }
-  #go { min-height: 60px; padding: 0 38px; display: inline-flex; align-items: center; gap: 14px; font-size: clamp(20px, 1.7vw, 24px); font-weight: 900; color: var(--ink);
-    background: linear-gradient(#ffe7a6, var(--gold)); border: 0; border-radius: 99px; box-shadow: 0 12px 36px rgba(224, 169, 58, .42), inset 0 1px 0 rgba(255, 255, 255, .65);
-    transition: transform .2s ease, box-shadow .2s ease, filter .4s ease; }
-  #go::after { content: "←"; font-family: system-ui, sans-serif; font-weight: 700; }
-  :root[dir="ltr"] #go::after { content: "→"; }
-  #go:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(224, 169, 58, .55), inset 0 1px 0 rgba(255, 255, 255, .65); }
-  #go:focus-visible, #enter-lang:focus-visible { outline: 3px solid #fff8ea; outline-offset: 3px; }
+  #enter .lead { margin: 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; color: var(--light); text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+  #enter .cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: 6px; }
+  #go { min-height: var(--hit-lg); padding: 0 38px; gap: var(--s-3); font-size: clamp(20px, 1.7vw, 24px); font-weight: var(--w-display); }
+  /* The arrow is the icon set's arrow, drawn as a mask so the words can be swapped without touching it; it points the way the
+     language reads. */
+  #go::after { content: ""; flex: none; width: 22px; height: 22px; background: currentColor;
+    -webkit-mask: var(--icon-arrow) center / contain no-repeat; mask: var(--icon-arrow) center / contain no-repeat; }
+  :root[dir="rtl"] #go::after { transform: scaleX(-1); }
+  #go:focus-visible, #enter-lang:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
   /* Pressed before the Mount is ready: the choice is kept and the glide starts by itself, so the button says it is on its way. */
   #go[data-state="waiting"] { cursor: progress; box-shadow: none; animation: waiting 1.6s ease-in-out infinite; }
-  #enter #go[data-state="waiting"]::after { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(43, 29, 18, .3); border-top-color: var(--ink); animation: spin .9s linear infinite; }
+  #enter #go[data-state="waiting"]::after { width: 16px; height: 16px; border-radius: 50%; background: none; -webkit-mask: none; mask: none; transform: none;
+    border: 2.5px solid rgba(43, 29, 18, .3); border-top-color: var(--ink); animation: spin .9s linear infinite; }
   @keyframes waiting { 50% { filter: brightness(1.08) saturate(.85); } }
   @keyframes spin { to { transform: rotate(1turn); } }
-  #load { width: min(240px, 100%); height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 243, 214, .22); transition: opacity .8s ease; }
+  #load { width: min(240px, 100%); height: 3px; border-radius: var(--r-pill); overflow: hidden; background: rgba(255, 243, 214, .22); transition: opacity var(--slow) ease; }
   #load i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s ease; }
   #enter.ready #load { opacity: 0; }
-  #enter .fine { margin: 0; max-width: 34em; font-size: 13.5px; line-height: 1.45; color: rgba(255, 248, 234, .7); }
+  #enter .fine { margin: 0; max-width: 34em; font-size: var(--t-sm); line-height: 1.45; color: var(--light-muted); }
   #enter .note { font-style: italic; }
-  #enter-lang { position: absolute; top: var(--top); left: var(--edge); min-width: 44px; min-height: 44px; padding: 8px 16px; border-radius: 99px;
-    background: rgba(8, 10, 26, .45); border: 1px solid var(--line); backdrop-filter: blur(6px); font: 15px system-ui, sans-serif; }
+  #enter-lang { position: absolute; top: var(--top); left: var(--edge); }
   /* An upright screen: the name in the sky over the Sanctuary, the rest at the foot of the picture. */
   @media (orientation: portrait) and (max-width: 1100px) {
-    #enter::before { background: linear-gradient(to bottom, rgba(8, 10, 26, .72) 0%, rgba(8, 10, 26, .2) 24%, rgba(8, 10, 26, 0) 36%,
-      rgba(8, 10, 26, 0) 50%, rgba(8, 10, 26, .78) 70%, rgba(8, 10, 26, .95) 100%); }
-    #enter .panel { inset: 0; width: auto; transform: none; padding: calc(var(--top) + 64px) 22px calc(var(--bottom) + 12px); gap: 12px; animation-name: rise-up; }
+    #enter::before { background: linear-gradient(to bottom, rgba(7, 11, 31, .72) 0%, rgba(7, 11, 31, .2) 24%, rgba(7, 11, 31, 0) 36%,
+      rgba(7, 11, 31, 0) 50%, rgba(7, 11, 31, .78) 70%, rgba(7, 11, 31, .95) 100%); }
+    #enter .panel { inset: 0; width: auto; transform: none; padding: calc(var(--top) + 64px) 22px calc(var(--bottom) + var(--s-3)); gap: var(--s-3); animation-name: rise-up; }
     @keyframes rise-up { from { opacity: 0; transform: translateY(14px); } }
     #enter .head { gap: 10px; margin-bottom: auto; }
-    #enter .body { gap: 12px; }
+    #enter .body { gap: var(--s-3); }
     #enter h1 { font-size: clamp(42px, 12.4vw, 64px); }
-    #enter .lead { font-size: 16px; line-height: 1.5; }
+    #enter .lead { font-size: var(--t-ui); line-height: 1.5; }
     #enter .cta { margin-top: 2px; }
-    #go { flex: 1 1 100%; justify-content: center; }
+    #go { flex: 1 1 100%; }
     #load { width: 100%; }
-    #enter .fine { font-size: 12.5px; }
+    #enter .fine { font-size: var(--t-xs); }
   }
   /* A phone on its side: the same column, smaller, and only what fits. */
   @media (orientation: landscape) and (max-height: 560px) {
     #enter .panel { width: min(520px, 56vw); gap: 10px; }
-    #enter .head, #enter .body { gap: 8px; }
+    #enter .head, #enter .body { gap: var(--s-2); }
     #enter h1 { font-size: clamp(34px, 5.6vw, 52px); }
-    #enter .lead { font-size: 14.5px; line-height: 1.45; }
-    #go { min-height: 48px; padding: 0 26px; }
-    #enter .fine { font-size: 12px; }
+    #enter .lead { font-size: var(--t-body); line-height: 1.45; }
+    #go { min-height: var(--hit-row); padding: 0 26px; }
+    #enter .fine { font-size: var(--t-xs); }
     #touch-hint { display: none; }
   }
-  #skip { position: fixed; z-index: 5; bottom: var(--bottom); left: 50%; transform: translateX(-50%); min-height: 44px; padding: 8px 18px; border-radius: 99px;
-    background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; }
+  #skip { position: fixed; z-index: 5; bottom: var(--bottom); left: 50%; transform: translateX(-50%); }
   @media (max-height: 500px) {
-    #note { width: min(360px, 46vw); max-height: 52vh; bottom: var(--bottom); font-size: 13px; }
-    #clock { font-size: 13px; padding: 6px 10px; } #clock b { font-size: 15px; }
-    #moments { top: calc(var(--top) + 60px); max-height: 70vh; }
+    #note { width: min(360px, 46vw); max-height: 52vh; bottom: var(--bottom); --t-body: 13.5px; }
+    #clock { font-size: var(--t-sm); } #clock b { font-size: var(--t-body); }
+    #moments { max-height: 70vh; }
   }
   /* `?clean=1` (tests and screenshots only, never offered in the page): hide the page's own chrome so a hero shot is the picture. */
   body.clean #bubbles, body.clean #when, body.clean #moments, body.clean #clock, body.clean #bar, body.clean #menu, body.clean #note, body.clean #follow, body.clean #back, body.clean #heard,
@@ -274,7 +341,7 @@
   <hr>
   <button id="lang" type="button"><b>English</b></button>
 </section>
-<section id="note" hidden role="region"><header><span id="note-kind"></span><button id="note-fold" aria-label="fold">▾</button></header><p id="note-text" aria-live="polite"></p><div id="note-line" hidden><p><b id="note-src-k"></b> <span id="note-src"></span></p><p><b id="note-ours-k"></b> <span id="note-ours"></span></p></div></section>
+<section id="note" hidden role="region"><header><span id="note-kind"></span><button id="note-fold" aria-label="fold"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header><p id="note-text" aria-live="polite"></p><div id="note-line" hidden><p><b id="note-src-k"></b> <span id="note-src"></span></p><p><b id="note-ours-k"></b> <span id="note-ours"></span></p></div></section>
 <button id="follow" hidden></button>
 <button id="back" hidden></button>
 <div id="heard" hidden aria-live="polite"></div>
@@ -303,7 +370,7 @@
 <button id="skip" hidden data-he="דלגו" data-en="Skip"></button>
 <main id="plain" hidden><h1 id="plain-title"></h1><p id="plain-lead"></p><div id="plain-clock"></div><div id="plain-notes"></div><p id="plain-disclaimer"></p><button id="plain-lang"></button></main>
 <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#0b1030;color:#fff3d6;z-index:9">הר הבית, עכשיו דורש JavaScript. · The Temple Mount, now needs JavaScript.</p></noscript>
-<script type="application/json" id="boot-files">[{"u":"./main.js","k":"m","b":43498},{"u":"./scene/world-scene.js","k":"m","b":43562},{"u":"./controls.js","k":"m","b":5334},{"u":"./scene/arrival.js","k":"m","b":1098},{"u":"./scene/overview-camera.js","k":"m","b":8154},{"u":"./world/places.js","k":"m","b":28686},{"u":"./audio.js","k":"m","b":29690},{"u":"./world/world.js","k":"m","b":4948},{"u":"./world/moments.js","k":"m","b":2125},{"u":"./world/calendar.js","k":"m","b":4853},{"u":"./world/soundscape.js","k":"m","b":12735},{"u":"./world/notes.js","k":"m","b":90863},{"u":"./world/note-line.js","k":"m","b":12363},{"u":"./world/jericho.js","k":"m","b":1833},{"u":"./world/cast.js","k":"m","b":3685},{"u":"./ui-text.js","k":"m","b":6852},{"u":"./world/bookmarks.js","k":"m","b":185},{"u":"./world/units.js","k":"m","b":1608},{"u":"./scene/camera-feel.js","k":"m","b":2778},{"u":"./scene/courtyard.js","k":"m","b":4896},{"u":"./world/emitters.js","k":"m","b":4917},{"u":"./boot.js","k":"m","b":3130},{"u":"./vendor/three/three.module.min.js","k":"m","b":338836},{"u":"./vendor/three/addons/postprocessing/EffectComposer.js","k":"m","b":8477},{"u":"./vendor/three/addons/postprocessing/RenderPass.js","k":"m","b":4112},{"u":"./vendor/three/addons/postprocessing/GTAOPass.js","k":"m","b":19890},{"u":"./vendor/three/addons/postprocessing/UnrealBloomPass.js","k":"m","b":14388},{"u":"./vendor/three/addons/postprocessing/OutputPass.js","k":"m","b":4029},{"u":"./scene/kit.js","k":"m","b":31531},{"u":"./scene/atmosphere.js","k":"m","b":2154},{"u":"./scene/haze.js","k":"m","b":1497},{"u":"./scene/sky-dome.js","k":"m","b":3589},{"u":"./scene/tier-look.js","k":"m","b":409},{"u":"./scene/textures.js","k":"m","b":2456},{"u":"./scene/dressing.js","k":"m","b":2855},{"u":"./scene/hero-objects.js","k":"m","b":4518},{"u":"./scene/life.js","k":"m","b":19227},{"u":"./scene/life-clock.js","k":"m","b":2525},{"u":"./world/beit-hamoked.js","k":"m","b":12945},{"u":"./scene/altar-fire.js","k":"m","b":5116},{"u":"./scene/altar-column.js","k":"m","b":1808},{"u":"./world/schedule.js","k":"m","b":12978},{"u":"./world/figure-seed.js","k":"m","b":8110},{"u":"./scene/figures.js","k":"m","b":35259},{"u":"./scene/lod.js","k":"m","b":2466},{"u":"./scene/far-crowd.js","k":"m","b":14248},{"u":"./scene/sleep.js","k":"m","b":3778},{"u":"./scene/temple.js","k":"m","b":61751},{"u":"./scene/land.js","k":"m","b":13195},{"u":"./scene/backdrop.js","k":"m","b":3089},{"u":"./scene/hero.js","k":"m","b":5245},{"u":"./scene/walls.js","k":"m","b":3958},{"u":"./scene/plaza.js","k":"m","b":1568},{"u":"./scene/enclosure.js","k":"m","b":8397},{"u":"./scene/royal-stoa.js","k":"m","b":13456},{"u":"./scene/porticoes.js","k":"m","b":5871},{"u":"./scene/robinsons-arch.js","k":"m","b":5876},{"u":"./scene/huldah-gates.js","k":"m","b":4694},{"u":"./scene/mount-gates.js","k":"m","b":6539},{"u":"./scene/bridge.js","k":"m","b":5148},{"u":"./scene/antonia.js","k":"m","b":5605},{"u":"./scene/floor-inlay.js","k":"m","b":2627},{"u":"./scene/sunshafts.js","k":"m","b":2460},{"u":"./scene/lab.js","k":"m","b":2895},{"u":"./scene/tiers.js","k":"m","b":7454},{"u":"./world/sky.js","k":"m","b":4258},{"u":"./world/shadow-box.js","k":"m","b":1543},{"u":"./world/sanctuary-plan.js","k":"m","b":1817},{"u":"./world/mount.js","k":"m","b":5482},{"u":"./story/ground.js","k":"m","b":3518},{"u":"./world/chambers.js","k":"m","b":808},{"u":"./world/chamber-rooms.js","k":"m","b":7697},{"u":"./world/semicircle.js","k":"m","b":1115},{"u":"./world/slaughter-layout.js","k":"m","b":1490},{"u":"./world/court-levels.js","k":"m","b":5669},{"u":"./world/court-gates.js","k":"m","b":2974},{"u":"./world/gate-approaches.js","k":"m","b":5353},{"u":"./world/plaza-layout.js","k":"m","b":3611},{"u":"./world/antonia-plan.js","k":"m","b":202},{"u":"./world/acoustics.js","k":"m","b":5291},{"u":"./world/routines.js","k":"m","b":19140},{"u":"./world/song.js","k":"m","b":346},{"u":"./story/director.js","k":"m","b":5649},{"u":"./story/chapter-1.js","k":"m","b":16040},{"u":"./world/siloam.js","k":"m","b":1731},{"u":"./world/north.js","k":"m","b":2684},{"u":"./world/city-plan.js","k":"m","b":9027},{"u":"./vendor/three/three.core.min.js","k":"m","b":380374},{"u":"./vendor/three/addons/shaders/CopyShader.js","k":"m","b":729},{"u":"./vendor/three/addons/postprocessing/ShaderPass.js","k":"m","b":3228},{"u":"./vendor/three/addons/postprocessing/MaskPass.js","k":"m","b":4694},{"u":"./vendor/three/addons/postprocessing/Pass.js","k":"m","b":4218},{"u":"./vendor/three/addons/shaders/GTAOShader.js","k":"m","b":11910},{"u":"./vendor/three/addons/shaders/PoissonDenoiseShader.js","k":"m","b":6945},{"u":"./vendor/three/addons/math/SimplexNoise.js","k":"m","b":15154},{"u":"./vendor/three/addons/shaders/LuminosityHighPassShader.js","k":"m","b":1291},{"u":"./vendor/three/addons/shaders/OutputShader.js","k":"m","b":1876},{"u":"./vendor/three/addons/objects/Sky.js","k":"m","b":7257},{"u":"./vendor/three/addons/loaders/GLTFLoader.js","k":"m","b":114649},{"u":"./vendor/three/addons/loaders/KTX2Loader.js","k":"m","b":31593},{"u":"./vendor/three/addons/libs/meshopt_decoder.module.js","k":"m","b":24848},{"u":"./scene/menorah.js","k":"m","b":1433},{"u":"./scene/laver.js","k":"m","b":1882},{"u":"./world/tasks.js","k":"m","b":819},{"u":"./world/passers.js","k":"m","b":4194},{"u":"./vendor/three/addons/utils/SkeletonUtils.js","k":"m","b":11062},{"u":"./world/rotation.js","k":"m","b":1904},{"u":"./scene/figure-family.js","k":"m","b":304},{"u":"./scene/walk-phase.js","k":"m","b":458},{"u":"./scene/body-intent.js","k":"m","b":3155},{"u":"./scene/body-language.js","k":"m","b":2578},{"u":"./scene/far-clip.js","k":"m","b":1547},{"u":"./scene/chambers.js","k":"m","b":1814},{"u":"./scene/altar-fire-mesh.js","k":"m","b":13811},{"u":"./scene/semicircle-steps.js","k":"m","b":3299},{"u":"./scene/nicanor-house.js","k":"m","b":7819},{"u":"./scene/chamber-interiors.js","k":"m","b":2658},{"u":"./scene/beit-hamoked.js","k":"m","b":13394},{"u":"./scene/altar-drain.js","k":"m","b":1292},{"u":"./scene/porch-steps.js","k":"m","b":2930},{"u":"./scene/court-gate-meshes.js","k":"m","b":2519},{"u":"./scene/gate-approaches.js","k":"m","b":3427},{"u":"./scene/balcony.js","k":"m","b":1663},{"u":"./scene/slaughter-place.js","k":"m","b":4020},{"u":"./scene/order.js","k":"m","b":13489},{"u":"./scene/city.js","k":"m","b":11806},{"u":"./scene/land-grid.js","k":"m","b":3471},{"u":"./scene/surroundings.js","k":"m","b":12745},{"u":"./world/garments.js","k":"m","b":4573},{"u":"./world/festivals.js","k":"m","b":7326},{"u":"./world/routines/courtyard-dawn.js","k":"m","b":1623},{"u":"./world/routines/courtyard-festival.js","k":"m","b":1465},{"u":"./world/routines/day-crowd.js","k":"m","b":3693},{"u":"./world/routines/courts-morning.js","k":"m","b":2227},{"u":"./world/routines/high-priest.js","k":"m","b":1736},{"u":"./world/routines/womens-court.js","k":"m","b":1852},{"u":"./vendor/three/addons/utils/BufferGeometryUtils.js","k":"m","b":35538},{"u":"./vendor/three/addons/utils/WorkerPool.js","k":"m","b":3110},{"u":"./vendor/three/addons/libs/ktx-parse.module.js","k":"m","b":19440},{"u":"./vendor/three/addons/libs/zstddec.module.js","k":"m","b":39754},{"u":"./vendor/three/addons/math/ColorSpaces.js","k":"m","b":3809},{"u":"./scene/altar-plume.js","k":"m","b":5575},{"u":"./scene/spark-points.js","k":"m","b":733},{"u":"./world/altar-drain.js","k":"m","b":818},{"u":"./scene/city-walls.js","k":"m","b":31726},{"u":"./scene/city-lamps.js","k":"m","b":1107},{"u":"./scene/north.js","k":"m","b":7381},{"u":"./assets/manifest.json","k":"f","b":3292,"p":"high"},{"u":"./content/layout.json","k":"f","b":12517,"p":"high"},{"u":"./assets/stone/marble-color-1k.flip.ktx2","k":"f","b":125551,"p":"low"},{"u":"./assets/masonry/front-color-1k.flip.ktx2","k":"f","b":139228,"p":"low"},{"u":"./assets/masonry/paving-color-1k.flip.ktx2","k":"f","b":139293,"p":"low"},{"u":"./assets/courtyard/courtyard-ground-ao-1k.flip.ktx2","k":"f","b":41481,"p":"low"},{"u":"./assets/props/dressing/dressing.json","k":"f","b":1724,"p":"low"},{"u":"./assets/props/menorah/menorah.glb","k":"f","b":562640,"p":"low"},{"u":"./assets/props/laver/laver.glb","k":"f","b":218768,"p":"low"},{"u":"./assets/props/altar/altar.glb","k":"f","b":12852,"p":"low"},{"u":"./assets/people/figure-near.glb","k":"f","b":547336,"p":"low"},{"u":"./assets/people/figure-mid.glb","k":"f","b":198644,"p":"low"},{"u":"./assets/people/motions.glb","k":"f","b":307328,"p":"low"},{"u":"./assets/people/motions.json","k":"f","b":757,"p":"low"},{"u":"./assets/people/figure-parts.json","k":"f","b":3908,"p":"low"},{"u":"./assets/walls/stone-normal-1k.jpg","k":"i","b":23091,"p":"low"},{"u":"./assets/walls/stone-rough.jpg","k":"i","b":118795,"p":"low"},{"u":"./assets/masonry/wall-surface-color-1k.jpg","k":"i","b":291123,"p":"low"},{"u":"./assets/masonry/wall-surface-rough.jpg","k":"i","b":84712,"p":"low"},{"u":"./assets/masonry/front-rough.jpg","k":"i","b":74592,"p":"low"},{"u":"./assets/masonry/paving-rough.jpg","k":"i","b":121941,"p":"low"},{"u":"./assets/masonry/herodian-color.jpg","k":"i","b":19698,"p":"low"},{"u":"./assets/masonry/herodian-normal.jpg","k":"i","b":36906,"p":"low"},{"u":"./assets/masonry/herodian-rough.jpg","k":"i","b":24424,"p":"low"},{"u":"./assets/masonry/herodian-ao.jpg","k":"i","b":15879,"p":"low"},{"u":"./assets/masonry/plates-orm.jpg","k":"i","b":303915,"p":"low"},{"u":"./assets/masonry/plates-color.jpg","k":"i","b":146614,"p":"low"},{"u":"./assets/masonry/plates-normal.jpg","k":"i","b":80203,"p":"low"},{"u":"./assets/masonry/stoa-floor-ao.jpg","k":"i","b":2283,"p":"low"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.js","k":"f","b":57529,"p":"high"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.wasm","k":"f","b":527333,"p":"high"},{"u":"./assets/props/dressing/water-vessel/water-vessel.glb","k":"f","b":16116,"p":"low"},{"u":"./assets/props/dressing/wood-stack/wood-stack.glb","k":"f","b":22512,"p":"low"},{"u":"./assets/props/dressing/ash-pan/ash-pan.glb","k":"f","b":16028,"p":"low"},{"u":"./assets/props/dressing/basket/basket.glb","k":"f","b":23784,"p":"low"},{"u":"./assets/props/dressing/lamp-stand/lamp-stand.glb","k":"f","b":11216,"p":"low"},{"u":"./assets/props/laver/bronze-orm.jpg","k":"i","b":184354,"p":"low"},{"u":"./assets/props/laver/bronze-color.jpg","k":"i","b":112663,"p":"low"},{"u":"./assets/props/laver/bronze-normal.jpg","k":"i","b":112099,"p":"low"},{"u":"./assets/props/laver/wood-orm.jpg","k":"i","b":206285,"p":"low"},{"u":"./assets/props/laver/wood-color.jpg","k":"i","b":117886,"p":"low"},{"u":"./assets/props/laver/wood-normal.jpg","k":"i","b":161819,"p":"low"},{"u":"./assets/props/altar/stone-color.jpg","k":"i","b":187984,"p":"low"},{"u":"./assets/props/altar/stone-normal.jpg","k":"i","b":104743,"p":"low"},{"u":"./assets/props/altar/mask.jpg","k":"i","b":78551,"p":"low"},{"u":"./assets/props/altar/stone-rough.jpg","k":"i","b":22025,"p":"low"},{"u":"./assets/people/body-ao.jpg","k":"i","b":54899,"p":"low"},{"u":"./assets/people/body-color.jpg","k":"i","b":124042,"p":"low"},{"u":"./assets/people/body-normal.jpg","k":"i","b":60585,"p":"low"},{"u":"./assets/people/eyes-color.jpg","k":"i","b":7439,"p":"low"},{"u":"./assets/people/garment-ao.jpg","k":"i","b":88998,"p":"low"},{"u":"./assets/people/garment-color.jpg","k":"i","b":175938,"p":"low"},{"u":"./assets/people/garment-normal.jpg","k":"i","b":88165,"p":"low"},{"u":"./assets/people/hair-color.png","k":"i","b":527295,"p":"low"},{"u":"./assets/people/hair-normal.jpg","k":"i","b":82258,"p":"low"},{"u":"./assets/people/hair-stub-color.png","k":"i","b":214351,"p":"low"},{"u":"./assets/people/figure-far.glb","k":"f","b":24376,"p":"low"},{"u":"./assets/people/figure-far.json","k":"f","b":955,"p":"low"},{"u":"./assets/people-levite/dress-far.glb","k":"f","b":26840,"p":"low"},{"u":"./assets/people-levite/dress-far.json","k":"f","b":430,"p":"low"},{"u":"./assets/people-lay/dress-far.glb","k":"f","b":28592,"p":"low"},{"u":"./assets/people-lay/dress-far.json","k":"f","b":470,"p":"low"},{"u":"./assets/people-woman/dress-far.glb","k":"f","b":24216,"p":"low"},{"u":"./assets/people-woman/dress-far.json","k":"f","b":363,"p":"low"},{"u":"./assets/people-child/dress-far.glb","k":"f","b":23392,"p":"low"},{"u":"./assets/people-child/dress-far.json","k":"f","b":360,"p":"low"}]</script>
+<script type="application/json" id="boot-files">[{"u":"./main.js","k":"m","b":43508},{"u":"./scene/world-scene.js","k":"m","b":43562},{"u":"./controls.js","k":"m","b":5334},{"u":"./scene/arrival.js","k":"m","b":1098},{"u":"./scene/overview-camera.js","k":"m","b":8154},{"u":"./world/places.js","k":"m","b":28686},{"u":"./audio.js","k":"m","b":29690},{"u":"./world/world.js","k":"m","b":4948},{"u":"./world/moments.js","k":"m","b":2125},{"u":"./world/calendar.js","k":"m","b":4853},{"u":"./world/soundscape.js","k":"m","b":12735},{"u":"./world/notes.js","k":"m","b":90863},{"u":"./world/note-line.js","k":"m","b":12363},{"u":"./world/jericho.js","k":"m","b":1833},{"u":"./world/cast.js","k":"m","b":3685},{"u":"./ui-text.js","k":"m","b":6852},{"u":"./world/bookmarks.js","k":"m","b":185},{"u":"./world/units.js","k":"m","b":1608},{"u":"./scene/camera-feel.js","k":"m","b":2778},{"u":"./scene/courtyard.js","k":"m","b":4896},{"u":"./world/emitters.js","k":"m","b":4917},{"u":"./boot.js","k":"m","b":3130},{"u":"./vendor/three/three.module.min.js","k":"m","b":338836},{"u":"./vendor/three/addons/postprocessing/EffectComposer.js","k":"m","b":8477},{"u":"./vendor/three/addons/postprocessing/RenderPass.js","k":"m","b":4112},{"u":"./vendor/three/addons/postprocessing/GTAOPass.js","k":"m","b":19890},{"u":"./vendor/three/addons/postprocessing/UnrealBloomPass.js","k":"m","b":14388},{"u":"./vendor/three/addons/postprocessing/OutputPass.js","k":"m","b":4029},{"u":"./scene/kit.js","k":"m","b":31531},{"u":"./scene/atmosphere.js","k":"m","b":2154},{"u":"./scene/haze.js","k":"m","b":1497},{"u":"./scene/sky-dome.js","k":"m","b":3589},{"u":"./scene/tier-look.js","k":"m","b":409},{"u":"./scene/textures.js","k":"m","b":2456},{"u":"./scene/dressing.js","k":"m","b":2855},{"u":"./scene/hero-objects.js","k":"m","b":4518},{"u":"./scene/life.js","k":"m","b":19227},{"u":"./scene/life-clock.js","k":"m","b":2525},{"u":"./world/beit-hamoked.js","k":"m","b":12945},{"u":"./scene/altar-fire.js","k":"m","b":5116},{"u":"./scene/altar-column.js","k":"m","b":1808},{"u":"./world/schedule.js","k":"m","b":12978},{"u":"./world/figure-seed.js","k":"m","b":8110},{"u":"./scene/figures.js","k":"m","b":35259},{"u":"./scene/lod.js","k":"m","b":2466},{"u":"./scene/far-crowd.js","k":"m","b":14248},{"u":"./scene/sleep.js","k":"m","b":3778},{"u":"./scene/temple.js","k":"m","b":61751},{"u":"./scene/land.js","k":"m","b":13195},{"u":"./scene/backdrop.js","k":"m","b":3089},{"u":"./scene/hero.js","k":"m","b":5245},{"u":"./scene/walls.js","k":"m","b":3958},{"u":"./scene/plaza.js","k":"m","b":1568},{"u":"./scene/enclosure.js","k":"m","b":8397},{"u":"./scene/royal-stoa.js","k":"m","b":13456},{"u":"./scene/porticoes.js","k":"m","b":5871},{"u":"./scene/robinsons-arch.js","k":"m","b":5876},{"u":"./scene/huldah-gates.js","k":"m","b":4694},{"u":"./scene/mount-gates.js","k":"m","b":6539},{"u":"./scene/bridge.js","k":"m","b":5148},{"u":"./scene/antonia.js","k":"m","b":5605},{"u":"./scene/floor-inlay.js","k":"m","b":2627},{"u":"./scene/sunshafts.js","k":"m","b":2460},{"u":"./scene/lab.js","k":"m","b":2895},{"u":"./scene/tiers.js","k":"m","b":7454},{"u":"./world/sky.js","k":"m","b":4258},{"u":"./world/shadow-box.js","k":"m","b":1543},{"u":"./world/sanctuary-plan.js","k":"m","b":1817},{"u":"./world/mount.js","k":"m","b":5482},{"u":"./story/ground.js","k":"m","b":3518},{"u":"./world/chambers.js","k":"m","b":808},{"u":"./world/chamber-rooms.js","k":"m","b":7697},{"u":"./world/semicircle.js","k":"m","b":1115},{"u":"./world/slaughter-layout.js","k":"m","b":1490},{"u":"./world/court-levels.js","k":"m","b":5669},{"u":"./world/court-gates.js","k":"m","b":2974},{"u":"./world/gate-approaches.js","k":"m","b":5353},{"u":"./world/plaza-layout.js","k":"m","b":3611},{"u":"./world/antonia-plan.js","k":"m","b":202},{"u":"./world/acoustics.js","k":"m","b":5291},{"u":"./world/routines.js","k":"m","b":19140},{"u":"./world/song.js","k":"m","b":346},{"u":"./story/director.js","k":"m","b":5649},{"u":"./story/chapter-1.js","k":"m","b":16040},{"u":"./world/siloam.js","k":"m","b":1731},{"u":"./world/north.js","k":"m","b":2684},{"u":"./world/city-plan.js","k":"m","b":9027},{"u":"./vendor/three/three.core.min.js","k":"m","b":380374},{"u":"./vendor/three/addons/shaders/CopyShader.js","k":"m","b":729},{"u":"./vendor/three/addons/postprocessing/ShaderPass.js","k":"m","b":3228},{"u":"./vendor/three/addons/postprocessing/MaskPass.js","k":"m","b":4694},{"u":"./vendor/three/addons/postprocessing/Pass.js","k":"m","b":4218},{"u":"./vendor/three/addons/shaders/GTAOShader.js","k":"m","b":11910},{"u":"./vendor/three/addons/shaders/PoissonDenoiseShader.js","k":"m","b":6945},{"u":"./vendor/three/addons/math/SimplexNoise.js","k":"m","b":15154},{"u":"./vendor/three/addons/shaders/LuminosityHighPassShader.js","k":"m","b":1291},{"u":"./vendor/three/addons/shaders/OutputShader.js","k":"m","b":1876},{"u":"./vendor/three/addons/objects/Sky.js","k":"m","b":7257},{"u":"./vendor/three/addons/loaders/GLTFLoader.js","k":"m","b":114649},{"u":"./vendor/three/addons/loaders/KTX2Loader.js","k":"m","b":31593},{"u":"./vendor/three/addons/libs/meshopt_decoder.module.js","k":"m","b":24848},{"u":"./scene/menorah.js","k":"m","b":1433},{"u":"./scene/laver.js","k":"m","b":1882},{"u":"./world/tasks.js","k":"m","b":819},{"u":"./world/passers.js","k":"m","b":4194},{"u":"./vendor/three/addons/utils/SkeletonUtils.js","k":"m","b":11062},{"u":"./world/rotation.js","k":"m","b":1904},{"u":"./scene/figure-family.js","k":"m","b":304},{"u":"./scene/walk-phase.js","k":"m","b":458},{"u":"./scene/body-intent.js","k":"m","b":3155},{"u":"./scene/body-language.js","k":"m","b":2578},{"u":"./scene/far-clip.js","k":"m","b":1547},{"u":"./scene/chambers.js","k":"m","b":1814},{"u":"./scene/altar-fire-mesh.js","k":"m","b":13811},{"u":"./scene/semicircle-steps.js","k":"m","b":3299},{"u":"./scene/nicanor-house.js","k":"m","b":7819},{"u":"./scene/chamber-interiors.js","k":"m","b":2658},{"u":"./scene/beit-hamoked.js","k":"m","b":13394},{"u":"./scene/altar-drain.js","k":"m","b":1292},{"u":"./scene/porch-steps.js","k":"m","b":2930},{"u":"./scene/court-gate-meshes.js","k":"m","b":2519},{"u":"./scene/gate-approaches.js","k":"m","b":3427},{"u":"./scene/balcony.js","k":"m","b":1663},{"u":"./scene/slaughter-place.js","k":"m","b":4020},{"u":"./scene/order.js","k":"m","b":13489},{"u":"./scene/city.js","k":"m","b":11806},{"u":"./scene/land-grid.js","k":"m","b":3471},{"u":"./scene/surroundings.js","k":"m","b":12745},{"u":"./world/garments.js","k":"m","b":4573},{"u":"./world/festivals.js","k":"m","b":7326},{"u":"./world/routines/courtyard-dawn.js","k":"m","b":1623},{"u":"./world/routines/courtyard-festival.js","k":"m","b":1465},{"u":"./world/routines/day-crowd.js","k":"m","b":3693},{"u":"./world/routines/courts-morning.js","k":"m","b":2227},{"u":"./world/routines/high-priest.js","k":"m","b":1736},{"u":"./world/routines/womens-court.js","k":"m","b":1852},{"u":"./vendor/three/addons/utils/BufferGeometryUtils.js","k":"m","b":35538},{"u":"./vendor/three/addons/utils/WorkerPool.js","k":"m","b":3110},{"u":"./vendor/three/addons/libs/ktx-parse.module.js","k":"m","b":19440},{"u":"./vendor/three/addons/libs/zstddec.module.js","k":"m","b":39754},{"u":"./vendor/three/addons/math/ColorSpaces.js","k":"m","b":3809},{"u":"./scene/altar-plume.js","k":"m","b":5575},{"u":"./scene/spark-points.js","k":"m","b":733},{"u":"./world/altar-drain.js","k":"m","b":818},{"u":"./scene/city-walls.js","k":"m","b":31726},{"u":"./scene/city-lamps.js","k":"m","b":1107},{"u":"./scene/north.js","k":"m","b":7381},{"u":"./assets/manifest.json","k":"f","b":3292,"p":"high"},{"u":"./content/layout.json","k":"f","b":12517,"p":"high"},{"u":"./assets/stone/marble-color-1k.flip.ktx2","k":"f","b":125551,"p":"low"},{"u":"./assets/masonry/front-color-1k.flip.ktx2","k":"f","b":139228,"p":"low"},{"u":"./assets/masonry/paving-color-1k.flip.ktx2","k":"f","b":139293,"p":"low"},{"u":"./assets/courtyard/courtyard-ground-ao-1k.flip.ktx2","k":"f","b":41481,"p":"low"},{"u":"./assets/props/dressing/dressing.json","k":"f","b":1724,"p":"low"},{"u":"./assets/props/menorah/menorah.glb","k":"f","b":562640,"p":"low"},{"u":"./assets/props/laver/laver.glb","k":"f","b":218768,"p":"low"},{"u":"./assets/props/altar/altar.glb","k":"f","b":12852,"p":"low"},{"u":"./assets/people/figure-near.glb","k":"f","b":547336,"p":"low"},{"u":"./assets/people/figure-mid.glb","k":"f","b":198644,"p":"low"},{"u":"./assets/people/motions.glb","k":"f","b":307328,"p":"low"},{"u":"./assets/people/motions.json","k":"f","b":757,"p":"low"},{"u":"./assets/people/figure-parts.json","k":"f","b":3908,"p":"low"},{"u":"./assets/walls/stone-normal-1k.jpg","k":"i","b":23091,"p":"low"},{"u":"./assets/walls/stone-rough.jpg","k":"i","b":118795,"p":"low"},{"u":"./assets/masonry/wall-surface-color-1k.jpg","k":"i","b":291123,"p":"low"},{"u":"./assets/masonry/wall-surface-rough.jpg","k":"i","b":84712,"p":"low"},{"u":"./assets/masonry/front-rough.jpg","k":"i","b":74592,"p":"low"},{"u":"./assets/masonry/paving-rough.jpg","k":"i","b":121941,"p":"low"},{"u":"./assets/masonry/herodian-color.jpg","k":"i","b":19698,"p":"low"},{"u":"./assets/masonry/herodian-normal.jpg","k":"i","b":36906,"p":"low"},{"u":"./assets/masonry/herodian-rough.jpg","k":"i","b":24424,"p":"low"},{"u":"./assets/masonry/herodian-ao.jpg","k":"i","b":15879,"p":"low"},{"u":"./assets/masonry/plates-orm.jpg","k":"i","b":303915,"p":"low"},{"u":"./assets/masonry/plates-color.jpg","k":"i","b":146614,"p":"low"},{"u":"./assets/masonry/plates-normal.jpg","k":"i","b":80203,"p":"low"},{"u":"./assets/masonry/stoa-floor-ao.jpg","k":"i","b":2283,"p":"low"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.js","k":"f","b":57529,"p":"high"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.wasm","k":"f","b":527333,"p":"high"},{"u":"./assets/props/dressing/water-vessel/water-vessel.glb","k":"f","b":16116,"p":"low"},{"u":"./assets/props/dressing/wood-stack/wood-stack.glb","k":"f","b":22512,"p":"low"},{"u":"./assets/props/dressing/ash-pan/ash-pan.glb","k":"f","b":16028,"p":"low"},{"u":"./assets/props/dressing/basket/basket.glb","k":"f","b":23784,"p":"low"},{"u":"./assets/props/dressing/lamp-stand/lamp-stand.glb","k":"f","b":11216,"p":"low"},{"u":"./assets/props/laver/bronze-orm.jpg","k":"i","b":184354,"p":"low"},{"u":"./assets/props/laver/bronze-color.jpg","k":"i","b":112663,"p":"low"},{"u":"./assets/props/laver/bronze-normal.jpg","k":"i","b":112099,"p":"low"},{"u":"./assets/props/laver/wood-orm.jpg","k":"i","b":206285,"p":"low"},{"u":"./assets/props/laver/wood-color.jpg","k":"i","b":117886,"p":"low"},{"u":"./assets/props/laver/wood-normal.jpg","k":"i","b":161819,"p":"low"},{"u":"./assets/props/altar/stone-color.jpg","k":"i","b":187984,"p":"low"},{"u":"./assets/props/altar/stone-normal.jpg","k":"i","b":104743,"p":"low"},{"u":"./assets/props/altar/mask.jpg","k":"i","b":78551,"p":"low"},{"u":"./assets/props/altar/stone-rough.jpg","k":"i","b":22025,"p":"low"},{"u":"./assets/people/body-ao.jpg","k":"i","b":54899,"p":"low"},{"u":"./assets/people/body-color.jpg","k":"i","b":124042,"p":"low"},{"u":"./assets/people/body-normal.jpg","k":"i","b":60585,"p":"low"},{"u":"./assets/people/eyes-color.jpg","k":"i","b":7439,"p":"low"},{"u":"./assets/people/garment-ao.jpg","k":"i","b":88998,"p":"low"},{"u":"./assets/people/garment-color.jpg","k":"i","b":175938,"p":"low"},{"u":"./assets/people/garment-normal.jpg","k":"i","b":88165,"p":"low"},{"u":"./assets/people/hair-color.png","k":"i","b":527295,"p":"low"},{"u":"./assets/people/hair-normal.jpg","k":"i","b":82258,"p":"low"},{"u":"./assets/people/hair-stub-color.png","k":"i","b":214351,"p":"low"},{"u":"./assets/people/figure-far.glb","k":"f","b":24376,"p":"low"},{"u":"./assets/people/figure-far.json","k":"f","b":955,"p":"low"},{"u":"./assets/people-levite/dress-far.glb","k":"f","b":26840,"p":"low"},{"u":"./assets/people-levite/dress-far.json","k":"f","b":430,"p":"low"},{"u":"./assets/people-lay/dress-far.glb","k":"f","b":28592,"p":"low"},{"u":"./assets/people-lay/dress-far.json","k":"f","b":470,"p":"low"},{"u":"./assets/people-woman/dress-far.glb","k":"f","b":24216,"p":"low"},{"u":"./assets/people-woman/dress-far.json","k":"f","b":363,"p":"low"},{"u":"./assets/people-child/dress-far.glb","k":"f","b":23392,"p":"low"},{"u":"./assets/people-child/dress-far.json","k":"f","b":360,"p":"low"}]</script>
 <script type="module" src="./entry.js"></script>
 </body>
 </html>
