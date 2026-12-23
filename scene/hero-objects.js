@@ -65,7 +65,7 @@ async function loadAltar(temple, at, { shadows }) {
 }
 
 
-async function loadCapital(temple, { shadows, reconstruction }) {
+async function loadCapital(temple, { shadows }) {
 
   if (temple.order && temple.order !== "off") return null;
   const gltf = await meshLoader().loadAsync(CAPITAL_URL);
@@ -93,12 +93,11 @@ async function loadCapital(temple, { shadows, reconstruction }) {
   mesh.castShadow = shadows;
   mesh.receiveShadow = true;
   temple.g.add(mesh);
-  reconstruction.register("colonnades", mesh); // the capitals are ours, like the shafts they stand on
   return mesh;
 }
 
 
-export function loadHeroObjects(temple, places, { F, shadows, reconstruction }) {
+export function loadHeroObjects(temple, places, { F, shadows }) {
   const fail = (what) => (e) => console.warn(`${what} model failed`, e);
   if (flag("menorah", true)) {
     const [mx, mz] = temple.menorahAt;
@@ -106,5 +105,5 @@ export function loadHeroObjects(temple, places, { F, shadows, reconstruction }) 
   }
   if (flag("laver", true)) loadLaver(temple, places.LAVER, { shadows }).catch(fail("laver"));
   if (flag("altar", true)) loadAltar(temple, [places.ALTAR[0], priestsFloor(F), places.ALTAR[2]], { shadows }).catch(fail("altar"));
-  if (flag("capital", true)) loadCapital(temple, { shadows, reconstruction }).catch(fail("capital"));
+  if (flag("capital", true)) loadCapital(temple, { shadows }).catch(fail("capital"));
 }

@@ -11,6 +11,7 @@ import { dayMoments, aheadMoments } from "./world/moments.js";
 import { calendarAt } from "./world/calendar.js";
 import { soundscapeAt, callsBetween, musicBetween, emittersAt } from "./world/soundscape.js";
 import { notesAt, NOTES } from "./world/notes.js";
+import { sourcesLine, oursLine } from "./world/note-line.js";
 import { flightAt, flightCuesBetween, OFFER, FLIGHT } from "./world/jericho.js";
 import { CAST } from "./world/cast.js";
 import { UI, clockText, momentText, liveText } from "./ui-text.js";
@@ -62,7 +63,6 @@ const benchPromise = params.has("bench") ? import("./scene/bench.js") : null;
 const layout = await (await fetch("./content/layout.json")).json();
 const canvas = $("stage");
 const scene = createWorldScene(canvas, layout, { F, TOP: ALTAR.top, ALTAR: [ALTAR.x, ALTAR.top, ALTAR.z], RAMP, LAVER, HEICHAL }, CAST, { lowPower });
-const reconstruct = scene.reconstruction;
 
 let entered = params.has("at") || params.has("enter");
 if (entered) document.body.classList.add("in");
@@ -147,13 +147,17 @@ function setLang(next) {
   if (!entered) $("live").innerHTML = liveText(worldAt(now()), lang);
   $("note").setAttribute("aria-label", UI[lang].noteRegion);
   paintSound();
-  paintReconstruction();
+  paintAuthority();
+}
+
+
+function paintAuthority() {
+  const a = STANDARD.authority, tight = (s) => s.replace(/ /g, "\u00a0");
+
+  const by = lang === "he" ? `${UI.he.measuresBy} ${tight(a.nameHe)} \u2066(${tight(a.name)})\u2069.` : `${UI.en.measuresBy} ${tight(a.name)} (${a.nameHe}).`;
+  $("disclaimer").textContent = `${$("disclaimer").dataset[lang]} ${by}`;
 }
 setLang(lang);
-
-
-if (params.get("view") === "reconstruction") reconstruct.set(true);
-paintReconstruction();
 
 
 const remembered = (() => { try { return localStorage.getItem("temple.sound"); } catch { return null; } })();
@@ -170,33 +174,6 @@ $("sound").addEventListener("click", () => {
 });
 paintSound();
 
-
-
-
-function captionText() {
-  const a = STANDARD.authority;
-
-  const tight = (s) => s.replace(/ /g, "\u00a0");
-
-
-  return lang === "he"
-    ? `${UI.he.reconstructCaption} ${tight(a.nameHe)} \u2066(${tight(a.name)}).\u2069`
-    : `${UI.en.reconstructCaption} ${tight(a.name)} (${a.nameHe}).`;
-}
-function paintReconstruction() {
-  const on = reconstruct.on();
-  $("reconstruct").setAttribute("aria-pressed", String(on));
-  $("reconstruct").textContent = UI[lang].reconstruct;
-  $("reconstruct").setAttribute("aria-label", UI[lang].reconstructLabel);
-  $("reconstruct-hint").textContent = UI[lang].reconstructHint;
-  $("reconstruct-text").textContent = captionText();
-  $("reconstruct-off").setAttribute("aria-label", UI[lang].reconstructOff);
-  $("reconstruct-note").hidden = !on || !entered;
-}
-function toggleReconstruction() { reconstruct.toggle(); paintReconstruction(); }
-$("reconstruct").addEventListener("click", toggleReconstruction);
-$("reconstruct-off").addEventListener("click", toggleReconstruction);
-addEventListener("keydown", (e) => { if (e.code === "KeyI" && !e.metaKey && !e.ctrlKey && !e.altKey) toggleReconstruction(); });
 
 
 let arriving = false, arrivalT0 = 0, arrivalFrom = WELCOME.wide;
@@ -233,7 +210,6 @@ $("go").addEventListener("click", () => {
   ensureVoices();
   scene.settleTier();
   startArrival();
-  paintReconstruction();
   paintAbove();
 });
 $("skip").addEventListener("click", endArrival);
@@ -428,6 +404,14 @@ function showNote(w) {
   $("note-kind").textContent = `${note.imagined ? UI[lang].imagined : UI[lang].source} · ${note[lang].split(/[.:]/)[0]}`;
   $("note-text").textContent = note[lang];
   $("note-text").className = note.imagined ? "imagined" : "";
+
+  const sources = sourcesLine(note, lang);
+  $("note-line").hidden = !sources;
+  if (!sources) return;
+  $("note-src-k").textContent = `${UI[lang].fromSources}:`;
+  $("note-src").textContent = sources;
+  $("note-ours-k").textContent = `${UI[lang].ours}:`;
+  $("note-ours").textContent = oursLine(note, lang, UI[lang].oursAlways);
 }
 
 
@@ -445,7 +429,6 @@ function startFlight() {
   $("follow").hidden = true;
   $("back").hidden = false;
   $("heard").hidden = true;
-  $("reconstruct-note").hidden = true;
   document.body.classList.add("flying");
   for (let g = 0; g < 4; g += 1) scene.sneeze(g, -9);
   lastNote = null;
@@ -459,7 +442,6 @@ function endFlight() {
   $("heard").hidden = true;
   $("fade").style.opacity = 0;
   lastNote = null;
-  paintReconstruction();
 }
 
 
@@ -818,9 +800,6 @@ window.__temple = {
   tier: () => scene.tier().name,
 
   governor: () => ({ name: scene.tier().name, steps: scene.tier().steps.map((s) => { const v = (x) => (typeof x === "number" ? +x.toFixed(3) : typeof x === "object" ? JSON.stringify(x) : x); return `${s.what} ${v(s.from)}→${v(s.to)}`; }) }),
-
-  reconstruction: () => ({ on: reconstruct.on(), elements: reconstruct.elements() }),
-  setReconstruction: (v) => { reconstruct.set(Boolean(v)); paintReconstruction(); return reconstruct.on(); },
 
   probe: (id) => audio.probe(id),
   figureProbe: () => scene.figureProbe(),

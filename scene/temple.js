@@ -9,7 +9,6 @@ import { cubits, hands, metres } from "../world/units.js";
 import { priestsFloor, porchFloor, porchStepY } from "../world/court-levels.js";
 import * as PORCH from "../world/sanctuary-plan.js";
 import { nicanorTop, splitRun, NICANOR_EAST, NICANOR_WEST } from "../world/court-gates.js";
-import { ELEMENTS } from "../world/evidence.js";
 import { chamberOverX } from "../world/chambers.js";
 import { buildChamberBlocks } from "./chambers.js";
 import { mat, glow, flame, put, box, halo, pool, tileBox, ashlarTexture, flagstoneTexture, curtainTexture, haloTexture, stoneKit, pbrStone, plateMaterial, rng, bakedMap, gradeStone, contactGeometry, contactMaterial, footMaterial, flag } from "./kit.js";
@@ -56,26 +55,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
 
   const parts = new Map(), detail = new Map(), openings = {};
-
-
-
-
-  const inferred = new Set(ELEMENTS.filter((e) => e.evidence !== "evidenced").map((e) => e.id));
-  const own = new Map(); // `${element}|${material.uuid}` → that element's own copy
-  const ownMaterial = (id, material) => {
-    if (material.userData.reconstruction === id) return material;
-    const key = `${id}|${material.uuid}`;
-    let copy = own.get(key);
-    if (!copy) { copy = material.clone(); copy.userData.reconstruction = id; own.set(key, copy); }
-    return copy;
-  };
   const tag = (id, ...objects) => {
     const all = objects.flat(5);
-    if (inferred.has(id)) {
-      for (const o of all) o.traverse?.((m) => {
-        if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map((x) => ownMaterial(id, x)) : ownMaterial(id, m.material);
-      });
-    }
     parts.set(id, [...(parts.get(id) ?? []), ...all]);
     return all;
   };
@@ -444,7 +425,6 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     columnMesh = placed.shaft;
   }
   g.add(merlonMesh);
-
 
   tag("mount-parapet", merlonMesh);
 
@@ -1002,13 +982,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     o.castShadow = solid;
     o.receiveShadow = solid;
   });
-
-
-  const overridable = new Map();
-  g.traverse((o) => {
-    if (o.isMesh && o.material?.userData?.reconstruction) overridable.set(o.material.userData.reconstruction, [...(overridable.get(o.material.userData.reconstruction) ?? []), o]);
-  });
-  return { g, glints, elements: [...parts.keys()], overridable, columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
+  return { g, glints, elements: [...parts.keys()], columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
 

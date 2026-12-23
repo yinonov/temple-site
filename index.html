@@ -81,6 +81,13 @@
   #note header button { margin-inline-start: auto; min-width: 44px; min-height: 44px; margin-block: -10px; border: 0; background: none; color: inherit; font-size: 16px; }
   #note p { margin: 6px 0 0; }
   #note .imagined { font-style: italic; }
+  /* The line under a note: what here comes from the sources, and what is ours. It stays in view at the note's foot while a
+     long note scrolls above it, so it is read even when the note is not read to the end. */
+  #note-line { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 6px 14px 10px; background: rgba(243, 235, 216, .98);
+    border-top: 1px solid rgba(138, 90, 28, .28); font-size: .87em; line-height: 1.4; }
+  #note-line p { margin: 3px 0 0; }
+  #note-line b { color: #8a5a1c; }
+  #note.folded #note-line { display: none; }
 
   /* Touch: a stick to walk with. Dragging anywhere else looks around. */
   #stick { position: fixed; inset-inline-start: calc(var(--edge) + 6px); bottom: calc(var(--bottom) + 6px); width: 112px; height: 112px; border-radius: 50%;
@@ -152,10 +159,8 @@
   #go::after { content: "←"; font-family: system-ui, sans-serif; font-weight: 700; }
   :root[dir="ltr"] #go::after { content: "→"; }
   #go:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(224, 169, 58, .55), inset 0 1px 0 rgba(255, 255, 255, .65); }
-  #go:focus-visible, #reconstruct:focus-visible, #enter-lang:focus-visible { outline: 3px solid #fff8ea; outline-offset: 3px; }
+  #go:focus-visible, #enter-lang:focus-visible { outline: 3px solid #fff8ea; outline-offset: 3px; }
   #go:disabled { opacity: .62; filter: saturate(.5); box-shadow: none; cursor: progress; }
-  #reconstruct { min-height: 44px; padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, .08); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 16px; }
-  #reconstruct[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
   #load { width: min(240px, 100%); height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 243, 214, .22); transition: opacity .8s ease; }
   #load i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s ease; }
   #enter.ready #load { opacity: 0; }
@@ -163,7 +168,6 @@
   #enter .note { font-style: italic; }
   #enter-lang { position: absolute; top: var(--top); left: var(--edge); min-width: 44px; min-height: 44px; padding: 8px 16px; border-radius: 99px;
     background: rgba(8, 10, 26, .45); border: 1px solid var(--line); backdrop-filter: blur(6px); font: 15px system-ui, sans-serif; }
-  @media (pointer: coarse) { #reconstruct-hint { display: none; } }
   /* An upright screen: the name in the sky over the Sanctuary, the rest at the foot of the picture. */
   @media (orientation: portrait) and (max-width: 1100px) {
     #enter::before { background: linear-gradient(to bottom, rgba(8, 10, 26, .72) 0%, rgba(8, 10, 26, .2) 24%, rgba(8, 10, 26, 0) 36%,
@@ -176,7 +180,6 @@
     #enter .lead { font-size: 16px; line-height: 1.5; }
     #enter .cta { margin-top: 2px; }
     #go { flex: 1 1 100%; justify-content: center; }
-    #reconstruct { flex: 1 1 100%; }
     #load { width: 100%; }
     #enter .fine { font-size: 12.5px; }
   }
@@ -188,19 +191,10 @@
     #enter .lead { font-size: 14.5px; line-height: 1.45; }
     #go { min-height: 48px; padding: 0 26px; }
     #enter .fine { font-size: 12px; }
-    #touch-hint, #reconstruct-hint { display: none; }
+    #touch-hint { display: none; }
   }
   #skip { position: fixed; z-index: 5; bottom: var(--bottom); left: 50%; transform: translateX(-50%); min-height: 44px; padding: 8px 18px; border-radius: 99px;
     background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 15px; }
-  /* The reconstruction view's caption: it says what the tint means and whose readings the measurements follow. Shown
-     only with the view on, so the Mount with it off is the Mount as it was. It hangs under the clock and shares its right
-     edge: the clock is the only other fixed thing up there, and a centred bar ran under it at tablet width. */
-  #reconstruct-note { position: fixed; inset-inline-start: var(--edge); top: calc(var(--top) + 72px); z-index: 3; display: flex; align-items: center; gap: 10px;
-    max-width: min(520px, calc(100vw - 2 * var(--edge))); padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--glass);
-    border: 1px solid var(--line); backdrop-filter: blur(6px); font-size: 13px; line-height: 1.35; }
-  #reconstruct-note p { margin: 0; }
-  #reconstruct-off { min-width: 44px; min-height: 44px; margin: -6px -4px -6px 0; border: 0; background: none; font-size: 16px; }
-  @media (max-width: 520px) and (orientation: portrait) { #reconstruct-note { top: calc(var(--top) + 142px); max-width: calc(100vw - 2 * var(--edge)); font-size: 12px; } }
   @media (max-height: 500px) {
     #note { width: min(360px, 46vw); max-height: 52vh; bottom: var(--bottom); font-size: 13px; }
     #clock { font-size: 13px; padding: 6px 10px; } #clock b { font-size: 15px; }
@@ -208,7 +202,7 @@
   }
   /* `?clean=1` (tests and screenshots only, never offered in the page): hide the page's own chrome so a hero shot is the picture. */
   body.clean #bubbles, body.clean #when, body.clean #moments, body.clean #clock, body.clean #bar, body.clean #note, body.clean #follow, body.clean #back, body.clean #heard,
-  body.clean #reconstruct-note, body.clean #stick, body.clean #keys, body.clean #skip { display: none !important; }
+  body.clean #stick, body.clean #keys, body.clean #skip { display: none !important; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -223,11 +217,10 @@
   <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></g></svg></button>
   <button id="lang">English</button>
 </div>
-<section id="note" hidden role="region"><header><span id="note-kind"></span><button id="note-fold" aria-label="fold">▾</button></header><p id="note-text" aria-live="polite"></p></section>
+<section id="note" hidden role="region"><header><span id="note-kind"></span><button id="note-fold" aria-label="fold">▾</button></header><p id="note-text" aria-live="polite"></p><div id="note-line" hidden><p><b id="note-src-k"></b> <span id="note-src"></span></p><p><b id="note-ours-k"></b> <span id="note-ours"></span></p></div></section>
 <button id="follow" hidden></button>
 <button id="back" hidden></button>
 <div id="heard" hidden aria-live="polite"></div>
-<div id="reconstruct-note" hidden role="status"><p id="reconstruct-text"></p><button id="reconstruct-off" aria-label="hide">✕</button></div>
 <div id="fade"></div>
 <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 <div id="keys" data-he="חצים או WASD להליכה · גררו כדי להסתכל · Shift כדי למהר · V למבט מלמעלה" data-en="Arrows or WASD to walk · drag to look · Shift to hurry · V for the view from above"></div>
@@ -242,12 +235,10 @@
       <p class="lead" data-he="המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג." data-en="The Temple lives on Jerusalem's clock: what happens here now is what would happen at this hour. The watch at night, the service at dawn, Shabbat and festivals on their days.">המקדש חי לפי השעון של ירושלים: מה שקורה כאן עכשיו הוא מה שהיה קורה בשעה הזאת. בלילה השומרים, עם שחר העבודה, בשבת ובחגים — שבת וחג.</p>
       <div class="cta">
         <button id="go" data-he="היכנסו" data-en="Enter" disabled>היכנסו</button>
-        <button id="reconstruct" aria-pressed="false" data-he="מה מן המקורות ומה הנחה" data-en="What is sourced, and what is inferred">מה מן המקורות ומה הנחה</button>
       </div>
       <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
       <p class="fine" id="touch-hint" data-he="דחפו את הידית כדי ללכת, ועד הסוף כדי למהר · גררו כדי להסתכל" data-en="Push the stick to walk, all the way to hurry · drag to look"></p>
-      <p class="fine" id="reconstruct-hint" data-he="אפשר להחליף בכל רגע במקש I" data-en="Press I at any time to switch it"></p>
-      <p class="fine note" data-he="הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור." data-en="The figures, the looks and the hours in between are imagined; what the sources tell is marked with its source.">הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור.</p>
+      <p class="fine note" id="disclaimer" data-he="הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור." data-en="The figures, the looks and the hours in between are imagined; what the sources tell is marked with its source.">הדמויות, המראות והשעות שבין לבין הם דמיון; מה שהמקורות מספרים מסומן בשם המקור.</p>
     </div>
   </div>
 </div>

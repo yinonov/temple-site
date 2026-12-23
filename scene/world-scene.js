@@ -48,7 +48,6 @@ import { selectTier, createGovernor, readDevice, pixelRatioFor, ringRadii } from
 import { sunPosition, dayKey } from "../world/sky.js";
 import { sightBlocked, setPlazaDetail } from "../world/places.js";
 import { RIPPLES } from "../world/jericho.js";
-import { ELEMENTS } from "../world/evidence.js";
 import { SHADOW_REACH, shadowBox } from "../world/shadow-box.js";
 
 const DEG = Math.PI / 180;
@@ -57,81 +56,6 @@ if (flag("haze", true)) installHaze(); // height-thinned fog, before any materia
 
 
 const skyDir = (v, alt, az) => v.set(Math.sin(az * DEG) * Math.cos(alt * DEG), Math.sin(alt * DEG), -Math.cos(az * DEG) * Math.cos(alt * DEG));
-
-
-
-const RECONSTRUCTION_TINT = { inferred: "#8fa9c9", unsettled: "#c9a06a" };
-
-
-
-function createReconstruction(parts = new Map()) {
-  const entries = new Map(); // element id → { kind, roots }
-  for (const e of ELEMENTS) {
-    if (e.evidence === "evidenced") continue;
-    entries.set(e.id, { kind: e.evidence, roots: new Set(parts.get(e.id) ?? []) });
-  }
-  const copies = new Map(); // `${material.uuid}:${kind}` → the tinted copy
-  const swapped = new Map(); // mesh → the material it had
-  let on = false;
-
-
-
-  const hatch = (kind) => (shader) => {
-    if (!shader.fragmentShader.includes("#include <dithering_fragment>")) return;
-
-
-    const cross = kind === "unsettled" ? "\n      hatch += smoothstep(0.55, 0.63, fract((gl_FragCoord.x - gl_FragCoord.y) * 0.06)) * 0.2;" : "";
-    shader.fragmentShader = shader.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
-      float hatch = smoothstep(0.55, 0.63, fract((gl_FragCoord.x + gl_FragCoord.y) * 0.06)) * 0.2;${cross}
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.07, 0.12, 0.22), hatch);`);
-  };
-
-  const tinted = (material, kind) => {
-    const key = `${material.uuid}:${kind}`;
-    let copy = copies.get(key);
-    if (copy) return copy;
-    copy = material.clone();
-    if (copy.color) copy.color.multiply(C(RECONSTRUCTION_TINT[kind]));
-    if ("roughness" in copy) copy.roughness = Math.min(1, copy.roughness * 0.85 + 0.15);
-    if ("metalness" in copy) copy.metalness = 0;
-    if (copy.emissive) copy.emissive.set(kind === "unsettled" ? "#1a0f00" : "#060b16");
-    copy.onBeforeCompile = hatch(kind);
-    copy.customProgramCacheKey = () => `reconstruction:${kind}`;
-    copies.set(key, copy);
-    return copy;
-  };
-
-  const swap = (root, kind) => root.traverse((o) => {
-    if (!o.isMesh || swapped.has(o)) return;
-    swapped.set(o, o.material);
-    o.material = Array.isArray(o.material) ? o.material.map((m) => tinted(m, kind)) : tinted(o.material, kind);
-  });
-
-  return {
-    on: () => on,
-
-    elements: () => [...entries].map(([id, e]) => ({ id, evidence: e.kind, meshes: e.roots.size })),
-
-    register(id, ...roots) {
-      const entry = entries.get(id);
-      if (!entry) return;
-      for (const root of roots.flat()) {
-        if (!root) continue;
-        entry.roots.add(root);
-        if (on) swap(root, entry.kind);
-      }
-    },
-    set(next) {
-      if (next === on) return on;
-      on = next;
-      if (on) for (const entry of entries.values()) for (const root of entry.roots) swap(root, entry.kind);
-      else for (const [mesh, material] of swapped) mesh.material = material;
-      if (!on) swapped.clear();
-      return on;
-    },
-    toggle() { return this.set(!on); },
-  };
-}
 
 export function createWorldScene(canvas, layout, places, cast, { lowPower = false } = {}) {
 
@@ -253,7 +177,6 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   lampLight.position.copy(temple.lampGlow.position).y += 0.3; // over the lamps themselves (it had been left 15 m away, outside the hall)
   const blobFeet = [];
   for (const [x, y, z] of temple.columns) blobFeet.push([x, y - 3.825, z, 7.75]);
-  const reconstruction = createReconstruction(temple.overridable);
   const land = buildLand(RIPPLES.length, { cityDetail: tier.name === "low" ? 0.35 : tier.name === "medium" ? 0.6 : 1, shadows: tier.settings.shadowMap > 0 }); // the city is thinned on the weaker tiers
   const rippleTimes = RIPPLES.map((r) => r.t);
   scene.add(temple.g, land.g);
@@ -268,49 +191,41 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const plazaDetail = tier.name === "low" ? 0.3 : tier.name === "medium" ? 0.6 : 1;
   setPlazaDetail(plazaDetail); // the walking model reads the same platform the scene draws
   if (flag("plaza", true)) keepStill(scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })).children.at(-1)); // the platform's even paving (Josephus, War 5.190–192)
-  if (flag("enclosure", true)) { // the retaining wall under the parapet on all four sides (imagined dressing; inferred in the view)
+  if (flag("enclosure", true)) { // the retaining wall under the parapet on all four sides (imagined dressing)
     const enclosure = buildEnclosure({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0 });
     scene.add(enclosure); keepStill(enclosure);
-    reconstruction.register("mount-parapet", enclosure);
   }
-  if (flag("stoa", true)) { // the Royal Stoa along the Mount's south edge (imagined; inferred in the view, with the colonnades)
+  if (flag("stoa", true)) { // the Royal Stoa along the Mount's south edge (imagined)
     const stoa = buildRoyalStoa({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(stoa); keepStill(stoa);
-    reconstruction.register("colonnades", stoa);
     for (const f of stoa.userData.feet) blobFeet.push([f[0], f[1] + 0.05, f[2], 9.9]);
   }
-  if (flag("porticoes", true)) { // the porticoes on the Mount's east, north and west (Josephus, War 5.190–192; evidenced in the view, with the colonnades)
+  if (flag("porticoes", true)) { // the porticoes on the Mount's east, north and west (Josephus, War 5.190–192)
     const porticoes = buildPorticoes({ shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(porticoes); keepStill(porticoes);
-    reconstruction.register("colonnades", porticoes);
     for (const f of porticoes.userData.feet) blobFeet.push([f[0], f[1], f[2], 15]);
   }
   const shadowBlobs = sunBlobs(blobFeet);
   scene.add(shadowBlobs);
-  if (flag("arch", true)) { // Robinson's Arch and its stair at the west wall's south end (imagined; inferred in the view, with the colonnades)
+  if (flag("arch", true)) { // Robinson's Arch and its stair at the west wall's south end (imagined)
     const arch = buildRobinsonsArch({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(arch); keepStill(arch);
-    reconstruction.register("colonnades", arch);
   }
-  if (flag("huldah", true)) { // the two Huldah gates in the south wall and the street below them (Middot 1:3; inferred, with the wall)
+  if (flag("huldah", true)) { // the two Huldah gates in the south wall and the street below them (Middot 1:3)
     const huldah = buildHuldahGates({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(huldah); keepStill(huldah);
-    reconstruction.register("mount-parapet", huldah);
   }
-  if (flag("gates", true)) { // the east gate, Kiponus and Taddi in the other three walls, with their landings and stairs (Middot 1:3; inferred, with the wall)
+  if (flag("gates", true)) { // the east gate, Kiponus and Taddi in the other three walls, with their landings and stairs (Middot 1:3)
     const gates = buildMountGates({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(gates); keepStill(gates);
-    reconstruction.register("mount-parapet", gates);
   }
-  if (flag("bridge", true)) { // the bridge over the valley to the west portico (Antiquities 15.410; Wilson's Arch; inferred, with the wall)
+  if (flag("bridge", true)) { // the bridge over the valley to the west portico (Antiquities 15.410; Wilson's Arch)
     const bridge = buildBridge({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(bridge); keepStill(bridge);
-    reconstruction.register("mount-parapet", bridge);
   }
   if (flag("antonia", true)) { // the fortress at the north-west corner, to the heights Josephus gives (War 5.238); its plan inferred
     const antonia = buildAntonia({ detail: tier.name === "low" ? 0.3 : 1, shadows: tier.settings.shadowMap > 0, fine: flag("stone", true) });
     scene.add(antonia); keepStill(antonia);
-    reconstruction.register("mount-parapet", antonia);
   }
   const lab = new URLSearchParams(location.search).get("lab"); // `?lab=lamp`: a single object on a plinth, in the real light
   if (lab) scene.add(buildLab(lab, places));
@@ -322,8 +237,6 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       for (const o of [...temple.walls.parts, temple.walls.merlons]) o.visible = false;
       const dressed = wallInstances(bays, temple.walls.runs, { shadows: tier.settings.shadowMap > 0 });
       temple.g.add(dressed);
-      reconstruction.register("court-walls", dressed);
-      reconstruction.register("womens-court-walls", dressed);
     }).catch((e) => console.warn("wall assets failed", e));
   }
 
@@ -339,7 +252,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     loadDressing(COURTYARD, { F, shadows: tier.settings.shadowMap > 0, life }).then((g) => scene.add(g)).catch((e) => console.warn("dressing failed", e));
   }
 
-  loadHeroObjects(temple, places, { F, shadows: tier.settings.shadowMap > 0, reconstruction });
+  loadHeroObjects(temple, places, { F, shadows: tier.settings.shadowMap > 0 });
 
   const torch = (hand) => {
     box(0.07, 1.5, 0.07, mat("#6e4526"), 0, 0.5, 0, hand);
@@ -745,8 +658,6 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   return {
     update,
     camera,
-
-    reconstruction,
 
     lost: () => lost,
 

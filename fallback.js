@@ -4,6 +4,7 @@
 import { worldAt } from "./world/world.js";
 import { NOTES } from "./world/notes.js";
 import { UI, clockText } from "./ui-text.js";
+import { sourcesLine, oursLine } from "./world/note-line.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -35,6 +36,13 @@ function render() {
     const text = document.createElement("p");
     text.textContent = n[lang];
     card.append(kind, text);
+    const sources = sourcesLine(n, lang); // the same line the walk shows under a sourced note (world/note-line.js)
+    if (sources) {
+      const from = document.createElement("p"), ours = document.createElement("p");
+      from.textContent = `${UI[lang].fromSources}: ${sources}`;
+      ours.textContent = `${UI[lang].ours}: ${oursLine(n, lang, UI[lang].oursAlways)}`;
+      card.append(from, ours);
+    }
     return card;
   }));
   $("plain-disclaimer").textContent = $("enter").querySelector(".note").dataset[lang];
