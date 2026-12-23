@@ -12,7 +12,7 @@ const at = params.get("at") ? Date.parse(params.get("at")) : NaN;
 const offset = Number.isFinite(at) ? at - Date.now() : 0;
 let lang = params.get("lang") === "en" ? "en" : "he";
 
-for (const id of ["stage", "enter", "stick", "keys", "clock", "sound", "bubbles", "note", "follow", "back", "heard"]) $(id)?.setAttribute("hidden", "");
+for (const id of ["stage", "enter", "stick", "keys", "when", "bar", "menu", "bubbles", "note", "follow", "back", "heard"]) $(id)?.setAttribute("hidden", "");
 $("plain").hidden = false;
 
 function notesNow(world) {

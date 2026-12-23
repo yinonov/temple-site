@@ -38,11 +38,23 @@ export function liveText(w, lang) {
   return `${UI[lang].live} · <b>${timeOf(w.t, lang)}</b> · ${hour}${marks.map((m) => ` · ${m}`).join("")}`;
 }
 
+
+export function dayLine(w, lang) {
+  const hour = w.time.part === "day" ? UI[lang].day.replace("{n}", Math.floor(w.time.hour) + 1) : UI[lang].night.replace("{n}", w.time.watch);
+  return `${dateOf(w.calendar, lang)} · ${hour}`;
+}
 export function clockText(w, lang, shifted = false) {
   const time = timeOf(w.t, lang);
   const c = w.calendar;
   const date = dateOf(c, lang);
   const hour = w.time.part === "day" ? UI[lang].day.replace("{n}", Math.floor(w.time.hour) + 1) : UI[lang].night.replace("{n}", w.time.watch);
   const marks = [c.shabbat ? UI[lang].shabbat : null, ...c.festivals.map((f) => FESTIVAL[lang][f.id])].filter(Boolean);
-  return `<b>${time}</b> ${lang === "he" ? "בירושלים" : "in Jerusalem"}${shifted ? `<span class="not-now">${UI[lang].notNow}</span>` : ""}<br>${date} · ${hour}${marks.map((m) => `<span class="day">${m}</span>`).join("")}`;
+
+  return `<b>${time}</b><span class="where"> ${lang === "he" ? "בירושלים" : "in Jerusalem"}</span>${shifted ? `<span class="not-now">${UI[lang].notNow}</span>` : ""}<br><span class="date">${date} · </span>${hour}${marks.map((m) => `<span class="day">${m}</span>`).join("")}`;
 }
+
+
+export const BAR = {
+  he: { menu: "תפריט", menuLabel: "תפריט: הכבש, איך זזים, שפה", moments: "רגעים", aboveShort: "מלמעלה", downShort: "למטה" },
+  en: { menu: "Menu", menuLabel: "Menu: the ramp, how to move, language", moments: "Moments", aboveShort: "Above", downShort: "Down" },
+};
