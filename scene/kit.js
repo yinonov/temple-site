@@ -315,15 +315,35 @@ export const pbrStone = (set, color = "#ffffff", extra = {}, grade = {}) => {
 };
 
 let haloTex = null;
-export const haloTexture = () => haloTex ?? (haloTex = canvasTexture(128, (g, n) => {
-  const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.25, "rgba(255,255,255,.55)");
-  grad.addColorStop(0.6, "rgba(255,255,255,.13)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, n, n);
-}, false));
+
+
+
+
+export const HALO_STOPS = [[0, 1], [0.25, 0.55], [0.6, 0.13], [1, 0]];
+export function haloAlpha(r) {
+  if (r >= 1) return 0;
+  for (let i = 1; i < HALO_STOPS.length; i += 1) {
+    const [r1, a1] = HALO_STOPS[i];
+    if (r <= r1) { const [r0, a0] = HALO_STOPS[i - 1]; return a0 + ((a1 - a0) * (r - r0)) / (r1 - r0); }
+  }
+  return 0;
+}
+export const haloTexture = () => haloTex ?? (haloTex = (() => {
+  const n = 128, data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) {
+    const r = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2), k = (y * n + x) * 4;
+    data[k] = data[k + 1] = data[k + 2] = 255;
+    data[k + 3] = Math.round(255 * haloAlpha(r));
+  }
+  const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+})());
 
 
 export function halo(color, size, opacity = 1, parent) {
