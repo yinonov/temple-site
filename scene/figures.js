@@ -14,7 +14,7 @@ import { FAMILY_DIR, MOTIONS_DIR, DRESS_DIRS } from "./figure-family.js";
 import { stepWalk } from "./walk-phase.js";
 import { chooseLevel, LOD, FIGURE_HEIGHT, rigDuty } from "./lod.js";
 import { contactPatch } from "./kit.js";
-import { lying, lieLift } from "./sleep.js";
+import { lying, lieLift, FLAT } from "./sleep.js";
 import { bodyIntent, BONES } from "./body-intent.js";
 import { applyBody } from "./body-language.js";
 
@@ -223,6 +223,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   const tint = (rig, seed) => {
     for (const set of [rig.mats, rig.matsMid]) for (const [name, m] of Object.entries(set)) { const k = family.parts[name].tint; m.color.set(k ? TINT[k](seed) : "#ffffff"); }
     rig.group.scale.set(...bodyScale(seed.body));
+    rig.depth = rig.group.scale.z; // its own depth, before sleep presses it flat
     const style = BEARD && seed.beardStyle !== "none" ? BEARD : seed.beardStyle;
     for (const lv of [rig.near, rig.mid]) {
       if (lv.parts.beard) lv.parts.beard.visible = style === "full" || (!lv.parts["beard.short"] && seed.beard);
@@ -341,6 +342,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     if (rig.lie > 0 || lie0 > 0 || lieMoved) {
       rig.group.rotation.order = "YXZ";
       rig.group.rotation.x = -Math.PI / 2 * rig.lie;
+      rig.group.scale.z = (rig.depth ?? 1) * (1 - (1 - FLAT) * rig.lie); // flat under the blanket
       rig.group.position.y += lieLift(actor.pos[0], actor.pos[2]) * rig.lie;
       rig.group.children[2].visible = rig.lie < 0.5; // the patch at the feet
     }

@@ -164,6 +164,10 @@ export const hearthGlow = (tier, flicker, night) => (HEARTH_LIGHT[tier] ?? 0) * 
 
 export const BODY = 1.75; // feet to crown, metres, for laying the beds out; taller sleepers reach a little further
 const bed = (role, feet, dir, on = "floor") => ({ role, feet: [metres(feet[0]), metres(feet[1])], dir, on });
+
+const lean = ([dx, dz], deg) => { const a = (deg * Math.PI) / 180; return [metres(dx * Math.cos(a) - dz * Math.sin(a)), metres(dx * Math.sin(a) + dz * Math.cos(a))]; };
+
+const YOUNG_LEAN = [-4, 3, -2, 4, 3, -3, 2, -4], YOUNG_SHIFT = [0.03, -0.04, 0.04, 0, 0.01, 0.04, -0.03, 0.02];
 const benchZ = metres(IN.z0 + LEDGE.upper.d / 2), floorFeet = metres(IN.z0 + LEDGE.lower.d + BODY + 0.05);
 const [westRun, eastRun] = ledgeRuns;
 
@@ -172,8 +176,8 @@ export const BEDS = [
   bed("elder", [westRun[0] + BODY + 0.15, benchZ], [1, 0], "bench"),
   bed("elder", [eastRun[1] - BODY - 0.15, benchZ], [-1, 0], "bench"),
 
-  ...[0, 1, 2, 3].map((k) => bed("young", [westRun[0] + 0.3 + k * 0.62, floorFeet], [0, 1])),
-  ...[0, 1, 2, 3].map((k) => bed("young", [eastRun[1] - 0.3 - k * 0.62, floorFeet], [0, 1])),
+  ...[0, 1, 2, 3].map((k) => bed("young", [westRun[0] + 0.32 + k * 0.6, floorFeet + YOUNG_SHIFT[k]], lean([0, 1], YOUNG_LEAN[k]))),
+  ...[0, 1, 2, 3].map((k) => bed("young", [eastRun[1] - 0.32 - k * 0.6, floorFeet + YOUNG_SHIFT[k + 4]], lean([0, 1], YOUNG_LEAN[k + 4]))),
 
   bed("young", [nw[1] - 0.2, metres((WAY_DOWN.rect[3] + HOLY_LINE - SCREEN / 2) / 2)], [1, 0]),
   bed("young", [ne[0] + 0.2, metres((STONES.rect[3] + HOLY_LINE - SCREEN / 2) / 2)], [-1, 0]),
@@ -218,7 +222,8 @@ DIMENSIONS.push(
   { id: "elders-sleep", what: "the elders of the father's house sleep on the stone, not on beds", basis: "sourced", fact: "bavli-tamid-26b-no-beds" },
   { id: "young-sleep", what: "the young priests sleep on the floor, each on his own bedding", basis: "sourced", fact: "middot-1-8-ledges" },
   { id: "elders-bench", what: "the elders lie on the upper step of the north ledges", basis: "inferred", fact: "bavli-tamid-26b-bench-steps" },
-  { id: "bed-layout", what: "two rows of four on the floor and one in each western alcove, crowns to the north", basis: "imagined", value: BEDS.map((b) => b.feet) },
+  { id: "bed-layout", what: "four on the floor on each side of the hel door, each a little apart and askew, and one in each northern alcove, crowns to the benches", basis: "imagined", value: BEDS.map((b) => b.feet) },
+  { id: "bedding", what: "a young priest's bedding, a padded pad seven centimetres thick; the elders lie on the stone itself", basis: "imagined" },
   { id: "garments", what: "the holy garments off, folded and laid by the head; own clothes over the sleeper", basis: "sourced", fact: "tamid-1-1-sleep" },
   { id: "garments-place", what: "beside the head, not under it", basis: "sourced", fact: "bavli-tamid-27a-beside-head" },
   { id: "slab-sleeper", what: "the priest with the keys sleeps on the slab", basis: "sourced", fact: "middot-1-9-slab-sleeper" },

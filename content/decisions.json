@@ -755,7 +755,7 @@
       "status": "decided",
       "authority": "mishnah",
       "chosen": {
-        "reading": "The two elders of the father's house lie on the north benches, ten young priests each on his mat on the floor of the profane half, the priest who locked up on the marble slab; one priest stands awake between the two gates; two priests keep the upper rooms of the Spark and of Avtinas, unseen; a Levite sleeps outside on the hel. Sleepers lie on their backs, turban and sash off, under a blanket of their own clothes, their holy garments folded beside their heads.",
+        "reading": "The two elders of the father's house lie on the north benches, on the stone; ten young priests each on his own bedding on the floor of the profane half, each a little apart and askew; the priest who locked up on the marble slab; one priest stands awake between the two gates; two priests keep the upper rooms of the Spark and of Avtinas, unseen; a Levite sleeps outside on the hel. Sleepers lie on their backs, turban and sash off, under a blanket of their own clothes drawn to the neck so none of the holy tunic shows, their holy garments folded beside their heads. Revised 2026-12-23: the elders and the watchman had been hidden from view by the benches and the fire.",
         "value": {
           "elders": 2,
           "youngOnFloor": 10,

@@ -10,7 +10,7 @@ import { bodyScale } from "../world/figure-seed.js";
 import { clipFor } from "./figures.js";
 import { stepFar, newFarState, instanceNumbers } from "./far-clip.js";
 import { contactGeometry, contactMaterial } from "./kit.js";
-import { lying, lieLift } from "./sleep.js";
+import { lying, lieLift, FLAT } from "./sleep.js";
 import { FAMILY_DIR, DRESS_DIRS, DRESS_FAR } from "./figure-family.js";
 
 const dirUrl = (dir) => new URL(`../assets/${dir}/`, import.meta.url).href;
@@ -236,6 +236,7 @@ export function createFarCrowd(scene, far, { capacity = 200, shadows = false } =
         if (lies) quat.setFromEuler(euler.set(-Math.PI / 2, p.yaw, 0, "YXZ"));
         else quat.setFromAxisAngle(up, p.yaw);
         scale.set(...bodyScale(b));
+        if (lies) scale.z *= FLAT; // flat under the blanket (sleep.js)
         set.mesh.setMatrixAt(k, m4.compose(pos, quat, scale));
         const f = c.fade > 0.6 && !lies ? 0.95 * scale.z : 0;
         feet.setMatrixAt(n, m4.compose(pos.setY(pos.y + 0.02), quat, sFeet.set(f, 1, f)));

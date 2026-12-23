@@ -403,6 +403,9 @@ export const PERIMETER = [
   ...approachWalls(),
 ];
 const ROUTING = [...PERIMETER, ...gateJambs()];
+
+
+const HALL_LOW = hallObstacles(), LOW = new Set(HALL_LOW);
 export const WALLS = [
   ...ROUTING,
 
@@ -444,7 +447,7 @@ export const WALLS = [
 
   ...slaughterWalls(SLAUGHTER),
 
-  ...hallWalls(), ...hallObstacles(),
+  ...hallWalls(), ...HALL_LOW,
 
 
   [SIDES.west + 0.9, SIDES.west + 1.5, ARCH_DECK.z0, ARCH_GATE[0]], [SIDES.west + 0.9, SIDES.west + 1.5, ARCH_GATE[1], ARCH_DECK.z1],
@@ -553,7 +556,7 @@ export function sightBlocked(eye, person) {
   const ax = eye.x, az = eye.z, bx = person.x, bz = person.z;
   if (Math.hypot(bx - ax, bz - az) < 1.5) return false;
   const lx = Math.min(ax, bx), hx = Math.max(ax, bx), lz = Math.min(az, bz), hz = Math.max(az, bz);
-  for (const w of WALLS) if (w[1] >= lx && w[0] <= hx && w[3] >= lz && w[2] <= hz && segmentHitsRect(ax, az, bx, bz, w)) return true; // walls off the segment's box first
+  for (const w of WALLS) if (!LOW.has(w) && w[1] >= lx && w[0] <= hx && w[3] >= lz && w[2] <= hz && segmentHitsRect(ax, az, bx, bz, w)) return true; // walls off the segment's box first
   return false;
 }
 

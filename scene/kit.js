@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { loadTexture } from "./textures.js";
-import { lying, lieLift } from "./sleep.js";
+import { lying, lieLift, FLAT } from "./sleep.js";
 
 export const C = (hex) => new THREE.Color(hex);
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -552,6 +552,8 @@ export function poseFigure(f, actor, time, dt) {
   if (lies || f.g.rotation.x !== 0) {
     f.g.rotation.order = "YXZ";
     f.g.rotation.x = lies ? -Math.PI / 2 : 0;
+    f.depth ??= f.g.scale.z;
+    f.g.scale.z = f.depth * (lies ? FLAT : 1); // flat under the blanket
     if (lies) f.g.position.y += lieLift(actor.pos[0], actor.pos[2]);
   }
 }
