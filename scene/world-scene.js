@@ -497,6 +497,10 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     if (bloom) {
       bloom.threshold = Math.max(0.92, 1.1 * (lightLum(sun.color) * sun.intensity + lightLum(hemi.color) * hemi.intensity));
       bloom.strength = model ? 0 : lerp(0.32, 0.4, low);
+
+
+
+      bloom.enabled = bloom.strength > 0;
     }
 
     const flick = 0.84 + 0.1 * Math.sin(time * 11) + 0.07 * Math.sin(time * 23.7);

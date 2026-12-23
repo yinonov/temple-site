@@ -46,7 +46,7 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
       varying vec2 vUv; varying float vK; uniform float uAlpha;
       void main() {
         float r = length(vUv - 0.5) * 2.0;
-        float soft = pow(smoothstep(1.0, 0.0, r), 1.8);
+        float soft = pow((1.0 - smoothstep(0.0, 1.0, r)), 1.8);
         float body = smoothstep(0.0, 0.05, vK) * (1.0 - smoothstep(0.72, 1.0, vK));
         vec3 warm = mix(vec3(0.45, 0.22, 0.08), vec3(0.16, 0.15, 0.14), smoothstep(0.0, 0.28, vK));
         gl_FragColor = vec4(warm, soft * body * 0.2 * uAlpha);

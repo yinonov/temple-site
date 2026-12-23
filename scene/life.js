@@ -85,9 +85,9 @@ export function createLife({ scene, calm = false, level = "all" }) {
     fragmentShader: `varying vec2 vUv; varying float vF;
       void main() {
         float y = vUv.y;
-        float width = 1.6 * sqrt(y) * pow(1.0 - y, 1.3) / 0.55; // a teardrop: narrow at the wick, full a quarter up, pointed at the tip
+        float width = 1.6 * sqrt(clamp(y, 0.0, 1.0)) * pow(clamp(1.0 - y, 0.0, 1.0), 1.3) / 0.55; // a teardrop: narrow at the wick, full a quarter up, pointed at the tip
         float d = abs(vUv.x - 0.5) * 2.0 / max(width, 0.001);
-        float body = smoothstep(1.0, 0.25, d) * smoothstep(1.0, 0.8, y);
+        float body = (1.0 - smoothstep(0.25, 1.0, d)) * (1.0 - smoothstep(0.8, 1.0, y));
         vec3 col = mix(vec3(1.0, 0.93, 0.62), vec3(1.0, 0.42, 0.1), smoothstep(0.0, 0.9, y));
         gl_FragColor = vec4(col * (0.8 + 0.8 * vF), body * 0.9);
       }`,
@@ -147,7 +147,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
     fragmentShader: `uniform vec3 uTint; varying vec2 vUv; varying float vK; varying float vOn;
       void main() {
         float r = length(vUv - 0.5) * 2.0;
-        float a = smoothstep(1.0, 0.0, r) * sin(3.14159 * vK) * (1.0 - vK) * 0.34 * vOn;
+        float a = (1.0 - smoothstep(0.0, 1.0, r)) * sin(3.14159 * vK) * (1.0 - vK) * 0.34 * vOn;
         vec3 warm = mix(vec3(1.0, 0.62, 0.3), uTint, smoothstep(0.0, 0.25, vK));
         gl_FragColor = vec4(warm, a);
       }`,
@@ -189,7 +189,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
     fragmentShader: `uniform vec3 uColor; varying float vA;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(uColor, smoothstep(1.0, 0.1, r) * vA);
+        gl_FragColor = vec4(uColor, (1.0 - smoothstep(0.1, 1.0, r)) * vA);
       }`,
   }));
   dust.frustumCulled = false;
@@ -233,7 +233,7 @@ export function createLife({ scene, calm = false, level = "all" }) {
     fragmentShader: `uniform vec3 uColor; varying float vA;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(uColor, smoothstep(1.0, 0.05, r) * vA);
+        gl_FragColor = vec4(uColor, (1.0 - smoothstep(0.05, 1.0, r)) * vA);
       }`,
   }));
   motes.frustumCulled = false;
