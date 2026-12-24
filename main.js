@@ -441,7 +441,7 @@ function showSpeech(w) {
     if (b.firstChild.textContent !== p.say.he) b.firstChild.textContent = p.say.he;
     if (b.lastChild.textContent !== gloss) b.lastChild.textContent = gloss;
     if (b.lastChild.dir !== dir) b.lastChild.dir = dir;
-    const scale = Math.max(0.55, Math.min(1, 14 / Math.max(d, 1)));
+    const scale = Math.max(0.8, Math.min(1, 14 / Math.max(d, 1))); // no smaller than 0.8, so the gloss stays legible
     b.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -100%) scale(${scale.toFixed(3)})`;
     seen.add(p.id);
   }

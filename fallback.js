@@ -38,10 +38,16 @@ function render() {
     card.append(kind, text);
     const sources = sourcesLine(n, lang); // the same line the walk shows under a sourced note (world/note-line.js)
     if (sources) {
-      const from = document.createElement("p"), ours = document.createElement("p");
-      from.textContent = `${UI[lang].fromSources}: ${sources}`;
-      ours.textContent = `${UI[lang].ours}: ${oursLine(n, lang, UI[lang].oursAlways)}`;
-      card.append(from, ours);
+
+      const line = document.createElement("div"), row = (key, value) => {
+        const p = document.createElement("p"), b = document.createElement("b");
+        b.textContent = `${key}:`;
+        p.append(b, ` ${value}`);
+        return p;
+      };
+      line.className = "line";
+      line.append(row(UI[lang].fromSources, sources), row(UI[lang].ours, oursLine(n, lang, UI[lang].oursAlways)));
+      card.append(line);
     }
     return card;
   }));
