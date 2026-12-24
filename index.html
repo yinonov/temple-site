@@ -25,7 +25,7 @@
     --line: rgba(255, 229, 163, .3);           /* the edge of every glass surface */
     --line-soft: rgba(255, 229, 163, .18);     /* dividers inside glass */
     --tint: rgba(255, 229, 163, .12);          /* a row under the pointer, the help box */
-    --tint-strong: rgba(255, 229, 163, .2);    /* a row that is open or current */
+    --tint-strong: rgba(255, 229, 163, .2);    /* the chosen state, and only it: a toggle that is on, a disclosure that is open, the current pick in a list */
     --light: #fff3d6;                          /* text on glass and on the picture */
     --light-muted: rgba(255, 243, 214, .82);   /* second lines, hints */
     --light-faint: rgba(255, 243, 214, .6);    /* what is not yet offered */
@@ -45,22 +45,22 @@
 
     /* Space, size and corners. */
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
-    --hit: 44px; --hit-row: 52px; --hit-lg: 60px;
+    /* Size: two heights and no more. A control inside a surface is 44; a surface at the frame's edge, and a button that stands
+       alone on the picture, is 48. The primary button is 48 too: it stands out by its gold, not by its size. */
+    --hit: 44px;
     --island: 48px;                            /* both top islands are this tall */
     --r-xs: 6px; --r-sm: 10px; --r-md: 16px; --r-pill: 999px;
 
     /* Depth. */
     --blur: blur(10px);
     --shadow-raise: 0 8px 30px rgba(0, 0, 0, .35);
-    --shadow-gold: 0 10px 30px rgba(224, 169, 58, .42), inset 0 1px 0 rgba(255, 255, 255, .6);
-    --shadow-gold-up: 0 14px 40px rgba(224, 169, 58, .55), inset 0 1px 0 rgba(255, 255, 255, .6);
-    --glow-gold: 0 0 34px 8px rgba(255, 200, 90, .7);
 
     /* Motion. */
     --fast: .15s; --base: .25s; --slow: .8s; --scene: 1.4s; --loop: 2.4s;
     --ease: cubic-bezier(.2, .8, .2, 1);
 
     /* The arrow of the icon set (24 grid, stroke 2.4, round ends), for places where words replace an element's content. */
+    --icon-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z'/%3E%3C/svg%3E");
     --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
 
     --edge: max(var(--s-3), env(safe-area-inset-left)); --top: max(var(--s-3), env(safe-area-inset-top)); --bottom: max(var(--s-3), env(safe-area-inset-bottom));
@@ -74,81 +74,85 @@
   button { font: inherit; cursor: pointer; color: inherit; }
   button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-  /* Components. */
+  /* Components. Every control is one of five kinds, and its look says which (docs/design-system.md, "Kinds of control"):
+     a primary action, a secondary action, a toggle (turns one thing on or off), a menu button (opens a list) and a pick in a
+     list. A row of buttons may mix toggles and menu buttons when every button in it has one shape and one size; then a
+     toggle that is on and a menu that is open look different from each other. Gold fill is the primary action only. */
   /* Glass: a surface over the world. */
-  #clock, #bar, #moments, #menu, #back, #skip, #enter-lang, #plain-lang, #plain-clock, #heard { border: 1px solid var(--line); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
-  /* A glass button: a secondary action, in words. */
-  #back, #skip, #enter-lang, #plain-lang { min-height: var(--hit); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); background: var(--glass); font-size: var(--t-ui); }
-  /* A gold button: the one thing to press. Two sizes: the welcome's and every other. */
-  #go, #follow, #now { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); border: 0; border-radius: var(--r-pill); color: var(--ink);
-    background: linear-gradient(var(--gold-light), var(--gold)); box-shadow: var(--shadow-gold); font-weight: var(--w-strong); white-space: nowrap;
-    transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
-  #follow, #now { min-height: var(--hit); padding: 0 var(--s-4); font-size: var(--t-ui); }
-  #go:not(:disabled):hover, #follow:hover, #now:hover { transform: translateY(-2px); box-shadow: var(--shadow-gold-up); }
+  #bar, #moments, #menu, #back, #skip, #now, #enter-lang, #plain-lang, #plain-clock, #heard { border: 1px solid var(--line); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+  #back, #skip, #now, #enter-lang, #plain-lang, #go, #follow, #bar button, #moments button, #menu > button {
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  /* A secondary action: glass, in words, 48 at the edge. Its hover and press keep the dark glass under them. */
+  #back, #skip, #now { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--island); box-sizing: border-box;
+    padding: 0 var(--s-4); border-radius: var(--r-pill); background: var(--glass); font-size: var(--t-ui); white-space: nowrap; }
+  #back:hover, #skip:hover, #now:hover, #enter-lang:hover, #plain-lang:hover { background: var(--glass-strong); }
+  /* The primary action: gold. The same height as every other button at the edge; at most one on the screen at a time
+     (the welcome's Enter, the offer of the flight). It does not lift, glow or pulse. */
+  #go, #follow { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--island); box-sizing: border-box; padding: 0 var(--s-5);
+    border: 0; border-radius: var(--r-pill); color: var(--ink); background: linear-gradient(var(--gold-light), var(--gold)); box-shadow: var(--shadow-raise);
+    font-size: var(--t-lg); font-weight: var(--w-strong); white-space: nowrap; }
+  #go:not(:disabled):hover, #follow:hover { background: linear-gradient(#fff0c6, var(--gold-light)); }
+  /* Pressed, for every button: a step darker while held. */
+  button:active { filter: brightness(.92); }
+  /* An icon button: a 44 circle with one icon and no word; its name is spoken (aria-label) and shown on hover (title).
+     The language is a globe, on the welcome, in the row and on the text page alike; its word is kept for screen readers. */
+  #enter-lang, #plain-lang { display: inline-flex; align-items: center; justify-content: center; width: var(--island); height: var(--island); padding: 0; border-radius: 50%; background: var(--glass); font-size: 0; line-height: 0; }
+  #enter-lang::before, #plain-lang::before, #lang::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icon-globe) center / contain no-repeat; mask: var(--icon-globe) center / contain no-repeat; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* An icon: drawn on a 24 grid, stroked, round ends; 16 inside words, 22 on its own. */
   .icon, #bar svg, .chev { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .chev, .icon { width: 16px; height: 16px; }
   /* An eyebrow: names what follows (a list's part, a note's kind, what is heard). The same in both languages. */
-  #moments h2, #note header, #heard small, #plain-notes small { font: var(--w-strong) var(--t-ui) var(--heading); letter-spacing: 0; text-transform: none; }
-  /* A row: one choice in an open list. */
+  #moments h2, #menu .label, #note header, #heard small, #plain-notes small { font: var(--w-strong) var(--t-ui) var(--heading); letter-spacing: 0; text-transform: none; }
+  /* A row: one line in an open list. In the moments it is a pick (the one now is marked); in the places it is a jump. */
   #moments button, #menu > button { display: block; width: 100%; min-height: var(--hit); padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-sm); background: none;
-    text-align: start; font-size: var(--t-ui); line-height: 1.3; transition: background var(--fast) var(--ease); }
-  #moments button:hover, #moments button[aria-current], #menu > button:hover { background: var(--tint); }
-  /* A badge: one word that names the day. */
-  #clock .day, #plain-clock .day { display: inline-block; margin-inline-start: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--gold); color: var(--ink);
+    text-align: start; font-size: var(--t-ui); line-height: 1.3; }
+  #moments button:hover, #menu > button:hover { background: var(--tint); }
+  #moments button[aria-current] { background: var(--tint-strong); color: var(--gold-light); }
+  #moments button[aria-current]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: var(--s-2); border-radius: 50%; background: var(--gold-light); vertical-align: middle; }
+  /* A badge: one word that names the day. It is not a button, so it has no fill. */
+  #clock .day, #plain-clock .day { display: inline-block; margin-inline-start: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-pill); border: 1px solid var(--gold); color: var(--gold-light);
     font-size: var(--t-sm); font-weight: var(--w-strong); }
 
-  /* Where and when: Jerusalem time, the Hebrew date, the hour of the Temple day. */
-  /* The top of the frame holds two islands and nothing else that stays (2026-12-23): when it is on the start side (the
-     clock, which opens the day's moments), how to look on the end side (the view from above, sound, and one menu for the
-     rest). The middle is kept for passing offers (the flight to Jericho and the way back). Both islands are the same height
-     and the same shape, and what opens from either starts at the same line under them. */
-  #when { position: fixed; top: var(--top); inset-inline-start: var(--edge); z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-2);
-    max-width: calc(100vw - 2 * var(--edge) - 380px); }
-  #clock { display: flex; align-items: center; gap: var(--s-3); min-height: var(--island); padding: var(--s-1) var(--s-5) var(--s-1) var(--s-4); border-radius: var(--r-pill);
-    background: var(--glass); text-align: start; font-size: var(--t-body); line-height: 1.3; }
-  :root[dir="rtl"] #clock { padding: var(--s-1) var(--s-4) var(--s-1) var(--s-5); }
+  /* The top of the frame (2026-12-24, at the owner's direction): on the start side the time, quiet text and not a button;
+     on the end side one row of icon buttons, all one size: the moments of the day, places to go, the view from above, sound
+     and the language. What opens from the row starts on one line under it, on the row's side. The middle is kept for
+     passing offers (the flight to Jericho and the way back). */
+  #when { position: fixed; top: var(--top); inset-inline-start: var(--edge); z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
+    max-width: calc(100vw - 2 * var(--edge) - 300px); }
+  /* The time: words on the picture, read over noon stone and a white sky by a wide, soft shade along the top of the frame
+     (no patch behind the words) and a tight shadow round each letter. */
+  body.in::before { content: ""; position: fixed; inset: 0 0 auto; height: 160px; z-index: 1; pointer-events: none;
+    background: linear-gradient(rgba(20, 14, 9, .74), rgba(20, 14, 9, .5) 45%, rgba(20, 14, 9, 0)); }
+  body.clean::before { display: none; }
+  #clock { margin: 0; padding: var(--s-1) var(--s-2); text-align: start; font-size: var(--t-body); line-height: 1.35; color: var(--light);
+    text-shadow: 0 0 1px rgba(20, 14, 9, .95), 0 1px 2px rgba(20, 14, 9, .9), 0 0 6px rgba(20, 14, 9, .8), 0 0 14px rgba(20, 14, 9, .6); }
   #clock b { font-size: var(--t-lg); }
-  /* The clock says it opens: a word and a chevron at its end ("moments"), the chevron alone where room is short. */
-  #clock .more { display: inline-flex; align-items: center; gap: var(--s-1); flex: none; font-size: var(--t-sm); font-weight: var(--w-strong); color: var(--gold-light); white-space: nowrap; }
-  .chev { transition: transform var(--base) var(--ease); }
-  #clock[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  #clock.shifted { border-color: var(--gold); }
   #clock .not-now { margin-inline-start: var(--s-2); font-size: var(--t-sm); font-weight: var(--w-strong); color: var(--gold-light); }
-  /* The clock's moments: step to a turn of the day, and back to now. */
-  #now { min-height: var(--island); }
-  #moments { position: fixed; top: var(--below-island); inset-inline-start: var(--edge); z-index: 6; box-sizing: border-box; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
+  /* The row: one glass capsule of 44 circles. */
+  #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); z-index: 5; display: flex; align-items: center; gap: 2px; height: var(--island); box-sizing: border-box;
+    padding: 1px; border-radius: var(--r-pill); background: var(--glass); }
+  #bar button { display: inline-grid; place-items: center; width: var(--hit); height: var(--hit); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--light); }
+  #bar button:hover { background: var(--tint); }
+  #bar svg { width: 22px; height: 22px; }
+  /* A toggle that is on: a warm tint and a gold icon. A menu that is open: the button lit, an ink icon, tied to the list
+     under it. The two never look alike. Both sit on the row's dark glass. */
+  #bar button[aria-pressed="true"], #bar button[aria-pressed="true"]:hover { background: var(--tint-strong); color: var(--gold-light); }
+  #bar button[aria-expanded="true"], #bar button[aria-expanded="true"]:hover { background: var(--light); color: var(--ink); }
+  #sound[aria-pressed="false"] .off, #sound[aria-pressed="true"] .on { display: none; }
+  /* The lists that open from the row: the moments of the day, and places to go with how to move. */
+  #moments, #menu { position: fixed; top: var(--below-island); inset-inline-end: var(--edge); z-index: 6; box-sizing: border-box; width: min(360px, calc(100vw - 2 * var(--edge))); max-height: 62vh;
     overflow: auto; padding: var(--s-2); border-radius: var(--r-md); background: var(--glass-strong); box-shadow: var(--shadow-raise); }
-  #moments h2 { margin: var(--s-2) var(--s-3) var(--s-1); color: var(--light-muted); }
+  #moments h2, #menu .label { margin: var(--s-2) var(--s-3) var(--s-1); color: var(--light-muted); }
   #moments button b { display: inline-block; min-width: 3.4em; }
-  #moments .back-now { font-weight: var(--w-strong); color: var(--gold-light); }
   #moments .ahead { margin: var(--s-2) var(--s-3); color: var(--light-faint); }
   #moments .day-line { display: none; margin: var(--s-2) var(--s-3) var(--s-1); font-size: var(--t-sm); color: var(--light-muted); }
-  /* One capsule: the view from above with its word, sound as its icon alone (one of the few icons everyone reads), and the
-     menu. The buttons are 44 px or more; the capsule's glass is the only surface. */
-  #bar { position: fixed; top: var(--top); inset-inline-end: var(--edge); display: flex; align-items: center; z-index: 5; height: var(--island); box-sizing: border-box; padding: 1px;
-    border-radius: var(--r-pill); background: var(--glass); }
-  #bar > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-width: var(--hit); min-height: var(--hit); padding: 0 var(--s-3); border: 0;
-    border-radius: var(--r-pill); background: none; font-size: var(--t-ui); white-space: nowrap; transition: background var(--fast) var(--ease); }
-  #bar > button:hover { background: var(--tint); }
-  #bar svg { width: 22px; height: 22px; }
-  #bar .sep { width: 1px; height: 24px; background: var(--line-soft); flex: none; }
-  #above { font-weight: var(--w-strong); }
-  #above[hidden] + .sep { display: none !important; }
-  #above .short, #above .down, body.above #above .up { display: none; }
-  body.above #above .down { display: inline; }
-  #sound { padding: 0 !important; width: var(--hit); }
-  #sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
-  #menu-btn[aria-expanded="true"] { background: var(--tint-strong); }
-  /* The menu: what is used once a visit, or now and then, one press away and named in words. */
-  #menu { position: fixed; top: var(--below-island); inset-inline-end: var(--edge); z-index: 6; box-sizing: border-box; width: min(330px, calc(100vw - 2 * var(--edge))); max-height: 70vh;
-    overflow: auto; padding: var(--s-2); border-radius: var(--r-md); background: var(--glass-strong); box-shadow: var(--shadow-raise);
-    display: flex; flex-direction: column; gap: 2px; }
-  #menu > button { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-height: var(--hit-row); }
+  #menu { display: flex; flex-direction: column; gap: 2px; }
+  #menu > button { display: flex; flex-direction: column; align-items: stretch; gap: 1px; }
   #menu b { font-weight: var(--w-strong); }
   #menu small { font-size: var(--t-sm); color: var(--light-muted); }
   #menu hr { width: calc(100% - 2 * var(--s-3)); margin: var(--s-1) var(--s-3); border: 0; border-top: 1px solid var(--line-soft); }
-  #help { margin: 0 var(--s-3) var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--tint); font-size: var(--t-sm); line-height: 1.6; }
+  #help { margin: 0 var(--s-3) var(--s-2); font-size: var(--t-sm); line-height: 1.6; color: var(--light-muted); }
   #help p { margin: 0; }
   #help kbd { font: var(--w-strong) var(--t-xs) var(--font); padding: 1px var(--s-1); border-radius: var(--r-xs); border: 1px solid var(--line); }
   @media (pointer: coarse) { #help .keys { display: none; } }
@@ -215,11 +219,9 @@
   @media (pointer: coarse) { #keys { display: none; } #note { width: calc(100vw - 2 * var(--edge) - 140px); --t-body: 14px; } }
   @media (max-width: 520px) and (orientation: portrait) {
     #note { inset-inline: var(--edge); bottom: calc(var(--bottom) + 132px); width: auto; max-height: 30vh; }
-    /* An upright phone: one row. The clock keeps the time and the hour of the Temple day; the date moves to the head of the
-       moments list; the view from above takes its short word. */
-    #when { max-width: calc(100vw - 2 * var(--edge) - 206px); } #clock { font-size: var(--t-sm); gap: var(--s-1); padding-inline: var(--s-3) !important; white-space: nowrap; } #clock b { font-size: var(--t-ui); }
-    #clock .where, #clock .date, #clock .not-now, #clock .more .word { display: none; }
-    #above .long, #menu-btn .word { display: none; } #above .short { display: inline; }
+    /* An upright phone: one row. The time keeps the hour of the Temple day; the date moves to the head of the moments list. */
+    #when { max-width: calc(100vw - 2 * var(--edge) - 240px); } #clock { font-size: var(--t-sm); padding-inline: var(--s-1); } #clock b { font-size: var(--t-ui); }
+    #clock .where, #clock .date, #clock .not-now { display: none; }
     #moments { max-height: 52vh; }
     #moments:not([hidden]) ~ #note, #menu:not([hidden]) ~ #note { display: none; }
     #moments:not([hidden]) ~ #stick, #menu:not([hidden]) ~ #stick { visibility: hidden; }
@@ -227,24 +229,21 @@
     #moments { -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); padding-bottom: var(--s-6); }
     #moments .day-line { display: block; }
   }
-  /* The narrowest phones: the clock may take a third line rather than run under the capsule. */
-  @media (max-width: 379px) and (orientation: portrait) { #clock { white-space: normal; } }
 
   /* The Jericho flight: an offer when the great gate opens, a way back, the name of each sound as it arrives. Offers sit in
      the middle, one line under the islands. */
   #follow, #back { position: fixed; top: var(--below-island); left: 50%; transform: translateX(-50%); z-index: 3; }
-  #follow:hover { transform: translateX(-50%) translateY(-2px); }
-  #follow { padding: 0 var(--s-5); font-size: var(--t-lg); animation: beckon var(--loop) ease-in-out infinite; }
-  @keyframes beckon { 50% { box-shadow: var(--shadow-gold), var(--glow-gold); } }
+  /* The offer comes in with one soft rise, then holds still: it is noticed by being the only gold on the screen. */
+  #follow:not([hidden]) { animation: offer var(--slow) var(--ease); }
+  @keyframes offer { from { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
   #heard { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 2; pointer-events: none; text-align: center; font-size: var(--t-d3);
     font-weight: var(--w-strong); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); white-space: nowrap; padding: var(--s-2) var(--s-5) 10px; border-radius: var(--r-md); background: var(--glass); }
   :root[dir="rtl"] #heard { font-family: var(--heading); }
   #heard small { display: block; color: var(--light-muted); }
   body.flying #stick, body.flying #keys { visibility: hidden; }
-  body.flying #above, body.flying #above + .sep { display: none; }
+  body.flying #above { display: none; }
   /* The view from above: a view and not a map, so nothing is laid over it but the way back down. */
   body.above #stick, body.above #keys, body.above #bubbles, body.above #note, body.above #follow { visibility: hidden; }
-  body.above #above { background: var(--gold); color: var(--ink); }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; }
 
   /* Arrival. A poster of the place, drawn by this project from the very eye the glide starts at (scene/arrival.js
@@ -278,10 +277,10 @@
   :root[dir="ltr"] #enter h1 { font-size: clamp(48px, 5.8vw, 92px); }
   #enter .lead { margin: 0; max-width: 30em; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; color: var(--light); text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
   #enter .cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: 6px; }
-  #go { min-height: var(--hit-lg); padding: 0 38px; gap: var(--s-3); font-size: clamp(20px, 1.7vw, 24px); font-weight: var(--w-display); }
+  #go { padding: 0 var(--s-6); min-width: 200px; }
   /* The arrow is the icon set's arrow, drawn as a mask so the words can be swapped without touching it; it points the way the
      language reads. */
-  #go::after { content: ""; flex: none; width: 22px; height: 22px; background: currentColor;
+  #go::after { content: ""; flex: none; width: 18px; height: 18px; background: currentColor;
     -webkit-mask: var(--icon-arrow) center / contain no-repeat; mask: var(--icon-arrow) center / contain no-repeat; }
   :root[dir="rtl"] #go::after { transform: scaleX(-1); }
   #go:focus-visible, #enter-lang:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
@@ -308,7 +307,6 @@
     #enter h1 { font-size: clamp(42px, 12.4vw, 64px); }
     #enter .lead { font-size: var(--t-ui); line-height: 1.5; }
     #enter .cta { margin-top: 2px; }
-    #go { flex: 1 1 100%; }
     #load { width: 100%; }
     #enter .fine { font-size: var(--t-xs); }
   }
@@ -318,7 +316,6 @@
     #enter .head, #enter .body { gap: var(--s-2); }
     #enter h1 { font-size: clamp(34px, 5.6vw, 52px); }
     #enter .lead { font-size: var(--t-body); line-height: 1.45; }
-    #go { min-height: var(--hit-row); padding: 0 26px; }
     #enter .fine { font-size: var(--t-xs); }
     #touch-hint { display: none; }
   }
@@ -337,24 +334,27 @@
 <body>
 <canvas id="stage" role="img" aria-label="הר הבית · The Temple Mount"></canvas>
 <div id="bubbles" aria-live="polite"></div>
-<div id="when"><button id="clock" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moments"></button><button id="now" type="button" hidden></button></div>
+<div id="when"><p id="clock"></p><button id="now" type="button" hidden></button></div>
 <section id="moments" hidden></section>
-<div id="bar">
-  <button id="above" type="button" hidden aria-pressed="false" aria-keyshortcuts="V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l9-5 9 5-9 5z"/><path class="up" d="M12 9V3M9 6l3-3 3 3"/><path class="down" d="M12 3v6M9 6l3 3 3-3"/></svg><span class="long"></span><span class="short"></span></button>
-  <span class="sep" aria-hidden="true"></span>
-  <button id="sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></g></svg></button>
-  <span class="sep" aria-hidden="true"></span>
-  <button id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span class="word"></span></button>
+<div id="bar" role="toolbar">
+  <button id="moments-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moments"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+  <button id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+  <button id="above" type="button" hidden aria-pressed="false" aria-keyshortcuts="V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l9-5 9 5-9 5z"/><path d="M12 9V3M9 6l3-3 3 3"/></svg></button>
+  <button id="sound" type="button" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></g></svg></button>
+  <button id="lang" type="button"><b class="sr">English</b></button>
 </div>
 <section id="menu" hidden>
-  <button id="ramp" type="button"><b data-he="לעמוד על כבש המזבח" data-en="Stand on the altar ramp">לעמוד על כבש המזבח</b><small data-he="קפיצה אל עמדת הכהנים, מבט אל המערכה" data-en="A jump to the priests' place, looking up at the pyres">קפיצה אל עמדת הכהנים, מבט אל המערכה</small></button>
-  <button id="help-btn" type="button" aria-expanded="false" aria-controls="help"><b data-he="איך זזים" data-en="How to move">איך זזים</b></button>
-  <div id="help" hidden>
+  <p class="label" data-he="לאן ללכת" data-en="Where to go">לאן ללכת</p>
+  <button id="ramp" type="button"><b data-he="כבש המזבח" data-en="The altar ramp">כבש המזבח</b><small data-he="עמדת הכהנים, מבט אל המערכה" data-en="The priests' place, looking up at the pyres">עמדת הכהנים, מבט אל המערכה</small></button>
+  <button type="button" data-place="0"><b data-he="העזרה" data-en="The inner court">העזרה</b><small data-he="מדרום, מול המזבח" data-en="From the south, facing the altar">מדרום, מול המזבח</small></button>
+  <button type="button" data-place="2"><b data-he="עזרת הנשים" data-en="The women's court">עזרת הנשים</b><small data-he="מדרום־מערב, אל מקום ההתקהלות" data-en="From the south west, toward where people gather">מדרום־מערב, אל מקום ההתקהלות</small></button>
+  <button type="button" data-place="4"><b data-he="הר הבית" data-en="The outer court">הר הבית</b><small data-he="בחצר החיצונה, מדרום" data-en="In the outer court, from the south">בחצר החיצונה, מדרום</small></button>
+  <hr>
+  <p class="label" data-he="איך זזים" data-en="How to move">איך זזים</p>
+  <div id="help">
     <p class="keys" data-he="חצים או WASD להליכה, Shift כדי למהר · גררו כדי להסתכל · V למבט מלמעלה, Esc חזרה למטה" data-en="Arrows or WASD to walk, Shift to hurry · drag to look · V for the view from above, Esc back down"></p>
     <p class="touch" data-he="דחפו את הידית כדי ללכת, ועד הסוף כדי למהר · גררו כדי להסתכל" data-en="Push the stick to walk, all the way to hurry · drag to look"></p>
   </div>
-  <hr>
-  <button id="lang" type="button"><b>English</b></button>
 </section>
 <section id="note" hidden role="region"><header><span id="note-kind"></span><button id="note-fold" aria-label="fold"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header><p id="note-text" aria-live="polite"></p><div id="note-line" hidden><p><b id="note-src-k"></b> <span id="note-src"></span></p><p><b id="note-ours-k"></b> <span id="note-ours"></span></p></div></section>
 <button id="follow" hidden></button>
@@ -385,7 +385,7 @@
 <button id="skip" hidden data-he="דלגו" data-en="Skip"></button>
 <main id="plain" hidden><h1 id="plain-title"></h1><p id="plain-lead"></p><div id="plain-clock"></div><div id="plain-notes"></div><p id="plain-disclaimer"></p><button id="plain-lang"></button></main>
 <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#140e09;color:#fff3d6;z-index:9">הר הבית, עכשיו דורש JavaScript. · The Temple Mount, now needs JavaScript.</p></noscript>
-<script type="application/json" id="boot-files">[{"u":"./main.js","k":"m","b":43558},{"u":"./scene/world-scene.js","k":"m","b":43562},{"u":"./controls.js","k":"m","b":5334},{"u":"./scene/arrival.js","k":"m","b":1098},{"u":"./scene/overview-camera.js","k":"m","b":8154},{"u":"./world/places.js","k":"m","b":28686},{"u":"./audio.js","k":"m","b":29690},{"u":"./world/world.js","k":"m","b":4948},{"u":"./world/moments.js","k":"m","b":2125},{"u":"./world/calendar.js","k":"m","b":4853},{"u":"./world/soundscape.js","k":"m","b":12735},{"u":"./world/notes.js","k":"m","b":90863},{"u":"./world/note-line.js","k":"m","b":12363},{"u":"./world/jericho.js","k":"m","b":1833},{"u":"./world/cast.js","k":"m","b":3685},{"u":"./ui-text.js","k":"m","b":6852},{"u":"./world/bookmarks.js","k":"m","b":185},{"u":"./world/units.js","k":"m","b":1608},{"u":"./scene/camera-feel.js","k":"m","b":2778},{"u":"./scene/courtyard.js","k":"m","b":4896},{"u":"./world/emitters.js","k":"m","b":4917},{"u":"./boot.js","k":"m","b":3130},{"u":"./vendor/three/three.module.min.js","k":"m","b":338836},{"u":"./vendor/three/addons/postprocessing/EffectComposer.js","k":"m","b":8477},{"u":"./vendor/three/addons/postprocessing/RenderPass.js","k":"m","b":4112},{"u":"./vendor/three/addons/postprocessing/GTAOPass.js","k":"m","b":19890},{"u":"./vendor/three/addons/postprocessing/UnrealBloomPass.js","k":"m","b":14388},{"u":"./vendor/three/addons/postprocessing/OutputPass.js","k":"m","b":4029},{"u":"./scene/kit.js","k":"m","b":31531},{"u":"./scene/atmosphere.js","k":"m","b":2154},{"u":"./scene/haze.js","k":"m","b":1497},{"u":"./scene/sky-dome.js","k":"m","b":3589},{"u":"./scene/tier-look.js","k":"m","b":409},{"u":"./scene/textures.js","k":"m","b":2456},{"u":"./scene/dressing.js","k":"m","b":2855},{"u":"./scene/hero-objects.js","k":"m","b":4518},{"u":"./scene/life.js","k":"m","b":19227},{"u":"./scene/life-clock.js","k":"m","b":2525},{"u":"./world/beit-hamoked.js","k":"m","b":12945},{"u":"./scene/altar-fire.js","k":"m","b":5116},{"u":"./scene/altar-column.js","k":"m","b":1808},{"u":"./world/schedule.js","k":"m","b":12978},{"u":"./world/figure-seed.js","k":"m","b":8110},{"u":"./scene/figures.js","k":"m","b":35259},{"u":"./scene/lod.js","k":"m","b":2466},{"u":"./scene/far-crowd.js","k":"m","b":14248},{"u":"./scene/sleep.js","k":"m","b":3778},{"u":"./scene/temple.js","k":"m","b":61751},{"u":"./scene/land.js","k":"m","b":13195},{"u":"./scene/backdrop.js","k":"m","b":3089},{"u":"./scene/hero.js","k":"m","b":5245},{"u":"./scene/walls.js","k":"m","b":3958},{"u":"./scene/plaza.js","k":"m","b":1568},{"u":"./scene/enclosure.js","k":"m","b":8397},{"u":"./scene/royal-stoa.js","k":"m","b":13456},{"u":"./scene/porticoes.js","k":"m","b":5871},{"u":"./scene/robinsons-arch.js","k":"m","b":5876},{"u":"./scene/huldah-gates.js","k":"m","b":4694},{"u":"./scene/mount-gates.js","k":"m","b":6539},{"u":"./scene/bridge.js","k":"m","b":5148},{"u":"./scene/antonia.js","k":"m","b":5605},{"u":"./scene/floor-inlay.js","k":"m","b":2627},{"u":"./scene/sunshafts.js","k":"m","b":2460},{"u":"./scene/lab.js","k":"m","b":2895},{"u":"./scene/tiers.js","k":"m","b":7454},{"u":"./world/sky.js","k":"m","b":4258},{"u":"./world/shadow-box.js","k":"m","b":1543},{"u":"./world/sanctuary-plan.js","k":"m","b":1817},{"u":"./world/mount.js","k":"m","b":5482},{"u":"./story/ground.js","k":"m","b":3518},{"u":"./world/chambers.js","k":"m","b":808},{"u":"./world/chamber-rooms.js","k":"m","b":7697},{"u":"./world/semicircle.js","k":"m","b":1115},{"u":"./world/slaughter-layout.js","k":"m","b":1490},{"u":"./world/court-levels.js","k":"m","b":5669},{"u":"./world/court-gates.js","k":"m","b":2974},{"u":"./world/gate-approaches.js","k":"m","b":5353},{"u":"./world/plaza-layout.js","k":"m","b":3611},{"u":"./world/antonia-plan.js","k":"m","b":202},{"u":"./world/acoustics.js","k":"m","b":5291},{"u":"./world/routines.js","k":"m","b":19140},{"u":"./world/song.js","k":"m","b":346},{"u":"./story/director.js","k":"m","b":5649},{"u":"./story/chapter-1.js","k":"m","b":16040},{"u":"./world/siloam.js","k":"m","b":1731},{"u":"./world/north.js","k":"m","b":2684},{"u":"./world/city-plan.js","k":"m","b":9027},{"u":"./vendor/three/three.core.min.js","k":"m","b":380374},{"u":"./vendor/three/addons/shaders/CopyShader.js","k":"m","b":729},{"u":"./vendor/three/addons/postprocessing/ShaderPass.js","k":"m","b":3228},{"u":"./vendor/three/addons/postprocessing/MaskPass.js","k":"m","b":4694},{"u":"./vendor/three/addons/postprocessing/Pass.js","k":"m","b":4218},{"u":"./vendor/three/addons/shaders/GTAOShader.js","k":"m","b":11910},{"u":"./vendor/three/addons/shaders/PoissonDenoiseShader.js","k":"m","b":6945},{"u":"./vendor/three/addons/math/SimplexNoise.js","k":"m","b":15154},{"u":"./vendor/three/addons/shaders/LuminosityHighPassShader.js","k":"m","b":1291},{"u":"./vendor/three/addons/shaders/OutputShader.js","k":"m","b":1876},{"u":"./vendor/three/addons/objects/Sky.js","k":"m","b":7257},{"u":"./vendor/three/addons/loaders/GLTFLoader.js","k":"m","b":114649},{"u":"./vendor/three/addons/loaders/KTX2Loader.js","k":"m","b":31593},{"u":"./vendor/three/addons/libs/meshopt_decoder.module.js","k":"m","b":24848},{"u":"./scene/menorah.js","k":"m","b":1433},{"u":"./scene/laver.js","k":"m","b":1882},{"u":"./world/tasks.js","k":"m","b":819},{"u":"./world/passers.js","k":"m","b":4194},{"u":"./vendor/three/addons/utils/SkeletonUtils.js","k":"m","b":11062},{"u":"./world/rotation.js","k":"m","b":1904},{"u":"./scene/figure-family.js","k":"m","b":304},{"u":"./scene/walk-phase.js","k":"m","b":458},{"u":"./scene/body-intent.js","k":"m","b":3155},{"u":"./scene/body-language.js","k":"m","b":2578},{"u":"./scene/far-clip.js","k":"m","b":1547},{"u":"./scene/chambers.js","k":"m","b":1814},{"u":"./scene/altar-fire-mesh.js","k":"m","b":13811},{"u":"./scene/semicircle-steps.js","k":"m","b":3299},{"u":"./scene/nicanor-house.js","k":"m","b":7819},{"u":"./scene/chamber-interiors.js","k":"m","b":2658},{"u":"./scene/beit-hamoked.js","k":"m","b":13394},{"u":"./scene/altar-drain.js","k":"m","b":1292},{"u":"./scene/porch-steps.js","k":"m","b":2930},{"u":"./scene/court-gate-meshes.js","k":"m","b":2519},{"u":"./scene/gate-approaches.js","k":"m","b":3427},{"u":"./scene/balcony.js","k":"m","b":1663},{"u":"./scene/slaughter-place.js","k":"m","b":4020},{"u":"./scene/order.js","k":"m","b":13489},{"u":"./scene/city.js","k":"m","b":11806},{"u":"./scene/land-grid.js","k":"m","b":3471},{"u":"./scene/surroundings.js","k":"m","b":12745},{"u":"./world/garments.js","k":"m","b":4573},{"u":"./world/festivals.js","k":"m","b":7326},{"u":"./world/routines/courtyard-dawn.js","k":"m","b":1623},{"u":"./world/routines/courtyard-festival.js","k":"m","b":1465},{"u":"./world/routines/day-crowd.js","k":"m","b":3693},{"u":"./world/routines/courts-morning.js","k":"m","b":2227},{"u":"./world/routines/high-priest.js","k":"m","b":1736},{"u":"./world/routines/womens-court.js","k":"m","b":1852},{"u":"./vendor/three/addons/utils/BufferGeometryUtils.js","k":"m","b":35538},{"u":"./vendor/three/addons/utils/WorkerPool.js","k":"m","b":3110},{"u":"./vendor/three/addons/libs/ktx-parse.module.js","k":"m","b":19440},{"u":"./vendor/three/addons/libs/zstddec.module.js","k":"m","b":39754},{"u":"./vendor/three/addons/math/ColorSpaces.js","k":"m","b":3809},{"u":"./scene/altar-plume.js","k":"m","b":5575},{"u":"./scene/spark-points.js","k":"m","b":733},{"u":"./world/altar-drain.js","k":"m","b":818},{"u":"./scene/city-walls.js","k":"m","b":31726},{"u":"./scene/city-lamps.js","k":"m","b":1107},{"u":"./scene/north.js","k":"m","b":7381},{"u":"./assets/manifest.json","k":"f","b":3292,"p":"high"},{"u":"./content/layout.json","k":"f","b":12517,"p":"high"},{"u":"./assets/stone/marble-color-1k.flip.ktx2","k":"f","b":125551,"p":"low"},{"u":"./assets/masonry/front-color-1k.flip.ktx2","k":"f","b":139228,"p":"low"},{"u":"./assets/masonry/paving-color-1k.flip.ktx2","k":"f","b":139293,"p":"low"},{"u":"./assets/courtyard/courtyard-ground-ao-1k.flip.ktx2","k":"f","b":41481,"p":"low"},{"u":"./assets/props/dressing/dressing.json","k":"f","b":1724,"p":"low"},{"u":"./assets/props/menorah/menorah.glb","k":"f","b":562640,"p":"low"},{"u":"./assets/props/laver/laver.glb","k":"f","b":218768,"p":"low"},{"u":"./assets/props/altar/altar.glb","k":"f","b":12852,"p":"low"},{"u":"./assets/people/figure-near.glb","k":"f","b":547336,"p":"low"},{"u":"./assets/people/figure-mid.glb","k":"f","b":198644,"p":"low"},{"u":"./assets/people/motions.glb","k":"f","b":307328,"p":"low"},{"u":"./assets/people/motions.json","k":"f","b":757,"p":"low"},{"u":"./assets/people/figure-parts.json","k":"f","b":3908,"p":"low"},{"u":"./assets/walls/stone-normal-1k.jpg","k":"i","b":23091,"p":"low"},{"u":"./assets/walls/stone-rough.jpg","k":"i","b":118795,"p":"low"},{"u":"./assets/masonry/wall-surface-color-1k.jpg","k":"i","b":291123,"p":"low"},{"u":"./assets/masonry/wall-surface-rough.jpg","k":"i","b":84712,"p":"low"},{"u":"./assets/masonry/front-rough.jpg","k":"i","b":74592,"p":"low"},{"u":"./assets/masonry/paving-rough.jpg","k":"i","b":121941,"p":"low"},{"u":"./assets/masonry/herodian-color.jpg","k":"i","b":19698,"p":"low"},{"u":"./assets/masonry/herodian-normal.jpg","k":"i","b":36906,"p":"low"},{"u":"./assets/masonry/herodian-rough.jpg","k":"i","b":24424,"p":"low"},{"u":"./assets/masonry/herodian-ao.jpg","k":"i","b":15879,"p":"low"},{"u":"./assets/masonry/plates-orm.jpg","k":"i","b":303915,"p":"low"},{"u":"./assets/masonry/plates-color.jpg","k":"i","b":146614,"p":"low"},{"u":"./assets/masonry/plates-normal.jpg","k":"i","b":80203,"p":"low"},{"u":"./assets/masonry/stoa-floor-ao.jpg","k":"i","b":2283,"p":"low"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.js","k":"f","b":57529,"p":"high"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.wasm","k":"f","b":527333,"p":"high"},{"u":"./assets/props/dressing/water-vessel/water-vessel.glb","k":"f","b":16116,"p":"low"},{"u":"./assets/props/dressing/wood-stack/wood-stack.glb","k":"f","b":22512,"p":"low"},{"u":"./assets/props/dressing/ash-pan/ash-pan.glb","k":"f","b":16028,"p":"low"},{"u":"./assets/props/dressing/basket/basket.glb","k":"f","b":23784,"p":"low"},{"u":"./assets/props/dressing/lamp-stand/lamp-stand.glb","k":"f","b":11216,"p":"low"},{"u":"./assets/props/laver/bronze-orm.jpg","k":"i","b":184354,"p":"low"},{"u":"./assets/props/laver/bronze-color.jpg","k":"i","b":112663,"p":"low"},{"u":"./assets/props/laver/bronze-normal.jpg","k":"i","b":112099,"p":"low"},{"u":"./assets/props/laver/wood-orm.jpg","k":"i","b":206285,"p":"low"},{"u":"./assets/props/laver/wood-color.jpg","k":"i","b":117886,"p":"low"},{"u":"./assets/props/laver/wood-normal.jpg","k":"i","b":161819,"p":"low"},{"u":"./assets/props/altar/stone-color.jpg","k":"i","b":187984,"p":"low"},{"u":"./assets/props/altar/stone-normal.jpg","k":"i","b":104743,"p":"low"},{"u":"./assets/props/altar/mask.jpg","k":"i","b":78551,"p":"low"},{"u":"./assets/props/altar/stone-rough.jpg","k":"i","b":22025,"p":"low"},{"u":"./assets/people/body-ao.jpg","k":"i","b":54899,"p":"low"},{"u":"./assets/people/body-color.jpg","k":"i","b":124042,"p":"low"},{"u":"./assets/people/body-normal.jpg","k":"i","b":60585,"p":"low"},{"u":"./assets/people/eyes-color.jpg","k":"i","b":7439,"p":"low"},{"u":"./assets/people/garment-ao.jpg","k":"i","b":88998,"p":"low"},{"u":"./assets/people/garment-color.jpg","k":"i","b":175938,"p":"low"},{"u":"./assets/people/garment-normal.jpg","k":"i","b":88165,"p":"low"},{"u":"./assets/people/hair-color.png","k":"i","b":527295,"p":"low"},{"u":"./assets/people/hair-normal.jpg","k":"i","b":82258,"p":"low"},{"u":"./assets/people/hair-stub-color.png","k":"i","b":214351,"p":"low"},{"u":"./assets/people/figure-far.glb","k":"f","b":24376,"p":"low"},{"u":"./assets/people/figure-far.json","k":"f","b":955,"p":"low"},{"u":"./assets/people-levite/dress-far.glb","k":"f","b":26840,"p":"low"},{"u":"./assets/people-levite/dress-far.json","k":"f","b":430,"p":"low"},{"u":"./assets/people-lay/dress-far.glb","k":"f","b":28592,"p":"low"},{"u":"./assets/people-lay/dress-far.json","k":"f","b":470,"p":"low"},{"u":"./assets/people-woman/dress-far.glb","k":"f","b":24216,"p":"low"},{"u":"./assets/people-woman/dress-far.json","k":"f","b":363,"p":"low"},{"u":"./assets/people-child/dress-far.glb","k":"f","b":23392,"p":"low"},{"u":"./assets/people-child/dress-far.json","k":"f","b":360,"p":"low"}]</script>
+<script type="application/json" id="boot-files">[{"u":"./main.js","k":"m","b":43400},{"u":"./scene/world-scene.js","k":"m","b":43562},{"u":"./controls.js","k":"m","b":5334},{"u":"./scene/arrival.js","k":"m","b":1098},{"u":"./scene/overview-camera.js","k":"m","b":8154},{"u":"./world/places.js","k":"m","b":28686},{"u":"./audio.js","k":"m","b":29690},{"u":"./world/world.js","k":"m","b":4955},{"u":"./world/moments.js","k":"m","b":2125},{"u":"./world/calendar.js","k":"m","b":4853},{"u":"./world/soundscape.js","k":"m","b":12735},{"u":"./world/notes.js","k":"m","b":90863},{"u":"./world/note-line.js","k":"m","b":12363},{"u":"./world/jericho.js","k":"m","b":1833},{"u":"./world/cast.js","k":"m","b":3685},{"u":"./ui-text.js","k":"m","b":6805},{"u":"./world/bookmarks.js","k":"m","b":185},{"u":"./world/units.js","k":"m","b":1608},{"u":"./scene/camera-feel.js","k":"m","b":2778},{"u":"./scene/courtyard.js","k":"m","b":4896},{"u":"./world/emitters.js","k":"m","b":4917},{"u":"./boot.js","k":"m","b":3130},{"u":"./vendor/three/three.module.min.js","k":"m","b":338836},{"u":"./vendor/three/addons/postprocessing/EffectComposer.js","k":"m","b":8477},{"u":"./vendor/three/addons/postprocessing/RenderPass.js","k":"m","b":4112},{"u":"./vendor/three/addons/postprocessing/GTAOPass.js","k":"m","b":19890},{"u":"./vendor/three/addons/postprocessing/UnrealBloomPass.js","k":"m","b":14388},{"u":"./vendor/three/addons/postprocessing/OutputPass.js","k":"m","b":4029},{"u":"./scene/kit.js","k":"m","b":31531},{"u":"./scene/atmosphere.js","k":"m","b":2154},{"u":"./scene/haze.js","k":"m","b":1497},{"u":"./scene/sky-dome.js","k":"m","b":3589},{"u":"./scene/tier-look.js","k":"m","b":409},{"u":"./scene/textures.js","k":"m","b":2456},{"u":"./scene/dressing.js","k":"m","b":2855},{"u":"./scene/hero-objects.js","k":"m","b":4518},{"u":"./scene/life.js","k":"m","b":19227},{"u":"./scene/life-clock.js","k":"m","b":2525},{"u":"./world/beit-hamoked.js","k":"m","b":12945},{"u":"./scene/altar-fire.js","k":"m","b":5116},{"u":"./scene/altar-column.js","k":"m","b":1808},{"u":"./world/schedule.js","k":"m","b":12978},{"u":"./world/figure-seed.js","k":"m","b":8110},{"u":"./scene/figures.js","k":"m","b":35259},{"u":"./scene/lod.js","k":"m","b":2466},{"u":"./scene/far-crowd.js","k":"m","b":14248},{"u":"./scene/sleep.js","k":"m","b":3778},{"u":"./scene/temple.js","k":"m","b":61751},{"u":"./scene/land.js","k":"m","b":13195},{"u":"./scene/backdrop.js","k":"m","b":3089},{"u":"./scene/hero.js","k":"m","b":5245},{"u":"./scene/walls.js","k":"m","b":3958},{"u":"./scene/plaza.js","k":"m","b":1568},{"u":"./scene/enclosure.js","k":"m","b":8397},{"u":"./scene/royal-stoa.js","k":"m","b":13456},{"u":"./scene/porticoes.js","k":"m","b":5871},{"u":"./scene/robinsons-arch.js","k":"m","b":5876},{"u":"./scene/huldah-gates.js","k":"m","b":4694},{"u":"./scene/mount-gates.js","k":"m","b":6539},{"u":"./scene/bridge.js","k":"m","b":5148},{"u":"./scene/antonia.js","k":"m","b":5605},{"u":"./scene/floor-inlay.js","k":"m","b":2627},{"u":"./scene/sunshafts.js","k":"m","b":2460},{"u":"./scene/lab.js","k":"m","b":2895},{"u":"./scene/tiers.js","k":"m","b":7454},{"u":"./world/sky.js","k":"m","b":4258},{"u":"./world/shadow-box.js","k":"m","b":1543},{"u":"./world/sanctuary-plan.js","k":"m","b":1817},{"u":"./world/mount.js","k":"m","b":5482},{"u":"./story/ground.js","k":"m","b":3518},{"u":"./world/chambers.js","k":"m","b":808},{"u":"./world/chamber-rooms.js","k":"m","b":7697},{"u":"./world/semicircle.js","k":"m","b":1115},{"u":"./world/slaughter-layout.js","k":"m","b":1490},{"u":"./world/court-levels.js","k":"m","b":5669},{"u":"./world/court-gates.js","k":"m","b":2974},{"u":"./world/gate-approaches.js","k":"m","b":5353},{"u":"./world/plaza-layout.js","k":"m","b":3611},{"u":"./world/antonia-plan.js","k":"m","b":202},{"u":"./world/acoustics.js","k":"m","b":5291},{"u":"./world/routines.js","k":"m","b":19140},{"u":"./world/song.js","k":"m","b":346},{"u":"./story/director.js","k":"m","b":5649},{"u":"./story/chapter-1.js","k":"m","b":16040},{"u":"./world/siloam.js","k":"m","b":1731},{"u":"./world/north.js","k":"m","b":2684},{"u":"./world/city-plan.js","k":"m","b":9027},{"u":"./vendor/three/three.core.min.js","k":"m","b":380374},{"u":"./vendor/three/addons/shaders/CopyShader.js","k":"m","b":729},{"u":"./vendor/three/addons/postprocessing/ShaderPass.js","k":"m","b":3228},{"u":"./vendor/three/addons/postprocessing/MaskPass.js","k":"m","b":4694},{"u":"./vendor/three/addons/postprocessing/Pass.js","k":"m","b":4218},{"u":"./vendor/three/addons/shaders/GTAOShader.js","k":"m","b":11910},{"u":"./vendor/three/addons/shaders/PoissonDenoiseShader.js","k":"m","b":6945},{"u":"./vendor/three/addons/math/SimplexNoise.js","k":"m","b":15154},{"u":"./vendor/three/addons/shaders/LuminosityHighPassShader.js","k":"m","b":1291},{"u":"./vendor/three/addons/shaders/OutputShader.js","k":"m","b":1876},{"u":"./vendor/three/addons/objects/Sky.js","k":"m","b":7257},{"u":"./vendor/three/addons/loaders/GLTFLoader.js","k":"m","b":114649},{"u":"./vendor/three/addons/loaders/KTX2Loader.js","k":"m","b":31593},{"u":"./vendor/three/addons/libs/meshopt_decoder.module.js","k":"m","b":24848},{"u":"./scene/menorah.js","k":"m","b":1433},{"u":"./scene/laver.js","k":"m","b":1882},{"u":"./world/tasks.js","k":"m","b":819},{"u":"./world/passers.js","k":"m","b":4194},{"u":"./vendor/three/addons/utils/SkeletonUtils.js","k":"m","b":11062},{"u":"./world/rotation.js","k":"m","b":1904},{"u":"./scene/figure-family.js","k":"m","b":304},{"u":"./scene/walk-phase.js","k":"m","b":458},{"u":"./scene/body-intent.js","k":"m","b":3155},{"u":"./scene/body-language.js","k":"m","b":2578},{"u":"./scene/far-clip.js","k":"m","b":1547},{"u":"./scene/chambers.js","k":"m","b":1814},{"u":"./scene/altar-fire-mesh.js","k":"m","b":13811},{"u":"./scene/semicircle-steps.js","k":"m","b":3299},{"u":"./scene/nicanor-house.js","k":"m","b":7819},{"u":"./scene/chamber-interiors.js","k":"m","b":2658},{"u":"./scene/beit-hamoked.js","k":"m","b":13394},{"u":"./scene/altar-drain.js","k":"m","b":1292},{"u":"./scene/porch-steps.js","k":"m","b":2930},{"u":"./scene/court-gate-meshes.js","k":"m","b":2519},{"u":"./scene/gate-approaches.js","k":"m","b":3427},{"u":"./scene/balcony.js","k":"m","b":1663},{"u":"./scene/slaughter-place.js","k":"m","b":4020},{"u":"./scene/order.js","k":"m","b":13489},{"u":"./scene/city.js","k":"m","b":11806},{"u":"./scene/land-grid.js","k":"m","b":3471},{"u":"./scene/surroundings.js","k":"m","b":12745},{"u":"./world/garments.js","k":"m","b":4573},{"u":"./world/festivals.js","k":"m","b":7326},{"u":"./world/routines/courtyard-dawn.js","k":"m","b":1623},{"u":"./world/routines/courtyard-festival.js","k":"m","b":1465},{"u":"./world/routines/day-crowd.js","k":"m","b":3693},{"u":"./world/routines/courts-morning.js","k":"m","b":2227},{"u":"./world/routines/high-priest.js","k":"m","b":1736},{"u":"./world/routines/womens-court.js","k":"m","b":1852},{"u":"./vendor/three/addons/utils/BufferGeometryUtils.js","k":"m","b":35538},{"u":"./vendor/three/addons/utils/WorkerPool.js","k":"m","b":3110},{"u":"./vendor/three/addons/libs/ktx-parse.module.js","k":"m","b":19440},{"u":"./vendor/three/addons/libs/zstddec.module.js","k":"m","b":39754},{"u":"./vendor/three/addons/math/ColorSpaces.js","k":"m","b":3809},{"u":"./scene/altar-plume.js","k":"m","b":5575},{"u":"./scene/spark-points.js","k":"m","b":733},{"u":"./world/altar-drain.js","k":"m","b":818},{"u":"./scene/city-walls.js","k":"m","b":31726},{"u":"./scene/city-lamps.js","k":"m","b":1107},{"u":"./scene/north.js","k":"m","b":7381},{"u":"./assets/manifest.json","k":"f","b":3292,"p":"high"},{"u":"./content/layout.json","k":"f","b":12517,"p":"high"},{"u":"./assets/stone/marble-color-1k.flip.ktx2","k":"f","b":125551,"p":"low"},{"u":"./assets/masonry/front-color-1k.flip.ktx2","k":"f","b":139228,"p":"low"},{"u":"./assets/masonry/paving-color-1k.flip.ktx2","k":"f","b":139293,"p":"low"},{"u":"./assets/courtyard/courtyard-ground-ao-1k.flip.ktx2","k":"f","b":41481,"p":"low"},{"u":"./assets/props/dressing/dressing.json","k":"f","b":1724,"p":"low"},{"u":"./assets/props/menorah/menorah.glb","k":"f","b":562640,"p":"low"},{"u":"./assets/props/laver/laver.glb","k":"f","b":218768,"p":"low"},{"u":"./assets/props/altar/altar.glb","k":"f","b":12852,"p":"low"},{"u":"./assets/people/figure-near.glb","k":"f","b":547336,"p":"low"},{"u":"./assets/people/figure-mid.glb","k":"f","b":198644,"p":"low"},{"u":"./assets/people/motions.glb","k":"f","b":307328,"p":"low"},{"u":"./assets/people/motions.json","k":"f","b":757,"p":"low"},{"u":"./assets/people/figure-parts.json","k":"f","b":3908,"p":"low"},{"u":"./assets/walls/stone-normal-1k.jpg","k":"i","b":23091,"p":"low"},{"u":"./assets/walls/stone-rough.jpg","k":"i","b":118795,"p":"low"},{"u":"./assets/masonry/wall-surface-color-1k.jpg","k":"i","b":291123,"p":"low"},{"u":"./assets/masonry/wall-surface-rough.jpg","k":"i","b":84712,"p":"low"},{"u":"./assets/masonry/front-rough.jpg","k":"i","b":74592,"p":"low"},{"u":"./assets/masonry/paving-rough.jpg","k":"i","b":121941,"p":"low"},{"u":"./assets/masonry/herodian-color.jpg","k":"i","b":19698,"p":"low"},{"u":"./assets/masonry/herodian-normal.jpg","k":"i","b":36906,"p":"low"},{"u":"./assets/masonry/herodian-rough.jpg","k":"i","b":24424,"p":"low"},{"u":"./assets/masonry/herodian-ao.jpg","k":"i","b":15879,"p":"low"},{"u":"./assets/masonry/plates-orm.jpg","k":"i","b":303915,"p":"low"},{"u":"./assets/masonry/plates-color.jpg","k":"i","b":146614,"p":"low"},{"u":"./assets/masonry/plates-normal.jpg","k":"i","b":80203,"p":"low"},{"u":"./assets/masonry/stoa-floor-ao.jpg","k":"i","b":2283,"p":"low"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.js","k":"f","b":57529,"p":"high"},{"u":"./vendor/three/addons/libs/basis/basis_transcoder.wasm","k":"f","b":527333,"p":"high"},{"u":"./assets/props/dressing/water-vessel/water-vessel.glb","k":"f","b":16116,"p":"low"},{"u":"./assets/props/dressing/wood-stack/wood-stack.glb","k":"f","b":22512,"p":"low"},{"u":"./assets/props/dressing/ash-pan/ash-pan.glb","k":"f","b":16028,"p":"low"},{"u":"./assets/props/dressing/basket/basket.glb","k":"f","b":23784,"p":"low"},{"u":"./assets/props/dressing/lamp-stand/lamp-stand.glb","k":"f","b":11216,"p":"low"},{"u":"./assets/props/laver/bronze-orm.jpg","k":"i","b":184354,"p":"low"},{"u":"./assets/props/laver/bronze-color.jpg","k":"i","b":112663,"p":"low"},{"u":"./assets/props/laver/bronze-normal.jpg","k":"i","b":112099,"p":"low"},{"u":"./assets/props/laver/wood-orm.jpg","k":"i","b":206285,"p":"low"},{"u":"./assets/props/laver/wood-color.jpg","k":"i","b":117886,"p":"low"},{"u":"./assets/props/laver/wood-normal.jpg","k":"i","b":161819,"p":"low"},{"u":"./assets/props/altar/stone-color.jpg","k":"i","b":187984,"p":"low"},{"u":"./assets/props/altar/stone-normal.jpg","k":"i","b":104743,"p":"low"},{"u":"./assets/props/altar/mask.jpg","k":"i","b":78551,"p":"low"},{"u":"./assets/props/altar/stone-rough.jpg","k":"i","b":22025,"p":"low"},{"u":"./assets/people/body-ao.jpg","k":"i","b":54899,"p":"low"},{"u":"./assets/people/body-color.jpg","k":"i","b":124042,"p":"low"},{"u":"./assets/people/body-normal.jpg","k":"i","b":60585,"p":"low"},{"u":"./assets/people/eyes-color.jpg","k":"i","b":7439,"p":"low"},{"u":"./assets/people/garment-ao.jpg","k":"i","b":88998,"p":"low"},{"u":"./assets/people/garment-color.jpg","k":"i","b":175938,"p":"low"},{"u":"./assets/people/garment-normal.jpg","k":"i","b":88165,"p":"low"},{"u":"./assets/people/hair-color.png","k":"i","b":527295,"p":"low"},{"u":"./assets/people/hair-normal.jpg","k":"i","b":82258,"p":"low"},{"u":"./assets/people/hair-stub-color.png","k":"i","b":214351,"p":"low"},{"u":"./assets/people/figure-far.glb","k":"f","b":24376,"p":"low"},{"u":"./assets/people/figure-far.json","k":"f","b":955,"p":"low"},{"u":"./assets/people-levite/dress-far.glb","k":"f","b":26840,"p":"low"},{"u":"./assets/people-levite/dress-far.json","k":"f","b":430,"p":"low"},{"u":"./assets/people-lay/dress-far.glb","k":"f","b":28592,"p":"low"},{"u":"./assets/people-lay/dress-far.json","k":"f","b":470,"p":"low"},{"u":"./assets/people-woman/dress-far.glb","k":"f","b":24216,"p":"low"},{"u":"./assets/people-woman/dress-far.json","k":"f","b":363,"p":"low"},{"u":"./assets/people-child/dress-far.glb","k":"f","b":23392,"p":"low"},{"u":"./assets/people-child/dress-far.json","k":"f","b":360,"p":"low"}]</script>
 <script type="module" src="./entry.js"></script>
 </body>
 </html>

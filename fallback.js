@@ -52,7 +52,8 @@ function render() {
     return card;
   }));
   $("plain-disclaimer").textContent = $("enter").querySelector(".note").dataset[lang];
-  $("plain-lang").textContent = UI[lang].lang;
+  $("plain-lang").textContent = UI[lang].lang; // a globe on screen (index.html); the word is its name
+  $("plain-lang").title = UI[lang].lang;
   document.title = $("plain-title").textContent;
 }
 $("plain-lang").addEventListener("click", () => { lang = lang === "he" ? "en" : "he"; render(); });

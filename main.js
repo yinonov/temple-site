@@ -6,7 +6,7 @@ import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
 import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit, freeFrom, freePose, clampFree, zoomFree, settleAt } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
 import { createAudio } from "./audio.js";
-import { worldAt, soundsBetween, arrivalAt, viewPose } from "./world/world.js";
+import { worldAt, soundsBetween, arrivalAt, viewPose, VANTAGES } from "./world/world.js";
 import { dayMoments, aheadMoments } from "./world/moments.js";
 import { calendarAt } from "./world/calendar.js";
 import { soundscapeAt, callsBetween, musicBetween, emittersAt } from "./world/soundscape.js";
@@ -89,23 +89,26 @@ const momentsEl = $("moments"), shown = new Map();
 function paintNow() {
   $("now").hidden = shift === 0;
   $("now").textContent = UI[lang].now;
-  $("clock").classList.toggle("shifted", shift !== 0);
-  $("clock").title = UI[lang].clockLabel;
+  $("moments-btn").setAttribute("aria-label", BAR[lang].moments);
+  $("moments-btn").title = BAR[lang].moments;
 }
 
-const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function paintClock(w) {
-  $("clock").innerHTML = `<span class="read">${clockText(w, lang, shift !== 0)}</span><span class="more"><span class="word">${BAR[lang].moments}</span>${CHEVRON}</span>`;
+  $("clock").innerHTML = clockText(w, lang, shift !== 0);
 }
 function openMoments(open = momentsEl.hidden) {
   momentsEl.hidden = !open;
-  $("clock").setAttribute("aria-expanded", String(open));
+  $("moments-btn").setAttribute("aria-expanded", String(open));
   if (!open) return;
   openMenu(false);
   const t = now();
-  const item = (m, c) => { shown.set(String(m.at), m); return `<button type="button" data-at="${m.at}"${m.start <= t && t < m.end ? ' aria-current="true"' : ""}>${momentText(m, lang, c)}</button>`; };
+
+
+  const today = dayMoments(t);
+  const current = today.find((m) => m.start <= t && t < m.end) ?? today.filter((m) => m.start <= t).at(-1) ?? today.findLast((m) => m.name === "night-watch");
+  const item = (m, c) => { shown.set(String(m.at), m); return `<button type="button" data-at="${m.at}"${m === current ? ' aria-current="true"' : ""}>${momentText(m, lang, c)}</button>`; };
   shown.clear();
-  momentsEl.innerHTML = `<p class="day-line">${dayLine(worldAt(t), lang)}</p>${shift ? `<button type="button" data-at="now" class="back-now">${UI[lang].now}</button>` : ""}<h2>${UI[lang].moments}</h2>${dayMoments(t).map((m) => item(m)).join("")}<h2>${UI[lang].ahead}</h2><p class="ahead">…</p>`;
+  momentsEl.innerHTML = `<p class="day-line">${dayLine(worldAt(t), lang)}</p><h2>${UI[lang].moments}</h2>${today.map((m) => item(m)).join("")}<h2>${UI[lang].ahead}</h2><p class="ahead">…</p>`;
 
   setTimeout(() => {
     const slot = momentsEl.querySelector(".ahead");
@@ -130,7 +133,7 @@ function stepTo(m) {
   paintClock(world);
   paintNow();
 }
-$("clock").addEventListener("click", () => openMoments());
+$("moments-btn").addEventListener("click", () => openMoments());
 $("now").addEventListener("click", () => stepTo(null));
 momentsEl.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-at]");
@@ -146,14 +149,12 @@ const menuEl = $("menu");
 function openMenu(open = menuEl.hidden) {
   menuEl.hidden = !open;
   $("menu-btn").setAttribute("aria-expanded", String(open));
-  if (open) momentsEl.hidden = true, $("clock").setAttribute("aria-expanded", "false");
-  else { $("help").hidden = true; $("help-btn").setAttribute("aria-expanded", "false"); }
+  if (open) momentsEl.hidden = true, $("moments-btn").setAttribute("aria-expanded", "false");
 }
 $("menu-btn").addEventListener("click", () => openMenu());
-$("help-btn").addEventListener("click", () => { const open = $("help").hidden; $("help").hidden = !open; $("help-btn").setAttribute("aria-expanded", String(open)); });
 addEventListener("pointerdown", (e) => {
   if (!menuEl.hidden && !e.target.closest("#menu, #menu-btn")) openMenu(false);
-  if (!momentsEl.hidden && !e.target.closest("#moments, #clock")) openMoments(false);
+  if (!momentsEl.hidden && !e.target.closest("#moments, #moments-btn")) openMoments(false);
 }, true);
 
 
@@ -161,10 +162,11 @@ function setLang(next) {
   lang = next;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+
+  for (const id of ["lang", "enter-lang"]) { $(id).lang = lang === "he" ? "en" : "he"; $(id).title = UI[lang].lang; }
   $("lang").querySelector("b").textContent = UI[lang].lang;
-  $("lang").lang = lang === "he" ? "en" : "he";
-  $("menu-btn").querySelector(".word").textContent = BAR[lang].menu;
   $("menu-btn").setAttribute("aria-label", BAR[lang].menuLabel);
+  $("menu-btn").title = BAR[lang].menu;
   for (const el of document.querySelectorAll("[data-he]")) el.textContent = el.dataset[lang];
   lastNote = null;
   $("follow").textContent = UI[lang].follow;
@@ -193,8 +195,11 @@ setLang(lang);
 const remembered = (() => { try { return localStorage.getItem("temple.sound"); } catch { return null; } })();
 audio.mute(remembered === "off");
 function paintSound() {
-  $("sound").setAttribute("aria-pressed", String(!audio.muted));
-  $("sound").setAttribute("aria-label", audio.muted ? UI[lang].soundOff : UI[lang].soundOn);
+
+
+  $("sound").setAttribute("aria-pressed", String(audio.muted));
+  $("sound").setAttribute("aria-label", UI[lang].sound);
+  $("sound").title = audio.muted ? UI[lang].soundOff : UI[lang].soundOn;
 }
 $("sound").addEventListener("click", () => {
   audio.mute(!audio.muted);
@@ -507,9 +512,9 @@ const ABOVE_KEY = "KeyV";
 function paintAbove() {
   const b = $("above");
   b.hidden = !entered;
-  b.querySelector(".long").textContent = UI[lang][above ? "down" : "above"];
-  b.querySelector(".short").textContent = BAR[lang][above ? "downShort" : "aboveShort"];
-  b.setAttribute("aria-label", UI[lang][above ? "down" : "above"]);
+
+  b.setAttribute("aria-label", UI[lang].above);
+  b.title = UI[lang].above;
   b.setAttribute("aria-pressed", String(Boolean(above)));
 }
 function riseAbove() {
@@ -647,6 +652,14 @@ $("ramp").addEventListener("click", () => {
   if (above) comeDown();
   const b = priestBookmark(RAMP);
   walker.place(b.x, b.z, b.yaw, b.pitch);
+  feel.snap(walker.me);
+});
+
+for (const b of document.querySelectorAll("#menu [data-place]")) b.addEventListener("click", () => {
+  openMenu(false);
+  if (above) comeDown();
+  const p = viewPose(VANTAGES[Number(b.dataset.place)]);
+  walker.place(p.x, p.z, p.yaw, -0.05);
   feel.snap(walker.me);
 });
 if (params.get("bookmark") === "priest") {

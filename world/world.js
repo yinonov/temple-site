@@ -88,7 +88,7 @@ export function soundsBetween(a, b) {
 
 
 
-const VANTAGES = [
+export const VANTAGES = [
   { eye: [-2.5, -30], look: [-13.75, -50] }, // the court's south, toward the altar
   { eye: [2, -85], look: [-20, -70] }, // the court's north, west of the gatehouse, toward the porch
   { eye: [42, -45], look: [50, -58.5] }, // the women's court from the south west, toward where people gather
