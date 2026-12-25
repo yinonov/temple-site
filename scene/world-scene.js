@@ -14,6 +14,7 @@ import { initTextures } from "./textures.js";
 import { COURTYARD } from "./courtyard.js";
 import { loadDressing } from "./dressing.js";
 import { loadHeroObjects } from "./hero-objects.js";
+import { loadVessels } from "./vessels.js";
 import { createLife } from "./life.js";
 import { lifeClock, flameFlicker } from "./life-clock.js";
 import { hearthGlow } from "../world/beit-hamoked.js";
@@ -253,6 +254,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   }
 
   loadHeroObjects(temple, places, { F, shadows: tier.settings.shadowMap > 0 });
+  const vessels = flag("vessels", true) ? loadVessels(temple, renderer, { shadows: tier.settings.shadowMap > 0 }) : null; // `?vessels=0` keeps the drawn ones
 
   const torch = (hand) => {
     box(0.07, 1.5, 0.07, mat("#6e4526"), 0, 0.5, 0, hand);
@@ -529,6 +531,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
     const hearthFlicker = flameFlicker(lifeClock(world.t), 28, calm);
     temple.hearthHall.update(hearthFlicker, night);
+    vessels?.update(eye, scene.environmentIntensity);
     temple.rooms.update(eye); // a chamber's inside is built as the visitor nears it
     if (hearthLight) hearthLight.intensity = hearthGlow(tier.name, hearthFlicker, night);
     temple.doorHalo.scale.setScalar(1 + gate * 13);

@@ -917,6 +917,86 @@
       "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-10)",
       "decidedOn": "2026-12-14",
       "drives": []
+    },
+    {
+      "id": "showbread-table-form",
+      "question": "What size is the table with the bread, what shape is a loaf, and where do the golden props stand?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "Rabbi Meir's table, twelve handbreadths by six, a cubit and a half high; loaves folded up two handbreadths at each end like a box with two sides gone; the two cups in the air between the rows; four props standing on the floor on the table's long sides, forked into three prongs that take the ends of fourteen half-reeds to a row",
+        "value": {
+          "lengthHands": 12,
+          "widthHands": 6,
+          "heightHands": 9,
+          "loafFoldHands": 2,
+          "props": 4,
+          "rods": 28
+        }
+      },
+      "because": "Maimonides rules the table twelve by six (The Temple 3:12), the Temple Institute follows it, and the box-shaped loaf goes with props that stand on the floor (Bavli Menachot 94b). Josephus describes the legs, square above and turned below (Antiquities 3.6.6). See docs/decisions-log.md, 2026-12-24.",
+      "source": {
+        "url": "https://templeinstitute.org/illustrated-tour-the-vessels/",
+        "dateRead": "2026-12-24"
+      },
+      "alternatives": [
+        {
+          "reading": "A table of ten handbreadths by five, the bread's folds two and a half and no air between the rows",
+          "source": "Rabbi Yehuda, Mishnah Menachot 11:5"
+        },
+        {
+          "reading": "Loaves like a rocking boat, narrow below, with curved props standing on the table",
+          "source": "Rabbi Yochanan, Bavli Menachot 94b"
+        },
+        {
+          "reading": "The cups of frankincense on top of the rows",
+          "source": "The sages' answer to Abba Shaul, Mishnah Menachot 11:5"
+        }
+      ],
+      "facts": [
+        "menachot-11-5-table",
+        "menachot-11-6-props",
+        "menachot-11-7-tables"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-11)",
+      "decidedOn": "2026-12-24",
+      "drives": []
+    },
+    {
+      "id": "golden-altar-form",
+      "question": "What size is the golden altar, and what do its horns and crown look like?",
+      "period": "herodian",
+      "status": "decided",
+      "authority": "mishnah",
+      "chosen": {
+        "reading": "A cubit by a cubit and two high by the cubit of five handbreadths, the horns counted in the two cubits; four horns curving out of the corners, a crown of cord, laurel and eggs under the roof, two rings under the crown",
+        "value": {
+          "widthHands": 5,
+          "heightHands": 10,
+          "horns": 4
+        }
+      },
+      "because": "Exodus 30:2-4 gives the size, the horns, the crown and the rings; Mishnah Kelim 17:10 measures the golden altar by the cubit of five handbreadths, in Rabbi Meir's view and in Rabbi Yehuda's (Bavli Menachot 97a), and the Temple Institute follows it. See docs/decisions-log.md, 2026-12-24.",
+      "source": {
+        "url": "https://templeinstitute.org/illustrated-tour-the-vessels/",
+        "dateRead": "2026-12-24"
+      },
+      "alternatives": [
+        {
+          "reading": "The horns standing above the two cubits",
+          "source": "possible in Exodus 30:2; not taken, because the great altar's height is counted with its horns"
+        }
+      ],
+      "facts": [
+        "tamid-3-9-inner-altar",
+        "tamid-6-3-incense"
+      ],
+      "imagined": false,
+      "decidedBy": "this project's lead, working autonomously at the owner's request (2026-12-11)",
+      "decidedOn": "2026-12-24",
+      "drives": []
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
- "note": "Zones of assets. `courtyard` loads first (the court's floors, wall bays and set dressing); `later` is what is not needed to stand in the court: the rendered sounds (`assets/audio/`), fetched once the first tap has started the sound; the lab-only props, loaded only on request (`?lab=`) and never part of the first view; the figure family, which loads once the visitor can walk; and each dress (`assets/people-*/`), which loads the first time someone who wears it is drawn (`scene/figures.js` loadDress). Read by compress-assets.js (first-view budget) and scene/textures.js callers.",
+ "note": "Zones of assets. `courtyard` loads first (the court's floors, wall bays and set dressing); `later` is what is not needed to stand in the court: the rendered sounds (`assets/audio/`), fetched once the first tap has started the sound; the lab-only props, loaded only on request (`?lab=`) and never part of the first view; the figure family, which loads once the visitor can walk; the vessels of the hall and the marble tables, which load as the visitor nears the Sanctuary (`scene/vessels.js`); and each dress (`assets/people-*/`), which loads the first time someone who wears it is drawn (`scene/figures.js` loadDress). Read by compress-assets.js (first-view budget) and scene/textures.js callers.",
  "courtyard": [
   "assets/courtyard/",
   "assets/walls/",
@@ -8,6 +8,10 @@
  ],
  "later": [
   "assets/audio/",
+  "assets/props/showbread-table/",
+  "assets/props/golden-altar/",
+  "assets/props/court-tables/",
+  "assets/props/vessels/bread.jpg",
   "assets/props/lamp-a/",
   "assets/props/jar/",
   "assets/props/bowl/",

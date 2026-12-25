@@ -554,24 +554,31 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   const lampGlow = halo("#ffcf7a", 2.6, 0.55, g);
   lampGlow.position.set(MX, MY + 0.14, MZ);
 
-  const golden = [block(0.48, 0.96, 0.48, gold, MX + 1.5, UF + 0.48, AZ), block(0.3, 0.03, 0.3, glow("#ff7a2a"), MX + 1.5, UF + 0.975, AZ)];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) golden.push(block(0.08, 0.1, 0.08, gold, MX + 1.5 + sx * 0.2, UF + 1.01, AZ + sz * 0.2));
-  tag("golden-altar", golden);
 
-  const TZ = -62, bread = mat("#d9a35e"), table = [block(0.96, 0.06, 0.48, gold, MX, UF + 0.72, TZ)];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) table.push(block(0.05, 0.69, 0.05, gold, MX + sx * 0.44, UF + 0.345, TZ + sz * 0.2));
+  const vessel = (at) => { const drawn = new THREE.Group(); drawn.position.set(...at); g.add(drawn); return { at, drawn }; };
+  const TZ = -62, bread = mat("#d9a35e"), TL = hands(12), TW = hands(6), TOPS = hands(9);
+  const vesselStands = { altar: vessel([MX + 1.5, UF + 0.025, AZ]), table: vessel([MX, UF + 0.025, TZ]), porchMarble: vessel([-44.5, UF, -53.9375]), porchGold: vessel([-42.25, UF, -53.9375]) };
+  const drawnBox = (stand, sx, sy, sz, m, x, y, z) => box(sx, sy, sz, m, x, y, z, stand.drawn);
+  drawnBox(vesselStands.altar, hands(5), hands(9), hands(5), gold, 0, hands(4.5), 0);
+  drawnBox(vesselStands.altar, 0.26, 0.03, 0.26, glow("#ff7a2a"), 0, hands(9), 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) drawnBox(vesselStands.altar, 0.08, hands(1), 0.08, gold, sx * 0.21, hands(9.5), sz * 0.21);
+  tag("golden-altar", vesselStands.altar.drawn);
+
+
+  const drawTable = (stand, m) => {
+    drawnBox(stand, TL, 0.06, TW, m, 0, TOPS - 0.03, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) drawnBox(stand, 0.07, TOPS - 0.06, 0.07, m, sx * (TL / 2 - 0.06), (TOPS - 0.06) / 2, sz * (TW / 2 - 0.06));
+  };
+  drawTable(vesselStands.table, gold);
   for (const sx of [-1, 1]) {
-    for (let i = 0; i < 6; i += 1) table.push(block(0.4, 0.075, 0.3, bread, MX + sx * 0.24, UF + 0.79 + i * 0.085, TZ));
-    table.push(put(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 8), gold, MX + sx * 0.24, UF + 1.32, TZ, g));
+    for (let i = 0; i < 6; i += 1) drawnBox(vesselStands.table, hands(5), hands(2) - 0.015, TW, bread, sx * hands(3.5), TOPS + hands(2 * i + 1), 0);
+    put(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 8), gold, 0, TOPS + 0.04, sx * 0.13, vesselStands.table.drawn);
   }
-  tag("table", table);
+  tag("table", vesselStands.table.drawn);
 
-  const porchTables = [];
-  for (const [x, m] of [[-44.5, marble], [-42.25, gold]]) {
-    porchTables.push(block(0.96, 0.08, 0.48, m, x, UF + 0.72, -53.9375));
-    porchTables.push(block(0.7, 0.68, 0.3, m, x, UF + 0.34, -53.9375));
-  }
-  tag("porch-tables", porchTables);
+  drawTable(vesselStands.porchMarble, marble);
+  drawTable(vesselStands.porchGold, gold);
+  tag("porch-tables", vesselStands.porchMarble.drawn, vesselStands.porchGold.drawn);
 
 
   foot(FX + 0.65, -88.5, FX + 0.65, PZ0 - 2.4, 1, 0);
@@ -878,6 +885,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   const fire = createAltarFire({ cedar, parent: g, at: [AX, TOP, AZ] });
   const iron = new THREE.MeshStandardMaterial({ color: "#5c6166", metalness: 0.8, roughness: 0.42 });
   tag("slaughter-place", buildSlaughterPlace({ iron, marble, cedar, floor: PF, parent: g }));
+  vesselStands.slaughter = g.getObjectByName("slaughter-tables"); // the marble tables; vessels.js stands the carved ones there
 
 
   const drain = buildAltarDrain({ span, g, floor: PF, at: [AX, AZ], marble, dark, iron });
@@ -915,11 +923,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
   const goldFloor = UF + 0.025;
   patch(MX + 1.5, MZ, 1.5, goldFloor); // the stone with its three steps
-  patch(MX + 1.5, AZ, 0.95, goldFloor); // the altar of incense
-  patch(MX, TZ, 1.5, goldFloor); // the table with the bread
-  for (const x of [-44.5, -42.25]) patch(x, -53.9375, 1.35); // the porch's two tables
+
   const [LX, , LZ] = places.LAVER;
-  patch(LX, LZ, 1.5); // under the basin's foot (the model's; the drawn stand's is a little wider)
   patch(LX, LZ - 2, 0.9); // under the wheel's frame, on the side the model puts it (laver.js)
 
 
@@ -950,7 +955,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     crown.castShadow = true; crown.receiveShadow = true; g.add(crown);
     wallParts.push(crown); tag("court-walls", crown);
   }
-  const dynamic = new Set([...wallParts, menorah, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire.group, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
+  const drawnVessels = Object.values(vesselStands).flatMap((v) => v.drawn ?? []);
+  const dynamic = new Set([...wallParts, menorah, ...drawnVessels, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire.group, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
 
   if (skirts.length) g.add(flatMesh(skirts, footMaterial(), 1));
   if (patches.length) g.add(flatMesh(patches, contactMaterial(), 2));
@@ -972,6 +978,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   foldInto(loose(laverStand.children), laverStand);
   foldInto(loose(wheel.children), wheel);
   foldInto(loose(menorah.children), menorah);
+  for (const v of drawnVessels) foldInto(loose(v.children), v);
   for (const { hinge } of doors) foldInto(loose(hinge.children), hinge);
   const wallFolded = foldInto(loose(wallParts), g);
   wallParts.splice(0, wallParts.length, ...wallParts.filter((o) => o.parent), ...wallFolded); // `?walls=1` still hides them all
@@ -982,7 +989,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     o.castShadow = solid;
     o.receiveShadow = solid;
   });
-  return { g, glints, elements: [...parts.keys()], columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
+  return { g, glints, elements: [...parts.keys()], columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, vesselStands, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
 

@@ -141,9 +141,9 @@ export const NOTES = [
     en: "The inner altar. According to Mishnah Tamid 3:9, the priest who won its clearing went in, took the basket and scooped the ashes into it; according to Tamid 3:6, the basket was like a large golden bowl. According to Tamid 6:3, the one burning the incense waited until the superintendent told him “burn!”, and the people drew back.",
   },
   {
-    id: "table", at: [-65.25, -62], radius: 3, facts: ["menachot-11-7-tables"],
-    he: "השולחן. לפי משנה מנחות יא, ז, בהיכל עמד שולחן של זהב שעליו לחם הפנים תמיד, ובאולם, על פתח הבית, שני שולחנות: אחד של שיש ואחד של זהב.",
-    en: "The table. According to Mishnah Menachot 11:7, inside stood a table of gold with the bread on it always, and in the porch, by the doorway of the house, two tables: one of marble and one of gold.",
+    id: "table", at: [-65.25, -62], radius: 3, facts: ["menachot-11-7-tables", "menachot-11-5-table", "menachot-11-6-props"],
+    he: "השולחן. לפי משנה מנחות יא, ז, בהיכל עמד שולחן של זהב שעליו לחם הפנים תמיד, ובאולם, על פתח הבית, שני שולחנות: אחד של שיש ואחד של זהב. לפי יא, ה–ו, לדעת רבי מאיר ארכו שנים עשר טפחים ורחבו ששה, וארבעה סניפין של זהב, מפוצלים בראשם, ועשרים ושמונה קנים החזיקו את הלחם. צורת הרגליים והעיטורים שלנו.",
+    en: "The table. According to Mishnah Menachot 11:7, inside stood a table of gold with the bread on it always, and in the porch, by the doorway of the house, two tables: one of marble and one of gold. According to 11:5–6, in Rabbi Meir's view it was twelve handbreadths long and six wide, and four golden props, forked at their heads, and twenty-eight half-reeds held the bread. The legs and the ornament are ours.",
   },
   {
     id: "porch-tables", at: [-43.375, -54.25], radius: 2.75, facts: ["menachot-11-7-tables"],

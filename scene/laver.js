@@ -4,19 +4,20 @@
 
 import * as THREE from "three";
 import { loadTexture, meshLoader } from "./textures.js";
+import { carvedMaterial, loadModel, part, under } from "./vessels.js";
 
 const DIR = "props/laver/";
 const URL_GLB = new URL(`../assets/${DIR}laver.glb`, import.meta.url).href;
-const WATER_Y = 0.95, WATER_R = 0.88; // a little inside the rim, so the bronze edge shows
+const WATER_Y = 0.95, WATER_R = 0.955; // it meets the basin's inner wall
 
 const YAW = -Math.PI / 2;
 
-const maps = (set, metalness) => {
+const maps = (set) => {
   const orm = loadTexture(`${DIR}${set}-orm.jpg`, { flipY: false });
   return new THREE.MeshStandardMaterial({
     map: loadTexture(`${DIR}${set}-color.jpg`, { srgb: true, flipY: false }),
     normalMap: loadTexture(`${DIR}${set}-normal.jpg`, { flipY: false }),
-    roughnessMap: orm, aoMap: orm, roughness: 1, metalness,
+    roughnessMap: orm, aoMap: orm, roughness: 1, metalness: 0,
   });
 };
 
@@ -25,13 +26,13 @@ const maps = (set, metalness) => {
 
 
 export async function loadLaver(temple, at, { shadows = true } = {}) {
-  const gltf = await meshLoader().loadAsync(URL_GLB);
+  const [gltf, vessel] = await Promise.all([meshLoader().loadAsync(URL_GLB), loadModel("laver-basin")]);
   const model = gltf.scene;
-  const bronze = maps("bronze", 0.6), wood = maps("wood", 0);
-  bronze.normalScale.set(1.6, 1.6); // the hammering does not read at walking distance otherwise (review, docs/assets/laver.md)
+  model.add(part(vessel, "basin"), under(1, 1, 0.45));
+  const bronze = carvedMaterial("#b98350", { metalness: 1, roughness: 0.38 }), wood = maps("wood");
   wood.color.set("#b4aca4");       // cools the cedar's colour map toward old grey wood
   model.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.material.transparent) return; // not the dark under the foot
     o.castShadow = shadows;
     o.receiveShadow = true;
     o.material = o.name === "basin" ? bronze : wood;

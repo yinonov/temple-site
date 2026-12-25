@@ -920,6 +920,32 @@
    "sefaria": "https://www.sefaria.org/Mishnah_Tamid.6.1?lang=he"
   },
   {
+   "id": "menachot-11-5-table",
+   "claim": "Rabbi Meir: the table was twelve handbreadths long and six wide; the bread, ten long and five wide, was laid across it and folded up two handbreadths at each end, with two handbreadths of air between the rows, where Abba Shaul puts the two cups of frankincense.",
+   "locator": "Mishnah Menachot 11:5",
+   "textId": "mishnah-menachot.he.vilna-1913",
+   "segment": "11:5",
+   "quotes": [
+    "רבי מאיר אומר. השלחן ארכו שנים עשר ורחבו ששה. לחם הפנים. ארכו עשרה ורחבו חמשה. נותן ארכו כנגד רחבו של שלחן. וכופל טפחיים מכאן. וטפחיים מכאן. וטפחיים ריוח באמצע",
+    "אבא שאול אומר שם היו נותנין שני בזיכי לבונה של לחם הפנים"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Menachot.11.5?lang=he",
+   "note": "Rabbi Yehuda, in the same Mishnah, has a table of ten by five and folds of two and a half, so that the bread filled it. We follow Rabbi Meir, as Maimonides does (The Temple 3:12). The sages answer Abba Shaul that the cups stood on the rows."
+  },
+  {
+   "id": "menachot-11-6-props",
+   "claim": "Four golden props, forked at their heads, held the bread, two to a row, with twenty-eight rods like a hollow reed split in half, fourteen to a row.",
+   "locator": "Mishnah Menachot 11:6",
+   "textId": "mishnah-menachot.he.vilna-1913",
+   "segment": "11:6",
+   "quotes": [
+    "ארבע סניפין של זהב היו שם. מופצלין מראשיהן",
+    "ועשרים ושמנה קנים כחצי קנה חלול. ארבעה עשר לסדר זה. וארבעה עשר לסדר זה"
+   ],
+   "sefaria": "https://www.sefaria.org/Mishnah_Menachot.11.6?lang=he",
+   "note": "How the props looked beyond the fork, and that they stand on the floor on the table's two long sides, is our reading (docs/decisions-log.md, 2026-12-24)."
+  },
+  {
    "id": "menachot-11-7-tables",
    "claim": "Two tables stood inside the porch by the doorway of the house, one of marble and one of gold; and inside was a table of gold with the bread always on it.",
    "locator": "Mishnah Menachot 11:7",
