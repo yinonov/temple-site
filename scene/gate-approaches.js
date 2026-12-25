@@ -1,6 +1,9 @@
 
 
+import * as THREE from "three";
 import { cubits, metres } from "../world/units.js";
+import { COURT_GATES, gateSpan, towerPlan, GATE_HEIGHT } from "../world/court-gates.js";
+import { doorLeaf, gateFrame } from "./ornament.js";
 import {
   STEP, FACE, TERRACE, TERRACES, FLIGHT_RISERS, PASSAGE, passageTread, PASSAGES, openLeaves, LEAF_HEIGHT, hallLeaves, HALL_LEAF,
   WOMENS_SIDE_STEPS, WOMENS_GATES, womensLeaves,
@@ -9,10 +12,30 @@ import {
 const between = (a, b) => [Math.min(a, b), Math.max(a, b)];
 
 
+function hang(rects, { parent, leaf, y, out, lod }) {
+  const t = metres(rects[0][3] - rects[0][2]), geos = {};
+  return rects.map(([x0, x1, z0, z1], i) => {
+    const face = out(z0), ring = i % 2 ? -face : face; // the ring on the edge away from the jamb it hangs from
+    const geo = (geos[`${face} ${ring}`] ??= doorLeaf({ w: metres(x1 - x0), h: LEAF_HEIGHT, t, ring, lod }).rotateY(-face * Math.PI / 2));
+    const mesh = new THREE.Mesh(geo, leaf);
+    mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
+    parent.add(mesh);
+    return mesh;
+  });
+}
+
+function gild({ parent, leaf, x, y, z, face, w, proud, head = false, lod }) {
+  const mesh = new THREE.Mesh(gateFrame({ half: GATE_HEIGHT / 4, y1: GATE_HEIGHT, w, proud, studs: lod === "high" ? 2 : 0, head, lod }).rotateY(-face * Math.PI / 2), leaf);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
 
 
 
-export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, cedar = wall, bronze = leaf, floor, base }) {
+
+
+export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, plate = leaf, cedar = wall, bronze = leaf, floor, base, parent, lod = "high" }) {
   const m = [];
   const high = TERRACE.parapet.high;
   for (const t of TERRACES) {
@@ -42,7 +65,15 @@ export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, ced
     }
   }
 
-  for (const [x0, x1, z0, z1] of openLeaves()) m.push(span(x0, x1, floor, floor + LEAF_HEIGHT, z0, z1, leaf));
+  m.push(...hang(openLeaves(), { parent, leaf, y: floor, out: (z) => (z < -58 ? -1 : 1), lod }));
+
+
+  for (const g of COURT_GATES) {
+    const { x0, x1 } = gateSpan(g), t = towerPlan(g), out = FACE[g.side].out, inner = metres(t.zc - out * 1.6), skin = 0.035;
+    const [za, zb] = between(t.outer, inner), top = floor + GATE_HEIGHT;
+    m.push(span(x0 + 0.02, x0 + 0.02 + skin, floor, top, za + 0.01, zb - 0.01, plate), span(x1 - 0.02 - skin, x1 - 0.02, floor, top, za + 0.01, zb - 0.01, plate), span(x0 + 0.02 + skin, x1 - 0.02 - skin, top - skin, top, za + 0.01, zb - 0.01, plate));
+    m.push(gild({ parent, leaf, x: g.x, y: floor, z: t.outer, face: out, w: 0.9, proud: 0.7, head: true, lod }), gild({ parent, leaf, x: g.x, y: floor, z: inner, face: -out, w: 0.7, proud: 0.5, lod }));
+  }
   for (const [x0, x1, z0, z1] of hallLeaves()) {
     m.push(span(x0, x1, floor, floor + HALL_LEAF.h, z0, z1, cedar));
 
@@ -53,7 +84,7 @@ export function buildGateApproaches({ span, wall, steps = wall, leaf = wall, ced
 }
 
 
-export function buildWomensSideGates({ span, wall, steps = wall, leaf = wall, base, women }) {
+export function buildWomensSideGates({ span, wall, steps = wall, leaf = wall, base, women, parent, lod = "high" }) {
   const m = [];
 
 
@@ -79,6 +110,7 @@ export function buildWomensSideGates({ span, wall, steps = wall, leaf = wall, ba
       span(g.x0, g.x1, g.y1 + 0.01, g.y1 + 0.45, z0, z1, wall),
     );
   }
-  for (const [x0, x1, z0, z1] of womensLeaves()) m.push(span(x0, x1, women, women + LEAF_HEIGHT, z0, z1, leaf));
+  m.push(...hang(womensLeaves(), { parent, leaf, y: women, out: (z) => (z < -58 ? 1 : -1), lod }));
+  for (const g of WOMENS_GATES) { const out = FACE[g.side].out; m.push(gild({ parent, leaf, x: (g.x0 + g.x1) / 2, y: women, z: metres(FACE[g.side].outer + out * 0.06), face: out, w: 0.9, proud: 0.7, lod })); }
   return m;
 }

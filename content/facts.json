@@ -1969,6 +1969,28 @@
    "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. Antiquities 15.391 says likewise that the Temple was built of stones that were white and strong. Both passages speak of the Sanctuary. That the walls of the courts were of the same white stone, the height of a course (0.75 m) and the fine joint are imagined, after the pinned look. The drafted margin and boss stay on the Mount's enclosure."
   },
   {
+   "id": "josephus-bj-5-210-vines",
+   "claim": "Josephus says the inner gate of the Temple's front hall was gilded, and so was the whole wall round it, and that above it were golden vines from which hung clusters as tall as a man.",
+   "locator": "Josephus, War 5.210 (Whiston)",
+   "textId": "josephus-bj.en.whiston",
+   "segment": "5.207",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Wars_of_the_Jews.5.5.4",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced. The Mishnah gives the vine itself, on its poles over the doorway (Middot 3:8). Josephus's height for this gate, fifty-five cubits, is not built: the doorway keeps the Mishnah's twenty (Middot 4:1). A cluster is built 1.6 to 1.8 m long; the metres are ours."
+  },
+  {
+   "id": "josephus-aj-15-395-vine",
+   "claim": "Josephus says that over the Temple's doors and under the cornice spread a golden vine, its branches hanging from a great height, and that its size and workmanship astonished all who saw it.",
+   "locator": "Josephus, Antiquities 15.394–395 (Whiston)",
+   "textId": "josephus-aj.en.whiston",
+   "segment": "15.391",
+   "quotes": [],
+   "paraphrase": true,
+   "sefaria": "https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11.3",
+   "note": "Paraphrased from the vendored Whiston text. No sentence of that file is reproduced."
+  },
+  {
    "id": "josephus-bj-5-222-gold",
    "claim": "Josephus says the outer face of the Temple's front was covered all over with heavy plates of gold, which threw back the first sun like fire, and that sharp spikes stood on its top so that birds would not settle and foul it.",
    "locator": "Josephus, War 5.222–224 (Whiston)",

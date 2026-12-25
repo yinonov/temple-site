@@ -8,16 +8,17 @@ import * as THREE from "three";
 import { cubits, metres } from "../world/units.js";
 import { NICANOR_EAST, NICANOR_WEST, NICANOR_OPEN, NICANOR_PIERS, NICANOR_CHAMBERS, WICKET, wicketGaps } from "../world/court-gates.js";
 import { tileBox } from "./kit.js";
+import { doorLeaf, gateFrame, scallop, pilasterCapital, friezeScroll } from "./ornament.js";
 
 export function corinthianBronze() {
   const m = new THREE.MeshStandardMaterial({
-    color: "#c4893a", metalness: 1, roughness: 0.34, envMapIntensity: 1.6,
+    color: "#cf9a4a", metalness: 1, roughness: 0.34, envMapIntensity: 1.6, vertexColors: true, side: THREE.DoubleSide,
   });
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 1.7);
-       outgoingLight += vec3(0.62, 0.32, 0.08) * fres;
+       outgoingLight += vec3(0.5, 0.31, 0.1) * fres;
        #include <opaque_fragment>`,
     );
   };
@@ -26,59 +27,20 @@ export function corinthianBronze() {
 
 const RECESS = 0.5; // how deep a wicket's door is let into its pier
 
-function fold(geos) {
-  const merged = new THREE.BufferGeometry();
-  for (const name of ["position", "normal", "uv"]) {
-    const size = geos[0].attributes[name].itemSize;
-    const out = new Float32Array(geos.reduce((n, g) => n + g.attributes[name].count * size, 0));
-    let at = 0;
-    for (const g of geos) { out.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
-    merged.setAttribute(name, new THREE.BufferAttribute(out, size));
-  }
-  merged.computeBoundingSphere();
-  return merged;
-}
-
-function addBox(geos, sx, sy, sz, x, y, z) {
-  const g = new THREE.BoxGeometry(sx, sy, sz);
-  g.translate(x, y, z);
-  geos.push(g.toNonIndexed());
-}
 
 
 
 
-
-
-export function buildNicanorDoors({ parent, floor, axis }) {
+export function buildNicanorDoors({ parent, floor, axis, lod = "high" }) {
   const bronze = corinthianBronze();
-  const geos = [];
-  const studs = [];
-  const leafW = cubits(5), leafH = cubits(20), thick = 0.18;
-  const rows = 5, cols = 2, rail = 0.16;
-  const half = (NICANOR_OPEN[1] - NICANOR_OPEN[0]) / 2;
-  for (const side of [-1, 1]) {
-    const x = NICANOR_EAST + thick / 2 + 0.02;
-    const zc = axis + side * (half + leafW / 2);
-    addBox(geos, thick, leafH, leafW, x, floor + leafH / 2, zc);
-    const cellH = leafH / rows, cellW = leafW / cols;
-    for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
-      const y = floor + (r + 0.5) * cellH;
-      const z = zc - leafW / 2 + (c + 0.5) * cellW;
-      const ph = cellH - rail * 2, pw = cellW - rail * 2;
-      addBox(geos, 0.12, ph, pw, x + 0.12, y, z); // the panel on the face that looks out over the women's court, 9 cm proud of its rails
-      addBox(geos, 0.06, ph * 0.62, pw * 0.62, x + 0.2, y, z); // and a raised field on it, so a leaf is not one flat sheet from the court
-      for (const [dy, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) studs.push([x + 0.19, y + dy * ph * 0.42, z + dz * pw * 0.42]);
-    }
-  }
-  const mesh = new THREE.Mesh(fold(geos), bronze);
-  mesh.name = "nicanor-doors";
-  const stud = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 8, 6), bronze, studs.length);
-  const m = new THREE.Matrix4();
-  studs.forEach((p, i) => stud.setMatrixAt(i, m.makeTranslation(...p)));
-  stud.name = "nicanor-studs";
-  parent.add(mesh, stud);
-  return [mesh, stud];
+  const w = cubits(5), t = 0.18, half = (NICANOR_OPEN[1] - NICANOR_OPEN[0]) / 2;
+  return [-1, 1].map((side) => {
+    const mesh = new THREE.Mesh(doorLeaf({ w, h: cubits(20), t, rail: 0.24, ring: side, lod }), bronze);
+    mesh.position.set(NICANOR_EAST + t / 2 + 0.02, floor, axis + side * (half + w / 2));
+    mesh.name = "nicanor-doors";
+    parent.add(mesh);
+    return mesh;
+  });
 }
 
 
@@ -105,7 +67,7 @@ export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = 
   if (base < floor) meshes.push(span(W, E, base, floor - 0.05, NICANOR_CHAMBERS[0][0], NICANOR_CHAMBERS[1][1], wall)); // a little under the floors that lie on it
   meshes.push(
     span(W, E, lintelTop, top, oz0, oz1, wall), // the wall over the opening, from the lintel up (the lintel fills the rest)
-    span(W - 0.45, E + 0.55, head, lintelTop, oz0 - 0.55, oz1 + 0.55, wall),
+    span(W, E, head, lintelTop, oz0, oz1, wall), span(E, E + 0.55, head, lintelTop, oz0 - 0.55, oz1 + 0.55, wall), // the lintel stands out on the east; on the west the bronze moulding heads the opening
     span(W - 0.35, E + 0.7, top - cubits(1.4), top + 0.12, -69, -48, wall), // the cornice, a lip above the tower's top
   );
   for (const [z0, z1] of NICANOR_CHAMBERS) {
@@ -134,7 +96,7 @@ export function buildNicanorHouse({ span, wall, door = wall, floor, top, base = 
 
 
 
-export function buildNicanorFront({ span, trim, dark, parent, floor, base = floor }) {
+export function buildNicanorFront({ span, trim, dark, parent, floor, base = floor, lod = "high" }) {
   const meshes = [];
   const bronze = corinthianBronze();
   const E = NICANOR_EAST;
@@ -150,21 +112,20 @@ export function buildNicanorFront({ span, trim, dark, parent, floor, base = floo
 
       span(E, E + 0.32, base, floor + 0.6, z - 0.58, z + 0.58, trim),
       span(E, E + 0.24, floor + 0.6, CAP - 1.3, z - 0.45, z + 0.45, trim), // the shaft
-      span(E, E + 0.36, CAP - 1.3, CAP - 1.1, z - 0.5, z + 0.5, bronze), // a collar
-      span(E, E + 0.42, CAP - 1.1, CAP - 0.3, z - 0.56, z + 0.56, bronze), // the bell
-      span(E, E + 0.52, CAP - 0.3, CAP, z - 0.66, z + 0.66, bronze), // the abacus
     );
   }
   meshes.push(
     span(E, E + 0.4, CAP, CAP + 0.7, t0 + 0.05, t1 - 0.05, trim), // architrave
     span(E, E + 0.3, CAP + 0.7, CAP + 1.5, t0 + 0.05, t1 - 0.05, trim), // frieze
-    span(E, E + 0.34, CAP + 0.95, CAP + 1.25, t0 + 0.4, t1 - 0.4, bronze), // a bronze band along it
     span(E, E + 0.75, CAP + 1.5, CAP + 2.0, t0 + 0.05, t1 - 0.05, trim), // cornice
     span(E, E + 0.95, CAP + 2.0, ENT, t0 + 0.05, t1 - 0.05, trim),
   );
 
   const R0 = 3.0, R1 = 3.7, RC = (R0 + R1) / 2, N = 11;
   const own = (mesh) => { parent.add(mesh); meshes.push(mesh); return mesh; };
+  const cast = (geo, x, y, z) => { const mesh = own(new THREE.Mesh(geo, bronze)); mesh.position.set(x, y, z); };
+  const capital = pilasterCapital({ w: 0.92, h: 1.4, out: 0.24, lod });
+  for (const z of [t0 + 0.7, t0 + 2.6, t1 - 2.6, t1 - 0.7]) cast(capital, E, CAP - 1.4, z);
   for (let k = 0; k < N; k += 1) {
     const a = Math.PI * (k + 0.5) / N;
     const v = own(new THREE.Mesh(tileBox(0.35, R1 - R0, 1.0, trim.userData.tile ?? 4.8), trim));
@@ -172,14 +133,29 @@ export function buildNicanorFront({ span, trim, dark, parent, floor, base = floo
     v.rotation.x = Math.PI / 2 - a;
     v.castShadow = true; v.receiveShadow = true;
   }
-  const fan = own(new THREE.Mesh(new THREE.CircleGeometry(R0, 32, 0, Math.PI).rotateY(Math.PI / 2), bronze));
-  fan.position.set(E + 0.04, lintelTop, cz);
-  for (let k = 0; k < 7; k += 1) {
-    const a = Math.PI * (k + 0.5) / 7;
-    const bar = own(new THREE.Mesh(new THREE.BoxGeometry(0.1, R0 - 0.5, 0.12), bronze));
-    bar.position.set(E + 0.1, lintelTop + (R0 / 2 + 0.2) * Math.sin(a), cz + (R0 / 2 + 0.2) * Math.cos(a));
-    bar.rotation.x = Math.PI / 2 - a;
+
+  const n = 12, p = (t1 - t0 - 0.6) / n, vine = friezeScroll({ p, h: 0.72, lod: "low" });
+  for (let i = 0; i < n; i += 1) { const z = t0 + 0.3 + (i + 0.5) * p; cast(vine, E + 0.3, CAP + 1.1, z); cast((i ? vine.back : (vine.back = vine.clone().rotateY(Math.PI))), NICANOR_WEST - 0.3, CAP + 1.1, z); }
+  cast(scallop({ r: R0, lod }), E + 0.02, lintelTop, cz);
+
+
+  const Wf = NICANOR_WEST;
+  cast(gateFrame({ half: cubits(5), y1: cubits(20), w: 1.1, proud: 0.75, studs: 1.5, lod }).rotateY(Math.PI), Wf, floor, cz);
+  const back = capital.clone().rotateY(Math.PI);
+
+  const shut = doorLeaf({ w: WICKET.w - 0.04, h: WICKET.h - 0.02, t: 0.06, rows: 3, cols: 1, rail: 0.18, ring: 1, lod }).rotateY(Math.PI);
+  const rim = gateFrame({ half: WICKET.w / 2, y1: WICKET.h, w: 0.28, proud: 0.3, lod }).rotateY(Math.PI);
+  for (const [a, b] of wicketGaps()) { cast(shut, Wf + RECESS - 0.12, floor, (a + b) / 2); cast(rim, Wf, floor, (a + b) / 2); }
+  for (const z of [t0 + 0.7, t1 - 0.7]) {
+    meshes.push(span(Wf - 0.32, Wf, floor, floor + 1.2, z - 0.58, z + 0.58, trim), span(Wf - 0.24, Wf, floor + 1.2, CAP - 1.3, z - 0.45, z + 0.45, trim));
+    cast(back, Wf, CAP - 1.4, z);
   }
+  meshes.push(
+    span(Wf - 0.4, Wf, CAP, CAP + 0.7, t0 + 0.05, t1 - 0.05, trim),
+    span(Wf - 0.3, Wf, CAP + 0.7, CAP + 1.5, t0 + 0.05, t1 - 0.05, trim),
+    span(Wf - 0.75, Wf, CAP + 1.5, CAP + 2.0, t0 + 0.05, t1 - 0.05, trim),
+    span(Wf - 0.95, Wf, CAP + 2.0, ENT, t0 + 0.05, t1 - 0.05, trim),
+  );
 
   for (const z of [t0 + 3.2, t0 + 7.2, t1 - 7.2, t1 - 3.2]) {
     const y = ENT + 1.6;

@@ -277,49 +277,6 @@ export function profileGeometry({ x0, x1, z, y0, dir = 1, profile = ENTABLATURE,
 }
 
 
-
-
-
-
-export function gateFrameGeometry({ face, out = 1, z0, z1, y0, y1, jamb = 0.55, tile = 6.6 } = {}) {
-  const pos = [], nor = [], uv = [], idx = [];
-  const bands = [[0, 0.12], [0.18, 0.26], [0.36, 0.42], [0.52, 0.18]]; // out from the face, then the strip's width. Proud enough to read at the gate.
-
-  for (const side of [-1, 1]) {
-    const zEdge = side < 0 ? z0 : z1;
-    let w = 0;
-    for (const [, proj] of bands) {
-      const w1 = w + jamb / bands.length;
-      const x0 = face, x1 = face + out * proj;
-      const za = side < 0 ? zEdge - w1 : zEdge + w;
-      const zb = side < 0 ? zEdge - w : zEdge + w1;
-      box(pos, nor, uv, idx, Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(za, zb), Math.max(za, zb));
-      w = w1;
-    }
-  }
-
-  const zA = z0 - jamb, zB = z1 + jamb;
-  let rise = 0;
-  for (const [, proj] of bands) {
-    const yA = y1 + rise, yB = yA + 0.28;
-    const x0 = face, x1 = face + out * proj;
-    box(pos, nor, uv, idx, Math.min(x0, x1), Math.max(x0, x1), yA, yB, zA, zB);
-    rise += 0.22;
-  }
-
-
-  if (out > 0) {
-    const xA = face - 0.9, xB = face - 0.01; // a centimetre short of the face, so its end does not lie in the plane of the gate's head
-    box(pos, nor, uv, idx, Math.min(xA, xB), Math.max(xA, xB), y0, y1, z0, z0 + 0.2);
-    box(pos, nor, uv, idx, Math.min(xA, xB), Math.max(xA, xB), y0, y1, z1 - 0.2, z1);
-    box(pos, nor, uv, idx, Math.min(xA, xB), Math.max(xA, xB), y1, y1 + 0.32, z0, z1);
-  }
-  const g = geo(pos, nor, uv, idx);
-  g.userData.tile = tile;
-  return g;
-}
-
-
 export function wallCorniceGeometry(runs, { tile = 6.6 } = {}) {
   const pos = [], nor = [], uv = [], idx = [];
   const profile = [[0, 0], [0.18, 0.10], [0.36, 0.22], [0.55, 0.28], [0.72, 0.12]];

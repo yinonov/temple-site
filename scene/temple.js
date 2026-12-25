@@ -28,7 +28,9 @@ import { wallDoorGaps, WALL_DOORS, WOMENS_GATES, TERRACES, FACE } from "../world
 import { DOOR as HALL_DOOR } from "../world/beit-hamoked.js";
 import { buildBalcony } from "./balcony.js";
 import { buildSlaughterPlace } from "./slaughter-place.js";
-import { placeOrder, profileGeometry, gateFrameGeometry, wallCorniceGeometry, COURT_SCALE, COURT_ORDER_H } from "./order.js";
+import { buildGoldenVine } from "./golden-vine.js";
+import { halfCapital, halfBase, halfShaft, friezeScroll, doorLeaf, gateFrame, carvedBeam } from "./ornament.js";
+import { placeOrder, profileGeometry, wallCorniceGeometry, COURT_SCALE, COURT_ORDER_H } from "./order.js";
 
 
 
@@ -92,6 +94,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
   const front = fine ? pbrStone(kit.front, "#f0ede6", {}, { macro: 0.04, streaks: 0.08, blocks: [6, 1.5, 6] }) : marble;
 
+  const trim = fine ? pbrStone(kit.marble, "#f1ece1", {}, { macro: 0.04 }) : marble;
+
   const stairStone = marble;
 
 
@@ -107,10 +111,19 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     : { platform: flagMat("#cfc1a0"), court: flagMat("#e2d6b9"), barrier: mat("#b9a57c") };
   const gold = new THREE.MeshStandardMaterial({ color: "#dba935", emissive: "#3a2806", roughness: 0.32, metalness: 0.9 });
   const bronze = new THREE.MeshStandardMaterial({ color: "#b0763a", emissive: "#2a1606", roughness: 0.45, metalness: 0.8 });
+
+  const beaten = new THREE.MeshStandardMaterial({ color: "#ffcf63", emissive: "#2b1c04", roughness: 0.34, metalness: 0.7, vertexColors: true, side: THREE.DoubleSide }); // a leaf's curled tip shows its back
+  const lod = order === "low" ? "low" : "high";
   const cedar = mat("#6e4526"), dark = mat("#2a1d14"), roof = mat("#b9805a");
 
 
   const plate = fine ? plateMaterial() : gold;
+
+
+  const deepPlate = plate.clone();
+  deepPlate.color.set(fine ? "#ffdd9e" : "#d9a13a");
+  deepPlate.metalness = 0.35;
+  if (fine) deepPlate.userData = { ...plate.userData, tile: 4.8 };
   let courtAo = null;
   const block = (sx, sy, sz, material, x, y, z) => put(tileBox(sx, sy, sz, material.userData.tile ?? 6), material, x, y, z, g);
 
@@ -279,10 +292,6 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
 
   const W = cubits(25), [x0, x1, z0, z1] = [-103.2, 9, -99, -18];
-  const gateFrame = (id, face, out, y0) => {
-    const mesh = new THREE.Mesh(gateFrameGeometry({ face, out, z0: -61.5, z1: -55.5, y0, y1: y0 + cubits(20) }), wall);
-    mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); tag(id, mesh);
-  };
 
   tag("court-walls", [
 
@@ -303,8 +312,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     ...buildDuchan({ span, wall: stairStone, court: F }),
     ...buildPorchSteps({ span, wall: stairStone, court: F }),  ]);
 
-  tag("court-gate-approaches", buildGateApproaches({ span, wall, steps: stairStone, leaf: gold, cedar, bronze, floor: F, base: HEL }));
-  tag("womens-court-side-gates", buildWomensSideGates({ span, wall, steps: stairStone, leaf: gold, base: HEL, women: WOMEN }));
+  tag("court-gate-approaches", buildGateApproaches({ span, wall, steps: stairStone, leaf: beaten, plate, cedar, bronze, floor: F, base: HEL, parent: g, lod }));
+  tag("womens-court-side-gates", buildWomensSideGates({ span, wall, steps: stairStone, leaf: beaten, base: HEL, women: WOMEN, parent: g, lod }));
   for (const t of TERRACES) foot(t.x0, FACE[t.side].outer, t.x1, FACE[t.side].outer, 0, FACE[t.side].out); // where the towers and the wall meet the terrace
 
   opening("gate.nicanor", [7.375, 11.125], [F, F + cubits(20)], [-61.5, -55.5]);
@@ -313,8 +322,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   foot(-102.2, -98, -102.2, -19, 1, 0);
   foot(8, -98, 8, -78, -1, 0);
   foot(8, -39, 8, -19, -1, 0);
-  tag("nicanor-gate", buildNicanorDoors({ parent: g, floor: F, axis: AZ }));
-  tag("nicanor-gate", buildNicanorFront({ span, trim: marble, dark: mat("#4a3f33", { roughness: 1 }), parent: g, floor: F, base: WOMEN }));
+  tag("nicanor-gate", buildNicanorDoors({ parent: g, floor: F, axis: AZ, lod }));
+  tag("nicanor-gate", buildNicanorFront({ span, trim: marble, dark: mat("#4a3f33", { roughness: 1 }), parent: g, floor: F, base: WOMEN, lod }));
 
 
 
@@ -355,14 +364,19 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     ]; }),
     run(90, 90, -98, -61.5, WF, W),
     run(90, 90, -55.5, -19, WF, W),
-    span(88.25, 91.75, WF + cubits(20) + 0.01, WF + W, -61.51, -55.49, wall), // the wall over the gate's twenty cubits, a centimetre clear of the frame's soffit
+
+    span(88.25, 91.75, WF, WF + W + 0.15, -62.42, -61.5, wall), span(88.25, 91.75, WF, WF + W + 0.15, -55.5, -54.58, wall),
+    span(88.25, 91.75, WF + cubits(20), WF + W + 0.15, -61.5, -55.5, wall),
     ...buildBalcony({ span, wall, floor: WF }),
   ]);
 
   opening("gate.womens-court", [88.25, 91.75], [WF, WF + cubits(20)], [-61.5, -55.5]);
   for (const gt of WOMENS_GATES) opening(`gate.womens-${gt.side}`, [gt.x0, gt.x1], [gt.y0, gt.y1], gt.side === "north" ? [-100, -98] : [-19, -17]);
-  gateFrame("womens-court-walls", 91.75, 1, WF);
-  gateFrame("womens-court-walls", 88.25, -1, WF);
+
+
+  for (const [face, turn] of [[91.75, 0], [88.25, Math.PI]]) tag("womens-court-walls", put(gateFrame({ half: 3, y1: cubits(20), w: 0.9, proud: 1.1, studs: 1.5, lod }).rotateY(turn), beaten, face, WF, AZ, g));
+  for (const side of [-1, 1]) tag("womens-court-walls", put(doorLeaf({ w: cubits(5), h: cubits(20) - 0.02, t: 0.12, ring: side, lod }).rotateY(side * Math.PI / 2), beaten, 90, WF, AZ + side * (3 - 0.12), g));
+  tag("womens-court-walls", span(88.27, 91.73, WF, WF + cubits(20), -61.5, -61.465, plate), span(88.27, 91.73, WF, WF + cubits(20), -55.535, -55.5, plate), span(88.27, 91.73, WF + cubits(20) - 0.035, WF + cubits(20), -61.465, -55.535, plate));
 
   for (const gt of WOMENS_GATES) {
     const zf = gt.side === "north" ? -98 : -19, nz = gt.side === "north" ? 1 : -1;
@@ -597,28 +611,30 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   for (let k = 0; k < 4; k += 1) {
     const proj = 0.4 + 0.4 * k, near = k * REBATE, far = near + REBATE, head = UF + PH + HEAD * k; // the outermost head ends where the first timber lintel begins
     const foot = porchStepY(FX + proj - 0.01, F); // each jamb stands on the tread under its outer face, not in the air over the steps
-    for (const [za, zb] of [[PZ0 - far, PZ0 - near], [PZ1 + near, PZ1 + far]]) frame.push(span(FX, FX + proj, foot, head, za, zb, front));
-    frame.push(span(FX, FX + proj, head, head + HEAD, PZ0 - far, PZ1 + far, front));
+    for (const [za, zb] of [[PZ0 - far, PZ0 - near], [PZ1 + near, PZ1 + far]]) frame.push(span(FX, FX + proj, foot, head, za, zb, trim));
+    frame.push(span(FX, FX + proj, head, head + HEAD, PZ0 - far, PZ1 + far, trim));
   }
   tag("heichal", frame);
 
 
 
   const PZC = (PZ0 + PZ1) / 2, TIER_H = cubits(1.5), COURSE_H = cubits(1);
-  const timber = ["#6e4526", "#744828", "#6a4224", "#714626", "#684023"].map((c) => mat(c, { roughness: 0.82 }));
+
+
+  const oak = mat("#94704a", { roughness: 0.78 });
+  oak.vertexColors = true;
   const lintels = [], lintelStone = [];
   let yL = UF + PH + 1.5, topWidth = 0;
   for (let i = 0; i < 5; i += 1) {
     const half = (PZ1 - PZ0) / 2 + cubits(i + 1);
     topWidth = 2 * half;
-    lintels.push(span(FX - 0.1, FX + 0.3, yL, yL + TIER_H, PZC - half, PZC + half, timber[i])); // let into the wall, a hand proud of it
-    for (const end of [-1, 1]) lintels.push(span(FX - 0.1, FX + 0.32, yL + 0.04, yL + TIER_H - 0.04, PZC + end * half - 0.03, PZC + end * half + 0.03, dark)); // end grain
+    lintels.push(put(carvedBeam({ len: topWidth, h: TIER_H, out: 0.42 + 0.1 * i, lod }), oak, FX, yL, PZC, g));
     yL += TIER_H;
-    if (i < 4) { lintelStone.push(span(FX - 0.1, FX + 0.18, yL, yL + COURSE_H, PZC - half, PZC + half, front)); yL += COURSE_H; }
+    if (i < 4) { lintelStone.push(span(FX - 0.1, FX + 0.26 + 0.1 * i, yL, yL + COURSE_H, PZC - half, PZC + half, front)); yL += COURSE_H; }
   }
   if (Math.abs(topWidth - cubits(30)) > 1e-6) throw new Error("the lintel tiers do not add up to the thirty cubits the sources state");
   tag("lintel-tiers", lintels, lintelStone);
-  part("lintel.top", lintels[lintels.length - 3]);
+  part("lintel.top", lintels[4]);
 
 
 
@@ -634,15 +650,14 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   const PZC2 = (PZ0 + PZ1) / 2;
   const sides = [[FZ0, PZ0 - 2.4], [PZ1 + 2.4, FZ1]]; // either side of the gate's gold piers
   for (const zs of sides) { // the plinth: six cubits, a footing, a stepped body and a moulded top
-    band(0, 0.5, 0.6, front, zs); band(0.5, 3.0, 0.35, front, zs); band(3.0, 3.6, 0.65, front, zs);
+    band(0, 0.5, 0.6, trim, zs); band(0.5, 3.0, 0.35, trim, zs); band(3.0, 3.6, 0.65, trim, zs);
   }
   const beltSides = MB ? [[-79.5, PZC2 - 8.6], [PZC2 + 8.6, -37.5]] : [[FZ0, PZC2 - 8.6], [PZC2 + 8.6, FZ1]]; // the first belt (five cubits at 27.6 m), broken where the portal's stepped frame (8.4 m either side of the axis) and the lintels stand
-  for (const zs of beltSides) { band(27.6, 28.2, 0.3, front, zs); band(29.4, 30.0, 0.3, front, zs); band(30.0, 30.6, 0.7, front, zs); }
+  for (const zs of beltSides) { band(27.6, 28.2, 0.3, trim, zs); band(29.4, 30.0, 0.3, trim, zs); band(30.0, 30.6, 0.7, trim, zs); }
 
   const pilasterStone = fine ? pbrStone(kit.front, "#d9d0bd", {}, { macro: 0.05 }) : front; // a shade darker than the wall, so a pilaster reads as one
-  const SCROLL = new THREE.TorusGeometry(0.4, 0.07, 5, 14, Math.PI * 1.6);
   const crown = (top, o) => { // architrave, gold frieze, dentils, cyma, corona and coping, under `top` (metres above the floor)
-    wrapBand(top - 4.8, top - 3.9, 0.35, front, o); wrapBand(top - 3.9, top - 2.7, 0.2, plate, o); wrapBand(top - 2.7, top - 2.3, 0.5, front, o); wrapBand(top - 2.3, top - 2.0, 0.9, front, o); wrapBand(top - 2.0, top - 1.8, 1.25, front, o);
+    wrapBand(top - 4.8, top - 3.9, 0.35, front, o); wrapBand(top - 3.9, top - 2.7, 0.2, deepPlate, o); wrapBand(top - 2.7, top - 2.3, 0.5, front, o); wrapBand(top - 2.3, top - 2.0, 0.9, front, o); wrapBand(top - 2.0, top - 1.8, 1.25, front, o);
 
 
 
@@ -650,13 +665,10 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     wrapBand(top - 0.3, top + 0.08, 0.4, plate, o); // the coping, a lip above the roof
 
 
-    const ns = Math.floor((o.zb - o.za - 0.6) / 1.2), scroll = new THREE.InstancedMesh(SCROLL, plate, ns), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
-    for (let i = 0; i < ns; i += 1) {
-      e.set(0, Math.PI / 2, i % 2 ? Math.PI * 0.75 : -Math.PI * 0.25);
-      scroll.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(o.x0 + 0.24, F + top - 3.3, o.za + 0.9 + i * 1.2), q.setFromEuler(e), one));
-    }
-    g.add(scroll);
-    mouldings.push(scroll);
+    const ns = Math.floor((o.zb - o.za) / 2.4), p = (o.zb - o.za) / ns, vine = new THREE.InstancedMesh(friezeScroll({ p, h: 1.2, lod }), beaten, ns);
+    for (let i = 0; i < ns; i += 1) vine.setMatrixAt(i, new THREE.Matrix4().makeTranslation(o.x0 + 0.2, F + top - 3.3, o.za + (i + 0.5) * p));
+    g.add(vine);
+    mouldings.push(vine);
     const n = Math.floor((o.zb - o.za) / 0.6), d = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), front, n);
     for (let i = 0; i < n; i += 1) d.setMatrixAt(i, m4.makeTranslation(o.x0 + 0.5, F + top - 2.5, o.za + 0.3 + i * 0.6));
     g.add(d);
@@ -696,25 +708,16 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
 
 
 
-  const veined = fine ? pbrStone(kit.front, "#ecd5ca", {}, { macro: 0.05 }) : marble;
-  const engaged = [], SHAFT_R = 1.4;
-  for (const z of PORCH_PILASTERS.z) { // world/places.js stops the walk at their bases
-    const top = MB && (z < -79.5 || z > -37.5) ? WH : PT;
-    const y0 = F + 3.6, cap = F + top - 7.8, inner = z > -79.5 && z < -37.5;
-    engaged.push(span(FX, FX + PORCH_PILASTERS.out, y0, y0 + 0.45, z - PORCH_PILASTERS.half, z + PORCH_PILASTERS.half, front), span(FX, FX + 1.3, y0 + 0.45, y0 + 0.8, z - 1.9, z + 1.9, front));
-
-
-    engaged.push(put(new THREE.CylinderGeometry(SHAFT_R, SHAFT_R, cap - y0 - 0.8, 16, 1, false, 0, Math.PI), inner ? veined : pilasterStone, FX, (y0 + 0.8 + cap) / 2, z, g));
-    engaged.push(span(FX, FX + SHAFT_R + 0.1, y0 + 0.8, y0 + 1.1, z - SHAFT_R - 0.1, z + SHAFT_R + 0.1, front)); // a torus-like ring at its foot (a box: ours)
-    engaged.push(span(FX, FX + 1.25, cap, cap + 0.3, z - 1.8, z + 1.8, gold));
-    for (let i = 0; i < 3; i += 1) engaged.push(span(FX, FX + 1.2 + 0.12 * i, cap + 0.3 + i * 0.75, cap + 1.05 + i * 0.75, z - 1.75 - 0.12 * i, z + 1.75 + 0.12 * i, gold));
-    engaged.push(span(FX, FX + 1.6, cap + 2.55, cap + 3.0, z - 2.15, z + 2.15, gold));
-    for (const end of [-1, 1]) engaged.push(put(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 14).rotateZ(Math.PI / 2), gold, FX + 1.35, cap + 2.25, z + end * 1.9, g)); // a volute under each corner of the abacus, as the free pillars have (ours)
-    for (let row = 0; row < 2; row += 1) for (let j = 0; j < 5; j += 1) {
-      const leaf = put(new THREE.BoxGeometry(0.12, 0.8, 0.5), gold, FX + 1.27 + row * 0.12, cap + 0.75 + row * 0.75, z + (j - 2) * (0.72 + row * 0.05), g);
-      leaf.rotation.z = -0.3; // the tip leans out from the bell
-      engaged.push(leaf);
-    }
+  const shaftStone = (color) => { const m = fine ? pbrStone(kit.marble, color, {}, { macro: 0.05 }) : marble.clone(); m.vertexColors = true; return m; };
+  const pale = shaftStone("#efe7d8"), veined = shaftStone("#e9c9ba"), engaged = [], AXIS_IN = -0.25, CAP_H = 3, FOOT_H = 1.25;
+  for (const z of PORCH_PILASTERS.z) { // world/places.js stops the walk at their feet
+    const top = MB && (z < -79.5 || z > -37.5) ? WH : PT, inner = z > -79.5 && z < -37.5;
+    const y0 = UF, cap = F + top - 4.8 - CAP_H; // the capital's top is the architrave's underside
+    for (const [geo, material, y] of [
+      [halfBase({ r: 1.4, h: FOOT_H, axis: AXIS_IN, out: PORCH_PILASTERS.out, half: PORCH_PILASTERS.half, under: UF - F - 3.6, lod }), pale, y0],
+      [halfShaft({ r0: 1.4, r1: 1.22, h: cap - y0 - FOOT_H, axis: AXIS_IN, lod }), inner ? veined : pale, y0 + FOOT_H],
+      [halfCapital({ r: 1.22, h: CAP_H, axis: AXIS_IN, lod }), beaten, cap],
+    ]) engaged.push(put(geo, material, FX, y, z, g));
   }
   tag("front-mouldings", engaged);
 
@@ -755,10 +758,15 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   });
 
   const gate = [];
-  for (const z of [DZ0 - 0.6, DZ1 + 0.6]) gate.push(span(BX, BX + 0.4375, UF, UF + DH + 1.2, z - 0.6, z + 0.6, plate));
-  gate.push(span(BX, BX + 0.4375, UF + DH, UF + DH + 1.2, DZ0 - 1.2, DZ1 + 1.2, plate));
-  for (const z of [DZ0, DZ1 - 0.06]) gate.push(span(H.x1, BX, UF, UF + DH, z, z + 0.06, plate)); // plate-lined reveals through the six cubits of the doorway's wall
-  gate.push(span(H.x1, BX, UF + DH - 0.06, UF + DH, DZ0, DZ1, plate));
+  gate.push(put(gateFrame({ half: cubits(5) - 0.01, y1: DH - 0.01, w: 1.2, proud: 0.95, studs: 1.5, lod }), beaten, BX, UF, AZ, g)); // the moulding, two cubits wide, is ours
+  for (const z of [DZ0, DZ1 - 0.06]) gate.push(span(H.x1, BX - 0.02, UF, UF + DH, z, z + 0.06, plate)); // plate-lined reveals through the six cubits of the doorway's wall, short of the shut leaves' face
+  gate.push(span(H.x1, BX - 0.02, UF + DH - 0.06, UF + DH, DZ0, DZ1, plate));
+
+
+  const hallTop = UF + PH, gild = (y0, y1, z0, z1) => gate.push(span(BX, BX + 0.05, y0, y1, z0, z1, deepPlate));
+  const wickets = [[WK.z0, WK.z1], [PORCH.SOUTH_WICKET.z0, PORCH.SOUTH_WICKET.z1]];
+  gild(UF + DH + 1.2, hallTop, DZ0 - 1.2, DZ1 + 1.2);
+  for (const [a, b, [w0, w1]] of [[HZ0, DZ0 - 1.2, wickets[0]], [DZ1 + 1.2, HZ1, wickets[1]]]) { gild(UF, hallTop, a, w0); gild(UF, hallTop, w1, b); gild(UF + WK.h, hallTop, w0, w1); }
 
   opening("gate.sanctuary", [H.x1, BX], [UF, UF + DH], [DZ0, DZ1]);
 
@@ -772,7 +780,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   for (const pinX of [BX - LEAF_T, H.x1]) for (const side of [-1, 1]) {
     const hinge = new THREE.Group();
     hinge.position.set(pinX, UF, AZ + side * 3);
-    for (const m of panelled({ w: LEAF, h: DH, rows: 5, cols: 1, thick: LEAF_T }, [LEAF_T / 2, 0, -side * LEAF / 2], { face: gold, frame: cedar, boss: gold })) hinge.add(m);
+    hinge.add(new THREE.Mesh(doorLeaf({ w: LEAF, h: DH, t: LEAF_T - 0.12, rail: 0.26, faces: [-1, 1], lod }).translate(LEAF_T / 2, 0, -side * LEAF / 2), beaten));
     g.add(hinge);
     doors.push({ hinge, side });
   }
@@ -793,39 +801,8 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
   tag("great-gate", gate, doors.map((d) => d.hinge));
 
 
-
-  const R = rng(3008);
-  const poleY = UF + DH + 2.4, poleXs = [BX + 0.2, FX - 0.2];
-  const poles = [], vineParts = [];
-  for (let k = 0; k < 5; k += 1) {
-    const pz = AZ + (k - 2) * 2.25;
-    const pole = put(new THREE.CylinderGeometry(0.11, 0.12, poleXs[1] - poleXs[0], 8).rotateZ(Math.PI / 2), cedar, (poleXs[0] + poleXs[1]) / 2, poleY + (k % 2) * 0.35, pz, g);
-    poles.push(pole);
-  }
-  const stems = [];
-  for (const side of [-1, 1]) stems.push(box(0.1, poleY - UF, 0.1, gold, BX + 0.55, (UF + poleY) / 2, AZ + side * (cubits(5) + 0.45), g)); // the stem rises beside each door jamb
-  const leafGeo = new THREE.SphereGeometry(0.17, 6, 4).scale(1, 0.12, 0.78), leafN = 260;
-  const leaves = new THREE.InstancedMesh(leafGeo, gold, leafN);
-  for (let i = 0; i < leafN; i += 1) {
-    const k = Math.floor(R() * 5), along = R();
-
-    const round = R() * Math.PI * 2, out = 0.13 + R() * 0.05;
-    const pos = new THREE.Vector3(poleXs[0] + 0.4 + along * (poleXs[1] - poleXs[0] - 0.8), poleY + (k % 2) * 0.35 + Math.sin(round) * out, AZ + (k - 2) * 2.25 + Math.cos(round) * out);
-    m4.compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 1.2 - 0.6, R() * 6.28, R() * 1.2 - 0.6)), new THREE.Vector3().setScalar(0.8 + R() * 0.7));
-    leaves.setMatrixAt(i, m4);
-  }
-  const clusterN = 16, berryGeo = new THREE.SphereGeometry(0.065, 6, 4), berries = new THREE.InstancedMesh(berryGeo, gold, clusterN * 7);
-  for (let c = 0; c < clusterN; c += 1) {
-    const k = c % 5, cx = poleXs[0] + 0.6 + R() * (poleXs[1] - poleXs[0] - 1.2), cz = AZ + (k - 2) * 2.25 + (R() - 0.5) * 0.3, cy = poleY + (k % 2) * 0.35 - 0.15 - R() * 0.02; // hung from the underside of its pole, the top row touching the timber
-    for (let b = 0; b < 7; b += 1) {
-      const row = b < 3 ? 0 : b < 6 ? 1 : 2, col = row === 0 ? b - 1 : row === 1 ? b - 4.5 : 0;
-      m4.makeTranslation(cx + col * 0.1, cy - row * 0.11, cz + (b % 2) * 0.04);
-      berries.setMatrixAt(c * 7 + b, m4);
-    }
-  }
-  g.add(leaves, berries);
-  vineParts.push(leaves, berries, ...stems);
-  tag("golden-vine", vineParts);
+  const { poles, vine } = buildGoldenVine({ parent: g, gold: beaten, cedar, floor: UF, wall: BX, porch: PI, axis: AZ, random: rng(3008), lod });
+  tag("golden-vine", vine);
 
   const chains = [], linkGeo = new THREE.TorusGeometry(0.065, 0.014, 4, 8), linkN = 4 * 50;
   const links = new THREE.InstancedMesh(linkGeo, gold, linkN);
@@ -1048,7 +1025,7 @@ function foldInto(meshes, parent) {
 function foldGeometries(list) {
   const geos = list.map((geo) => (geo.index ? geo.toNonIndexed() : geo));
   const merged = new THREE.BufferGeometry();
-  const names = ["position", "normal", "uv", ...(geos.every((g) => g.attributes.uv1) ? ["uv1"] : [])];
+  const names = ["position", "normal", "uv", ...["uv1", "color"].filter((name) => geos.every((g) => g.attributes[name]))];
   for (const name of names) {
     const size = geos[0].attributes[name].itemSize;
     const out = new Float32Array(geos.reduce((n, g) => n + g.attributes[name].count * size, 0));

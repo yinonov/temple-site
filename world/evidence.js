@@ -159,8 +159,8 @@ export const ELEMENTS = [
   {
     id: "front-mouldings",
     evidence: "inferred",
-    reading: "The mouldings of the front, porch and tower: a plinth, a belt of five cubits where the lower forty end, and the entablature with its dentils and cornice. Middot 4:6 gives the heights of the parts; the profiles, the projections and the gold frieze are inferred, our own.",
-    readingHe: "עיצוב החזית השטוחה: יסוד, חגורה בת חמש אמות, ואפריז עם שיני הגזרה והכרכוב. מידות ד, ו נותנת את גובה החלקים; התבניות, הבליטות ואפריז הזהב — שלנו.",
+    reading: "The mouldings of the front, porch and tower: a plinth, a belt of five cubits where the lower forty end, and the entablature with its dentils and cornice. Middot 4:6 gives the heights of the parts; the profiles, the projections, the running vine on the gold frieze and the four half columns with their feet and gold capitals (after the Holyland Model) are inferred, our own.",
+    readingHe: "עיצוב החזית השטוחה: יסוד, חגורה בת חמש אמות, ואפריז עם שיני הגזרה והכרכוב. מידות ד, ו נותנת את גובה החלקים; התבניות, הבליטות, שריג הגפן שעל אפריז הזהב וארבעת חצאי העמודים עם בסיסיהם וכותרות הזהב שלהם (לפי דגם ירושלים בהולילנד) — שלנו.",
     at: [-36.6, -58.5],
   },
   {
@@ -181,24 +181,24 @@ export const ELEMENTS = [
   {
     id: "lintel-tiers",
     evidence: "evidenced",
-    reading: "Five tiers of wooden lintels over the porch gate, each projecting a cubit on either side beyond the one below, so that the top is thirty cubits wide over a gate of twenty, with a course of stones between each pair (Middot 3:7). Their thickness, the timber and how far they stand out from the wall are ours.",
-    readingHe: "חמש מלתראות של עץ על גבי הפתח, כל אחת יוצאה אמה מכאן ואמה מכאן על התחתונה, עד שהעליונה שלושים אמה, ונדבך של אבנים בין כל אחת ואחת (מידות ג, ז). עוביין, מינן וכמה הן בולטות מן הקיר — שלנו.",
+    reading: "Five tiers of wooden lintels over the porch gate, each projecting a cubit on either side beyond the one below, so that the top is thirty cubits wide over a gate of twenty, with a course of stones between each pair (Middot 3:7). Maimonides, on this mishnah, explains the word as a worked beam with shapes carved in it, and so they are carved here; the flowers in their fields, their thickness and how far they stand out from the wall are ours.",
+    readingHe: "חמש מלתראות של עץ על גבי הפתח, כל אחת יוצאה אמה מכאן ואמה מכאן על התחתונה, עד שהעליונה שלושים אמה, ונדבך של אבנים בין כל אחת ואחת (מידות ג, ז). הרמב״ם בפירושו למשנה זו מסביר שהמלתרא היא קורה מפותחת שחופרים בה צורות, ולכן הן מגולפות כאן; הפרחים שבשדות, עוביין וכמה הן בולטות מן הקיר — שלנו.",
     facts: ["middot-3-7-lintel-tiers"],
     at: [-39.0, -58.5],
   },
   {
     id: "golden-vine",
     evidence: "evidenced",
-    reading: "The golden vine at the doorway of the Sanctuary, trained over poles; whoever wished to donate hung a leaf, a berry or a cluster on it (Middot 3:8). The leaves, the clusters, how many hang and where are ours.",
-    readingHe: "גפן של זהב עומדת על פתחו של ההיכל ומודלית על גבי כלונסות, וכל המתנדב עלה, גרגיר או אשכול, מביא ותולה בה (מידות ג, ח). העלים, האשכולות, כמה תלויים ואיפה — שלנו.",
-    facts: ["middot-3-8-golden-vine"],
+    reading: "The golden vine at the doorway of the Sanctuary, trained over poles; whoever wished to donate hung a leaf, a berry or a cluster on it (Middot 3:8). Josephus adds that golden vines were over the inner gate and that clusters as tall as a man hung from them (War 5.210, paraphrased), and that the branches hung from a great height under the cornice (Antiquities 15.395, paraphrased). The two trunks by the jambs, the course of the canes, how many leaves and clusters hang and where are ours.",
+    readingHe: "גפן של זהב עומדת על פתחו של ההיכל ומודלית על גבי כלונסות, וכל המתנדב עלה, גרגיר או אשכול, מביא ותולה בה (מידות ג, ח). יוספוס מוסיף שגפנים של זהב היו מעל השער הפנימי ושנתלו מהן אשכולות בגובה אדם (מלחמת היהודים ה, 210, בניסוח שלנו), ושהזמורות השתלשלו מגובה רב תחת הכרכוב (קדמוניות טו, 395, בניסוח שלנו). שני הגזעים שליד המזוזות, מהלך הזמורות, כמה עלים ואשכולות תלויים ואיפה — שלנו.",
+    facts: ["middot-3-8-golden-vine", "josephus-bj-5-210-vines", "josephus-aj-15-395-vine"],
     at: [-45.5, -58.5],
   },
   {
     id: "porch-poles",
     evidence: "evidenced",
-    reading: "Cedar poles fixed from the wall of the Sanctuary to the wall of the porch, and golden chains fixed in the porch ceiling, by which the young priests climbed to see the crowns (Middot 3:8). How many, at what height and how long the chains hang are ours.",
-    readingHe: "כלונסות של ארז קבועין מכתלו של ההיכל לכתלו של האולם, ושרשרות של זהב קבועין בתקרת האולם, שבהן פרחי כהונה עולין לראות את העטרות (מידות ג, ח). כמה, באיזה גובה וכמה ארוכות השרשרות — שלנו.",
+    reading: "Cedar poles fixed from the wall of the Sanctuary to the wall of the porch, and golden chains fixed in the porch ceiling, by which the young priests climbed to see the crowns (Middot 3:8). How many, at what height, the poles laid across them to carry the vine over the doorway, and how long the chains hang are ours.",
+    readingHe: "כלונסות של ארז קבועין מכתלו של ההיכל לכתלו של האולם, ושרשרות של זהב קבועין בתקרת האולם, שבהן פרחי כהונה עולין לראות את העטרות (מידות ג, ח). כמה, באיזה גובה, הכלונסות המונחות עליהן לרוחב ונושאות את הגפן מעל הפתח, וכמה ארוכות השרשרות — שלנו.",
     facts: ["middot-3-8-cedar-poles"],
     at: [-44.0, -58.5],
   },
@@ -213,9 +213,9 @@ export const ELEMENTS = [
   {
     id: "great-gate",
     evidence: "evidenced",
-    reading: "The great gate of the Sanctuary: the doorway ten cubits wide and twenty high, the house behind it overlaid with gold (Middot 4:1). It had four doors, two outer and two inner, and two small wickets, one north and one south (Middot 4:1, 4:2); the priest opened the northern wicket with the key, went into the cell and from the cell into the Sanctuary, and drew the bolt from inside (Tamid 3:7). The wicket stands at the north end of the porch hall and opens into the corner cell, which has an opening into the Sanctuary (Middot 4:3); the southern one is shut. The width of a leaf, the panelling, the studs, the size and form of the wickets, and the cell's length and height are ours.",
-    readingHe: "השער הגדול של ההיכל: הפתח רחב עשר אמות וגבוה עשרים, והבית שמאחוריו טוח בזהב (מידות ד, א). ארבע דלתות היו לו, שתים בחוץ ושתים בפנים, ושני פשפשין, אחד בצפון ואחד בדרום (מידות ד, א–ב); הכהן פתח במפתח את הפשפש הצפוני, נכנס לתא ומן התא להיכל, והעביר את הנגר מבפנים (תמיד ג, ז). הפשפש בקצה הצפוני של האולם ונפתח לתא שבקרן, ומן התא פתח להיכל (מידות ד, ג); הדרומי סגור. רוחב הדלת, הלוחות והמסמרות, מידות הפשפשין וצורתם, ואורך התא וגובהו — שלנו.",
-    facts: ["middot-4-1-gold", "middot-4-1-doors", "middot-4-2-wickets", "middot-4-3-corner", "middot-4-4-cells", "tamid-3-7-bolt"],
+    reading: "The great gate of the Sanctuary: the doorway ten cubits wide and twenty high, the house behind it overlaid with gold (Middot 4:1). It had four doors, two outer and two inner, and two small wickets, one north and one south (Middot 4:1, 4:2); the priest opened the northern wicket with the key, went into the cell and from the cell into the Sanctuary, and drew the bolt from inside (Tamid 3:7). The wicket stands at the north end of the porch hall and opens into the corner cell, which has an opening into the Sanctuary (Middot 4:3); the southern one is shut. The wall of the porch round the gate is gilded, as Josephus has it (War 5.210, paraphrased). The width of a leaf, the panelling, the flowers and the studs, the gate's moulding, the size and form of the wickets, and the cell's length and height are ours.",
+    readingHe: "השער הגדול של ההיכל: הפתח רחב עשר אמות וגבוה עשרים, והבית שמאחוריו טוח בזהב (מידות ד, א). ארבע דלתות היו לו, שתים בחוץ ושתים בפנים, ושני פשפשין, אחד בצפון ואחד בדרום (מידות ד, א–ב); הכהן פתח במפתח את הפשפש הצפוני, נכנס לתא ומן התא להיכל, והעביר את הנגר מבפנים (תמיד ג, ז). הפשפש בקצה הצפוני של האולם ונפתח לתא שבקרן, ומן התא פתח להיכל (מידות ד, ג); הדרומי סגור. כותל האולם שסביב השער מצופה זהב, כדברי יוספוס (מלחמת היהודים ה, 210, בניסוח שלנו). רוחב הדלת, הלוחות, הפרחים והמסמרות, מסגרת השער, מידות הפשפשין וצורתם, ואורך התא וגובהו — שלנו.",
+    facts: ["middot-4-1-gold", "middot-4-1-doors", "middot-4-2-wickets", "middot-4-3-corner", "middot-4-4-cells", "tamid-3-7-bolt", "josephus-bj-5-210-vines"],
     alternativeFact: "middot-4-1-doors",
     note: "great-gate",
     at: [-46.2, -58.5],
@@ -260,8 +260,8 @@ export const ELEMENTS = [
   {
     id: "nicanor-gate",
     evidence: "evidenced",
-    reading: "The Nicanor gate, the one gate on the east of the court (Middot 1:4), ten cubits wide and twenty high like the rest, with doors and a lintel (Middot 2:3), and two wickets (Middot 2:6). It kept its bronze when the other gates were changed to gold, because a miracle was done with it or, some say, because its bronze shone yellow (Middot 2:3). Two panelled leaves fill that opening; the panels, the studs and the polish are ours, and there is no inscription and no gold plate. The front toward the women's court (the pilasters with bronze capitals, the entablature, the arch with its bronze fan and the small windows) is ours as well: Josephus says only that this gate excelled the plated ones. Josephus's fifty cubits are the height of the gatehouse, from the women's court floor. His forty-cubit doors are recorded and not built. The text does not say what the lintel was made of, nor how big a wicket was. Two chambers flank it, Pinchas the dresser's and the griddle-cake makers' (Middot 1:4); their size, the roof and the doorway are ours, and the rooms are empty.",
-    readingHe: "שער ניקנור, השער האחד במזרחה של העזרה (מידות א, ד), עשר אמות רוחב ועשרים גובה כשאר השערים, ויש לו דלתות ושקוף (מידות ב, ג), ושני פשפשים (מידות ב, ו). נשאר בנחושתו כששאר השערים נשתנו לזהב, מפני שנעשה בו נס, ויש אומרים מפני שנחשתו מצהיב (מידות ב, ג). שתי דלתות מלוחות ממלאות את הפתח; הלוחות, המסמרים והליטוש — שלנו, ואין כתובת ואין ציפוי זהב. גם החזית שכלפי עזרת הנשים (האומנות וכותרות הנחושת, הכרכוב, הקשת ומניפת הנחושת שבה והחלונות הקטנים) — שלנו: יוספוס אומר רק ששער זה עלה על המצופים. חמישים האמות של יוספוס הן גובה בית השער, מרצפת עזרת הנשים. דלתות הארבעים נרשמו ואינן בנויות. המשנה אינה אומרת ממה היה השקוף, ולא מה גודל הפשפש. שתי לשכות מצדדיו, לשכת פנחס המלביש ולשכת עושי חביתין (מידות א, ד); גודלן, הגג והפתח — שלנו, והחדרים ריקים.",
+    reading: "The Nicanor gate, the one gate on the east of the court (Middot 1:4), ten cubits wide and twenty high like the rest, with doors and a lintel (Middot 2:3), and two wickets (Middot 2:6). It kept its bronze when the other gates were changed to gold, because a miracle was done with it or, some say, because its bronze shone yellow (Middot 2:3). Two panelled leaves fill that opening; the panels, the studs and the polish are ours, and there is no inscription and no gold plate. The two fronts, toward the women's court and toward the court of Israel (the pilasters with bronze capitals, the entablature with its bronze vine, the arch with its bronze shell, the moulding round the opening and the small windows) are ours as well: Josephus says only that this gate excelled the plated ones. Josephus's fifty cubits are the height of the gatehouse, from the women's court floor. His forty-cubit doors are recorded and not built. The text does not say what the lintel was made of, nor how big a wicket was. Two chambers flank it, Pinchas the dresser's and the griddle-cake makers' (Middot 1:4); their size, the roof and the doorway are ours, and the rooms are empty.",
+    readingHe: "שער ניקנור, השער האחד במזרחה של העזרה (מידות א, ד), עשר אמות רוחב ועשרים גובה כשאר השערים, ויש לו דלתות ושקוף (מידות ב, ג), ושני פשפשים (מידות ב, ו). נשאר בנחושתו כששאר השערים נשתנו לזהב, מפני שנעשה בו נס, ויש אומרים מפני שנחשתו מצהיב (מידות ב, ג). שתי דלתות מלוחות ממלאות את הפתח; הלוחות, המסמרים והליטוש — שלנו, ואין כתובת ואין ציפוי זהב. גם שתי החזיתות, כלפי עזרת הנשים וכלפי עזרת ישראל (האומנות וכותרות הנחושת, הכרכוב ושריג הנחושת שעליו, הקשת וצדפת הנחושת שבה, המסגרת שסביב הפתח והחלונות הקטנים) — שלנו: יוספוס אומר רק ששער זה עלה על המצופים. חמישים האמות של יוספוס הן גובה בית השער, מרצפת עזרת הנשים. דלתות הארבעים נרשמו ואינן בנויות. המשנה אינה אומרת ממה היה השקוף, ולא מה גודל הפשפש. שתי לשכות מצדדיו, לשכת פנחס המלביש ולשכת עושי חביתין (מידות א, ד); גודלן, הגג והפתח — שלנו, והחדרים ריקים.",
     facts: ["middot-1-4-gates", "middot-1-4-nicanor-chambers", "middot-2-3-gates", "middot-2-3-doors", "middot-2-3-lintels", "josephus-bj-5-201-gate", "middot-2-6-wickets"],
     alternativeFact: "middot-2-3-gates",
     note: "nicanor",
@@ -279,8 +279,8 @@ export const ELEMENTS = [
   {
     id: "court-gate-approaches",
     evidence: "inferred",
-    reading: "The way up from the hel to the court's six side gates and to the Chamber of the Hearth's gate. The court's floor is eight metres above the hel, and the hel is only ten cubits wide, so on each side a terrace runs at the gates' threshold along the foot of the wall, with a flight down to the hel at each end along the wall, and five steps inside each opening up to the walks. Josephus says steps led from the hel up to the gates (War 5.195-197, paraphrased); the half-cubit step is the Mishnah's (Middot 2:3); the terrace, its parapet and where the flights run are inferred. The gold leaves stand open against the towers (Middot 2:3: every opening had doors); that they fold back there is ours.",
-    readingHe: "הדרך מן החיל אל ששת שערי הצד של העזרה ואל שער בית המוקד. רצפת העזרה גבוהה שמונה מטרים מעל החיל, והחיל רחב עשר אמות בלבד, ולכן בכל צד יש מרפסת בגובה סף השערים לאורך רגל הכותל, ובכל קצה שלה גרם מדרגות לאורך הכותל אל החיל, ובתוך כל פתח חמש מעלות אל העזרה. יוספוס אומר שמעלות עלו מן החיל אל השערים (מלחמת היהודים ה, 195–197, בניסוח שלנו); המעלה של חצי אמה — מן המשנה (מידות ב, ג); המרפסת, המעקה שלה ומקום הגרמים — הנחה שלנו. דלתות הזהב פתוחות ונשענות על המגדלים (מידות ב, ג: לכל הפתחים היו דלתות); שהן נפתחות לשם — שלנו.",
+    reading: "The way up from the hel to the court's six side gates and to the Chamber of the Hearth's gate. The court's floor is eight metres above the hel, and the hel is only ten cubits wide, so on each side a terrace runs at the gates' threshold along the foot of the wall, with a flight down to the hel at each end along the wall, and five steps inside each opening up to the walks. Josephus says steps led from the hel up to the gates (War 5.195-197, paraphrased); the half-cubit step is the Mishnah's (Middot 2:3); the terrace, its parapet and where the flights run are inferred. The gold leaves stand open against the towers (Middot 2:3: every opening had doors); that they fold back there is ours. The jambs and the lintels are gilded with them, as Josephus says of nine of the gates (War 5.201, paraphrased); the panels, the flowers and the mouldings are ours.",
+    readingHe: "הדרך מן החיל אל ששת שערי הצד של העזרה ואל שער בית המוקד. רצפת העזרה גבוהה שמונה מטרים מעל החיל, והחיל רחב עשר אמות בלבד, ולכן בכל צד יש מרפסת בגובה סף השערים לאורך רגל הכותל, ובכל קצה שלה גרם מדרגות לאורך הכותל אל החיל, ובתוך כל פתח חמש מעלות אל העזרה. יוספוס אומר שמעלות עלו מן החיל אל השערים (מלחמת היהודים ה, 195–197, בניסוח שלנו); המעלה של חצי אמה — מן המשנה (מידות ב, ג); המרפסת, המעקה שלה ומקום הגרמים — הנחה שלנו. דלתות הזהב פתוחות ונשענות על המגדלים (מידות ב, ג: לכל הפתחים היו דלתות); שהן נפתחות לשם — שלנו. המזוזות והמשקופים מצופים זהב כמותן, כדברי יוספוס על תשעה מן השערים (מלחמת היהודים ה, 201, בניסוח שלנו); הלוחות, הפרחים והמסגרות — שלנו.",
     at: [-50, -101.3],
   },
   {
@@ -309,8 +309,8 @@ export const ELEMENTS = [
   {
     id: "womens-court-walls",
     evidence: "inferred",
-    reading: "The women's court's walls and its eastern gatehouse. The gate is the stated ten by twenty (Middot 2:3). The walls stand twenty-five cubits within, the height Josephus gives the wall round the inner courts (War 5.196, paraphrased); their treatment is inferred.",
-    readingHe: "כתלי עזרת הנשים ובית השער שבמזרחה. השער עשר על עשרים כמפורש (מידות ב, ג). הכתלים עשרים וחמש אמה מבפנים, הגובה שיוספוס נותן לכותל סביב העזרות הפנימיות (מלחמת היהודים ה, 196, בניסוח שלנו); עיצובם — הנחה.",
+    reading: "The women's court's walls and its eastern gatehouse. The gate is the stated ten by twenty (Middot 2:3). The walls stand twenty-five cubits within, the height Josephus gives the wall round the inner courts (War 5.196, paraphrased); their treatment is inferred. The gate has its two gold leaves (Middot 2:3), and its jambs and lintel are gilded (War 5.201, paraphrased); that the leaves fold back into the wall's thickness is ours.",
+    readingHe: "כתלי עזרת הנשים ובית השער שבמזרחה. השער עשר על עשרים כמפורש (מידות ב, ג). הכתלים עשרים וחמש אמה מבפנים, הגובה שיוספוס נותן לכותל סביב העזרות הפנימיות (מלחמת היהודים ה, 196, בניסוח שלנו); עיצובם — הנחה. לשער שתי דלתות זהב (מידות ב, ג), ומזוזותיו ומשקופו מצופים זהב (מלחמת היהודים ה, 201, בניסוח שלנו); שהדלתות מתקפלות אל תוך עובי הכותל — שלנו.",
     at: [49.5, -98],
   },
   {
