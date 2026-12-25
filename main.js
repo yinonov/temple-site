@@ -289,7 +289,8 @@ addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
 
-const lean = createLean();
+
+const lean = createLean({ gaze: params.get("gaze") });
 const looks = new Map();
 
 let pinch = null;
@@ -761,7 +762,7 @@ function frame(ms) {
 
   let walk = { forward: walkF, right: walkR };
   if (entered && !flight && !above && !arriving && !target && !scripted) {
-    walk = lean.step(dt, walk, { from: stick.id !== null ? "stick" : "keys", speed: walker.me.speed, yaw: walker.me.yaw });
+    walk = lean.step(dt, walk, { from: stick.id !== null ? "stick" : "keys", yaw: walker.me.yaw });
     if (walk.turn) walker.look(walk.turn, 0);
   } else lean.reset();
   if (entered && !flight && !above && !arriving) walker.step(step, { forward: walk.forward, right: walk.right }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
@@ -863,7 +864,7 @@ function aliveRegions() {
 window.__temple = {
   get frames() { return frames; },
   state: () => ({
-    t: world?.t, shift, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
+    t: world?.t, shift, gaze: lean.gaze, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
     visible: world ? Object.values(world.people).filter((p) => p.visible).length : 0,
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,

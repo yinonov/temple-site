@@ -55,9 +55,22 @@ export function clampLens(lens, portrait = false) {
 
 
 
+export const ALIGN = { reach: { stick: (100 * Math.PI) / 180, keys: Math.PI / 4 + 1e-6 }, regrip: 0.35 };
 
 
-export const ALIGN = { reach: { stick: (100 * Math.PI) / 180, keys: Math.PI / 4 + 1e-6 }, tau: { stick: 0.35, keys: 0.45 }, maxRate: { stick: 1.6, keys: 1.0 }, regrip: 0.35 };
+
+
+
+
+
+
+
+
+
+export const GAZE = { quick: { k: 14, cap: 4 }, steady: { k: 9, cap: 3 }, calm: { k: 6, cap: 2 } };
+export const GAZE_DEFAULT = "steady";
+
+export const gazeOf = (name) => (Object.hasOwn(GAZE, name ?? "") ? name : GAZE_DEFAULT);
 
 
 export const walkOffset = (forward, right) => Math.atan2(-right, forward);
@@ -76,25 +89,31 @@ export function leans(forward, right, from = "keys") {
 
 
 
-export function createLean() {
+export function createLean({ gaze = GAZE_DEFAULT } = {}) {
+  const spring = GAZE[gazeOf(gaze)];
   let held = null; // { frame: the view's yaw when the push began, angle: the push against that frame, from, done }
+  let vel = 0; // the view's turn rate now, rad/s
   return {
     get held() { return held; },
-    looked(dYaw = 0) { if (held) { held.frame += dYaw; held.done = true; } },
-    reset() { held = null; },
-    step(dt, move, { from = "keys", speed = ME.cruise, yaw = 0 } = {}) {
+    get gaze() { return gazeOf(gaze); },
+    looked(dYaw = 0) { if (held) { held.frame += dYaw; held.done = true; } vel = 0; },
+    reset() { held = null; vel = 0; },
+    step(dt, move, { from = "keys", yaw = 0 } = {}) {
       const m = Math.hypot(move.forward, move.right);
-      if (!(m > 1e-3)) { held = null; return { forward: 0, right: 0, turn: 0 }; }
+      if (!(m > 1e-3)) { held = null; vel = 0; return { forward: 0, right: 0, turn: 0 }; }
       const angle = walkOffset(move.forward, move.right);
       const regrip = from === "keys" ? 1e-3 : ALIGN.regrip;
       if (!held || held.from !== from || Math.abs(wrapAngle(angle - held.angle)) > regrip) held = { frame: yaw, angle, from, done: false };
       const travel = held.frame + angle; // the walk's direction in the world
       let turn = 0;
       if (!held.done && dt > 0 && leans(Math.cos(held.angle), -Math.sin(held.angle), from)) {
-        const left = wrapAngle(travel - yaw), pace = clamp(speed / ME.cruise, 0, 1);
-        const cap = ALIGN.maxRate[from === "stick" ? "stick" : "keys"] * dt * pace;
-        turn = clamp(left * (1 - Math.exp((-dt * pace) / ALIGN.tau[from === "stick" ? "stick" : "keys"])), -cap, cap);
-      }
+
+        const { k, cap } = spring, y0 = wrapAngle(travel - yaw), d0 = -vel, e = Math.exp(-k * dt);
+        const y1 = (y0 + (d0 + k * y0) * dt) * e, d1 = (d0 - k * (d0 + k * y0) * dt) * e;
+        turn = clamp(y0 - y1, -cap * dt, cap * dt);
+        vel = clamp(-d1, -cap, cap);
+        if (Math.abs(turn) >= Math.abs(y0) || turn * y0 < 0) { turn = Math.abs(turn) >= Math.abs(y0) ? y0 : 0; vel = 0; } // never past the walk, never away from it
+      } else vel = 0;
       const rel = wrapAngle(travel - (yaw + turn));
       return { forward: m * Math.cos(rel), right: -m * Math.sin(rel), turn };
     },
