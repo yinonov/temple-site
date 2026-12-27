@@ -1,7 +1,7 @@
 
 
 import { createWorldScene } from "./scene/world-scene.js";
-import { createWalker, steer, stickModeOf, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
+import { createWalker, steer, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
 import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
 import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit, freeFrom, freePose, clampFree, zoomFree, settleAt } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
@@ -288,10 +288,6 @@ addEventListener("keydown", (e) => { if (!e.target.closest?.("button") && !e.ctr
 addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
-
-
-const stickMode = stickModeOf(params.get("stick"));
-if (stickMode === "steer") for (const el of document.querySelectorAll("#touch-hint, .touch")) { el.dataset.he = "דחפו את הידית למעלה כדי ללכת ולצדדים כדי להסתובב · גררו כדי להסתכל"; el.dataset.en = "Push the stick up to walk and sideways to turn · drag to look"; el.textContent = el.dataset[lang]; }
 const looks = new Map();
 
 let pinch = null;
@@ -717,9 +713,10 @@ function frame(ms) {
 
   const step = frozen ? 0 : Math.min(0.25, (ms - (frame.prev ?? ms)) / 1000);
   last = ms;
-  const steered = stickMode === "steer" && stick.id !== null ? steer(stick.x, stick.y) : null;
+
+  const steered = stick.id !== null ? steer(stick.x, stick.y) : null;
   let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) + (steered ? steered.forward : -stick.y);
-  const right = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0) + (stickMode === "steer" ? 0 : stick.x);
+  const right = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
   const scripted = bench?.frame(ms, frames, entered);
   if (scripted) { forward = scripted.forward; }
 
@@ -748,7 +745,7 @@ function frame(ms) {
 
   const turn = (keys.has("ArrowLeft") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0) + (scripted?.turn ?? 0) / ME.turn;
   if (turn && !flight && !above && !arriving) walker.look(turn * dt * ME.turn, 0);
-  if (steered?.turn && entered && !flight && !above && !arriving) walker.look(steered.turn * dt, 0); // `steer`: sideways on the stick turns
+  if (steered?.turn && entered && !flight && !above && !arriving) walker.look(steered.turn * dt, 0); // sideways on the stick turns
 
   const lensKey = (keys.has("Equal") || keys.has("NumpadAdd") ? 1 : 0) - (keys.has("Minus") || keys.has("NumpadSubtract") ? 1 : 0);
   if (lensKey && entered && !flight && !above && !arriving) setWalkLens(walkLens * Math.exp(lensKey * dt * 1.4));
@@ -756,7 +753,7 @@ function frame(ms) {
 
 
 
-  const push = stickMode === "steer" ? Math.abs(stick.y) : Math.hypot(stick.x, stick.y);
+  const push = Math.abs(stick.y); // only up and down walk, so only they hurry
   stick.hurry = stick.id !== null && hurryFromStick(push, stick.hurry);
   let walkF = Math.max(-1, Math.min(1, forward)), walkR = Math.max(-1, Math.min(1, right));
   if (stick.hurry && push > 0) { const m = Math.hypot(walkF, walkR) || 1; walkF /= m; walkR /= m; }
@@ -859,7 +856,7 @@ function aliveRegions() {
 window.__temple = {
   get frames() { return frames; },
   state: () => ({
-    t: world?.t, shift, stick: stickMode, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
+    t: world?.t, shift, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
     visible: world ? Object.values(world.people).filter((p) => p.visible).length : 0,
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,

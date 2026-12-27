@@ -47,8 +47,6 @@ export function clampLens(lens, portrait = false) {
 
 
 
-export const STICK_MODES = ["strafe", "steer"];
-export const stickModeOf = (name) => (STICK_MODES.includes(name) ? name : "strafe");
 
 export const STEER = { dead: 0.15, rate: 1.6, curve: 1.5 };
 const shaped = (v) => { const a = Math.abs(v); return a <= STEER.dead ? 0 : Math.sign(v) * ((Math.min(1, a) - STEER.dead) / (1 - STEER.dead)) ** STEER.curve; };
