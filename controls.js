@@ -67,10 +67,8 @@ export const ALIGN = { reach: { stick: (100 * Math.PI) / 180, keys: Math.PI / 4 
 
 
 
-export const GAZE = { quick: { k: 14, cap: 4 }, steady: { k: 9, cap: 3 }, calm: { k: 6, cap: 2 } };
-export const GAZE_DEFAULT = "steady";
 
-export const gazeOf = (name) => (Object.hasOwn(GAZE, name ?? "") ? name : GAZE_DEFAULT);
+export const GAZE = { k: 14, cap: 4 };
 
 
 export const walkOffset = (forward, right) => Math.atan2(-right, forward);
@@ -89,13 +87,12 @@ export function leans(forward, right, from = "keys") {
 
 
 
-export function createLean({ gaze = GAZE_DEFAULT } = {}) {
-  const spring = GAZE[gazeOf(gaze)];
+export function createLean() {
+  const spring = GAZE;
   let held = null; // { frame: the view's yaw when the push began, angle: the push against that frame, from, done }
   let vel = 0; // the view's turn rate now, rad/s
   return {
     get held() { return held; },
-    get gaze() { return gazeOf(gaze); },
     looked(dYaw = 0) { if (held) { held.frame += dYaw; held.done = true; } vel = 0; },
     reset() { held = null; vel = 0; },
     step(dt, move, { from = "keys", yaw = 0 } = {}) {
