@@ -41,17 +41,28 @@ if (!params.has("at")) fetch(location.pathname, { method: "HEAD", cache: "no-sto
 const lowPower = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
 let lang = params.get("lang") === "en" ? "en" : "he";
 
-const stats = params.has("stats") ? (() => {
+
+const richStats = params.get("rich") === "1" && !params.has("clean");
+const stats = params.has("stats") || richStats ? (() => {
   const el = document.createElement("div");
-  el.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99;direction:ltr;text-align:left;unicode-bidi:isolate;font:11px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.62);padding:5px 7px;border-radius:6px;pointer-events:none;white-space:pre";
+  el.style.cssText = `position:fixed;left:6px;${richStats ? "top:calc(env(safe-area-inset-top) + 76px)" : "bottom:6px"};z-index:99;direction:ltr;text-align:left;unicode-bidi:isolate;font:11px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.62);padding:5px 7px;border-radius:6px;pointer-events:none;white-space:pre`;
   document.body.append(el);
   let t0 = performance.now(), n = 0, worst = 0, last = t0, shown = "";
-  const win = [];
+  const win = [], minutes = [];
+  let m0 = t0, mn = 0;
   return { tick(t) {
-    n += 1; worst = Math.max(worst, t - last); last = t;
+    n += 1; mn += 1; worst = Math.max(worst, t - last); last = t;
     if (t - t0 < 1000) return;
     const fps = (n * 1000) / (t - t0);
     win.push(fps); if (win.length > 10) win.shift();
+    if (richStats) {
+      if (!entered || worst > 2000) { m0 = t; mn = 0; } // the minutes start with the visit, and again after a pause
+      if (t - m0 >= 60000) { minutes.push(Math.round((mn * 1000) / (t - m0))); m0 = t; mn = 0; }
+      const { name, settings: s, steps } = scene.tier(), px = scene.renderer.getPixelRatio();
+      el.textContent = `${fps.toFixed(0)} fps   ${name} x${px.toFixed(1)}${s.post === "glow" ? "" : " no glow"}${steps.length ? `   -${steps.length}` : ""}${minutes.length ? `\nmin ${minutes.slice(-8).join(" ")}` : ""}`;
+      t0 = t; n = 0; worst = 0;
+      return;
+    }
     const info = scene.info();
     shown = `${fps.toFixed(0)} fps (min ${Math.min(...win).toFixed(0)} of last ${win.length} s)  worst frame ${worst.toFixed(0)} ms\n${info.calls} draws  ${(info.triangles / 1000).toFixed(0)}k tris  tier ${scene.tier().name}  px ${Math.min(devicePixelRatio, scene.tier().settings.pixelRatioMax)}\n${innerWidth}x${innerHeight}  ${[...params.keys()].filter((k) => ["stone", "walls", "hero", "ao"].includes(k)).join("+") || "plain"}`;
     el.textContent = shown; t0 = t; n = 0; worst = 0;

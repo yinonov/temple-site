@@ -7,6 +7,10 @@
 export const TIERS = {
   high: { pixelRatioMax: 1.75, pixelBudgetMP: 2.2, shadowMap: 2048, post: "bloom", figureLod: { near: 14, mid: 45 }, lifeEffects: "all", textureSet: "2k", maxFigures: 20, maxCrowd: 200, aboveCrowd: 600, seen: 150, aliveRadius: 1 },
   medium: { pixelRatioMax: 1.5, pixelBudgetMP: 1.5, shadowMap: 2048, post: "none", figureLod: { near: 10, mid: 35 }, lifeEffects: "reduced", textureSet: "1k", maxFigures: 14, maxCrowd: 80, aboveCrowd: 300, seen: 70, aliveRadius: 1 },
+
+
+
+  rich: { pixelRatioMax: 2, pixelBudgetMP: 1.7, shadowMap: 2048, post: "glow", figureLod: { near: 8, mid: 28 }, lifeEffects: "reduced", textureSet: "2k", maxFigures: 14, maxCrowd: 60, aboveCrowd: 200, seen: 60, aliveRadius: 1 },
   low: { pixelRatioMax: 1.0, pixelBudgetMP: 0.9, shadowMap: 0, post: "none", figureLod: { near: 6, mid: 25 }, lifeEffects: "minimal", textureSet: "1k", maxFigures: 12, maxCrowd: 40, aboveCrowd: 120, seen: 55, aliveRadius: 1 },
 };
 
@@ -17,7 +21,7 @@ export function ringRadii(settings, mode = "walk") {
   if (mode === "model") return { near: 0, mid: 0, seen, mode: "model" };
   return { near: (settings?.figureLod?.near ?? 14) * k, mid: (settings?.figureLod?.mid ?? 45) * k, seen, mode: "walk" };
 }
-const ORDER = ["high", "medium", "low"];
+const BELOW = { high: "medium", medium: "low", rich: "low" };
 const LIFE = ["all", "reduced", "minimal"];
 
 
@@ -47,6 +51,15 @@ export function selectTier({ software = false, touch = false, minScreenSide = 10
   return pick(probeFrameMs > 25 ? "medium" : "high");
 }
 
+
+
+
+
+
+export const phoneLooksCapable = ({ touch = false, minScreenSide = 0, dpr = 1, deviceMemoryGB, saveData = false } = {}) =>
+  touch && minScreenSide < 500 && !saveData && (deviceMemoryGB === undefined ? dpr >= 3 && minScreenSide >= 390 && minScreenSide !== 414 : deviceMemoryGB >= 8 && dpr >= 2.5);
+
+const quantile = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 
 
@@ -67,11 +80,20 @@ export const pixelRatioFor = (settings, dpr, cssW, cssH) => Math.max(0.5, Math.m
 
 
 
-export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibrateUntilMs = 12000, earlyWindowMs = 1000, slowMs = 36, settings } = {}) {
+
+
+
+
+
+
+
+export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibrateUntilMs = 12000, earlyWindowMs = 1000, slowMs, settings } = {}) {
+  const rich = name === "rich";
+  let limit = slowMs ?? (rich ? 22 : 36), idle = [], trial = null;
   const state = { name, settings: settings ? structuredClone(settings) : structuredClone(TIERS[name]), steps: [] };
   let stage = 0, windowStart = warmupMs, samples = [], settling = false, quiet = false;
   const record = (what, from, to) => { const s = { what, from, to }; state.steps.push(s); return s; };
-  const STAGES = [
+  const [radius, post, pixels, shadow, lod, rigs, life, below] = [
 
     (s) => {
       const floor = 0.55, from = s.aliveRadius ?? 1;
@@ -80,9 +102,13 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
       return record("radius", from, s.aliveRadius);
     },
 
-    (s) => { if (s.post === "none") return null; const from = s.post; s.post = "none"; return record("post", from, "none"); },
-    (s) => { // pixel ratio, down to just over half of the tier's own
-      const floor = Math.max(0.6, 0.55 * TIERS[state.name].pixelRatioMax), next = Math.max(floor, s.pixelRatioMax * 0.85);
+    (s) => { // the rich tier keeps its picture's one target and drops the glow and the rays: nothing is compiled again
+      const from = s.post, to = from === "glow" ? "hdr" : "none";
+      if (from === "none" || from === "hdr") return null;
+      s.post = to; return record("post", from, to);
+    },
+    (s, least = Math.max(0.6, 0.55 * TIERS[state.name].pixelRatioMax)) => { // pixel ratio, down to just over half of the tier's own
+      const floor = least, next = Math.max(floor, s.pixelRatioMax * 0.85);
       if (next >= s.pixelRatioMax - 1e-9) return null;
       const from = s.pixelRatioMax; s.pixelRatioMax = next; s.pixelBudgetMP = Math.max(0.6, s.pixelBudgetMP * 0.85); return record("pixelRatio", from, next);
     },
@@ -96,10 +122,9 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
     (s) => { const i = LIFE.indexOf(s.lifeEffects); if (i >= LIFE.length - 1) return null; const from = s.lifeEffects; s.lifeEffects = LIFE[i + 1]; return record("lifeEffects", from, s.lifeEffects); },
     (s) => {
       if (quiet) return null; // the name the visitor arrived on is the name they keep
-      const i = ORDER.indexOf(state.name);
-      if (i >= ORDER.length - 1) return null;
-      const from = state.name, lower = TIERS[ORDER[i + 1]];
-      state.name = ORDER[i + 1];
+      const from = state.name, lower = TIERS[BELOW[from]];
+      if (!lower) return null;
+      state.name = BELOW[from];
 
       s.pixelRatioMax = Math.min(s.pixelRatioMax, lower.pixelRatioMax);
       s.pixelBudgetMP = Math.min(s.pixelBudgetMP, lower.pixelBudgetMP);
@@ -117,6 +142,9 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
       return record("tier", from, state.name);
     },
   ];
+  const STAGES = rich
+    ? [(s) => pixels(s, 1.45), radius, post, (s) => (s.shadowMap > 1024 ? shadow(s) : null), (s) => pixels(s, state.name === "rich" ? 1 : undefined), lod, rigs, life, shadow, below]
+    : [radius, post, pixels, shadow, lod, rigs, life, below];
   function step() {
     while (stage < STAGES.length) {
       const taken = STAGES[stage](state.settings);
@@ -129,18 +157,35 @@ export function createGovernor(name, { windowMs = 2000, warmupMs = 1500, calibra
     state,
 
     settle() { quiet = true; },
+
+    pace(ms) { if (rich && idle.length < 400) idle.push(ms); },
     feed(frameMs, elapsedMs) {
       if (elapsedMs < warmupMs) return null;
       samples.push(frameMs);
       const calibrating = elapsedMs < calibrateUntilMs, length = calibrating ? earlyWindowMs : windowMs;
       if (elapsedMs - windowStart < length) return null;
-      const m = median(samples);
+      const m = rich ? quantile(samples, 0.75) : median(samples);
       samples = []; windowStart = elapsedMs;
+      if (idle.length >= 20 && quantile(idle, 0.1) > 28) limit = Math.max(limit, 36);
+      idle.length = 0;
       if (!calibrating && settling) { settling = false; return null; }
-      if (m <= slowMs) return null;
+      if (trial && state.settings.pixelRatioMax <= 1.46) { // the pixels' own steps are done: were they any use?
+        const before = trial;
+        trial = false;
+        if (m > before.ms * 0.88 && limit < 36) {
+          limit = 36;
+          const from = state.settings.pixelRatioMax;
+          Object.assign(state.settings, before.settings);
+          stage = 1;
+          settling = !calibrating;
+          return [record("pixelRatio", from, before.settings.pixelRatioMax)];
+        }
+      }
+      if (m <= limit) return null;
+      if (rich && trial === null) trial = { ms: m, settings: { pixelRatioMax: state.settings.pixelRatioMax, pixelBudgetMP: state.settings.pixelBudgetMP } };
       settling = !calibrating;
 
-      const n = calibrating ? Math.min(3, Math.max(1, Math.floor(m / slowMs))) : 1, taken = [];
+      const n = calibrating ? Math.min(3, Math.max(1, Math.floor(m / limit))) : 1, taken = [];
       for (let k = 0; k < n; k += 1) { const t = step(); if (!t) break; taken.push(t); }
       return taken.length ? taken : null;
     },
@@ -160,6 +205,6 @@ export function readDevice(renderer) {
     deviceMemoryGB: navigator.deviceMemory,
     cores: navigator.hardwareConcurrency,
     saveData: Boolean(navigator.connection?.saveData),
-    override: params.get("tier") ?? undefined,
+    override: params.get("rich") === "1" ? "rich" : params.get("tier") ?? undefined,
   };
 }

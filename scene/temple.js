@@ -38,7 +38,8 @@ import { placeOrder, profileGeometry, wallCorniceGeometry, COURT_SCALE, COURT_OR
 const GROUND_AO = { x0: -110, x1: 95, z0: -106, z1: -12 };
 const FLOOR_AO = new Set(["geo-azarah", "geo-ezrat-kohanim", "geo-ezrat-yisrael", "geo-womens-court", "geo-hel"]);
 
-export function buildTemple(layout, places, { fine = false, massing = "A", order = "high" } = {}) {
+export function buildTemple(layout, places, { fine = false, massing = "A", order = "high", hallFloorApart = false } = {}) {
+
 
 
 
@@ -933,7 +934,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     wallParts.push(crown); tag("court-walls", crown);
   }
   const drawnVessels = Object.values(vesselStands).flatMap((v) => v.drawn ?? []);
-  const dynamic = new Set([...wallParts, menorah, ...drawnVessels, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire.group, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
+  const dynamic = new Set([...(hallFloorApart ? [floorSkin] : []), ...wallParts, menorah, ...drawnVessels, festive.willows, festive.stands, festive.chanukah, lampGlow, ...lamps, doorHalo, spill, bolt, fire.group, laver, ...doors.map((d) => d.hinge), ...torches.flatMap((t) => [t.f, t.h])]);
 
   if (skirts.length) g.add(flatMesh(skirts, footMaterial(), 1));
   if (patches.length) g.add(flatMesh(patches, contactMaterial(), 2));
@@ -966,7 +967,7 @@ export function buildTemple(layout, places, { fine = false, massing = "A", order
     o.castShadow = solid;
     o.receiveShadow = solid;
   });
-  return { g, glints, elements: [...parts.keys()], columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, vesselStands, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
+  return { g, glints, hallFloor: floorSkin, elements: [...parts.keys()], columns, columnMesh, order, altarDrawn, measure, soreg, walls: { parts: wallParts, merlons: wallMerlonMesh, runs: wallRuns }, gold, bronze, doors, bolt, menorah, menorahAt: [MX, MZ], lamps, lampGlow, vesselStands, festive, doorHalo, spill, wheel, laverStand, laverWater, torches, hearthHall, rooms, fire: { update: fire.update, setLevel: fire.setLevel, counts: fire.counts, halo: fire.halo, plume: fire.plume } };
 }
 
 

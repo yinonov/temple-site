@@ -44,6 +44,8 @@ import { buildBridge } from "./bridge.js";
 import { buildAntonia } from "./antonia.js";
 import { buildFloorInlay } from "./floor-inlay.js";
 import { createSunShafts } from "./sunshafts.js";
+import { createGlow, installGrade } from "./glow.js";
+import { createFloorMirror } from "./mirror.js";
 import { buildLab } from "./lab.js";
 import { selectTier, createGovernor, readDevice, pixelRatioFor, ringRadii } from "./tiers.js";
 import { sunPosition, dayKey } from "../world/sky.js";
@@ -60,7 +62,11 @@ const skyDir = (v, alt, az) => v.set(Math.sin(az * DEG) * Math.cos(alt * DEG), M
 
 export function createWorldScene(canvas, layout, places, cast, { lowPower = false } = {}) {
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: "high-performance" });
+
+
+
+  const askedRich = new URLSearchParams(location.search).get("rich") === "1";
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: askedRich ? "default" : "high-performance" });
 
 
   const device = readDevice(renderer), software = device.software;
@@ -71,7 +77,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   const fixedTier = pageQuery.get("governor") === "0"; // tests and measurements only: hold the tier still
 
 
-  const earlyPhone = device.touch && !device.override && !pageQuery.has("still");
+  const earlyPhone = device.touch && (!device.override || askedRich) && !pageQuery.has("still");
   const governor = createGovernor(chosen.name, {
     settings: chosen.settings,
     ...(earlyPhone ? { warmupMs: 400, calibrateUntilMs: 5000, earlyWindowMs: 600 } : {}),
@@ -81,7 +87,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   let cssSize = [innerWidth, innerHeight];
   const pixelRatio = () => (software ? 0.6 : pxOverride ?? pixelRatioFor(tier.settings, device.dpr, cssSize[0], cssSize[1]));
   renderer.setPixelRatio(pixelRatio());
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const rich = tier.name === "rich"; // what is built for the rich tier stays built if the governor steps it down
+  if (rich) installGrade(); // the whole picture's grade (glow.js)
+  renderer.toneMapping = rich ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -174,11 +182,11 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   initTextures(renderer);
   setLowTextures(tier.settings.textureSet === "1k" || software, { flatNormals: tier.name === "low" });
   const order = flag("order", true) ? (tier.name === "low" ? "low" : "high") : "off"; // `?order=0` keeps the plain cylinders
-  const temple = buildTemple(layout, places, { fine: flag("stone", true), massing: new URLSearchParams(location.search).get("x") === "frontB" ? "B" : "A", order }); // `?stone=0` for the plain look
+  const temple = buildTemple(layout, places, { fine: flag("stone", true), massing: new URLSearchParams(location.search).get("x") === "frontB" ? "B" : "A", order, hallFloorApart: rich }); // `?stone=0` for the plain look
   lampLight.position.copy(temple.lampGlow.position).y += 0.3; // over the lamps themselves (it had been left 15 m away, outside the hall)
   const blobFeet = [];
   for (const [x, y, z] of temple.columns) blobFeet.push([x, y - 3.825, z, 7.75]);
-  const land = buildLand(RIPPLES.length, { cityDetail: tier.name === "low" ? 0.35 : tier.name === "medium" ? 0.6 : 1, shadows: tier.settings.shadowMap > 0 }); // the city is thinned on the weaker tiers
+  const land = buildLand(RIPPLES.length, { cityDetail: tier.name === "low" ? 0.35 : tier.name === "medium" || rich ? 0.6 : 1, shadows: tier.settings.shadowMap > 0 }); // the city is thinned on the weaker tiers
   const rippleTimes = RIPPLES.map((r) => r.t);
   scene.add(temple.g, land.g);
   const cityLamps = land.g.children.find((c) => c.name === "city")?.userData.lamps; // lamplight in the windows by night (scene/city-lamps.js)
@@ -186,10 +194,10 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
 
 
-  const hearthLight = tier.name === "low" ? null : new THREE.PointLight("#ff9a4a", 0, 9, 2.0);
+  const hearthLight = tier.name === "low" || rich ? null : new THREE.PointLight("#ff9a4a", 0, 9, 2.0);
   if (hearthLight) { hearthLight.position.set(...temple.hearthHall.lightAt); scene.add(hearthLight); }
   if (flag("inlay", false)) scene.add(buildFloorInlay({ detail: tier.name === "low" ? 0.3 : 1 })); // the courts' coloured-stone inlay, imagined staging: off; `?inlay=1` for comparison
-  const plazaDetail = tier.name === "low" ? 0.3 : tier.name === "medium" ? 0.6 : 1;
+  const plazaDetail = tier.name === "low" ? 0.3 : tier.name === "medium" || rich ? 0.6 : 1;
   setPlazaDetail(plazaDetail); // the walking model reads the same platform the scene draws
   if (flag("plaza", true)) keepStill(scene.add(buildPlaza({ detail: plazaDetail, shadows: tier.settings.shadowMap > 0 })).children.at(-1)); // the platform's even paving (Josephus, War 5.190–192)
   if (flag("enclosure", true)) { // the retaining wall under the parapet on all four sides (imagined dressing)
@@ -314,7 +322,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
 
   let composer = null, bloom = null, shafts = null, drawing = true, renderMs = 0;
-  if (tier.settings.post !== "none" && !software) {
+  const glowPass = rich ? createGlow(renderer, scene, camera) : null;
+  const hall = places.HEICHAL, mirror = rich && flag("mirror", true) ? createFloorMirror(renderer, scene, temple.hallFloor, { y: temple.hallFloor.position.y + 0.0125, room: [hall.x0, hall.x1, hall.z0, hall.z1] }) : null; // `?mirror=0` to compare
+  if (tier.settings.post === "bloom" && !software) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) }));
     composer.addPass(new RenderPass(scene, camera));
     const ao = new GTAOPass(scene, camera, 1, 1);
@@ -344,7 +354,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   let lost = false, warmed = false, figuresSettled = !flag("rigs", true); // `?rigs=0`: there is nothing to wait for
   async function warm(pool = null) {
     if (!flag("warm", true)) { warmed = true; return; } // `?warm=0` (tests): skip it, so that a first-frame stall can be measured
-    const target = composer ? composer.renderTarget1 : null, was = renderer.getRenderTarget();
+    const target = composer ? composer.renderTarget1 : glowPass?.target ?? null, was = renderer.getRenderTarget();
     pool?.park([0, -200, 0]); // visible to the compiler, out of anyone's sight
     try {
       if (target) renderer.setRenderTarget(target);
@@ -379,7 +389,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   let portrait = false, lens = 1; // `lens`: the walker's own zoom (controls.js LENS), set by main.js
 
   let frameCount = 0, shadowAbove = false;
-  const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || 2); // the map is drawn every other frame, which pays for its wider box; `?ss=1` for measurements
+  const shadowEvery = Math.max(1, Number(pageQuery.get("ss")) || (rich ? 3 : 2)); // the map is drawn every other frame, which pays for its wider box; `?ss=1` for measurements
   let started = performance.now(), lastFrame = started, frameMs = 16, frameAt = started;
   function applyGovernor(step) {
     if (!step) return;
@@ -398,7 +408,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   }
   let size = [1, 1];
   let pendingRead = null;
-  const resizeNow = () => { renderer.setSize(size[0], size[1], false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size[0], size[1]); } };
+  const resizeNow = () => { renderer.setSize(size[0], size[1], false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size[0], size[1]); } glowPass?.setSize(size[0], size[1]); mirror?.setAspect(size[0], size[1]); };
 
 
 
@@ -503,6 +513,12 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
 
 
       bloom.enabled = bloom.strength > 0;
+    }
+    if (glowPass) {
+
+
+      const k = tier.settings.post === "glow" ? 1 - (model ? mk : 0) : 0;
+      glowPass.aim({ sunDir, threshold: Math.max(0.92, 1.1 * (lightLum(sun.color) * sun.intensity + lightLum(hemi.color) * hemi.intensity)), strength: 0.12 * k, beam: 0.7 * k * low });
     }
 
     const flick = 0.84 + 0.1 * Math.sin(time * 11) + 0.07 * Math.sin(time * 23.7);
@@ -628,7 +644,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
     life?.update(world, eye, sunDir, radii);
     if (!drawing) { /* profile.js: the frame's own work without the drawing, to tell the CPU's share from the GPU's */ }
     else if (held) prepare(); // the welcome covers the canvas and the first visit's files are still arriving (see hold below)
-    else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else renderer.render(scene, camera); renderMs += performance.now() - r0; if (warmed && figuresSettled) drawn = true; }
+    else { const r0 = performance.now(); if (composer && tier.settings.post !== "none") composer.render(); else if (glowPass && tier.settings.post !== "none") { mirror?.update(camera); glowPass.render(); } else renderer.render(scene, camera); renderMs += performance.now() - r0; if (warmed && figuresSettled) drawn = true; }
     if (pendingRead) {
       const job = pendingRead;
       pendingRead = null;
@@ -658,6 +674,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
         job.resolve(out);
       }
     }
+    if (held) governor.pace(frameMs);
     if (!fixedTier && !held) for (const step of governor.feed(frameMs, frameAt - started) ?? []) applyGovernor(step);
   }
 
