@@ -1,7 +1,7 @@
 
 
 import { createWorldScene } from "./scene/world-scene.js";
-import { createWalker, createLean, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
+import { createWalker, steer, stickModeOf, hurryFromStick, stickAxes, lookDrag, clampLens } from "./controls.js";
 import { arrivalPose, ARRIVAL_SECONDS, WELCOME } from "./scene/arrival.js";
 import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landingNear, sightHit, freeFrom, freePose, clampFree, zoomFree, settleAt } from "./scene/overview-camera.js";
 import { floorY, underRoof } from "./world/places.js";
@@ -289,7 +289,9 @@ addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 const stick = { id: null, x: 0, y: 0, hurry: false };
 
-const lean = createLean();
+
+const stickMode = stickModeOf(params.get("stick"));
+if (stickMode === "steer") for (const el of document.querySelectorAll("#touch-hint, .touch")) { el.dataset.he = "דחפו את הידית למעלה כדי ללכת ולצדדים כדי להסתובב · גררו כדי להסתכל"; el.dataset.en = "Push the stick up to walk and sideways to turn · drag to look"; el.textContent = el.dataset[lang]; }
 const looks = new Map();
 
 let pinch = null;
@@ -320,12 +322,11 @@ canvas.addEventListener("pointermove", (e) => {
   if (arriving) return; // the glide has the eye until it is skipped
 
   if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return;
-  const drag = lookDrag(e.clientX - p.x, e.clientY - p.y, coarse);
+  const drag = lookDrag(e.clientX - p.x, e.clientY - p.y, coarse, innerWidth);
   walker.look(drag.yaw, drag.pitch);
-  lean.looked(drag.yaw);
   p.x = e.clientX; p.y = e.clientY;
 });
-addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+addEventListener("touchmove", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
 function twoFingers() {
   const [a, b] = [...looks.values()];
@@ -716,14 +717,15 @@ function frame(ms) {
 
   const step = frozen ? 0 : Math.min(0.25, (ms - (frame.prev ?? ms)) / 1000);
   last = ms;
-  let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - stick.y;
-  const right = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0) + stick.x;
+  const steered = stickMode === "steer" && stick.id !== null ? steer(stick.x, stick.y) : null;
+  let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) + (steered ? steered.forward : -stick.y);
+  const right = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0) + (stickMode === "steer" ? 0 : stick.x);
   const scripted = bench?.frame(ms, frames, entered);
   if (scripted) { forward = scripted.forward; }
 
   if (arriving && (MOVE_KEYS.some((k) => keys.has(k)) || stick.id !== null || keys.has("Escape"))) endArrival();
 
-  if (target && (forward || right || flight || above || !entered || arriving)) target = null;
+  if (target && (forward || right || steered?.turn || flight || above || !entered || arriving)) target = null;
   if (target) {
     const dx = target.x - walker.me.x, dz = target.z - walker.me.z, d = Math.hypot(dx, dz);
     if (d < 0.7 || performance.now() - target.t0 > 60000) target = null;
@@ -745,7 +747,8 @@ function frame(ms) {
 
 
   const turn = (keys.has("ArrowLeft") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0) + (scripted?.turn ?? 0) / ME.turn;
-  if (turn && !flight && !above && !arriving) { walker.look(turn * dt * ME.turn, 0); lean.looked(turn * dt * ME.turn); }
+  if (turn && !flight && !above && !arriving) walker.look(turn * dt * ME.turn, 0);
+  if (steered?.turn && entered && !flight && !above && !arriving) walker.look(steered.turn * dt, 0); // `steer`: sideways on the stick turns
 
   const lensKey = (keys.has("Equal") || keys.has("NumpadAdd") ? 1 : 0) - (keys.has("Minus") || keys.has("NumpadSubtract") ? 1 : 0);
   if (lensKey && entered && !flight && !above && !arriving) setWalkLens(walkLens * Math.exp(lensKey * dt * 1.4));
@@ -753,18 +756,11 @@ function frame(ms) {
 
 
 
-  const push = Math.hypot(stick.x, stick.y);
+  const push = stickMode === "steer" ? Math.abs(stick.y) : Math.hypot(stick.x, stick.y);
   stick.hurry = stick.id !== null && hurryFromStick(push, stick.hurry);
   let walkF = Math.max(-1, Math.min(1, forward)), walkR = Math.max(-1, Math.min(1, right));
   if (stick.hurry && push > 0) { const m = Math.hypot(walkF, walkR) || 1; walkF /= m; walkR /= m; }
-
-
-  let walk = { forward: walkF, right: walkR };
-  if (entered && !flight && !above && !arriving && !target && !scripted) {
-    walk = lean.step(dt, walk, { from: stick.id !== null ? "stick" : "keys", yaw: walker.me.yaw });
-    if (walk.turn) walker.look(walk.turn, 0);
-  } else lean.reset();
-  if (entered && !flight && !above && !arriving) walker.step(step, { forward: walk.forward, right: walk.right }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
+  if (entered && !flight && !above && !arriving) walker.step(step, { forward: walkF, right: walkR }, stick.hurry || keys.has("ShiftLeft") || keys.has("ShiftRight"));
   frame.prev = ms;
   const t = now();
   const w0 = performance.now();
@@ -863,7 +859,7 @@ function aliveRegions() {
 window.__temple = {
   get frames() { return frames; },
   state: () => ({
-    t: world?.t, shift, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
+    t: world?.t, shift, stick: stickMode, x: walker.me.x, y: walker.me.y, z: walker.me.z, yaw: walker.me.yaw, entered, dir: document.documentElement.dir,
     visible: world ? Object.values(world.people).filter((p) => p.visible).length : 0,
     moving: world ? Object.values(world.people).filter((p) => p.visible && p.moving).length : 0,
     routines: world?.routines.map((r) => r.id) ?? [], bubbles: [...bubbles.keys()], note: lastNote,
@@ -885,7 +881,7 @@ window.__temple = {
   figureList: () => scene.figureList(),
   census: () => scene.census(),
   drawShare: () => scene.drawShare(),
-  place: (x, z, yaw) => { walker.place(x, z, yaw); lean.reset(); feel.snap(walker.me); },
+  place: (x, z, yaw) => { walker.place(x, z, yaw); feel.snap(walker.me); },
 
   project: (pos) => scene.project(pos, innerWidth, innerHeight),
 

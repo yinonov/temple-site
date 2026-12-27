@@ -47,74 +47,14 @@ export function clampLens(lens, portrait = false) {
 
 
 
+export const STICK_MODES = ["strafe", "steer"];
+export const stickModeOf = (name) => (STICK_MODES.includes(name) ? name : "strafe");
 
+export const STEER = { dead: 0.15, rate: 1.6, curve: 1.5 };
+const shaped = (v) => { const a = Math.abs(v); return a <= STEER.dead ? 0 : Math.sign(v) * ((Math.min(1, a) - STEER.dead) / (1 - STEER.dead)) ** STEER.curve; };
 
-
-
-
-
-
-
-export const ALIGN = { reach: { stick: (100 * Math.PI) / 180, keys: Math.PI / 4 + 1e-6 }, regrip: 0.35 };
-
-
-
-
-
-
-
-
-
-
-
-
-export const GAZE = { k: 14, cap: 4 };
-
-
-export const walkOffset = (forward, right) => Math.atan2(-right, forward);
-const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-
-
-export function leans(forward, right, from = "keys") {
-  if (!(Math.hypot(forward, right) > 1e-3)) return false;
-  const off = Math.abs(walkOffset(forward, right));
-  if (from === "stick") return off > 1e-3 && off <= ALIGN.reach.stick;
-  return forward > 1e-3 && Math.abs(right) > 1e-3 && off <= ALIGN.reach.keys;
-}
-
-
-
-
-
-
-export function createLean() {
-  const spring = GAZE;
-  let held = null; // { frame: the view's yaw when the push began, angle: the push against that frame, from, done }
-  let vel = 0; // the view's turn rate now, rad/s
-  return {
-    get held() { return held; },
-    looked(dYaw = 0) { if (held) { held.frame += dYaw; held.done = true; } vel = 0; },
-    reset() { held = null; vel = 0; },
-    step(dt, move, { from = "keys", yaw = 0 } = {}) {
-      const m = Math.hypot(move.forward, move.right);
-      if (!(m > 1e-3)) { held = null; vel = 0; return { forward: 0, right: 0, turn: 0 }; }
-      const angle = walkOffset(move.forward, move.right);
-      const regrip = from === "keys" ? 1e-3 : ALIGN.regrip;
-      if (!held || held.from !== from || Math.abs(wrapAngle(angle - held.angle)) > regrip) held = { frame: yaw, angle, from, done: false };
-      const travel = held.frame + angle; // the walk's direction in the world
-      let turn = 0;
-      if (!held.done && dt > 0 && leans(Math.cos(held.angle), -Math.sin(held.angle), from)) {
-
-        const { k, cap } = spring, y0 = wrapAngle(travel - yaw), d0 = -vel, e = Math.exp(-k * dt);
-        const y1 = (y0 + (d0 + k * y0) * dt) * e, d1 = (d0 - k * (d0 + k * y0) * dt) * e;
-        turn = clamp(y0 - y1, -cap * dt, cap * dt);
-        vel = clamp(-d1, -cap, cap);
-        if (Math.abs(turn) >= Math.abs(y0) || turn * y0 < 0) { turn = Math.abs(turn) >= Math.abs(y0) ? y0 : 0; vel = 0; } // never past the walk, never away from it
-      } else vel = 0;
-      const rel = wrapAngle(travel - (yaw + turn));
-      return { forward: m * Math.cos(rel), right: -m * Math.sin(rel), turn };
-    },
-  };
+export function steer(x, y) {
+  return { forward: 0 - shaped(y) || 0, turn: 0 - STEER.rate * shaped(x) || 0 }; // `|| 0`: never a −0
 }
 
 
@@ -137,8 +77,13 @@ export function stickAxes(dx, dy, dead = 0.14) {
 }
 
 
-export function lookDrag(dx, dy, coarse = false) {
-  return { yaw: dx * (coarse ? 0.0031 : 0.0042), pitch: dy * (coarse ? 0.0024 : 0.0035) };
+
+
+
+
+
+export function lookDrag(dx, dy, coarse = false, width = 390) {
+  return { yaw: dx * (coarse ? Math.max(0.0031, Math.PI / Math.max(1, width)) : 0.0042), pitch: dy * (coarse ? 0.0024 : 0.0035) };
 }
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
