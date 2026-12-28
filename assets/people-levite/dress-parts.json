@@ -55,7 +55,7 @@
    "tint": "hair",
    "roughness": 0.56,
    "alphaTest": 0.5,
-   "doubleSided": false,
+   "doubleSided": true,
    "layers": true,
    "normalScale": 1.6,
    "note": "the hair of the head",
@@ -136,19 +136,19 @@
   "near": {
    "dress.tunic": 1635,
    "dress.mantle": 2238,
-   "hair.crown": 1299,
+   "hair.crown": 1420,
    "dress.sandals": 214
   },
   "mid": {
    "dress.tunic": 368,
    "dress.mantle": 459,
-   "hair.crown": 168,
+   "hair.crown": 190,
    "dress.sandals": 130
   }
  },
  "drawn": {
-  "near": 13610,
-  "mid": 2628
+  "near": 13731,
+  "mid": 2650
  },
  "stout": true
 }

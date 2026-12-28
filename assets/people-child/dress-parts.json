@@ -96,7 +96,7 @@
    "tint": "hair",
    "roughness": 0.56,
    "alphaTest": 0.5,
-   "doubleSided": false,
+   "doubleSided": true,
    "layers": true,
    "normalScale": 1.6,
    "note": "his hair",
@@ -125,7 +125,7 @@
    "dress.sandals": 208,
    "dress.tunic": 2736,
    "dress.girdle": 344,
-   "hair.child": 1560
+   "hair.child": 1420
   },
   "mid": {
    "body.child": 1149,
@@ -133,11 +133,11 @@
    "dress.sandals": 118,
    "dress.tunic": 635,
    "dress.girdle": 80,
-   "hair.child": 198
+   "hair.child": 190
   }
  },
  "drawn": {
-  "near": 11886,
-  "mid": 2260
+  "near": 11746,
+  "mid": 2252
  }
 }
