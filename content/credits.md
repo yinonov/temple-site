@@ -116,6 +116,13 @@ The walls' form (drafted margins, pilasters, cornice, merlons) is imagination. B
 | `vessels/trim-normal.jpg`, `vessels/trim-dark.jpg` (the carved bands and the beaten metal every vessel shares), `vessels/bread.jpg` | Drawn for this project by script, `app/scripts/blender/trims.py` (python3, numpy, Pillow, 2026-12-24) | Project's own work, no third-party image | Egg-and-dart, a vine with grapes, compass rosettes, a twisted cord, a meander and laurel: kinds of ornament known from Herodian Jerusalem and from Josephus' account of a golden table (Antiquities 12, chapter 2, paraphrased), drawn anew and copied from no object. |
 | `showbread-table/showbread-table.glb`, `golden-altar/golden-altar.glb`, `laver-basin/laver-basin.glb`, `court-tables/court-tables.glb` (no embedded materials) | Made for this project by script, `app/scripts/blender/build_vessels.py` with `vessel_lib.py` (python3 and numpy, 2026-12-24) | Project's own work, no third-party model, texture or generator | Sizes after Menachot 11:5-6 (the table, the bread, the props and rods), Exodus 25:23 and 30:2, and Yoma 3:10 (twelve spouts). Legs, ornament, the props' shape past their fork, the laver's form and the marble tables' are imagination on the grounds set out in `docs/assets/` and `docs/decisions-log.md` (2026-12-24). The Temple Institute's pages were read, its images not used. |
 
+## The daily offering (`app/assets/props/lamb/`, `tamid/`)
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `lamb/lamb.glb` (two meshes on one skin of 21 bones, no texture and no stored motion) | Made for this project by script, `app/scripts/blender/build_lamb.py` with `vessel_lib.py` (python3, numpy, and Blender's own mesh reduction, 2026-12-27) | Project's own work, no third-party model, texture, scan or generator | A lamb of the first year (Numbers 28:3), horned and broad-tailed (Tamid 4:3). Its breed, colour, fleece, build and walk are imagination; the curls of the wool are worked out in code (`app/scene/lamb.js`). |
+| `tamid/tamid.glb` (the nine loads, the golden cup, the salt, the trumpet, the libation bowl; no texture) | Made for this project by script, `app/scripts/blender/build_tamid.py` with `vessel_lib.py` (python3 and numpy, 2026-12-27) | Project's own work, no third-party model, texture or generator | Who holds what follows Tamid 4:3; the trumpet's length and bell after Josephus, Antiquities 3.12.6 (paraphrased). Every shape is ours; choices in `docs/assets/tamid-loads.md` and `docs/decisions-log.md` (2026-12-27). |
+
 ## The laver and its wheel (`app/assets/props/laver/`)
 
 | Files | Source | Licence | What we changed |

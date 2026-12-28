@@ -16,6 +16,8 @@ export const KIND_OF_POSE = {
   bow: "bow",
   point: "direct",          // an officer directing the work
   ask: "direct",
+  lead: "lamb", kneel: "lamb", examine: "lamb", torch: "lamb", // about the lamb of the daily offering (routines/tamid.js)
+  set: "carry", salt: "offering", throw: "offering", pour: "offering", wave: "offering", trumpet: "song-or-prayer",
   hold: "guard",            // a watchman at a post
 };
 

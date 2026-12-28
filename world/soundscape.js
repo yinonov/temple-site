@@ -74,7 +74,7 @@ function context(world, t) {
   return { day: time.part === "day", hour: time.hour, month: cal.month, holy: cal.holy, hush: world.env.hush === 1, still: animalsStill(t, cal) };
 }
 
-const human = (id) => { const look = CAST_BY_ID.get(id)?.look; return look && look !== "ox"; };
+const human = (id) => { const c = CAST_BY_ID.get(id); return Boolean(c) && c.cls !== "animal"; };
 
 
 

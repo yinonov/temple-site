@@ -36,6 +36,8 @@ export const CAST = [
 
   ...many("ps", 72, "villager", { cls: "israelite", role: "passer-by below the Mount", away: true, passer: true }),
   ...many("pw", 24, "villager", { cls: "woman", sex: "f", role: "woman passing below the Mount", away: true, passer: true }),
+  ...many("t", 11, "priest", { cls: "priest", rotation: "watch", role: "priest who won a part in the daily offering (Tamid 3:1, 5:2)", away: true }),
+  { id: "lamb", look: "lamb", cls: "animal", role: "the lamb of the daily offering", away: true },
   { id: "ox", look: "ox", cls: "animal", role: "the ox before the first fruits", away: true },
 ];
 export const CAST_BY_ID = new Map(CAST.map((c) => [c.id, c]));

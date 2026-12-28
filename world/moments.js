@@ -7,7 +7,7 @@ import { dayKey, dayStart } from "./sky.js";
 import { calendarAt } from "./calendar.js";
 
 
-export const DAILY = ["before-dawn", "before-dawn-festival", "festival-crowd", "barkai", "great-gate", "morning-service", "water-libation", "rosh-hashanah-shofar", "shabbat-bread", "sukkot-circuit", "sukkot-seven-circuits", "first-fruits", "afternoon-service", "afternoon-pesach-eve", "afternoon-pesach-eve-friday", "evening", "night-watch", "water-drawing"];
+export const DAILY = ["before-dawn", "before-dawn-festival", "festival-crowd", "barkai", "tamid-lamb", "great-gate", "morning-service", "tamid-altar", "water-libation", "rosh-hashanah-shofar", "shabbat-bread", "sukkot-circuit", "sukkot-seven-circuits", "first-fruits", "afternoon-service", "afternoon-pesach-eve", "afternoon-pesach-eve-friday", "evening", "night-watch", "water-drawing"];
 export const NAME_OF = { "before-dawn-festival": "before-dawn", "afternoon-pesach-eve": "afternoon-service", "afternoon-pesach-eve-friday": "afternoon-service" };
 const FESTIVE = ["before-dawn-festival", "festival-crowd", "water-libation", "rosh-hashanah-shofar", "sukkot-circuit", "sukkot-seven-circuits", "first-fruits", "water-drawing"];
 export const LEAD = 20000; // ms: set down a little before the start, to see it begin

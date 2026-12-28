@@ -11,6 +11,7 @@ import { COURTYARD_FESTIVAL } from "./routines/courtyard-festival.js";
 import { DAY_CROWD_ROUTINE } from "./routines/day-crowd.js";
 import { COURTS_MORNING } from "./routines/courts-morning.js";
 import { HIGH_PRIEST } from "./routines/high-priest.js";
+import { TAMID_LAMB, TAMID_RAMP, TAMID_ALTAR, SONG, BEN_ARZA, NINE, UP } from "./routines/tamid.js";
 import { WOMENS_COURT_ROUTINE } from "./routines/womens-court.js";
 
 
@@ -114,6 +115,9 @@ function songPauses(from, dur, bowing) {
 }
 
 
+const SUNG = TAMID_ALTAR.anchor.min + SONG - 5;
+
+
 function shabbatTrumpet(id, anchor, days) {
   return {
     id, anchor, days, note: "josephus-bj-4-582-trumpet",
@@ -185,6 +189,9 @@ function afternoon(id, hour, days, note, pauses = false) {
 export const ROUTINES = [
   COURTYARD_DAWN,
   COURTS_MORNING,
+  TAMID_LAMB,
+  TAMID_RAMP,
+  TAMID_ALTAR,
   HIGH_PRIEST,
   WOMENS_COURT_ROUTINE,
   COURTYARD_FESTIVAL,
@@ -219,7 +226,7 @@ export const ROUTINES = [
 
 
   clearing("before-dawn", { at: "dawn", min: -92 }, (cal) => !cal.pilgrimage && notYomKippur(cal), "tamid-1-2-lottery", [
-    { who: "officer", at: 0, dur: 300, place: "nicanor", pose: "stand", wander: 5 },
+    { who: "officer", at: 0, dur: 300, place: "nicanor", pose: "stand", wander: 5, idle: true }, // his standing on does not keep "before dawn" going into the day
   ]),
   { ...clearing("before-dawn-festival", { at: "nightfall", day: -1, min: 30 }, (cal) => cal.pilgrimage, "yoma-1-8-hours", [
     ...priestsNight(76), // back to sleep until the morning
@@ -281,9 +288,10 @@ export const ROUTINES = [
   {
 
 
+
     id: "morning-service",
     days: notYomKippur, // on Yom Kippur the High Priest offers (Yoma 3:4), and that is not staged
-    view: { eye: [-5, -70], look: [4.25, -58.5] }, // where a visitor arriving now is set down
+    view: { eye: [-30.6, -82.4], look: [-31.4, -88.3] }, // where a visitor arriving now is set down: before the nine priests as they come out and stand in a row
     anchor: { at: "sunrise", min: 5 },
     note: "tamid-7-3-trumpets",
     steps: [
@@ -299,11 +307,10 @@ export const ROUTINES = [
       { who: "memuneh", at: 57.5, dur: 1.5, say: say("הקטר", { he: "הקטר!", en: "Burn the incense!" }, ["tamid-6-3-incense"]), days: notYomKippur },
       { who: "memuneh", at: 64, dur: 40, place: "priestsCourt", pose: "stand", wander: 4 }, // back out to the court
       { who: P(0, 8), at: 72, dur: 6, place: "ulamSteps", pose: "raise", note: "tamid-7-2-blessing" },
-      { who: ["p13", "p14"], at: 80, dur: 22, place: [-6.875, -58.5], pose: "raise", face: [-13.75, -58.5] },
-      { who: "p13", at: 82, dur: 0.3, sound: "trumpet", say: say("תקעו והריעו ותקעו", { he: "תקיעה, תרועה, תקיעה", en: "A long blast, a trill, a long blast" }, ["tamid-7-3-trumpets"]) },
-      { who: { group: "s", count: 8 }, at: 70, dur: 34, place: "levitesPlatform", pose: "play" },
-      { who: { group: "s", count: 8 }, at: 84, dur: 18, pose: "play", sound: "song" },
-      ...songPauses(84, 18, P(12, 4)),
+      { who: ["s1", "s2", "s3", "s4", "s5", "s6", "s7"], at: 70, dur: 34, place: "levitesPlatform", pose: "play" },
+      { who: "s0", at: 70, dur: 34, place: BEN_ARZA, pose: "play", face: [-13.75, -58.5] }, // Ben Arza, who strikes the cymbal; the two with the trumpets come to stand by him (Tamid 7:3)
+      { who: { group: "s", count: 8 }, at: SUNG, dur: 18, pose: "play", sound: "song" },
+      ...songPauses(SUNG, 18, [...P(12, 4), ...NINE, UP]),
     ],
   },
   {

@@ -15,6 +15,7 @@ import { COURTYARD } from "./courtyard.js";
 import { loadDressing } from "./dressing.js";
 import { loadHeroObjects } from "./hero-objects.js";
 import { loadVessels } from "./vessels.js";
+import { createTamid } from "./tamid.js";
 import { createLife } from "./life.js";
 import { lifeClock, flameFlicker } from "./life-clock.js";
 import { hearthGlow } from "../world/beit-hamoked.js";
@@ -264,6 +265,9 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   loadHeroObjects(temple, places, { F, shadows: tier.settings.shadowMap > 0 });
   const vessels = flag("vessels", true) ? loadVessels(temple, renderer, { shadows: tier.settings.shadowMap > 0 }) : null; // `?vessels=0` keeps the drawn ones
 
+
+  const tamid = flag("tamid", true) ? createTamid(scene, { shadows: tier.settings.shadowMap > 0, shells: { high: 5, medium: 3 }[tier.name] ?? 0 }) : null;
+
   const torch = (hand) => {
     box(0.07, 1.5, 0.07, mat("#6e4526"), 0, 0.5, 0, hand);
     const f = put(new THREE.ConeGeometry(0.16, 0.5, 5), flame("#ffb24a", 0.95), 0, 1.45, 0, hand);
@@ -280,6 +284,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       figures[who.id] = { g: ox.g, ox: true };
       continue;
     }
+    if (who.look === "lamb") { figures[who.id] = { beast: true }; continue; } // scene/tamid.js draws it
     if (who.passer) { figures[who.id] = { look: who.look, lazy: who }; continue; } // made when first drawn as a stand-in (below)
     figures[who.id] = standIn(who);
   }
@@ -316,6 +321,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (only !== null && Number.isFinite(Number(only))) pool.setLimit(Number(only));
       await warm(pool); // the pool's programs exist before it is published: no stall on the visitor's first glance at a person
       rigs = pool;
+      if (tamid) rigs.setItems(tamid.lib);
     }).catch((e) => console.warn("figures failed", e)).finally(() => { figuresSettled = true; });
   }
 
@@ -374,7 +380,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
   if (new URLSearchParams(location.search).get("hero") === "1") {
     loadHero().then((kit) => {
       for (const who of cast) {
-        if (!who.look || who.look === "ox" || who.look === "villager" || !figures[who.id]) continue;
+        if (!who.look || who.look === "ox" || who.look === "lamb" || who.look === "villager" || !figures[who.id]) continue;
         const old = figures[who.id];
         const fresh = hero(kit, { ...placeholderLook(who), phase: old.phase });
         fresh.g.visible = false;
@@ -582,6 +588,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       counts[f.ring] += 1;
       const live = showPeople && p.visible && (above || d > 0.7) && f.ring !== "hidden"; // the unseen visitor passes through people
       f.drawn = false;
+      if (f.beast) { f.seen = live && !above; continue; }
       if (!live) { unmountFigure(f); continue; }
       if (f.ox) { mountFigure(f); f.g.visible = true; f.g.matrixWorldAutoUpdate = true; counts.mounted += 1; continue; }
       const entry = { id, look: f.look, actor: p, d, dayKey: world.sun.key, f, ring: f.ring };
@@ -598,6 +605,7 @@ export function createWorldScene(canvas, layout, places, cast, { lowPower = fals
       if (far) for (const c of rigCandidates) c.walkT = far.walkTOf(c.id);
       drawnRigs = rigs.place(rigCandidates, { seconds: world.t / 1000, frame: frameCount }, Math.min(dt, 0.1), lod);
     }
+    tamid?.update(world, eye, rigs, Math.min(dt, 0.1), showPeople && Boolean(figures.lamb?.seen));
 
     if (family && farState === "idle" && (crowd.length - drawnRigs.size >= 4 || forceLod === "far" || rings === "model")) {
       farState = "loading";

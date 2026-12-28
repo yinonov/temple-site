@@ -53,6 +53,26 @@ export const NOTES = [
     en: `The steps of the porch. According to Mishnah Middot 3:6, twenty-two cubits and twelve steps lie between the porch and the altar, a rise of half a cubit and a tread of a cubit. ${alternative("middot-3-6-porch-steps")} The sources disagree; this world follows the first reading. The flight's width is not given; it is the porch front's, and that is ours. The steps go down its two sides as well; no source says so, and that too is ours. According to Middot 2:6 a step of one cubit carries the duchan, then three steps of half a cubit, and the court of the priests stands two and a half cubits above the court of Israel. The pavement under the colonnade is at that higher level along its whole length; the mishnah does not say so, and one beam cannot step down for the eleven cubits. According to Mishnah Tamid 7:2, the priests stood here to bless the people, and in the Temple they raised their hands above their heads.`,
   },
   {
+    id: "tamid-lamb", during: "tamid-lamb", at: [-32.5, -89], radius: 15, facts: ["tamid-3-3-lamb", "tamid-3-4-cup", "tamid-3-4-torches", "tamid-3-5-lead"],
+    he: "הטלה של תמיד השחר. לפי משנה תמיד ג, ג, אמר הממונה לכהנים להביא טלה מלשכת הטלאים. לפי תמיד ג, ד, השקו אותו בכוס של זהב, ואף שנבדק מבערב בדקו אותו שוב לאור האבוקות. לפי תמיד ג, ה, מי שזכה בתמיד משך אותו והלך, ומי שזכו באיברים הלכו אחריו. כאן מלווים אותו רק עד קצה המקום שמצפון למזבח; מה שנעשה שם אינו מוצג. מראה הטלה, מי עומד היכן והדקות — שלנו.",
+    en: "The lamb of the morning offering. According to Mishnah Tamid 3:3, the superintendent told the priests to bring a lamb from the Chamber of the Lambs. According to Tamid 3:4 they gave it water from a golden cup, and though it had been examined the evening before they examined it again by torchlight. According to Tamid 3:5 the one who won the offering led it along, and those who won the parts walked after him. Here it is followed only to the edge of the place north of the altar; what was done there is not shown. How the lamb looks, who stands where and the minutes are our own.",
+  },
+  {
+    id: "tamid-row", during: "tamid-ramp", at: [-30, -87.5], radius: 11, facts: ["tamid-4-3-row"],
+    he: "תשעה כהנים בשורה. לפי משנה תמיד ד, ג, כל אחד החזיק את מה שזכה בו: הראש ורגל, והפדר נתון על הראש; הידיים; העוקץ ורגל; החזה והגרה; שתי הדפנות; הקרביים בבזך; הסולת; החביתין; והיין. האיברים נראים כאן נקיים ועטופים בשומן, בלי דם ובלי פנים: זו בחירה שלנו, וכך גם צורת הכלים.",
+    en: "Nine priests in a row. According to Mishnah Tamid 4:3, each held what he had won: the head and a leg, with the fat laid over the head; the forelegs; the rump and a leg; the breast and the neck; the two flanks; the inwards in a bowl; the flour; the griddle cakes; and the wine. The parts are shown here clean and under their fat, with no blood and no face: that choice is our own, and so is the shape of the vessels.",
+  },
+  {
+    id: "tamid-ramp", during: ["tamid-ramp", "morning-service"], at: [-18.4, -38.5], radius: 14, facts: ["tamid-4-3-ramp", "tamid-5-1-bless"],
+    he: "התמיד על הכבש. לפי משנה תמיד ד, ג, הניחו הכהנים את האיברים, הסולת, החביתין והיין מחצי הכבש ולמטה, בצד מערב, ומלחו אותם, וירדו ללשכת הגזית לקרות את שמע. לפי תמיד ה, א, שם אמר להם הממונה לברך ברכה אחת. הם מונחים כאן עד אחרי הקטורת. סידורם על הכבש ומי מולח — שלנו.",
+    en: "The offering on the ramp. According to Mishnah Tamid 4:3, the priests laid the parts, the flour, the cakes and the wine from the middle of the ramp and below, on its west side, salted them, and went down to the Chamber of Hewn Stone to say the Shema. According to Tamid 5:1 the superintendent told them there to say one blessing. They lie here until after the incense. How they are set out and who salts them are our own.",
+  },
+  {
+    id: "tamid-altar", during: "tamid-altar", at: [-23, -40], radius: 18, facts: ["tamid-5-2-up", "tamid-7-3-limbs", "tamid-7-3-trumpets", "tamid-7-3-wine", "tamid-7-3-song", "sukkah-4-9-bowls"],
+    he: "התמיד עולה על המזבח. לפי משנה תמיד ה, ב, הפיסו מי מעלה את האיברים מן הכבש למזבח; ולפי תמיד ז, ג, כשהקריב הכהן הגדול הושיטו לו אותם זה אחר זה והוא זרקם אל האש. ביום אחר, כאן זורק מי שזכה בפיס, והתשעה מושיטים לו: זה שלנו. לפי תמיד ז, ג, שני כהנים תקעו בחצוצרות כסף ליד שולחן החלבים; אחד שחה לנסך את היין, הסגן הניף בסודרים, בן ארזא הקיש בצלצל והלוים שרו. ספלי הכסף שבקרן הדרומית מערבית, לפי משנה סוכה ד, ט.",
+    en: "The offering goes up on the altar. According to Mishnah Tamid 5:2, a lot was cast for who takes the parts up from the ramp to the altar; and according to Tamid 7:3, when the High Priest offered they held them out to him one after another and he threw them on the fire. On other days here the winner of that lot throws them and the nine hand them to him: that is our own. According to Tamid 7:3 two priests sounded silver trumpets by the table of the fats; one bent to pour the wine, the deputy waved the cloths, Ben Arza struck the cymbal and the Levites sang. The silver bowls on the south-western horn follow Mishnah Sukkah 4:9.",
+  },
+  {
     id: "levites", at: [16.5, -58.5], radius: 9, facts: ["middot-2-5-steps", "middot-2-5-round", "tamid-7-3-trumpets", "tamid-7-3-song"],
     he: "כאן שרים הלוים. לפי משנה מידות ב, ה, חמש עשרה מעלות עולות מעזרת הנשים, לא טרוטות אלא מוקפות כחצי גורן עגולה, ועליהן אמרו הלוים שיר. לפי תמיד ז, ג, שני כהנים תקעו בחצוצרות כסף; הקיש בן ארזא בצלצל, ודברו הלוים בשיר, ועל כל פרק תקעו והשתחוו העם.",
     en: "Where the Levites sing. According to Mishnah Middot 2:5, fifteen steps rise from the women's court, not straight but rounded like half a circular threshing floor, and on them the Levites sang. According to Tamid 7:3, two priests sounded silver trumpets; Ben Arza struck the cymbal and the Levites sang, and at each section the trumpet sounded and the people bowed.",
@@ -63,7 +83,7 @@ export const NOTES = [
     en: "The priests' clothes. According to Mishnah Yoma 7:5, an ordinary priest served in four garments: tunic, breeches, turban and sash. The colours and cut here are imagined.",
   },
   {
-    id: "high-priest", during: ["morning-service"], at: [-13.75, -36], radius: 16, facts: ["tamid-7-3-high-priest-ramp", "yoma-7-5-high-priest-eight"],
+    id: "high-priest", during: ["high-priest"], at: [-13.75, -36], radius: 16, facts: ["tamid-7-3-high-priest-ramp", "yoma-7-5-high-priest-eight"],
     he: "הכהן הגדול. לפי משנה תמיד ז, ג, כשכהן גדול רצה להקטיר היה עולה בכבש והסגן בימינו, ובמחצית הכבש אחז הסגן בימינו והעלהו. לפי משנה יומא ז, ה, הוא שימש בשמונה כלים והכהן ההדיוט בארבעה. באילו ימים בא — דמיון: המשנה אומרת \"כשרצה\".",
     en: "The High Priest. According to Mishnah Tamid 7:3, when the High Priest wished to offer he went up the ramp with the deputy at his right hand, and at the middle of the ramp the deputy took his right hand and helped him up. According to Mishnah Yoma 7:5 he served in eight garments, the ordinary priest in four. On which days he comes here is imagined: the Mishnah says only \"when he wished\".",
   },

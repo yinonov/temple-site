@@ -132,7 +132,7 @@ export function arrivalAt(t) {
 
   const options = VANTAGES.map((v) => ({ v, score: lifeFrom(v, w.people) + VARIETY_WEIGHT * varietyAt(v, w.people) }));
 
-  for (const r of running) { const v = ROUTINES.find((x) => x.id === r.id).view; options.push({ v, score: lifeFrom(v, w.people) + 3 + VARIETY_WEIGHT * varietyAt(v, w.people) }); }
+  for (const r of running) { const { view: v, pull } = ROUTINES.find((x) => x.id === r.id); options.push({ v, score: lifeFrom(v, w.people) + (pull && t < r.start + pull.min * 60000 ? pull.score : 3) + VARIETY_WEIGHT * varietyAt(v, w.people) }); }
   const view = options.reduce((best, c) => (c.score > best.score ? c : best)).v;
   return viewPose(view);
 }

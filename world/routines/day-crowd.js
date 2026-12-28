@@ -68,11 +68,12 @@ for (const a of AREAS) {
 }
 
 
+
 export const DAY_PRIESTS = 20;
 for (let i = 0; i < DAY_PRIESTS; i += 1) {
-  const k = i % 5, cx = -9 + (k % 3) * 2.4 + (u(`pk${k}`) - 0.5) * 1.2, cz = -64 + Math.floor(k / 3) * 7 + (u(`pz${k}`) - 0.5) * 3;
+  const k = i % 5, cx = -1.9, cz = [-66.4, -51.6, -47, -42.6, -38.2][k];
   const ang = u(`pa${i}`) * Math.PI * 2, rad = 0.6 + u(`pr${i}`) * 1.2, p = u(`pp${i}`);
-  steps.push({ who: `y${i}`, at: u(`pt${i}`) * 20, dur: "until", enter: "eastGate", place: [cx + Math.cos(ang) * rad, cz + Math.sin(ang) * rad], face: FACE_ALTAR, pose: p < 0.3 ? "raise" : p < 0.45 ? "bow" : "stand", wander: 0.4 });
+  steps.push({ who: `y${i}`, at: u(`pt${i}`) * 20, dur: "until", enter: "eastGate", place: [cx + Math.cos(ang) * rad * 0.5, cz + Math.sin(ang) * rad], face: FACE_ALTAR, pose: p < 0.3 ? "raise" : p < 0.45 ? "bow" : "stand", wander: 0.4 });
 }
 if (id !== DAY_CROWD) throw new Error(`day-crowd: ${id} people, ${DAY_CROWD} expected`);
 

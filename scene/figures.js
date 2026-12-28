@@ -15,8 +15,8 @@ import { stepWalk } from "./walk-phase.js";
 import { chooseLevel, LOD, FIGURE_HEIGHT, rigDuty } from "./lod.js";
 import { contactPatch } from "./kit.js";
 import { lying, lieLift, FLAT } from "./sleep.js";
-import { bodyIntent, BONES } from "./body-intent.js";
-import { applyBody } from "./body-language.js";
+import { bodyIntent, BONES, GRIPS } from "./body-intent.js";
+import { applyBody, inGrip } from "./body-language.js";
 
 export { chooseLevel, LOD, rigDuty } from "./lod.js";
 
@@ -33,7 +33,10 @@ const FADE_RIG = 0.3; // seconds for the far figure to hand a person over (the r
 
 const CLIP_OF = { stand: "idle", ask: "idle", point: "idle", reach: "idle", hold: "idle", listen: "idle", peek: "idle", sleep: "idle", chat: "idle", wash: "idle", rake: "work-a", push: "work-a", crank: "work-a", trim: "work-b", bow: "bow", raise: "pray" };
 
-export const clipFor = (actor) => (actor.pose === "carry" || (actor.pose === "play" && !actor.moving) ? "carry" : actor.moving ? "walk" : CLIP_OF[actor.pose] ?? "idle");
+
+
+const laden = (actor) => (actor.item ? actor.item === "wood" && (actor.moving || actor.pose === "stand") : actor.pose === "carry");
+export const clipFor = (actor) => (laden(actor) || (actor.pose === "play" && !actor.moving) ? "carry" : actor.moving ? "walk" : CLIP_OF[actor.pose] ?? "idle");
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const LIE_S = 1.2; // seconds to lie down or get up
 
@@ -206,7 +209,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     group.visible = false;
     group.matrixWorldAutoUpdate = false; // a rig that is not drawn is not walked over by the scene's matrix update either
     scene.add(group);
-    rigs.push({ group, near, mid, rake, bundle, basket, mats, matsMid, id: null, seed: null, level: 0, since: LOD.cooldown, coverage: 0, appear: 0, leaving: false, weights: Object.fromEntries(family.clips.map((c) => [c.name, 0])), clip: "idle", walkT: 0, last: null, speed: 0, turn: 0, frame: i });
+    rigs.push({ group, near, mid, rake, bundle, basket, item: null, things: null, mats, matsMid, id: null, seed: null, level: 0, since: LOD.cooldown, coverage: 0, appear: 0, leaving: false, weights: Object.fromEntries(family.clips.map((c) => [c.name, 0])), clip: "idle", walkT: 0, last: null, speed: 0, turn: 0, frame: i });
   }
   const byId = new Map();
 
@@ -215,7 +218,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   const switchLog = []; // `?lodlog=1` only: every level change, with the numbers it was decided on (review, tests)
   const cost = { speed: 0, mixer: 0, ik: 0, props: 0 }, acc = { speed: 0, mixer: 0, ik: 0, props: 0 }; // milliseconds a frame (smoothed), for measuring only
   const clipDuration = Object.fromEntries(family.clips.map((c) => [c.name, c.duration]));
-  let shadowsOn = shadows, limit = size;
+  let shadowsOn = shadows, limit = size, items = null; // `items`: what makes the things of the daily offering (scene/tamid.js)
   const stubSkin = new THREE.Color(), greyed = new THREE.Color(), SILVER = new THREE.Color("#d8d3cb");
 
   const greyHair = (s) => greyed.set(s.hair).lerp(SILVER, s.hairFacets?.grey ?? 0);
@@ -329,6 +332,12 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     rig.walkT = stepWalk(rig.walkT, { want, moving: actor.moving, speed: rig.speed, build: bodyScale(seed.body)[2], meta, dt });
 
     rig.group.position.set(actor.pos[0], actor.pos[1], actor.pos[2]);
+
+    const kneelTo = actor.pose === "kneel" ? 1 : 0, kneel0 = rig.kneel ?? 0;
+    rig.kneel = dt ? kneel0 + clamp(kneelTo - kneel0, -dt / 1.1, dt / 1.1) : kneelTo;
+    if (rig.kneel || kneel0) { const k = 0.44 * rig.kneel * rig.kneel * (3 - 2 * rig.kneel); rig.group.position.y -= k; rig.group.children[2].position.y = 0.008 + k; }
+    rig.want = actor.item ?? null;
+    rig.seconds = world.seconds;
     if (actor.heading !== null && actor.heading !== undefined) {
       let d = actor.heading - rig.group.rotation.y;
       d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -351,6 +360,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
     const it = bodyIntent(actor, world.seconds, seed.motionVariant.phase * 37, focusOf(actor), rig.group.rotation.y), bs = rig.bls ??= { yaw: 0, pitch: 0, lean: 0, wR: 0, wL: 0, R: [0, -0.5, 0.1], L: [0, -0.5, 0.1] };
     const ke = dt ? Math.min(1, dt * 4) : 1, kh = dt ? Math.min(1, dt * 14) : 1;
     for (const k of ["yaw", "pitch", "lean", "wR", "wL"]) bs[k] += (it[k] - bs[k]) * ke;
+    for (const s of ["R", "L"]) { const g = it[`g${s}`]; if (g) bs[`g${s}`] = g; bs[`h${s}`] = (bs[`h${s}`] ?? 0) + ((g ? 1 : 0) - (bs[`h${s}`] ?? 0)) * kh; }
     for (const s of ["R", "L"]) if (it[s]) for (let i = 0; i < 3; i += 1) bs[s][i] += (it[s][i] - bs[s][i]) * (bs[`w${s}`] < 0.05 ? 1 : kh);
     rig.pose = actor.pose;
     const duty = rigDuty({ alive, frame: world.frame, slot: rig.frame, dt, locomotion, justSwitched: Boolean(switchedTo) });
@@ -413,16 +423,19 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
   function holdProps(rig, lv) {
     const carrying = rig.weights.carry > 0.5, play = carrying && rig.playing && Boolean(rig.instrument);
 
-    const rake = rig.weights["work-a"] > 0.5 && rig.pose === "rake", load = carrying && !rig.playing, basket = load && rig.look === "villager";
+    if (rig.item !== rig.want && (!rig.want || rig.want === "wood" || items?.ready())) dress(rig);
+    const held = rig.want && rig.want !== "wood";
+    const rake = rig.weights["work-a"] > 0.5 && rig.pose === "rake", load = carrying && !rig.playing && !held, basket = load && rig.look === "villager";
     rig.rake.visible = rake; rig.bundle.visible = load && !basket; rig.basket.visible = basket;
     rig.rake.matrixWorldAutoUpdate = rake; rig.bundle.matrixWorldAutoUpdate = load && !basket; rig.basket.matrixWorldAutoUpdate = basket; // held things only cost when held
     if (rig.instrument) rig.instrument.visible = rig.instrument.matrixWorldAutoUpdate = play;
-    if (!rake && !load && !play) return;
+    if (!rake && !load && !play && !rig.things) return;
     const L = lv.root.getObjectByName("handL"), R = lv.root.getObjectByName("handR");
     if (!L || !R) return;
     lv.root.updateMatrixWorld(true);
     L.getWorldPosition(hl); R.getWorldPosition(hr);
     mid.copy(hl).add(hr).multiplyScalar(0.5);
+    if (rig.things) holdThings(rig, lv);
     if (rake) {
 
       axis.copy(hr).sub(hl);
@@ -437,10 +450,41 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
 
       rig.instrument.position.copy(rig.group.worldToLocal(mid.clone()));
       rig.instrument.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
-    } else {
+    } else if (load) {
       const held = basket ? rig.basket : rig.bundle;
       held.position.copy(rig.group.worldToLocal(mid.clone().add(new THREE.Vector3(0, basket ? 0.02 : 0.1, 0))));
       held.quaternion.copy(rig.group.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(hr.x - hl.x, hr.z - hl.z)));
+    }
+  }
+
+
+  function dress(rig) {
+    for (const o of Object.values(rig.things ?? {})) o.removeFromParent();
+    rig.item = rig.want; rig.things = null;
+    const made = rig.want && rig.want !== "wood" ? items.make(rig.want) : null;
+    if (!made) return;
+    rig.things = made;
+    for (const o of Object.values(made)) { o.traverse((m) => { m.frustumCulled = false; }); rig.group.add(o); }
+  }
+  const hm = new THREE.Vector3(), gm = new THREE.Vector3(), gl = new THREE.Vector3();
+
+  const heldAt = (rig, side, wrist, out) => { rig.group.worldToLocal(out.copy(wrist)); const g = rig.bls?.[`g${side}`]; return g ? out.addScaledVector(inGrip(g, side, gm), 1 / (rig.group.scale.y || 1)) : out; };
+  function holdThings(rig, lv) {
+    const g = rig.group, { R, L, both, mouth } = rig.things, k = 1 / (g.scale.y || 1), of = GRIPS[rig.item] ?? {};
+    heldAt(rig, "R", hr, hm); heldAt(rig, "L", hl, gl);
+    for (const [o, at, h] of [[R, hm, of.R], [L, gl, of.L]]) if (o) {
+      o.position.copy(at); o.rotation.set(0, h?.d[1] === -1 ? Math.PI / 2 : 0, 0); // a slab hangs edge on, between the fingers and the thumb
+      if (h?.p[1] === 1) o.position.y -= rig.item === "salt" ? 0 : 0.062; // on the open palm
+      o.scale.setScalar(k); o.userData.alive?.(rig.seconds, rig.pose);
+    }
+    if (both) {
+      both.position.copy(hm).add(gl).multiplyScalar(0.5); both.position.y -= { cup: 0.07, wine: 0, cakes: 0.004 }[rig.item] ?? 0.03;
+      both.rotation.set(rig.pose === "pour" ? 1.25 : 0, 0, 0); both.scale.setScalar(k);
+    }
+    if (mouth) {
+      if (rig.pose === "trumpet") { lv.root.getObjectByName("head").getWorldPosition(hm); g.worldToLocal(hm); mouth.position.set(hm.x, hm.y + 0.055 * k, hm.z + 0.125 * k); mouth.rotation.set(-0.16, 0, 0); } // from the lips, along the hands, a little up
+      else { mouth.position.copy(hm); mouth.position.y += 0.14; mouth.rotation.set(1.45, 0, 0); } // upright in the fist, the bell down
+      mouth.scale.setScalar(k);
     }
   }
 
@@ -497,6 +541,12 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
 
     walkTOf(id) { return byId.get(id)?.walkT; },
 
+    setItems(lib) { items = lib; },
+
+    handAt(id, side, out) { const r = byId.get(id), h = r && (r.near.root.visible ? r.near : r.mid).root.getObjectByName(`hand${side}`); if (!h) return false; h.getWorldPosition(gl); r.group.localToWorld(heldAt(r, side, gl, out)); return true; },
+
+    itemPoint(id, point) { const o = byId.get(id)?.things?.both; if (!o) return false; o.updateWorldMatrix(true, false); o.localToWorld(point); return true; },
+
     setLimit(n) { limit = n; },
     setShadows(on) { shadowsOn = on; setShadowsAll(); for (const r of rigs) r.cast = undefined; },
 
@@ -529,7 +579,7 @@ export function createFigureRigs(scene, family, { size, shadows = true }) {
         if (!rig) {
           rig = free.pop();
           if (!rig) continue;
-          rig.id = c.id; byId.set(c.id, rig); rig.look = c.look; rig.bls = null;
+          rig.id = c.id; byId.set(c.id, rig); rig.look = c.look; rig.bls = null; rig.kneel = c.actor.pose === "kneel" ? 1 : 0; rig.group.children[2].position.y = 0.008;
           if (rig.unclad) unclad(rig, false);
           rig.seed = personSeed(c.id, c.dayKey, c.look); rig.dayKey = c.dayKey;
           tint(rig, rig.seed);

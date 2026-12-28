@@ -149,6 +149,9 @@ export const PLACES = {
   courtSouth: { at: [-31, -26], spread: 3, face: [-30, -58.5] },
   lotteryCircle: { at: [-79, -94], spread: 1.3, ring: true }, // moved west of the Sacrifice Gate when the hall was built on its old spot (spec 021)
   hearth: { at: [-57.9, -94.1], spread: 0.6, ring: true }, // inside the Chamber of the Hearth, in a ring around its fire (world/beit-hamoked.js; the ring is imagined)
+  hearthSide: { at: [-60.4, -95.2], spread: 0.6 }, // inside the Chamber of the Hearth, west of its fire: where the priests of the Tamid come from and go to
+  lambs: { at: [-63.1, -92.75], spread: 1, face: [-57.9, -92.4] }, // the Chamber of the Lambs, the south-western alcove of the hall (Middot 1:6)
+  lambsGone: { at: [-25.7, -90.3], spread: 1 }, // short of the place that is not staged (routines/tamid.js)
   colonnadeEast: { at: [2.5, -95.625], spread: 1, face: [2.5, -75] },
   colonnadeWest: { at: [-97.5, -95.625], spread: 1, face: [-75, -95.625] },
   nicanor: { at: [5.75, -58.5], spread: 1.2, face: [25, -58.5] },

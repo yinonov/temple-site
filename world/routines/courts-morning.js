@@ -40,7 +40,7 @@ export const COURTS_MORNING = {
     { who: ["w10", "w11"], at: 0, dur: 70, place: [-32.75, -42], pose: "trim", face: [-34.25, -42], sourced: "imagined" },
     { who: "w12", at: 0, dur: 66, place: [-24, -33], pose: "hold", face: [-13.75, -45], sourced: "middot-1-1-watch" },
 
-    { who: "memuneh", at: 2, dur: 19, place: [-16.5, -38], pose: "point", face: [-13.75, -50], sourced: "middot-1-2-rounds" },
+    { who: "memuneh", at: 2, dur: 19, place: [-20.6, -36.5], pose: "point", face: [-13.75, -50], sourced: "middot-1-2-rounds" },
     { who: "memuneh", at: 22, dur: 54, place: [-24.5, -44], pose: "ask", face: [-28, -48.5], sourced: "middot-1-2-rounds" },
   ],
 };
