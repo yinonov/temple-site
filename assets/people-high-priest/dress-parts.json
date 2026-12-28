@@ -61,14 +61,15 @@
   },
   "dress.gold": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "dress-color.jpg",
+    "normalMap": "dress-normal.jpg"
    },
    "tint": null,
    "roughness": 0.3,
    "metalness": 0.5,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the plate (blank) and its blue cord, the bells, the settings on the shoulders; carries the ten face shapes (for the plate)"
+   "note": "the plate, its writing in raised letters (the Name shortened), and its blue cord, the bells, the settings on the shoulders; carries the ten face shapes (for the plate)"
   },
   "dress.stones": {
    "textures": {
@@ -93,12 +94,12 @@
    "dress.cloth": 892,
    "dress.tunic": 391,
    "dress.turban": 182,
-   "dress.gold": 74,
+   "dress.gold": 82,
    "dress.stones": 24
   }
  },
  "drawn": {
   "near": 14497,
-  "mid": 2908
+  "mid": 2916
  }
 }
