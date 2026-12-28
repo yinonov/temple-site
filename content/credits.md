@@ -1,6 +1,6 @@
 # Credits and licences
 
-Buildings, sky, fire and smoke are built in code; the sounds are real recordings in the public domain and openly licensed instrument samples, cut and mixed offline (`app/assets/audio/`, below), with Web Audio synthesis standing in until they load; text is set
+Buildings, sky, fire and smoke are built in code; the sounds are real recordings in the public domain and single notes of real instruments, performed and mixed offline (`app/assets/audio/`, below); until the files load only wind, fire and water stand in, as filtered noise; text is set
 in Frank Ruhl Libre, the whole interface (the welcome screen and everything over the world; design system 2026-12-23, `docs/design-system.md`), and the Hebrew of the headings (the welcome's name, the place notes' titles, the moments list) in Keter YG (`app/assets/fonts/`, below). The people are a figure family built in Blender by script (`app/assets/people/`, below);
 the plain figures drawn in code stand in for them only until it has loaded.
 
@@ -33,19 +33,22 @@ The English in the facts, the place notes, and the speech glosses is this projec
 
 ## Sounds
 
-The ambient beds, calls, footsteps and the song's voices and instruments (`app/assets/audio/beds.mp3`, `shots.mp3`, `music.mp3` and `bank.json`) are cut, layered, filtered and mixed by `app/scripts/audio/make_sounds.py` (numpy, scipy and ffmpeg's LAME encoder, seeded, so a run gives the same files) from the recordings below. `app/scripts/audio/recordings.py` fetches each package at a pinned version from the npm registry and checks its published SHA-512 before use. The mix is this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`); the recordings keep their own licences. The crowd's talk is layered from this project's own voice clips (Voices, below), cut into syllables too short to be words. The shofar, the doves' coo, the swifts and the wood set down are still rendered from code. No AI generator was used.
+The ambient beds, calls, footsteps, horns and the Levites' song (`app/assets/audio/*.mp3` and `bank.json`) are cut, layered, performed and mixed by `app/scripts/audio/make_sounds.py` (with `music.py` and `singing.py`; numpy, scipy, the WORLD vocoder through pyworld, and ffmpeg's LAME encoder; seeded, so a run gives the same files) from the recordings below. `app/scripts/audio/recordings.py` fetches each package at a pinned version from the npm registry and checks its published SHA-512 before use. The mix, the tune and its performance are this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`); the recordings keep their own licences, all of them CC0 1.0, which asks for no credit; it is given anyway.
+
+The singers and the crowd's talk are made from this project's own voice clips (Voices, below, made with ElevenLabs): the crowd's are cut into syllables too short to be words, and the singers' are sustained vowels, taken apart and sung again at the notes of our tune by twelve different men's voices and three boys', with no words. The doves' coo, the swifts and the wood set down are still rendered from code. No music generator was used.
 
 | Sound | Recording | Author, source | Licence |
 | --- | --- | --- | --- |
 | Wind | Bed-Wind; Wind-Gust-Corridor | keweldog (Freesound 181801); joseph.larralde (Freesound 352421), via the `com.mavrodiev.asset-library` 1.4.0 package | CC0 1.0 |
-| Crickets at night | Bed-Crickets-Night | sengjinn (Freesound 175020), via `com.mavrodiev.asset-library` | CC0 1.0 |
-| Water (the laver, Siloam, Bethesda) | Bed-Stream | Nox_Sound (Freesound 548373), via `com.mavrodiev.asset-library` | CC0 1.0 |
+| Wind | "Strong Wind in a Village", "Wind in a cornfield" | Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` 1.6.1 | CC0 1.0 |
+| Crickets at night | Bed-Crickets-Night; "Campaign at Night #4" | sengjinn (Freesound 175020), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` | CC0 1.0 |
+| Water (the laver, Siloam, Bethesda) | Bed-Stream; "Small Stream" | Nox_Sound (Freesound 548373), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` | CC0 1.0 |
 | Birds | Bed-Forest-Birds-Wind | Nox_Sound (Freesound 570492), via `com.mavrodiev.asset-library` | CC0 1.0 |
-| Fire's crackle and pops | Detail-Fire-Crackles; "Big Branching Fire #1" | ahriik (Freesound 508110), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` 1.4.0 | CC0 1.0 |
+| The altar's fire, its crackle and pops | "Big Branching Fire #1"; Detail-Fire-Crackles | Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot`; ahriik (Freesound 508110), via `com.mavrodiev.asset-library` | CC0 1.0 |
 | Drops | Detail-Drip; Drip-Single | Legnalegna55 (Freesound 543649); beskhu (Freesound 273870), via `com.mavrodiev.asset-library` | CC0 1.0 |
-| Footsteps, shod and barefoot | Footsteps-Concrete-Corridor | cris (Freesound 167685), via `com.mavrodiev.asset-library` | CC0 1.0 |
-| Latch and bolt | Door-Wood-Open-Close | amholma (Freesound 344360), via `com.mavrodiev.asset-library` | CC0 1.0 |
-| Sheep, lambs, goats (the flocks and their calls) | "Sheep #1", "Sheep #5", "Bleating Goat #1", "Dwarf goat bleating" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
+| Footsteps, shod and barefoot | Footsteps-Concrete-Corridor; steps on tile | cris (Freesound 167685), via `com.mavrodiev.asset-library`; craigsmith (Freesound 480592) and SpliceSound (Freesound 170506), via `@storytype/sounds-earshot` | CC0 1.0 |
+| Latch and bolt, the shovel thrown on the pavement, a knock | Door-Wood-Open-Close; Metal-Hit; "Door" | amholma (Freesound 344360) and Anthousai (Freesound 406562), via `com.mavrodiev.asset-library`; BigSoundBank and Timmeh515 (Freesound 413270), via `@storytype/sounds-earshot` | CC0 1.0 |
+| Sheep, lambs, goats (the flocks, their calls and the goats' sneeze) | "Sheep #1", "Sheep #5", "Bleating Goat #1", "Dwarf goat bleating" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
 | The ox | "Cow moos #2, #4, #5" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
 | Donkey | "Donkey, braying #1, #2" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
 | Hammer, saw (the city at work) | "Nail and Hammer #1", "Saw Wood" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
@@ -53,8 +56,9 @@ The ambient beds, calls, footsteps and the song's voices and instruments (`app/a
 | Jackals | "22_Lobo_aullando" (a wolf's howl, raised in pitch) | JoseAgudelo, via `@storytype/sounds-earshot` | CC0 1.0 |
 | Songbirds' calls | "Robin #1, #5, #7" | BigSoundBank, via `@storytype/sounds-earshot` | CC0 1.0 |
 | The great gate, the laver's wheel | "Creaking Door #2, #8" and Kenney's door sounds | BigSoundBank and Kenney, via `@storytype/sounds-earshot` | CC0 1.0 |
-| Cymbal | orchestral cymbal | Versilian Studios (VCSL), via `@storytype/sounds-earshot` | CC0 1.0 |
-| Singers, lyre and harp, trumpet | FluidR3 GM "Choir Aahs", "Orchestral Harp", "Trumpet" | Frank Wen (FluidR3 GM), as rendered by Benjamin Gleitzman's midi-js-soundfonts, via the `pepperscore-sounds-complete` 0.1.0 package; changed: cut to single notes, layered, filtered and pitched | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) |
+| The cymbals | orchestral cymbal; crash cymbal | Versilian Studios (VCSL), via `@storytype/sounds-earshot`; Versilian Studios (VSCO 2 Community Edition), via `tiny-orchestra` 0.2.0 | CC0 1.0 |
+| The silver trumpets; the shofar (from a tenor trombone's notes); the reed pipe (from an oboe's); the harps | Trumpet, Tenor Trombone, Oboe, Harp | Versilian Studios (VSCO 2 Community Edition), cut to single notes by `tiny-orchestra` | CC0 1.0 |
+| The lyres | Zither | Versilian Studios (VCSL), via `@kition/resource-instruments-zither` 1.0.0 | CC0 1.0 |
 
 `@storytype/sounds-earshot` (MIT, Leon Lin) renders each of its sounds from the CC0 recordings it names; only the ones made from recordings are used here.
 

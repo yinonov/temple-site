@@ -1,1 +1,1 @@
-export const BEAT=700,SECTION=34,REST=10,CYCLE_S=30.8,SECTION_S=23.8;
+export const BEAT=700,SECTION=34,REST=10,CYCLE_S=30.8,SECTION_S=23.8,PHRASES=Object.freeze({L:4,R:4,C:3}),PHRASE_BEATS=Object.freeze({L:8,R:8,C:10});export function sectionPhrases(n,s){const r=Math.min(3,Math.floor((n-PHRASE_BEATS.C)/8));if(r<0)return[];const t=(o,e)=>Math.min(o-1,Math.floor(s(e)*o)),c=t(4,0);return[...[`L${c+1}`,`R${t(4,1)+1}`,`L${(c+1+t(3,2))%4+1}`].slice(0,r),`C${t(3,3)+1}`].map((o,e)=>({id:o,beat:e*8}))}
