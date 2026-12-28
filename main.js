@@ -7,14 +7,14 @@ import { OVERVIEW, FREE, orbitPose, openingAngle, transitionAt, cutClock, landin
 import { floorY, underRoof } from "./world/places.js";
 import { createAudio } from "./audio.js";
 import { worldAt, soundsBetween, arrivalAt, viewPose, VANTAGES } from "./world/world.js";
-import { dayMoments, aheadMoments } from "./world/moments.js";
+import { dayMoments, aheadMoments, nextAct, offerAfter } from "./world/moments.js";
 import { calendarAt } from "./world/calendar.js";
 import { soundscapeAt, callsBetween, musicBetween, emittersAt } from "./world/soundscape.js";
 import { notesAt, NOTES } from "./world/notes.js";
 import { sourcesLine, oursLine } from "./world/note-line.js";
 import { flightAt, flightCuesBetween, OFFER, FLIGHT } from "./world/jericho.js";
 import { CAST } from "./world/cast.js";
-import { UI, BAR, clockText, dayLine, momentText, liveText } from "./ui-text.js";
+import { UI, BAR, ACT, clockText, dayLine, momentText, liveText } from "./ui-text.js";
 import { F, ALTAR, RAMP, HEICHAL, LAVER } from "./world/places.js";
 import { priestBookmark } from "./world/bookmarks.js";
 import { STANDARD } from "./world/units.js";
@@ -116,7 +116,7 @@ function openMoments(open = momentsEl.hidden) {
 
 
   const today = dayMoments(t);
-  const current = today.find((m) => m.start <= t && t < m.end) ?? today.filter((m) => m.start <= t).at(-1) ?? today.findLast((m) => m.name === "night-watch");
+  const current = today.findLast((m) => m.start <= t && t < m.end) ?? today.filter((m) => m.start <= t).at(-1) ?? today.findLast((m) => m.name === "night-watch");
   const item = (m, c) => { shown.set(String(m.at), m); return `<button type="button" data-at="${m.at}"${m === current ? ' aria-current="true"' : ""}>${momentText(m, lang, c)}</button>`; };
   shown.clear();
   momentsEl.innerHTML = `<p class="day-line">${dayLine(worldAt(t), lang)}</p><h2>${UI[lang].moments}</h2>${today.map((m) => item(m)).join("")}<h2>${UI[lang].ahead}</h2><p class="ahead">…</p>`;
@@ -128,8 +128,12 @@ function openMoments(open = momentsEl.hidden) {
     slot.outerHTML = [a.shabbat, a.festival].filter(Boolean).map((m) => item(m, calendarAt(m.start))).join("");
   }, 30);
 }
+
+
+let act = null;
 function stepTo(m) {
   if (flight) return;
+  act = m?.act ? { id: m.act, from: m.at, next: nextAct(m.act, m.at) } : null;
   shift = m ? shift + m.at - now() : 0;
   const t = now();
   lastT = callT = t; musicT = t + LOOK; // nothing that "fell due" across the step is played
@@ -137,8 +141,10 @@ function stepTo(m) {
   if (m && !above) {
     const p = m.view ? viewPose(m.view) : arrivalAt(m.start + 30 * 60000); // a moment with no view of its own: wherever its first half hour is best seen
     endArrival();
-    walker.place(p.x, p.z, p.yaw, -0.05);
+    walker.place(p.x, p.z, p.yaw, p.pitch ?? -0.05);
     feel.snap(walker.me);
+    const note = m.view?.note && NOTES.find((n) => n.id === m.view.note);
+    if (note) pinned = { note, x: p.x, z: p.z, at: Infinity }; // what the act is, until the visitor walks off
   }
   world = worldAt(t);
   paintClock(world);
@@ -180,7 +186,6 @@ function setLang(next) {
   $("menu-btn").title = BAR[lang].menu;
   for (const el of document.querySelectorAll("[data-he]")) el.textContent = el.dataset[lang];
   lastNote = null;
-  $("follow").textContent = UI[lang].follow;
   $("back").textContent = UI[lang].back;
   openMoments(false);
   paintClock(worldAt(now()));
@@ -680,7 +685,7 @@ addEventListener("keydown", (e) => {
   else if (e.code === "Escape" && above) comeDown();
   else if (e.code === "Digit0" || e.code === "Numpad0") { if (above?.phase === "above") settleAbove(); else if (!above && !flight) setWalkLens(1); } // back to the circle, or the plain lens
 });
-$("follow").addEventListener("click", startFlight);
+$("follow").addEventListener("click", () => (act?.offered ? stepTo(act.next) : startFlight()));
 $("back").addEventListener("click", endFlight);
 addEventListener("keydown", (e) => { if (e.code === "Escape" && flight) endFlight(); });
 function stepFlight() {
@@ -785,7 +790,10 @@ function frame(ms) {
   const fresh = world.gateOpenedAt !== null && t - world.gateOpenedAt >= OFFER.after && t - world.gateOpenedAt < OFFER.for;
   if (fresh && entered && !flight && offered === null && world.gateOpenedAt !== declined) offered = world.gateOpenedAt;
   if (!fresh && offered !== null) offered = null;
-  $("follow").hidden = offered === null || Boolean(flight) || Boolean(above); // an offer that comes while the visitor is above waits for them below
+  if (act?.next && t - act.from >= offerAfter(act.id) * 1000) act.offered = true;
+  $("follow").hidden = (offered === null && !act?.offered) || Boolean(flight) || Boolean(above); // an offer that comes while the visitor is above waits for them below
+  const offer = act?.offered ? `${UI[lang].next}: ${ACT[lang][act.next.act]}` : UI[lang].follow;
+  if ($("follow").textContent !== offer) $("follow").textContent = offer;
   let glide = null;
   if (arriving && !flight && !above) {
     const pose = arrivalPose((ms - arrivalT0) / (ARRIVAL_SECONDS * 1000), walker.me, arrivalFrom);

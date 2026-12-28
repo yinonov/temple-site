@@ -138,4 +138,4 @@ export function arrivalAt(t) {
 }
 
 
-export const viewPose = (view) => ({ x: view.eye[0], z: view.eye[1], yaw: yawOf(view.eye, view.look) });
+export const viewPose = (view) => ({ x: view.eye[0], z: view.eye[1], yaw: yawOf(view.eye, view.look), pitch: view.pitch ?? -0.05 });

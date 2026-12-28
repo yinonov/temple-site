@@ -197,7 +197,7 @@ const thrower = (who, days) => GIVEN.flatMap((g, k) => [
 const blowers = ["p13", "p14"].flatMap((who, i) => {
   const [x, z] = FAT_TABLES[0], corner = [-21.6, -31.0], horn = { item: "trumpet" };
   return [...walk(who, 1.5, PLACES.courtSouth.at, [
-    [corner, 0, horn], [[x + 0.1 + i * 0.95, z + 1.3], 0, { ...horn, straight: true, face: [-20, -30], till: TRUMPETS + 0.3 }],
+    [corner, 0, horn], [[x + 0.1 + i * 0.95, z + 1.3], 0, { ...horn, straight: true, face: [-20, -30], till: TRUMPETS + 0.7 }],
     [corner, 0, { ...horn, straight: true }], [[BEN_ARZA[0], BEN_ARZA[1] + (i ? 1.05 : -1.05)], 0, { ...horn, face: [-13.75, -58.5], till: SONG + 18.1 }],
   ], "tamid-7-3-trumpets").steps, { who, at: TRUMPETS, dur: 0.075, pose: "trumpet", sourced: "tamid-7-3-trumpets" }];
 });
