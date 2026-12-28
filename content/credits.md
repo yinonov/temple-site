@@ -35,7 +35,7 @@ The English in the facts, the place notes, and the speech glosses is this projec
 
 The ambient beds, calls, footsteps, horns and the Levites' song (`app/assets/audio/*.mp3` and `bank.json`) are cut, layered, performed and mixed by `app/scripts/audio/make_sounds.py` (with `music.py` and `singing.py`; numpy, scipy, the WORLD vocoder through pyworld, and ffmpeg's LAME encoder; seeded, so a run gives the same files) from the recordings below. `app/scripts/audio/recordings.py` fetches each package at a pinned version from the npm registry and checks its published SHA-512 before use. The mix, the tune and its performance are this project's content, under CC BY-SA 4.0 like the rest of its art (`LICENSE-CONTENT.md`); the recordings keep their own licences, all of them CC0 1.0, which asks for no credit; it is given anyway.
 
-The singers and the crowd's talk are made from this project's own voice clips (Voices, below, made with ElevenLabs): the crowd's are cut into syllables too short to be words, and the singers' are sustained vowels, taken apart and sung again at the notes of our tune by twelve different men's voices and three boys', with no words. The doves' coo, the swifts and the wood set down are still rendered from code. No music generator was used.
+The singers and the crowd's talk are made from this project's first voice clips (Voices, below, made with ElevenLabs): the crowd's are cut into syllables too short to be words, and the singers' are sustained vowels, taken apart and sung again at the notes of our tune by twelve different men's voices and three boys', with no words. The doves' coo, the swifts and the wood set down are still rendered from code. No music generator was used.
 
 | Sound | Recording | Author, source | Licence |
 | --- | --- | --- | --- |
@@ -64,7 +64,9 @@ The singers and the crowd's talk are made from this project's own voice clips (V
 
 ## Voices
 
-Spoken lines (`content/voices/*.mp3`) are generated at authoring time with ElevenLabs text-to-speech, model `eleven_v4`, voice "Daniel" (`onwK4e9ZLuTAKqWW03F9`), under the owner's paid plan, which includes commercial use. Each clip says one line quoted from the public-domain Hebrew Mishnah (or a plain imagined line); none says the divine name or names the slaughter.
+Spoken lines (`content/voices/*.mp3`) are generated at authoring time with Google's Gemini API, speech model `gemini-3.8-flash-tts`, on the owner's own project, 2026-12-28. Most speakers are voices made with its voice design from written descriptions of invented men (`app/scripts/voice-cast.json`); the watchmen and some in the crowds are ready-made voices (Achird, Zubenelgenubi, Iapetus, Puck, Sadachbia, Orus, Alnilam, Sadaltager). No voice copies a real person. Terms: the Gemini API Additional Terms of Service, effective March 23, 2026 (https://ai.google.dev/gemini-api/terms, read 2026-12-28): "Google won't claim ownership over that content." The takes were cut, levelled and, for the groups, laid over each other by `app/scripts/voice-clips.py` from the choices in `voice-picks.json`. The clips are this project's content, under CC BY 4.0 (`LICENSE-CONTENT.md`). Each says one line quoted from the public-domain Hebrew Mishnah (or a plain imagined line); none says the divine name or names the slaughter.
+
+Not shipped: the first narrator's fourteen clips (`app/scripts/audio/speech/*.mp3`), which the crowd's talk and the singers are made from (Sound, above). They were generated with ElevenLabs text-to-speech, model `eleven_v4`, voice "Daniel" (`onwK4e9ZLuTAKqWW03F9`), under the owner's paid plan, which includes commercial use.
 
 ## Not shipped: character files (`app/assets/priest/`)
 
