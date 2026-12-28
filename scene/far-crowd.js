@@ -1,104 +1,4 @@
-
-
-
-
-import * as THREE from "three";
-import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import { meshLoader } from "./textures.js";
-import { personSeed } from "../world/rotation.js";
-import { bodyScale } from "../world/figure-seed.js";
-import { clipFor } from "./figures.js";
-import { stepFar, newFarState, instanceNumbers } from "./far-clip.js";
-import { contactGeometry, contactMaterial } from "./kit.js";
-import { lying, lieLift, FLAT } from "./sleep.js";
-import { FAMILY_DIR, DRESS_DIRS, DRESS_FAR } from "./figure-family.js";
-
-const dirUrl = (dir) => new URL(`../assets/${dir}/`, import.meta.url).href;
-
-
-export function boneRows(family, rows) {
-  const root = cloneSkinned(family.mid);
-  let host = null;
-  root.traverse((o) => { if (o.isSkinnedMesh && !host) host = o; });
-  const skeleton = host.skeleton, n = skeleton.bones.length;
-  const frames = Object.values(rows).reduce((a, r) => Math.max(a, r.row + r.count), 0);
-  const data = new Float32Array(frames * n * 16);
-  const mixer = new THREE.AnimationMixer(root), m = new THREE.Matrix4(), bone = new THREE.Matrix4();
-  for (const clip of family.clips) {
-    const r = rows[clip.name];
-    if (!r) continue;
-    mixer.stopAllAction();
-    const action = mixer.clipAction(clip);
-    action.reset(); action.play(); action.weight = 1; action.timeScale = 0;
-    for (let k = 0; k < r.count; k += 1) {
-      action.time = (k / r.count) * clip.duration;
-      mixer.update(0);
-      root.updateMatrixWorld(true);
-      skeleton.update();
-
-      for (let j = 0; j < n; j += 1) {
-        bone.fromArray(skeleton.boneMatrices, j * 16);
-        m.copy(host.matrixWorld).multiply(host.bindMatrixInverse).multiply(bone).multiply(host.bindMatrix);
-        m.toArray(data, ((r.row + k) * n + j) * 16);
-      }
-    }
-  }
-  mixer.stopAllAction(); mixer.uncacheRoot(root);
-  const texture = new THREE.DataTexture(data, n * 4, frames, THREE.RGBAFormat, THREE.FloatType);
-  texture.minFilter = texture.magFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.needsUpdate = true;
-  return { texture, names: skeleton.bones.map((b) => b.name), frames };
-}
-
-
-function farGeometry(gltf, names) {
-  gltf.scene.updateMatrixWorld(true);
-  let mesh = null;
-  gltf.scene.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; });
-  if (!mesh) throw new Error("a far figure has no skinned mesh");
-  const src = mesh.geometry, geometry = new THREE.BufferGeometry(), count = src.attributes.position.count;
-  const copy = (a, size) => { const out = new Float32Array(count * size); for (let i = 0; i < count; i += 1) for (let k = 0; k < size; k += 1) out[i * size + k] = [a.getX, a.getY, a.getZ, a.getW][k].call(a, i); return new THREE.BufferAttribute(out, size); };
-  geometry.setAttribute("position", copy(src.attributes.position, 3));
-  geometry.setAttribute("normal", copy(src.attributes.normal, 3));
-  geometry.setAttribute("color", copy(src.attributes.color, 3));
-  const index = new Map(names.map((nm, i) => [nm, i])), own = mesh.skeleton.bones.map((b) => index.get(b.name));
-  if (own.some((v) => v === undefined)) throw new Error("a far figure is on a bone the family does not have");
-  const si = src.attributes.skinIndex, sw = src.attributes.skinWeight, bones = new Float32Array(count * 2), weights = new Float32Array(count * 2);
-  for (let i = 0; i < count; i += 1) {
-    const all = [[sw.getX(i), si.getX(i)], [sw.getY(i), si.getY(i)], [sw.getZ(i), si.getZ(i)], [sw.getW(i), si.getW(i)]].sort((a, b) => b[0] - a[0]);
-    const total = all[0][0] + all[1][0] || 1;
-    bones[i * 2] = own[all[0][1]]; bones[i * 2 + 1] = own[all[1][1]];
-    weights[i * 2] = all[0][0] / total; weights[i * 2 + 1] = all[1][0] / total;
-  }
-  geometry.setAttribute("fBone", new THREE.BufferAttribute(bones, 2));
-  geometry.setAttribute("fWeight", new THREE.BufferAttribute(weights, 2));
-  geometry.setIndex(src.index);
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
-
-export async function loadFar(family) {
-  const loader = meshLoader(), base = dirUrl(FAMILY_DIR);
-  const [gltf, info, ...dressed] = await Promise.all([
-    loader.loadAsync(`${base}figure-far.glb`),
-    fetch(`${base}figure-far.json`).then((r) => r.json()),
-    ...DRESS_FAR.map((name) => Promise.all([loader.loadAsync(`${dirUrl(DRESS_DIRS[name])}dress-far.glb`), fetch(`${dirUrl(DRESS_DIRS[name])}dress-far.json`).then((r) => r.json())]).catch(() => null)),
-  ]);
-  const bones = boneRows(family, info.rows);
-  if (bones.frames !== info.frames) throw new Error("the far figure's rows do not match its description");
-
-  const classes = { "": { geometry: farGeometry(gltf, bones.names), info, tints: info.tints ?? {} } };
-  DRESS_FAR.forEach((name, i) => { if (dressed[i]) classes[name] = { geometry: farGeometry(dressed[i][0], bones.names), info: dressed[i][1], tints: { body: info.tints?.body } }; });
-  return { classes, bones, info };
-}
-
-
-
-
-
-const VERT_HEAD = `attribute vec4 iA; attribute vec4 iB; attribute vec4 iT1; attribute vec4 iT2; attribute vec4 iT3; attribute vec4 iT4;
+import*as s from"three";import{clone as J}from"three/addons/utils/SkeletonUtils.js";import{meshLoader as ee}from"./textures.js";import{personSeed as te}from"../world/rotation.js";import{bodyScale as _}from"../world/figure-seed.js";import{clipFor as re}from"./figures.js";import{stepFar as oe,newFarState as ne,instanceNumbers as ae}from"./far-clip.js";import{contactGeometry as se,contactMaterial as ie}from"./kit.js";import{lying as ce,lieLift as le,FLAT as fe}from"./sleep.js";import{FAMILY_DIR as ue,DRESS_DIRS as N,DRESS_FAR as V}from"./figure-family.js";const Y=b=>new URL(`../assets/${b}/`,import.meta.url).href;export function boneRows(b,l){const f=J(b.mid);let n=null;f.traverse(h=>{h.isSkinnedMesh&&!n&&(n=h)});const r=n.skeleton,w=r.bones.length,c=Object.values(l).reduce((h,e)=>Math.max(h,e.row+e.count),0),x=new Float32Array(c*w*16),d=new s.AnimationMixer(f),g=new s.Matrix4,k=new s.Matrix4;for(const h of b.clips){const e=l[h.name];if(!e)continue;d.stopAllAction();const o=d.clipAction(h);o.reset(),o.play(),o.weight=1,o.timeScale=0;for(let A=0;A<e.count;A+=1){o.time=A/e.count*h.duration,d.update(0),f.updateMatrixWorld(!0),r.update();for(let p=0;p<w;p+=1)k.fromArray(r.boneMatrices,p*16),g.copy(n.matrixWorld).multiply(n.bindMatrixInverse).multiply(k).multiply(n.bindMatrix),g.toArray(x,((e.row+A)*w+p)*16)}}d.stopAllAction(),d.uncacheRoot(f);const y=new s.DataTexture(x,w*4,c,s.RGBAFormat,s.FloatType);return y.minFilter=y.magFilter=s.NearestFilter,y.generateMipmaps=!1,y.needsUpdate=!0,{texture:y,names:r.bones.map(h=>h.name),frames:c}}function $(b,l){b.scene.updateMatrixWorld(!0);let f=null;if(b.scene.traverse(e=>{e.isSkinnedMesh&&!f&&(f=e)}),!f)throw new Error("a far figure has no skinned mesh");const n=f.geometry,r=new s.BufferGeometry,w=n.attributes.position.count,c=(e,o)=>{const A=new Float32Array(w*o);for(let p=0;p<w;p+=1)for(let S=0;S<o;S+=1)A[p*o+S]=[e.getX,e.getY,e.getZ,e.getW][S].call(e,p);return new s.BufferAttribute(A,o)};r.setAttribute("position",c(n.attributes.position,3)),r.setAttribute("normal",c(n.attributes.normal,3)),r.setAttribute("color",c(n.attributes.color,3));const x=new Map(l.map((e,o)=>[e,o])),d=f.skeleton.bones.map(e=>x.get(e.name));if(d.some(e=>e===void 0))throw new Error("a far figure is on a bone the family does not have");const g=n.attributes.skinIndex,k=n.attributes.skinWeight,y=new Float32Array(w*2),h=new Float32Array(w*2);for(let e=0;e<w;e+=1){const o=[[k.getX(e),g.getX(e)],[k.getY(e),g.getY(e)],[k.getZ(e),g.getZ(e)],[k.getW(e),g.getW(e)]].sort((p,S)=>S[0]-p[0]),A=o[0][0]+o[1][0]||1;y[e*2]=d[o[0][1]],y[e*2+1]=d[o[1][1]],h[e*2]=o[0][0]/A,h[e*2+1]=o[1][0]/A}return r.setAttribute("fBone",new s.BufferAttribute(y,2)),r.setAttribute("fWeight",new s.BufferAttribute(h,2)),r.setIndex(n.index),r.computeBoundingSphere(),r}export async function loadFar(b){const l=ee(),f=Y(ue),[n,r,...w]=await Promise.all([l.loadAsync(`${f}figure-far.glb`),fetch(`${f}figure-far.json`).then(d=>d.json()),...V.map(d=>Promise.all([l.loadAsync(`${Y(N[d])}dress-far.glb`),fetch(`${Y(N[d])}dress-far.json`).then(g=>g.json())]).catch(()=>null))]),c=boneRows(b,r.rows);if(c.frames!==r.frames)throw new Error("the far figure's rows do not match its description");const x={"":{geometry:$(n,c.names),info:r,tints:r.tints??{}}};return V.forEach((d,g)=>{w[g]&&(x[d]={geometry:$(w[g][0],c.names),info:w[g][1],tints:{body:r.tints?.body}})}),{classes:x,bones:c,info:r}}const me=`attribute vec4 iA; attribute vec4 iB; attribute vec4 iT1; attribute vec4 iT2; attribute vec4 iT3; attribute vec4 iT4;
 attribute vec2 fBone; attribute vec2 fWeight;
 uniform highp sampler2D uBones;
 varying vec3 vSkin; varying vec3 vRobe; varying vec3 vHead; varying vec3 vSash; varying vec3 vHair; varying float vFade;
@@ -106,7 +6,7 @@ mat4 boneAt(float row, float bone) {
   int x = int(bone) * 4, y = int(row);
   return mat4(texelFetch(uBones, ivec2(x, y), 0), texelFetch(uBones, ivec2(x + 1, y), 0), texelFetch(uBones, ivec2(x + 2, y), 0), texelFetch(uBones, ivec2(x + 3, y), 0));
 }
-
+// One bone in one clip at a fraction of its length: the two rows either side, blended (c = row0, count, fraction).
 mat4 boneClip(vec3 c, float bone) {
   float f = c.z * c.y, a = floor(f), t = f - a;
   return boneAt(c.x + a, bone) * (1.0 - t) + boneAt(c.x + mod(a + 1.0, c.y), bone) * t;
@@ -115,156 +15,19 @@ mat4 boneNow(float bone) {
   mat4 m = boneClip(iA.xyz, bone);
   if (iB.w > 0.002) m = m * (1.0 - iB.w) + boneClip(iB.xyz, bone) * iB.w; // the clip before, while the blend lasts
   return m;
-}`;
-const FRAG_HEAD = "varying vec3 vSkin; varying vec3 vRobe; varying vec3 vHead; varying vec3 vSash; varying vec3 vHair; varying float vFade;\nuniform vec3 uSkinK; uniform vec3 uRobeK; uniform vec3 uHeadK; uniform vec3 uSashK;";
-
-function farMaterial(far, tints) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, alphaHash: true, transparent: false });
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uBones = { value: far.bones.texture };
-
-
-    const v3 = (a, d) => new THREE.Vector3(...(a ?? d));
-    shader.uniforms.uSkinK = { value: v3(tints.body, [0.84, 0.66, 0.52]) };
-    shader.uniforms.uRobeK = { value: v3(tints["garment.robe"], [1, 1, 1]) };
-    shader.uniforms.uHeadK = { value: v3(tints["garment.headwear"], [1, 1, 1]) };
-    shader.uniforms.uSashK = { value: v3(tints["garment.sash"], [1, 1, 1]) };
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", `${VERT_HEAD}\nvoid main() {`)
-      .replace("#include <beginnormal_vertex>", `mat4 farPose = boneNow(fBone.x) * fWeight.x + boneNow(fBone.y) * fWeight.y;
+}`,de=`varying vec3 vSkin; varying vec3 vRobe; varying vec3 vHead; varying vec3 vSash; varying vec3 vHair; varying float vFade;
+uniform vec3 uSkinK; uniform vec3 uRobeK; uniform vec3 uHeadK; uniform vec3 uSashK;`;function be(b,l){const f=new s.MeshStandardMaterial({vertexColors:!0,roughness:.85,metalness:0,alphaHash:!0,transparent:!1});return f.onBeforeCompile=n=>{n.uniforms.uBones={value:b.bones.texture};const r=(w,c)=>new s.Vector3(...w??c);n.uniforms.uSkinK={value:r(l.body,[.84,.66,.52])},n.uniforms.uRobeK={value:r(l["garment.robe"],[1,1,1])},n.uniforms.uHeadK={value:r(l["garment.headwear"],[1,1,1])},n.uniforms.uSashK={value:r(l["garment.sash"],[1,1,1])},n.vertexShader=n.vertexShader.replace("void main() {",`${me}
+void main() {`).replace("#include <beginnormal_vertex>",`mat4 farPose = boneNow(fBone.x) * fWeight.x + boneNow(fBone.y) * fWeight.y;
         #include <beginnormal_vertex>
-        objectNormal = mat3(farPose) * objectNormal;`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        objectNormal = mat3(farPose) * objectNormal;`).replace("#include <begin_vertex>",`#include <begin_vertex>
         {
           transformed = (farPose * vec4(transformed, 1.0)).xyz;
           vSkin = iT1.rgb; vRobe = iT2.rgb; vHead = iT3.rgb; vSash = iT4.rgb; vHair = vec3(iT1.a, iT2.a, iT3.a); vFade = iT4.a;
-        }`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", `${FRAG_HEAD}\nvoid main() {`)
-      .replace("#include <color_fragment>", `
+        }`),n.fragmentShader=n.fragmentShader.replace("void main() {",`${de}
+void main() {`).replace("#include <color_fragment>",`
         {
           vec3 k = vColor.rgb; // which part this is: skin, robe, headwear, sash or hair (build_far.py)
           float wSkin = k.r * (1.0 - k.g) * (1.0 - k.b), wRobe = (1.0 - k.r) * k.g * (1.0 - k.b), wHead = (1.0 - k.r) * (1.0 - k.g) * k.b, wSash = k.r * k.g * (1.0 - k.b), wHair = (1.0 - k.r) * k.g * k.b;
           diffuseColor.rgb *= wSkin * vSkin * uSkinK + wRobe * vRobe * uRobeK + wHead * vHead * uHeadK + wSash * vSash * uSashK + wHair * vHair * 0.55;
           diffuseColor.a *= vFade;
-        }`);
-  };
-  m.customProgramCacheKey = () => "far-crowd-skinned";
-  return m;
-}
-
-
-export const farClass = (seed, classes) => (seed.dress && classes[seed.dress] ? seed.dress : "");
-
-
-
-export function createFarCrowd(scene, far, { capacity = 200, shadows = false } = {}) {
-  const sets = {};
-  for (const [name, cls] of Object.entries(far.classes)) {
-    const mesh = new THREE.InstancedMesh(cls.geometry, farMaterial(far, cls.tints), capacity), attrs = {};
-    for (const key of ["iA", "iB", "iT1", "iT2", "iT3", "iT4"]) {
-      attrs[key] = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-      attrs[key].setUsage(THREE.DynamicDrawUsage);
-      mesh.geometry.setAttribute(key, attrs[key]);
-    }
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.castShadow = false; // far shadows are too small to see
-    mesh.receiveShadow = shadows;
-    mesh.count = 0;
-    mesh.name = name ? `far-crowd-${name}` : "far-crowd";
-    scene.add(mesh);
-    sets[name] = { mesh, attrs, n: 0 };
-  }
-  const mesh = sets[""].mesh;
-
-
-  const feet = new THREE.InstancedMesh(contactGeometry(), contactMaterial(), capacity);
-  feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  feet.frustumCulled = false;
-  feet.renderOrder = 2;
-  feet.name = "far-crowd-feet";
-  feet.count = 0;
-  scene.add(feet);
-  const people = new Map(); // id -> { st, seed, cls, rgb, yaw }
-  const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3(), sFeet = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Color(), euler = new THREE.Euler();
-  let drawn = 0, cost = 0;
-
-
-
-
-
-
-  const K = far.info.tints ?? {}, asIs = (hex, k) => { tmp.set(hex); return k ? [tmp.r / Math.max(k[0], 0.004), tmp.g / Math.max(k[1], 0.004), tmp.b / Math.max(k[2], 0.004)] : [tmp.r, tmp.g, tmp.b]; };
-  const plain = (hex) => { tmp.set(hex); return [tmp.r, tmp.g, tmp.b]; };
-  const tints = (seed, cls) => {
-    const g = seed.garments;
-    if (cls) return [...plain(seed.body.skinTone), ...plain(g.robe), ...plain(seed.hair), ...plain(seed.wears === "bare" ? g.robe : g.mantle ?? g.sash), ...plain(seed.hair)];
-    return [...plain(seed.body.skinTone), ...(g.farRobe ? asIs(g.farRobe, K["garment.robe"]) : plain(g.robe)), ...(g.farHeadwear ? asIs(g.farHeadwear, K["garment.headwear"]) : plain(g.headwear)), ...(g.farSash ? asIs(g.farSash, K["garment.sash"]) : plain(g.sash)), ...plain(seed.hair)];
-  };
-  const person = (c) => { const seed = personSeed(c.id, c.dayKey, c.look), cls = farClass(seed, far.classes); return { seed, cls, dayKey: c.dayKey, rgb: tints(seed, cls) }; };
-
-  return {
-    mesh,
-
-    walkTOf: (id) => people.get(id)?.st.walkT,
-
-    place(list, ctx) {
-      const { seconds, dt, meta, cap } = ctx, rows = far.info.rows;
-      const t0 = performance.now(); // what re-posing the far crowd costs a frame (FR-009 at FR-007's cost; measuring only)
-      const seen = new Set(), out = new Set();
-      let n = 0;
-      for (const s of Object.values(sets)) s.n = 0;
-      for (const c of list) {
-        seen.add(c.id);
-        let p = people.get(c.id);
-        const want = clipFor(c.actor);
-        if (!p) {
-          p = person(c);
-          p.st = newFarState(want, Number.isFinite(c.walkT) ? c.walkT : p.seed.motionVariant.phase * 2); p.yaw = c.actor.heading ?? 0;
-          people.set(c.id, p);
-        } else if (p.dayKey !== c.dayKey) Object.assign(p, person(c)); // the solar day turned while they were in view
-        if (Number.isFinite(c.walkT)) p.st.walkT = c.walkT; // a rig has them: its walk phase leads
-        stepFar(p.st, { want, moving: c.actor.moving, build: bodyScale(p.seed.body)[2], meta, dt });
-        if (c.fade <= 0.001 || n >= cap || n >= capacity) continue;
-        let d = (c.actor.heading ?? p.yaw) - p.yaw;
-        d = Math.atan2(Math.sin(d), Math.cos(d));
-        p.yaw += d * (dt ? Math.min(1, dt * 8) : 1);
-        const b = p.seed.body, v = p.seed.motionVariant, set = sets[p.cls], k = set.n, attrs = set.attrs;
-        const lies = lying(c.actor); // asleep (sleep.js): on the back, face up, crown away from the heading
-        pos.set(c.actor.pos[0], c.actor.pos[1] + (lies ? lieLift(c.actor.pos[0], c.actor.pos[2]) : 0), c.actor.pos[2]);
-        if (lies) quat.setFromEuler(euler.set(-Math.PI / 2, p.yaw, 0, "YXZ"));
-        else quat.setFromAxisAngle(up, p.yaw);
-        scale.set(...bodyScale(b));
-        if (lies) scale.z *= FLAT; // flat under the blanket (sleep.js)
-        set.mesh.setMatrixAt(k, m4.compose(pos, quat, scale));
-        const f = c.fade > 0.6 && !lies ? 0.95 * scale.z : 0;
-        feet.setMatrixAt(n, m4.compose(pos.setY(pos.y + 0.02), quat, sFeet.set(f, 1, f)));
-        const num = instanceNumbers(p.st, { seconds, variant: v, meta, rows, since: c.actor.since });
-        attrs.iA.setXYZW(k, num.a[0], num.a[1], num.a[2], 0);
-        attrs.iB.setXYZW(k, num.b[0], num.b[1], num.b[2], num.w);
-        const t = p.rgb; // skin, robe, headwear, sash, hair: worked out once
-        attrs.iT1.setXYZW(k, t[0], t[1], t[2], t[12]);
-        attrs.iT2.setXYZW(k, t[3], t[4], t[5], t[13]);
-
-        if (lies) attrs.iT3.setXYZW(k, t[12], t[13], t[14], t[14]); else attrs.iT3.setXYZW(k, t[6], t[7], t[8], t[14]);
-        if (lies) attrs.iT4.setXYZW(k, t[3], t[4], t[5], c.fade); else attrs.iT4.setXYZW(k, t[9], t[10], t[11], c.fade);
-        out.add(c.id);
-        set.n += 1;
-        n += 1;
-      }
-      for (const id of people.keys()) if (!seen.has(id)) people.delete(id); // out of sight: their state restarts from the seed
-      for (const s of Object.values(sets)) {
-        s.mesh.count = s.n;
-        s.mesh.instanceMatrix.needsUpdate = true;
-        for (const a of Object.values(s.attrs)) a.needsUpdate = true;
-      }
-      feet.count = n; drawn = n;
-      feet.instanceMatrix.needsUpdate = true;
-      cost += (performance.now() - t0 - cost) * 0.05; // smoothed, like the rigs' own cost figures
-      return out;
-    },
-
-    info: () => ({ drawn, posed: drawn, costMs: +cost.toFixed(3), capacity, triangles: far.info.triangles, vertices: far.info.vertices, frames: far.info.frames, classes: Object.fromEntries(Object.entries(sets).map(([name, s]) => [name || "family", s.n])) }),
-  };
-}
+        }`)},f.customProgramCacheKey=()=>"far-crowd-skinned",f}export const farClass=(b,l)=>b.dress&&l[b.dress]?b.dress:"";export function createFarCrowd(b,l,{capacity:f=200,shadows:n=!1}={}){const r={};for(const[i,v]of Object.entries(l.classes)){const a=new s.InstancedMesh(v.geometry,be(l,v.tints),f),F={};for(const R of["iA","iB","iT1","iT2","iT3","iT4"])F[R]=new s.InstancedBufferAttribute(new Float32Array(f*4),4),F[R].setUsage(s.DynamicDrawUsage),a.geometry.setAttribute(R,F[R]);a.instanceMatrix.setUsage(s.DynamicDrawUsage),a.frustumCulled=!1,a.castShadow=!1,a.receiveShadow=n,a.count=0,a.name=i?`far-crowd-${i}`:"far-crowd",b.add(a),r[i]={mesh:a,attrs:F,n:0}}const w=r[""].mesh,c=new s.InstancedMesh(se(),ie(),f);c.instanceMatrix.setUsage(s.DynamicDrawUsage),c.frustumCulled=!1,c.renderOrder=2,c.name="far-crowd-feet",c.count=0,b.add(c);const x=new Map,d=new s.Matrix4,g=new s.Vector3,k=new s.Quaternion,y=new s.Vector3,h=new s.Vector3,e=new s.Vector3(0,1,0),o=new s.Color,A=new s.Euler;let p=0,S=0;const D=l.info.tints??{},E=(i,v)=>(o.set(i),v?[o.r/Math.max(v[0],.004),o.g/Math.max(v[1],.004),o.b/Math.max(v[2],.004)]:[o.r,o.g,o.b]),M=i=>(o.set(i),[o.r,o.g,o.b]),P=(i,v)=>{const a=i.garments;return v?[...M(i.body.skinTone),...M(a.robe),...M(i.hair),...M(i.wears==="bare"?a.robe:a.mantle??a.sash),...M(i.hair)]:[...M(i.body.skinTone),...a.farRobe?E(a.farRobe,D["garment.robe"]):M(a.robe),...a.farHeadwear?E(a.farHeadwear,D["garment.headwear"]):M(a.headwear),...a.farSash?E(a.farSash,D["garment.sash"]):M(a.sash),...M(i.hair)]},U=i=>{const v=te(i.id,i.dayKey,i.look),a=farClass(v,l.classes);return{seed:v,cls:a,dayKey:i.dayKey,rgb:P(v,a)}};return{mesh:w,walkTOf:i=>x.get(i)?.st.walkT,place(i,v){const{seconds:a,dt:F,meta:R,cap:G}=v,L=l.info.rows,z=performance.now(),X=new Set,Z=new Set;let K=0;for(const t of Object.values(r))t.n=0;for(const t of i){X.add(t.id);let u=x.get(t.id);const I=re(t.actor);if(u?u.dayKey!==t.dayKey&&Object.assign(u,U(t)):(u=U(t),u.st=ne(I,Number.isFinite(t.walkT)?t.walkT:u.seed.motionVariant.phase*2),u.yaw=t.actor.heading??0,x.set(t.id,u)),Number.isFinite(t.walkT)&&(u.st.walkT=t.walkT),oe(u.st,{want:I,moving:t.actor.moving,build:_(u.seed.body)[2],meta:R,dt:F}),t.fade<=.001||K>=G||K>=f)continue;let j=(t.actor.heading??u.yaw)-u.yaw;j=Math.atan2(Math.sin(j),Math.cos(j)),u.yaw+=j*(F?Math.min(1,F*8):1);const q=u.seed.body,Q=u.seed.motionVariant,C=r[u.cls],T=C.n,B=C.attrs,W=ce(t.actor);g.set(t.actor.pos[0],t.actor.pos[1]+(W?le(t.actor.pos[0],t.actor.pos[2]):0),t.actor.pos[2]),W?k.setFromEuler(A.set(-Math.PI/2,u.yaw,0,"YXZ")):k.setFromAxisAngle(e,u.yaw),y.set(..._(q)),W&&(y.z*=fe),C.mesh.setMatrixAt(T,d.compose(g,k,y));const O=t.fade>.6&&!W?.95*y.z:0;c.setMatrixAt(K,d.compose(g.setY(g.y+.02),k,h.set(O,1,O)));const H=ae(u.st,{seconds:a,variant:Q,meta:R,rows:L,since:t.actor.since});B.iA.setXYZW(T,H.a[0],H.a[1],H.a[2],0),B.iB.setXYZW(T,H.b[0],H.b[1],H.b[2],H.w);const m=u.rgb;B.iT1.setXYZW(T,m[0],m[1],m[2],m[12]),B.iT2.setXYZW(T,m[3],m[4],m[5],m[13]),W?B.iT3.setXYZW(T,m[12],m[13],m[14],m[14]):B.iT3.setXYZW(T,m[6],m[7],m[8],m[14]),W?B.iT4.setXYZW(T,m[3],m[4],m[5],t.fade):B.iT4.setXYZW(T,m[9],m[10],m[11],t.fade),Z.add(t.id),C.n+=1,K+=1}for(const t of x.keys())X.has(t)||x.delete(t);for(const t of Object.values(r)){t.mesh.count=t.n,t.mesh.instanceMatrix.needsUpdate=!0;for(const u of Object.values(t.attrs))u.needsUpdate=!0}return c.count=K,p=K,c.instanceMatrix.needsUpdate=!0,S+=(performance.now()-z-S)*.05,Z},info:()=>({drawn:p,posed:p,costMs:+S.toFixed(3),capacity:f,triangles:l.info.triangles,vertices:l.info.vertices,frames:l.info.frames,classes:Object.fromEntries(Object.entries(r).map(([i,v])=>[i||"family",v.n]))})}}

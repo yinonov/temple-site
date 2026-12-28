@@ -1,30 +1,4 @@
-
-
-import * as THREE from "three";
-import { COLUMN_COUNTS, SPARK_COUNTS, SPARK_PERIOD } from "./altar-column.js";
-import { SPARK_DOT_GLSL, SPARK_SIZE_GLSL, trackHalfHeight } from "./spark-points.js";
-
-const TAU = "const float TAU = 6.2831853;";
-
-export function createAltarColumn(parent, { level = "all", calm = false } = {}) {
-  const clockU = { value: 0 }, windU = { value: 0.3 }, dirU = { value: 0.4 }, calmU = { value: calm ? 1 : 0 };
-  const countU = { value: COLUMN_COUNTS[level] ?? COLUMN_COUNTS.minimal };
-  const alphaU = { value: 1 }, sparkCountU = { value: SPARK_COUNTS[level] ?? SPARK_COUNTS.minimal };
-
-  const puffGeo = new THREE.InstancedBufferGeometry();
-  const quad = new THREE.PlaneGeometry(1, 1);
-  puffGeo.index = quad.index;
-  puffGeo.setAttribute("position", quad.getAttribute("position"));
-  puffGeo.setAttribute("uv", quad.getAttribute("uv"));
-  const ids = new Float32Array(COLUMN_COUNTS.all);
-  for (let i = 0; i < ids.length; i += 1) ids[i] = i;
-  puffGeo.setAttribute("iIndex", new THREE.InstancedBufferAttribute(ids, 1));
-  puffGeo.instanceCount = countU.value;
-  const puffs = new THREE.Mesh(puffGeo, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false,
-    uniforms: { uClock: clockU, uWind: windU, uDir: dirU, uCalm: calmU, uCount: countU, uAlpha: alphaU },
-    toneMapped: false,
-    vertexShader: `${TAU}
+import*as a from"three";import{COLUMN_COUNTS as r,SPARK_COUNTS as i,SPARK_PERIOD as y}from"./altar-column.js";import{SPARK_DOT_GLSL as _,SPARK_SIZE_GLSL as M,trackHalfHeight as K}from"./spark-points.js";const S="const float TAU = 6.2831853;";export function createAltarColumn(g,{level:x="all",calm:b=!1}={}){const s={value:0},A={value:.3},k={value:.4},w={value:b?1:0},v={value:r[x]??r.minimal},C={value:1},m={value:i[x]??i.minimal},e=new a.InstancedBufferGeometry,c=new a.PlaneGeometry(1,1);e.index=c.index,e.setAttribute("position",c.getAttribute("position")),e.setAttribute("uv",c.getAttribute("uv"));const d=new Float32Array(r.all);for(let t=0;t<d.length;t+=1)d[t]=t;e.setAttribute("iIndex",new a.InstancedBufferAttribute(d,1)),e.instanceCount=v.value;const l=new a.Mesh(e,new a.ShaderMaterial({transparent:!0,depthWrite:!1,fog:!1,uniforms:{uClock:s,uWind:A,uDir:k,uCalm:w,uCount:v,uAlpha:C},toneMapped:!1,vertexShader:`${S}
       attribute float iIndex;
       uniform float uClock; uniform float uWind; uniform float uDir; uniform float uCalm; uniform float uCount;
       varying vec2 vUv; varying float vK;
@@ -41,8 +15,7 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
         vec4 mvPosition = viewMatrix * modelMatrix * vec4(p, 1.0);
         mvPosition.xy += position.xy * (3.2 + k * 11.0);
         gl_Position = projectionMatrix * mvPosition;
-      }`,
-    fragmentShader: `
+      }`,fragmentShader:`
       varying vec2 vUv; varying float vK; uniform float uAlpha;
       void main() {
         float r = length(vUv - 0.5) * 2.0;
@@ -50,32 +23,14 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
         float body = smoothstep(0.0, 0.05, vK) * (1.0 - smoothstep(0.72, 1.0, vK));
         vec3 warm = mix(vec3(0.45, 0.22, 0.08), vec3(0.16, 0.15, 0.14), smoothstep(0.0, 0.28, vK));
         gl_FragColor = vec4(warm, soft * body * 0.2 * uAlpha);
-      }`,
-  }));
-  puffs.frustumCulled = false;
-  puffs.renderOrder = 4;
-  puffs.name = "altar-column";
-  parent.add(puffs);
-
-  const sparkGeo = new THREE.BufferGeometry();
-  const n = SPARK_COUNTS.all;
-  sparkGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const index = new Float32Array(n);
-  for (let i = 0; i < n; i += 1) index[i] = i;
-  sparkGeo.setAttribute("aIndex", new THREE.BufferAttribute(index, 1));
-  sparkGeo.setDrawRange(0, sparkCountU.value);
-  const halfH = { value: 450 };
-  const sparks = new THREE.Points(sparkGeo, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uClock: clockU, uCount: sparkCountU, uHalfH: halfH },
-    vertexShader: `${TAU}${SPARK_SIZE_GLSL}
+      }`}));l.frustumCulled=!1,l.renderOrder=4,l.name="altar-column",g.add(l);const o=new a.BufferGeometry,p=i.all;o.setAttribute("position",new a.BufferAttribute(new Float32Array(p*3),3));const h=new Float32Array(p);for(let t=0;t<p;t+=1)h[t]=t;o.setAttribute("aIndex",new a.BufferAttribute(h,1)),o.setDrawRange(0,m.value);const U={value:450},n=new a.Points(o,new a.ShaderMaterial({transparent:!0,depthWrite:!1,fog:!1,blending:a.AdditiveBlending,uniforms:{uClock:s,uCount:m,uHalfH:U},vertexShader:`${S}${M}
       attribute float aIndex;
       uniform float uClock; uniform float uCount;
       varying float vA; varying float vU;
       void main() {
-        float t = uClock / ${SPARK_PERIOD.toFixed(1)} + aIndex / max(uCount, 1.0);
+        float t = uClock / ${y.toFixed(1)} + aIndex / max(uCount, 1.0);
         float whole = floor(t), k = t - whole;
-        float n = mod(whole, ${(60 / SPARK_PERIOD).toFixed(1)});
+        float n = mod(whole, ${(60/y).toFixed(1)});
         float on = (k < 0.7 && fract(aIndex * 0.618034 + n * 0.414214) < 0.5) ? 1.0 : 0.0;
         float u = k / 0.7, rise = 1.0 - (1.0 - u) * (1.0 - u);
         float a = aIndex * 2.4 + n * 1.3 + u * 1.2;
@@ -86,37 +41,9 @@ export function createAltarColumn(parent, { level = "all", calm = false } = {}) 
         gl_PointSize = on * sparkPx(0.045 * (1.0 - 0.45 * u), -mv.z);
         vA = on * min(1.0, u / 0.05) * pow(max(1.0 - u, 0.0), 1.5);
         vU = u;
-      }`,
-    fragmentShader: `${SPARK_DOT_GLSL}
+      }`,fragmentShader:`${_}
       varying float vA; varying float vU; varying float vFade;
       void main() {
         vec3 col = vU < 0.35 ? mix(vec3(1.0, 0.86, 0.55), vec3(1.0, 0.45, 0.1), vU / 0.35) : mix(vec3(1.0, 0.45, 0.1), vec3(0.6, 0.12, 0.02), min(1.0, (vU - 0.35) / 0.65));
         gl_FragColor = vec4(col, sparkDot() * vA * vFade);
-      }`,
-  }));
-  trackHalfHeight(sparks, halfH);
-  sparks.frustumCulled = false;
-  sparks.renderOrder = 5;
-  sparks.name = "altar-sparks";
-  parent.add(sparks);
-
-  return {
-    setLevel(next) {
-      const puffsN = COLUMN_COUNTS[next] ?? COLUMN_COUNTS.minimal;
-      const sparksN = SPARK_COUNTS[next] ?? SPARK_COUNTS.minimal;
-      countU.value = puffsN;
-      puffGeo.instanceCount = puffsN;
-      sparkCountU.value = sparksN;
-      sparkGeo.setDrawRange(0, sparksN);
-    },
-
-    update(clock, wind, dir, day, calm = false) {
-      clockU.value = clock;
-      windU.value = wind;
-      dirU.value = dir;
-      calmU.value = calm ? 1 : 0;
-      alphaU.value = 0.55 + 0.2 * day;
-    },
-    counts: () => ({ puffs: puffGeo.instanceCount, sparks: sparkGeo.drawRange.count }),
-  };
-}
+      }`}));return K(n,U),n.frustumCulled=!1,n.renderOrder=5,n.name="altar-sparks",g.add(n),{setLevel(t){const u=r[t]??r.minimal,f=i[t]??i.minimal;v.value=u,e.instanceCount=u,m.value=f,o.setDrawRange(0,f)},update(t,u,f,I,P=!1){s.value=t,A.value=u,k.value=f,w.value=P?1:0,C.value=.55+.2*I},counts:()=>({puffs:e.instanceCount,sparks:o.drawRange.count})}}

@@ -1,15 +1,4 @@
-
-
-
-
-
-import * as THREE from "three";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-
-const SHADER = {
-  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, sunUV: { value: new THREE.Vector2(0.5, 0.5) }, strength: { value: 0 }, tint: { value: new THREE.Color("#ffd9a0") } },
-  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `
+import*as s from"three";import{ShaderPass as f}from"three/addons/postprocessing/ShaderPass.js";const p={uniforms:{tDiffuse:{value:null},tDepth:{value:null},sunUV:{value:new s.Vector2(.5,.5)},strength:{value:0},tint:{value:new s.Color("#ffd9a0")}},vertexShader:"varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",fragmentShader:`
     uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform vec2 sunUV; uniform float strength; uniform vec3 tint; varying vec2 vUv;
     void main() {
       vec4 base = texture2D(tDiffuse, vUv);
@@ -27,29 +16,4 @@ const SHADER = {
       float d = distance(vUv, sunUV);
       float fall = 1.0 / (1.0 + 10.0 * d * d); // brightest round the sun
       gl_FragColor = vec4(base.rgb + tint * acc * (1.0 / 40.0) * strength * fall, base.a);
-    }`,
-};
-
-export function createSunShafts() {
-  const pass = new ShaderPass(SHADER);
-  pass.enabled = false;
-  const v = new THREE.Vector3();
-  const render = pass.render.bind(pass);
-  pass.render = (renderer, writeBuffer, readBuffer, ...rest) => { pass.uniforms.tDepth.value = readBuffer.depthTexture; render(renderer, writeBuffer, readBuffer, ...rest); };
-  return {
-    pass,
-
-    update(camera, sunDir, scale = 1) {
-
-      camera.updateMatrixWorld();
-      v.copy(sunDir).transformDirection(camera.matrixWorldInverse);
-      const inFront = v.z < -0.01;
-      v.multiplyScalar(50).applyMatrix4(camera.projectionMatrix);
-      const onScreen = Math.abs(v.x) < 2.2 && Math.abs(v.y) < 2.2;
-      const low = Math.min(1, Math.max(0, (0.7 - sunDir.y) / 0.6)), up = Math.min(1, Math.max(0, sunDir.y * 12)); // strongest with the sun low, none below the horizon
-      const k = scale * low * up;
-      pass.enabled = inFront && onScreen && k > 0.01;
-      if (pass.enabled) { pass.uniforms.sunUV.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5); pass.uniforms.strength.value = 0.7 * k; }
-    },
-  };
-}
+    }`};export function createSunShafts(){const t=new f(p);t.enabled=!1;const e=new s.Vector3,l=t.render.bind(t);return t.render=(n,a,r,...o)=>{t.uniforms.tDepth.value=r.depthTexture,l(n,a,r,...o)},{pass:t,update(n,a,r=1){n.updateMatrixWorld(),e.copy(a).transformDirection(n.matrixWorldInverse);const o=e.z<-.01;e.multiplyScalar(50).applyMatrix4(n.projectionMatrix);const v=Math.abs(e.x)<2.2&&Math.abs(e.y)<2.2,u=Math.min(1,Math.max(0,(.7-a.y)/.6)),c=Math.min(1,Math.max(0,a.y*12)),i=r*u*c;t.enabled=o&&v&&i>.01,t.enabled&&(t.uniforms.sunUV.value.set(e.x*.5+.5,e.y*.5+.5),t.uniforms.strength.value=.7*i)}}}
