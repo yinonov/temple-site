@@ -1,17 +1,21 @@
 {
  "textures": [
-  "dress-color.jpg",
-  "limbs-color.jpg",
-  "mantle-color.jpg",
-  "tunic-color.jpg"
+  "leather-color.jpg",
+  "limbs-color.webp",
+  "limbs-normal.webp",
+  "mantle-color.webp",
+  "tunic-color.webp"
  ],
  "shared": [
-  "garment-normal.jpg",
-  "hair-color.png",
-  "hair-normal.jpg"
+  "locks-color.webp",
+  "locks-normal.webp",
+  "mantle-normal.webp",
+  "robe-ao.webp",
+  "robe-normal.webp"
  ],
- "note": "The lay man's dress: parts on the family's 24 bones, worn over the body of app/assets/people. hides: the family's parts that are not drawn while it is worn. shared: the family's own textures that its parts use. wear: a part is drawn only for the man who wears his clothes that way (mantle, or bare: no mantle); a part without it is always drawn. drawn: triangles at each level with the family's parts he keeps, worn the heaviest way.",
+ "note": "Parts on the family's 24 bones. hides: the family's parts not drawn while it is worn. without: the family's parts none of its wearers has. shared: the family's textures its parts use (figure-parts.json). wear: a part drawn only on those who wear it so. far: what the far figure is made of (build_far.py). drawn: triangles with the family's parts kept.",
  "hides": [
+  "hair",
   "garment.robe",
   "garment.sash",
   "garment.headwear"
@@ -19,81 +23,97 @@
  "parts": {
   "dress.tunic": {
    "textures": {
-    "map": "tunic-color.jpg",
-    "normalMap": "garment-normal.jpg"
+    "map": "tunic-color.webp",
+    "normalMap": "robe-normal.webp",
+    "aoMap": "robe-ao.webp"
    },
    "tint": "robe",
    "roughness": 0.92,
    "alphaTest": null,
    "doubleSided": true,
+   "normalScale": 1.5,
    "wear": "mantle",
-   "note": "the family's tunic cut off below the knee and above the elbows, without what the mantle covers; two stripes woven from the shoulders to the hem"
+   "note": "to below the knee and the elbow, without what the mantle covers",
+   "plain": true
   },
   "dress.tunic.bare": {
    "textures": {
-    "map": "tunic-color.jpg",
-    "normalMap": "garment-normal.jpg"
+    "map": "tunic-color.webp",
+    "normalMap": "robe-normal.webp",
+    "aoMap": "robe-ao.webp"
    },
    "tint": "robe",
    "roughness": 0.92,
    "alphaTest": null,
    "doubleSided": true,
+   "normalScale": 1.5,
    "wear": "bare",
-   "note": "the same tunic whole, for the man without a mantle"
+   "note": "the same, whole: for the man without a mantle",
+   "plain": true
   },
   "dress.girdle": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "leather-color.jpg"
    },
    "tint": "sash",
    "roughness": 0.9,
    "alphaTest": null,
    "doubleSided": true,
+   "note": "a band of cloth wound round the waist and knotted",
    "wear": "bare",
-   "note": "a band of cloth round the waist of the man without a mantle"
+   "plain": true
   },
   "dress.mantle": {
    "textures": {
-    "map": "mantle-color.jpg"
+    "map": "mantle-color.webp",
+    "normalMap": "mantle-normal.webp"
    },
    "tint": "mantle",
    "roughness": 0.95,
    "alphaTest": null,
    "doubleSided": true,
+   "normalScale": 1.4,
    "wear": "mantle",
-   "note": "the mantle: the tunic's mesh 14 mm out, cut along the mantle's edges, its rim turned in; notched bands in its colour map, four tassels at its lower edge"
+   "note": "to the knee, with notched bands and four tassels",
+   "plain": true
   },
   "hair.crown": {
    "textures": {
-    "map": "hair-color.png",
-    "normalMap": "hair-normal.jpg"
+    "map": "locks-color.webp",
+    "normalMap": "locks-normal.webp"
    },
    "tint": "hair",
-   "roughness": 0.6,
+   "roughness": 0.56,
    "alphaTest": 0.5,
-   "doubleSided": true,
-   "note": "the hair of the top of the head; the family's hair maps; carries the ten face shapes"
+   "doubleSided": false,
+   "layers": true,
+   "normalScale": 1.6,
+   "note": "the hair of the head",
+   "plain": true
   },
   "dress.sandals": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "leather-color.jpg"
    },
    "tint": null,
    "roughness": 0.8,
    "alphaTest": null,
    "doubleSided": true,
    "where": "outside-court",
-   "note": "soles and straps; drawn only outside the court"
+   "note": "soles and straps; drawn only outside the court",
+   "plain": true
   },
   "body.limbs": {
    "textures": {
-    "map": "limbs-color.jpg"
+    "map": "limbs-color.webp",
+    "normalMap": "limbs-normal.webp"
    },
    "tint": "skin",
-   "roughness": 0.55,
+   "roughness": 0.62,
    "alphaTest": null,
    "doubleSided": false,
-   "note": "the shins and knees, the forearms and elbows: skin the priest's long tunic covered; colour matched to the family's skin where they meet"
+   "note": "shins and knees, forearms and elbows",
+   "plain": true
   }
  },
  "far": {
@@ -103,13 +123,14 @@
    -0.014
   ],
   "dress.mantle": [
-   100,
+   96,
    "sash",
-   0.032
+   0.026
   ],
   "hair.crown": [
-   18,
-   "hair"
+   36,
+   "hair",
+   0.006
   ],
   "body.limbs": [
    56,
@@ -118,26 +139,27 @@
  },
  "triangles": {
   "near": {
-   "dress.tunic": 644,
-   "dress.tunic.bare": 1741,
-   "dress.girdle": 144,
-   "dress.mantle": 1660,
-   "hair.crown": 162,
-   "dress.sandals": 190,
-   "body.limbs": 499
+   "dress.tunic": 1512,
+   "dress.tunic.bare": 3022,
+   "dress.girdle": 344,
+   "dress.mantle": 1856,
+   "hair.crown": 1299,
+   "dress.sandals": 214,
+   "body.limbs": 728
   },
   "mid": {
-   "dress.tunic": 300,
-   "dress.tunic.bare": 695,
-   "dress.girdle": 60,
-   "dress.mantle": 448,
-   "hair.crown": 70,
-   "dress.sandals": 94,
-   "body.limbs": 167
+   "dress.tunic": 360,
+   "dress.tunic.bare": 709,
+   "dress.girdle": 80,
+   "dress.mantle": 407,
+   "hair.crown": 168,
+   "dress.sandals": 130,
+   "body.limbs": 160
   }
  },
  "drawn": {
-  "near": 8941,
-  "mid": 2575
- }
+  "near": 13585,
+  "mid": 2502
+ },
+ "stout": true
 }

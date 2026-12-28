@@ -4,8 +4,17 @@
   "dress-color.jpg",
   "dress-normal.jpg"
  ],
+ "shared": [
+  "robe-ao.webp",
+  "robe-color.webp",
+  "robe-normal.webp",
+  "wear-ao.webp",
+  "wear-color.webp",
+  "wear-normal.webp"
+ ],
  "note": "The high priest's dress: parts on the family's 24 bones, worn over the body and tunic of app/assets/people. hides: the family's parts that are not drawn while it is worn. drawn: triangles at each level with the family's parts he keeps.",
  "hides": [
+  "garment.robe",
   "garment.sash",
   "garment.headwear"
  ],
@@ -18,19 +27,37 @@
    },
    "tint": null,
    "roughness": 0.85,
+   "normalScale": 1.4,
    "alphaTest": null,
    "doubleSided": true,
    "note": "the robe (the tunic's mesh, sleeveless, 12 mm out) with the ephod's apron in its texture; the band, the shoulder pieces, the neck's binding, the breastpiece's ground, the pomegranates"
   },
-  "dress.turban": {
+  "dress.tunic": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "robe-color.webp",
+    "normalMap": "robe-normal.webp",
+    "aoMap": "robe-ao.webp"
    },
-   "tint": "headwear",
-   "roughness": 0.9,
+   "tint": "robe",
+   "roughness": 0.92,
+   "normalScale": 1.5,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the wound turban and the plate's blue cord; carries the ten face shapes"
+   "plain": true,
+   "note": "the family's tunic without what the robe covers"
+  },
+  "dress.turban": {
+   "textures": {
+    "map": "wear-color.webp",
+    "normalMap": "wear-normal.webp",
+    "aoMap": "wear-ao.webp"
+   },
+   "tint": "headwear",
+   "roughness": 0.92,
+   "alphaTest": null,
+   "doubleSided": false,
+   "plain": true,
+   "note": "the wound turban, in the linen of the family's cap; carries the ten face shapes"
   },
   "dress.gold": {
    "textures": {
@@ -41,7 +68,7 @@
    "metalness": 0.5,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the plate (blank), the bells, the settings on the shoulders; carries the ten face shapes (for the plate)"
+   "note": "the plate (blank) and its blue cord, the bells, the settings on the shoulders; carries the ten face shapes (for the plate)"
   },
   "dress.stones": {
    "textures": {
@@ -56,20 +83,22 @@
  },
  "triangles": {
   "near": {
-   "dress.cloth": 2312,
-   "dress.turban": 580,
-   "dress.gold": 212,
+   "dress.cloth": 3293,
+   "dress.tunic": 1626,
+   "dress.turban": 810,
+   "dress.gold": 240,
    "dress.stones": 140
   },
   "mid": {
-   "dress.cloth": 869,
-   "dress.turban": 170,
-   "dress.gold": 60,
+   "dress.cloth": 892,
+   "dress.tunic": 391,
+   "dress.turban": 182,
+   "dress.gold": 74,
    "dress.stones": 24
   }
  },
  "drawn": {
-  "near": 11149,
-  "mid": 3412
+  "near": 14497,
+  "mid": 2908
  }
 }

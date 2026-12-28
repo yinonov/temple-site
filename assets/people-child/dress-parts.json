@@ -1,18 +1,19 @@
 {
  "textures": [
-  "dress-color.jpg",
-  "skin-ao.jpg",
-  "skin-color.jpg",
-  "skin-normal.jpg"
+  "leather-color.jpg",
+  "skin-color.webp",
+  "skin-data.webp",
+  "skin-normal.webp"
  ],
  "shared": [
   "eyes-color.jpg",
-  "garment-color.jpg",
-  "garment-normal.jpg",
-  "hair-color.png",
-  "hair-normal.jpg"
+  "locks-color.webp",
+  "locks-normal.webp",
+  "robe-ao.webp",
+  "robe-color.webp",
+  "robe-normal.webp"
  ],
- "note": "The child's dress: parts on the family's 24 bones. hides: the family's parts that are not drawn while it is worn (the family's own body among them: this dress brings its wearer's). without: the family's parts none of its wearers is ever drawn with. shared: the family's own textures that its parts use. drawn: triangles at each level with the family's parts kept.",
+ "note": "Parts on the family's 24 bones. hides: the family's parts not drawn while it is worn. without: the family's parts none of its wearers has. shared: the family's textures its parts use (figure-parts.json). wear: a part drawn only on those who wear it so. far: what the far figure is made of (build_far.py). drawn: triangles with the family's parts kept.",
  "hides": [
   "body",
   "eyes",
@@ -22,65 +23,84 @@
   "garment.headwear"
  ],
  "without": [
-  "beard",
-  "beard.short",
-  "beard.stub"
+  "beard"
  ],
  "parts": {
   "body.child": {
    "textures": {
-    "map": "skin-color.jpg",
-    "normalMap": "skin-normal.jpg",
-    "aoMap": "skin-ao.jpg"
+    "map": "skin-color.webp",
+    "normalMap": "skin-normal.webp",
+    "aoMap": "skin-data.webp"
    },
    "tint": "skin",
-   "roughness": 0.55,
+   "roughness": 0.6,
    "alphaTest": null,
    "doubleSided": false,
-   "note": "the head and neck, the hands and the feet, the shins and the forearms of an MPFB2 child, moved onto the family's joints; carries the ten face shapes"
+   "roots": true,
+   "note": "head, neck, forearms, hands, shins and feet of his own",
+   "plain": true
   },
   "eyes.child": {
    "textures": {
     "map": "eyes-color.jpg"
    },
    "tint": null,
-   "roughness": 0.15,
+   "roughness": 0.18,
    "alphaTest": null,
    "doubleSided": false,
-   "note": "both eyeballs, where this head's eyes are; the family's eye map"
+   "note": "both eyeballs",
+   "plain": true
   },
   "dress.sandals": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "leather-color.jpg"
    },
    "tint": null,
    "roughness": 0.8,
    "alphaTest": null,
    "doubleSided": true,
    "where": "outside-court",
-   "note": "soles and straps; drawn only outside the court"
+   "note": "soles and straps; drawn only outside the court",
+   "plain": true
   },
   "dress.tunic": {
    "textures": {
-    "map": "garment-color.jpg",
-    "normalMap": "garment-normal.jpg"
+    "map": "robe-color.webp",
+    "normalMap": "robe-normal.webp",
+    "aoMap": "robe-ao.webp"
    },
    "tint": "robe",
    "roughness": 0.92,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the family's tunic cut off at the knee and above the elbows"
+   "normalScale": 1.0,
+   "note": "the family's tunic to the knee and the elbow, its neck drawn in to his",
+   "plain": true
+  },
+  "dress.girdle": {
+   "textures": {
+    "map": "leather-color.jpg"
+   },
+   "tint": "sash",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "a band of cloth wound round the waist and knotted",
+   "plain": true
   },
   "hair.child": {
    "textures": {
-    "map": "hair-color.png",
-    "normalMap": "hair-normal.jpg"
+    "map": "locks-color.webp",
+    "normalMap": "locks-normal.webp"
    },
    "tint": "hair",
-   "roughness": 0.6,
+   "roughness": 0.56,
    "alphaTest": 0.5,
-   "doubleSided": true,
-   "note": "the child's hair, down to the nape; the family's hair maps; carries the ten face shapes"
+   "doubleSided": false,
+   "layers": true,
+   "normalScale": 1.6,
+   "note": "his hair",
+   "plain": true
   }
  },
  "far": {
@@ -93,28 +113,31 @@
    "robe"
   ],
   "hair.child": [
-   30,
-   "hair"
+   40,
+   "hair",
+   0.005
   ]
  },
  "triangles": {
   "near": {
-   "body.child": 3916,
-   "eyes.child": 168,
-   "dress.sandals": 184,
-   "dress.tunic": 1639,
-   "hair.child": 162
+   "body.child": 6778,
+   "eyes.child": 260,
+   "dress.sandals": 208,
+   "dress.tunic": 2736,
+   "dress.girdle": 344,
+   "hair.child": 1560
   },
   "mid": {
-   "body.child": 1027,
+   "body.child": 1149,
    "eyes.child": 80,
-   "dress.sandals": 100,
-   "dress.tunic": 663,
-   "hair.child": 70
+   "dress.sandals": 118,
+   "dress.tunic": 635,
+   "dress.girdle": 80,
+   "hair.child": 198
   }
  },
  "drawn": {
-  "near": 6069,
-  "mid": 1940
+  "near": 11886,
+  "mid": 2260
  }
 }

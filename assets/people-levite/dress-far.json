@@ -1,15 +1,11 @@
 {
- "vertices": 302,
- "triangles": 404,
+ "vertices": 294,
+ "triangles": 401,
  "influences": 2,
  "parts": {
   "body": [
    146,
    "skin"
-  ],
-  "hair": [
-   22,
-   "hair"
   ],
   "dress.tunic": [
    96,
@@ -20,7 +16,7 @@
    "sash"
   ],
   "hair.crown": [
-   18,
+   36,
    "hair"
   ]
  },

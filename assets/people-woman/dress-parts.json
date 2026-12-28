@@ -1,15 +1,16 @@
 {
  "textures": [
-  "dress-color.jpg",
-  "skin-ao.jpg",
-  "skin-color.jpg",
-  "skin-normal.jpg"
+  "leather-color.jpg",
+  "skin-color.webp",
+  "skin-data.webp",
+  "skin-normal.webp",
+  "veil-color.webp",
+  "veil-normal.webp"
  ],
  "shared": [
-  "eyes-color.jpg",
-  "garment-color.jpg"
+  "eyes-color.jpg"
  ],
- "note": "The woman's dress: parts on the family's 24 bones. hides: the family's parts that are not drawn while it is worn (the family's own body among them: this dress brings its wearer's). without: the family's parts none of its wearers is ever drawn with. shared: the family's own textures that its parts use. drawn: triangles at each level with the family's parts kept.",
+ "note": "Parts on the family's 24 bones. hides: the family's parts not drawn while it is worn. without: the family's parts none of its wearers has. shared: the family's textures its parts use (figure-parts.json). wear: a part drawn only on those who wear it so. far: what the far figure is made of (build_far.py). drawn: triangles with the family's parts kept.",
  "hides": [
   "body",
   "eyes",
@@ -18,53 +19,69 @@
   "garment.headwear"
  ],
  "without": [
-  "beard",
-  "beard.short",
-  "beard.stub"
+  "beard"
  ],
  "parts": {
   "body.woman": {
    "textures": {
-    "map": "skin-color.jpg",
-    "normalMap": "skin-normal.jpg",
-    "aoMap": "skin-ao.jpg"
+    "map": "skin-color.webp",
+    "normalMap": "skin-normal.webp",
+    "aoMap": "skin-data.webp"
    },
    "tint": "skin",
-   "roughness": 0.55,
+   "roughness": 0.6,
    "alphaTest": null,
    "doubleSided": false,
-   "note": "the head and neck, the hands and the feet of an MPFB2 woman, moved onto the family's joints; carries the ten face shapes"
+   "roots": true,
+   "note": "head, neck, hands and feet of her own",
+   "plain": true
   },
   "eyes.woman": {
    "textures": {
     "map": "eyes-color.jpg"
    },
    "tint": null,
-   "roughness": 0.15,
+   "roughness": 0.18,
    "alphaTest": null,
    "doubleSided": false,
-   "note": "both eyeballs, where this head's eyes are; the family's eye map"
+   "note": "both eyeballs",
+   "plain": true
   },
   "dress.sandals": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "leather-color.jpg"
    },
    "tint": null,
    "roughness": 0.8,
    "alphaTest": null,
    "doubleSided": true,
    "where": "outside-court",
-   "note": "soles and straps; drawn only outside the court"
+   "note": "soles and straps; drawn only outside the court",
+   "plain": true
+  },
+  "dress.girdle": {
+   "textures": {
+    "map": "leather-color.jpg"
+   },
+   "tint": "sash",
+   "roughness": 0.9,
+   "alphaTest": null,
+   "doubleSided": true,
+   "note": "a band of cloth wound round the waist and knotted",
+   "plain": true
   },
   "dress.mantle": {
    "textures": {
-    "map": "garment-color.jpg"
+    "map": "veil-color.webp",
+    "normalMap": "veil-normal.webp"
    },
    "tint": "mantle",
-   "roughness": 0.95,
+   "roughness": 0.94,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the mantle, one cloth: a dome over the hair, a fall over the shoulders and down to a hem below the knee, its opening closing on a slant from the neck to under the right arm; carries the ten face shapes"
+   "normalScale": 1.2,
+   "note": "one cloth, over the head and the shoulders and down the back: dropped on her and left to fall",
+   "plain": true
   }
  },
  "far": {
@@ -73,32 +90,34 @@
    "skin"
   ],
   "garment.robe": [
-   80,
+   90,
    "robe",
-   -0.016
+   -0.012
   ],
   "dress.mantle": [
-   180,
+   170,
    "sash",
-   0.02
+   0.012
   ]
  },
  "triangles": {
   "near": {
-   "body.woman": 3637,
-   "eyes.woman": 168,
-   "dress.sandals": 202,
-   "dress.mantle": 1760
+   "body.woman": 5982,
+   "eyes.woman": 260,
+   "dress.sandals": 208,
+   "dress.girdle": 344,
+   "dress.mantle": 3618
   },
   "mid": {
-   "body.woman": 909,
+   "body.woman": 899,
    "eyes.woman": 80,
    "dress.sandals": 112,
-   "dress.mantle": 474
+   "dress.girdle": 80,
+   "dress.mantle": 719
   }
  },
  "drawn": {
-  "near": 7886,
-  "mid": 2375
+  "near": 13904,
+  "mid": 2650
  }
 }

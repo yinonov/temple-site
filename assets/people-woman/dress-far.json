@@ -1,10 +1,10 @@
 {
- "vertices": 253,
- "triangles": 400,
+ "vertices": 257,
+ "triangles": 399,
  "influences": 2,
  "parts": {
   "garment.robe": [
-   80,
+   90,
    "robe"
   ],
   "body.woman": [
@@ -12,7 +12,7 @@
    "skin"
   ],
   "dress.mantle": [
-   180,
+   170,
    "sash"
   ]
  },

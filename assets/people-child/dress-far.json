@@ -1,6 +1,6 @@
 {
- "vertices": 241,
- "triangles": 368,
+ "vertices": 254,
+ "triangles": 377,
  "influences": 2,
  "parts": {
   "body.child": [
@@ -12,7 +12,7 @@
    "robe"
   ],
   "hair.child": [
-   30,
+   40,
    "hair"
   ]
  },

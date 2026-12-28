@@ -1,26 +1,22 @@
 {
- "vertices": 335,
- "triangles": 410,
+ "vertices": 322,
+ "triangles": 402,
  "influences": 2,
  "parts": {
   "body": [
    146,
    "skin"
   ],
-  "hair": [
-   22,
-   "hair"
-  ],
   "dress.tunic": [
    70,
    "robe"
   ],
   "dress.mantle": [
-   100,
+   96,
    "sash"
   ],
   "hair.crown": [
-   18,
+   36,
    "hair"
   ],
   "body.limbs": [

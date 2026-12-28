@@ -1,15 +1,20 @@
 {
  "textures": [
-  "dress-color.jpg"
+  "dress-color.jpg",
+  "leather-color.jpg"
  ],
  "shared": [
-  "garment-color.jpg",
-  "garment-normal.jpg",
-  "hair-color.png",
-  "hair-normal.jpg"
+  "locks-color.webp",
+  "locks-normal.webp",
+  "mantle-color.webp",
+  "mantle-normal.webp",
+  "robe-ao.webp",
+  "robe-color.webp",
+  "robe-normal.webp"
  ],
- "note": "The Levite's dress: parts on the family's 24 bones, worn over the body of app/assets/people. hides: the family's parts that are not drawn while it is worn. shared: the family's own textures that its parts use. held: what a singer holds (dress-held.glb, no bones; the browser lays one between the hands). drawn: triangles at each level with the family's parts he keeps and the largest thing held.",
+ "note": "Parts on the family's 24 bones. hides: the family's parts not drawn while it is worn. without: the family's parts none of its wearers has. shared: the family's textures its parts use (figure-parts.json). wear: a part drawn only on those who wear it so. far: what the far figure is made of (build_far.py). drawn: triangles with the family's parts kept.",
  "hides": [
+  "hair",
   "garment.robe",
   "garment.sash",
   "garment.headwear"
@@ -17,46 +22,56 @@
  "parts": {
   "dress.tunic": {
    "textures": {
-    "map": "garment-color.jpg",
-    "normalMap": "garment-normal.jpg"
+    "map": "robe-color.webp",
+    "normalMap": "robe-normal.webp",
+    "aoMap": "robe-ao.webp"
    },
    "tint": "robe",
    "roughness": 0.92,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the family's tunic without what the mantle covers; the family's cloth colour and normals, not its occlusion (that carries the shade of the priest's sash and of its ends down the front)"
+   "normalScale": 1.5,
+   "note": "the family's tunic without what the mantle covers",
+   "plain": true
   },
   "dress.mantle": {
    "textures": {
-    "map": "garment-color.jpg"
+    "map": "mantle-color.webp",
+    "normalMap": "mantle-normal.webp"
    },
    "tint": "mantle",
    "roughness": 0.95,
    "alphaTest": null,
    "doubleSided": true,
-   "note": "the mantle: the tunic's mesh 14 mm out, cut along the mantle's edges, its rim turned in; the family's cloth colour, with the tunic's long folds in it, and neither its normal map nor its occlusion (they carry the mark of the priest's sash)"
+   "normalScale": 1.4,
+   "note": "a rectangle of wool over the left shoulder and round the body under the right arm; the shade of its folds is in its colour",
+   "plain": true
   },
   "hair.crown": {
    "textures": {
-    "map": "hair-color.png",
-    "normalMap": "hair-normal.jpg"
+    "map": "locks-color.webp",
+    "normalMap": "locks-normal.webp"
    },
    "tint": "hair",
-   "roughness": 0.6,
+   "roughness": 0.56,
    "alphaTest": 0.5,
-   "doubleSided": true,
-   "note": "the hair of the top of the head; the family's hair maps; carries the ten face shapes"
+   "doubleSided": false,
+   "layers": true,
+   "normalScale": 1.6,
+   "note": "the hair of the head",
+   "plain": true
   },
   "dress.sandals": {
    "textures": {
-    "map": "dress-color.jpg"
+    "map": "leather-color.jpg"
    },
    "tint": null,
    "roughness": 0.8,
    "alphaTest": null,
    "doubleSided": true,
    "where": "outside-court",
-   "note": "soles and straps; drawn only outside the court"
+   "note": "soles and straps; drawn only outside the court",
+   "plain": true
   }
  },
  "far": {
@@ -68,11 +83,12 @@
   "dress.mantle": [
    124,
    "sash",
-   0.032
+   0.026
   ],
   "hair.crown": [
-   18,
-   "hair"
+   36,
+   "hair",
+   0.006
   ]
  },
  "held": {
@@ -118,20 +134,21 @@
  },
  "triangles": {
   "near": {
-   "dress.tunic": 919,
-   "dress.mantle": 1652,
-   "hair.crown": 162,
-   "dress.sandals": 190
+   "dress.tunic": 1635,
+   "dress.mantle": 2238,
+   "hair.crown": 1299,
+   "dress.sandals": 214
   },
   "mid": {
-   "dress.tunic": 362,
-   "dress.mantle": 500,
-   "hair.crown": 70,
-   "dress.sandals": 94
+   "dress.tunic": 368,
+   "dress.mantle": 459,
+   "hair.crown": 168,
+   "dress.sandals": 130
   }
  },
  "drawn": {
-  "near": 8957,
-  "mid": 2763
- }
+  "near": 13610,
+  "mid": 2628
+ },
+ "stout": true
 }
