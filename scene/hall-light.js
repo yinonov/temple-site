@@ -1,6 +1,6 @@
-import*as m from"three";import{HEICHAL as i,floorY as E}from"../world/places.js";import{cubits as p}from"../world/units.js";const e=l=>Number(l).toFixed(4),d=E((i.x0+i.x1)/2,(i.z0+i.z1)/2)+.025,w=(i.z0+i.z1)/2;export const HALL={hallLamp:{value:new m.Vector4(0,0,0,0)},hallSpan:{value:0},hallDay:{value:new m.Color(0,0,0)},hallSun:{value:new m.Color(0,0,0)},hallSunDir:{value:new m.Vector3(1,0,0)}};const L=`
+import*as p from"three";import{HEICHAL as i,floorY as B}from"../world/places.js";import{cubits as c}from"../world/units.js";const e=l=>Number(l).toFixed(4),x=B((i.x0+i.x1)/2,(i.z0+i.z1)/2)+.025,H=(i.z0+i.z1)/2;export const HALL={hallLamp:{value:new p.Vector4(0,0,0,0)},hallSpan:{value:0},hallDay:{value:new p.Color(0,0,0)},hallSun:{value:new p.Color(0,0,0)},hallSunDir:{value:new p.Vector3(1,0,0)}};const L=`
 uniform vec4 hallLamp; uniform float hallSpan; uniform vec3 hallDay; uniform vec3 hallSun; uniform vec3 hallSunDir;
-const vec3 HB0 = vec3( ${e(i.x0)}, ${e(d)}, ${e(i.z0)} ), HB1 = vec3( ${e(i.x1)}, ${e(d+p(40))}, ${e(i.z1)} );
+const vec3 HB0 = vec3( ${e(i.x0)}, ${e(x)}, ${e(i.z0)} ), HB1 = vec3( ${e(i.x1)}, ${e(x+c(40))}, ${e(i.z1)} );
 const vec3 HLAMP = vec3( 1.0, 0.74, 0.43 ), HGOLD = vec3( 1.0, 0.85, 0.50 );
 // What has bounced from wall to wall: less with the depth and the height for the day's, less with the height for the lamps'.
 vec3 hallBounce( vec3 p ) {
@@ -9,7 +9,7 @@ vec3 hallBounce( vec3 p ) {
     + HLAMP * hallLamp.w * 0.095 * mix( 0.7, 1.0, deep ) * mix( 1.0, 0.2, sqrt( high ) );
 }
 float hallDoor( vec2 yz, float soft ) { // 1 where a point of the doorway's plane is open, soft at its edges
-  vec2 d = vec2( ${e(p(10))} - abs( yz.x - ${e(d+p(10))} ), ${e(p(5))} - abs( yz.y - ${e(w)} ) );
+  vec2 d = vec2( ${e(c(10))} - abs( yz.x - ${e(x+c(10))} ), ${e(c(5))} - abs( yz.y - ${e(H)} ) );
   return smoothstep( - soft, soft, d.x ) * smoothstep( - soft, soft, d.y );
 }
 vec3 hallDiffuse( vec3 p, vec3 n ) {
@@ -17,12 +17,12 @@ vec3 hallDiffuse( vec3 p, vec3 n ) {
   vec3 L = hallLamp.xyz - p; float d2 = dot( L, L ); L /= sqrt( d2 + 1e-4 );
   // The lamps' own bowls stand between the flames and what is under them.
   e += HLAMP * hallLamp.w * 1.5 * max( dot( n, L ) * 0.88 + 0.12, 0.0 ) / ( d2 + 0.5 ) * ( 1.0 - 0.8 * smoothstep( 0.45, 0.93, L.y ) );
-  vec3 D = vec3( HB1.x, clamp( p.y, HB0.y + 2.0, HB0.y + 9.0 ), ${e(w)} ) - p; float dd = dot( D, D ); D /= sqrt( dd + 1e-4 );
+  vec3 D = vec3( HB1.x, clamp( p.y, HB0.y + 2.0, HB0.y + 9.0 ), ${e(H)} ) - p; float dd = dot( D, D ); D /= sqrt( dd + 1e-4 );
   e += hallDay * 72.0 * max( D.x, 0.0 ) * max( dot( n, D ) * 0.9 + 0.1, 0.0 ) / ( 3.1416 * dd + 90.0 );
   if ( hallSunDir.x > 0.02 ) {
     float s = max( HB1.x - p.x, 0.0 ) / hallSunDir.x, soft = 0.03 + 0.006 * s; // the sun's half degree, and a little
     vec2 at = p.yz + hallSunDir.yz * s;
-    e += hallSun * max( dot( n, hallSunDir ), 0.0 ) * hallDoor( at, soft ) * hallDoor( at + hallSunDir.yz * ( ${e(p(6))} / hallSunDir.x ), soft );
+    e += hallSun * max( dot( n, hallSunDir ), 0.0 ) * hallDoor( at, soft ) * hallDoor( at + hallSunDir.yz * ( ${e(c(6))} / hallSunDir.x ), soft );
   }
   return e;
 }
@@ -35,10 +35,7 @@ vec3 hallSeen( vec3 p, vec3 r, float rough ) {
   // Low on the walls and on the floor the hall is dark, and high up it is dark again: that is what gives polished gold its edge.
   float hy = h.y - HB0.y;
   c *= mix( 0.22, 1.0, smoothstep( - soft, 2.6 + soft, hy ) ) * mix( 1.0, 0.4, smoothstep( 5.0, 17.0 + soft, hy ) );
-  // The curtain: how far off it the look passes, as a slope, against the mirror's blur, so that its edge is as soft seen aslant as straight.
-  vec2 at = p.yz + r.yz * T.x, off = max( max( HB0.yz - at, at - HB1.yz ), 0.0 ) / max( T.x, 0.01 );
-  float blur = 0.02 + rough * 0.7;
-  if ( r.x < 0.0 ) c = mix( c, vec3( 0.10, 0.13, 0.36 ) * hallBounce( h ) * 2.0, 1.0 - smoothstep( - blur, blur, length( off ) ) );
+  c = mix( c, vec3( 0.10, 0.13, 0.36 ) * hallBounce( h ) * 2.0, smoothstep( soft * 0.6, - soft * 0.6, h.x - HB0.x - 0.01 ) );
   float open = hallDoor( h.yz, soft ) * smoothstep( - 0.6 - soft, 0.0, h.x - HB1.x );
   c = mix( c, hallDay * mix( 0.75, 1.5, smoothstep( HB0.y + 1.0, HB0.y + 9.0, h.y ) ), open );
   L = hallLamp.xyz - p;
@@ -49,56 +46,44 @@ vec3 hallSeen( vec3 p, vec3 r, float rough ) {
 }
 float hh( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float hn( vec2 p ) { vec2 i = floor( p ), u = fract( p ); u = u * u * ( 3.0 - 2.0 * u ); return mix( mix( hh( i ), hh( i + vec2( 1.0, 0.0 ) ), u.x ), mix( hh( i + vec2( 0.0, 1.0 ) ), hh( i + 1.0 ), u.x ), u.y ); }
-`,B="vec3 hallP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, hallN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz ), hallV = normalize( cameraPosition - hallP );",$=`
+`,g="vec3 hallP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, hallN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz ), hallV = normalize( cameraPosition - hallP );",z=`
 {
   vec3 an = abs( hallN ), tu, tv; vec2 uv;
   if ( an.y > 0.5 ) { uv = hallP.xz - HB0.xz; tu = vec3( 1.0, 0.0, 0.0 ); tv = vec3( 0.0, 0.0, 1.0 ); }
-  else if ( an.x > 0.5 ) { uv = hallP.zy - HB0.zy + 31.0; tu = vec3( 0.0, 0.0, 1.0 ); tv = vec3( 0.0, 1.0, 0.0 ); }
-  else { uv = hallP.xy - HB0.xy + 67.0; tu = vec3( 1.0, 0.0, 0.0 ); tv = vec3( 0.0, 1.0, 0.0 ); }
-  // Turned off the walls' own lines, each size by its own angle, so that no row of marks runs with the room.
-  vec2 a = mat2( 0.83, 0.56, - 0.56, 0.83 ) * uv, c = mat2( 0.45, - 0.89, 0.89, 0.45 ) * uv;
-  float px = max( max( length( dFdx( uv ) ), length( dFdy( uv ) ) ), 1e-5 );
-  float near = 1.0 - smoothstep( 0.2, 0.7, px / BEAT_SIZE ), mid = 1.0 - smoothstep( 0.2, 0.7, px / 0.45 ), far = 1.0 - smoothstep( 0.2, 0.7, px / 1.3 );
-  vec2 dish = hdish( a / BEAT_SIZE );
-  vec2 swell = mat2( 0.83, - 0.56, 0.56, 0.83 ) * hslope( a / 1.3 + 5.0 ) * far + mat2( 0.45, 0.89, - 0.89, 0.45 ) * hslope( c / 0.45 ) * 0.7 * mid;
-  vec2 tilt = swell * BEAT_SWELL + mat2( 0.83, - 0.56, 0.56, 0.83 ) * dish * BEAT_DEEP * near;
-  hallN = normalize( hallN + tu * tilt.x + tv * tilt.y );
-  hallRough += ( 1.0 - near ) * BEAT_DEEP * 1.2 + ( 1.0 - mid ) * BEAT_SWELL * 0.6;
-  float tone = hn( c * 0.55 + 9.0 ) - 0.5;
-  diffuseColor.rgb *= vec3( 1.0 + 0.10 * tone, 1.0 + 0.16 * tone, 1.0 + 0.30 * tone );
-}`,P=`
-vec2 h2( vec2 p ) { return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
-// The hammer's marks round a point: the slope of their dishes, each run softly into the next, as a planishing hammer leaves them.
-vec2 hdish( vec2 p ) {
-  vec2 i = floor( p ), at = p - i, sum = vec2( 0.0 ); float all = 1e-4;
-  for ( int y = - 1; y <= 1; y ++ ) for ( int x = - 1; x <= 1; x ++ ) {
-    vec2 o = vec2( float( x ), float( y ) ), j = h2( i + o ), r = at - o - j; float w = exp( - 6.0 * dot( r, r ) ) * ( 0.3 + fract( j.x * 7.3 + j.y * 3.1 ) );
-    sum += r * w; all += w;
-  }
-  return sum / all;
-}
-vec2 hslope( vec2 p ) { // the slope of the noise hn
-  vec2 i = floor( p ), t = p - i, u = t * t * ( 3.0 - 2.0 * t ), du = 6.0 * t * ( 1.0 - t );
-  float a = hh( i ), b = hh( i + vec2( 1.0, 0.0 ) ), c = hh( i + vec2( 0.0, 1.0 ) ), k = a - b - c + hh( i + 1.0 );
-  return du * vec2( b - a + k * u.y, c - a + k * u.x );
-}
-`,H=(l,a,r)=>{const o=l.onBeforeCompile,t=l.customProgramCacheKey?.()??"";return l.onBeforeCompile=(h,c)=>{o?.call(l,h,c),Object.assign(h.uniforms,HALL),r(h)},l.customProgramCacheKey=()=>`${t}|hall-${a}`,l},S=(l,a)=>{l.fragmentShader=l.fragmentShader.replace("void main() {",`${a}
-void main() {`)};export function hallMaterial(l,{metal:a=0,rough:r=.5,bright:o=1,beaten:t=null}={}){return l.fog=!1,H(l,`in-${a}-${r}-${o}-${t?Object.values(t).join("-"):"plain"}`,h=>{S(h,`${L}${t?`#define BEAT_SIZE ${e(t.size)}
-#define BEAT_DEEP ${e(t.deep)}
-#define BEAT_SWELL ${e(t.swell)}
-${P}`:""}`),h.fragmentShader=h.fragmentShader.replace("#include <lights_fragment_begin>","").replace("#include <lights_fragment_maps>","").replace("#include <lights_fragment_end>",`
-        ${B}
-        vec3 hallG = hallN; float hallRough = ${e(r)};
-        ${t?$:""}
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * hallDiffuse( hallP, hallN ) * ${e((1-.86*a)*o)};
-        ${a>0?`vec3 hallR = reflect( - hallV, hallN );
-        ${t?"float hallIn = dot( hallR, hallG ); hallR = normalize( hallR + hallG * 0.5 * ( sqrt( hallIn * hallIn + 0.01 ) - hallIn ) ); // a dent seen aslant mirrors the hall, not the wall it is in":""}
-        float hallE = pow( 1.0 - clamp( dot( hallN, hallV ), 0.0, 1.0 ), 5.0 );
-        reflectedLight.indirectSpecular += mix( diffuseColor.rgb, vec3( 1.0 ), hallE * 0.6 ) * hallSeen( hallP, hallR, hallRough ) * ${e(a*o)};`:""}`)})}export const hallAware=l=>H(l,"aware",a=>{S(a,L),a.fragmentShader=a.fragmentShader.replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
+  else if ( an.x > 0.5 ) { uv = hallP.zy - HB0.zy; tu = vec3( 0.0, 0.0, 1.0 ); tv = vec3( 0.0, 1.0, 0.0 ); }
+  else { uv = hallP.xy - HB0.xy; tu = vec3( 1.0, 0.0, 0.0 ); tv = vec3( 0.0, 1.0, 0.0 ); }
+  uv /= ${e(c(1))};
+  vec2 cell = floor( uv ), q = uv - cell, m = 0.5 - abs( q - 0.5 );
+  float px = max( max( fwidth( uv.x ), fwidth( uv.y ) ), 1e-4 ), keep = 1.0 - smoothstep( 0.25, 0.9, px );
+  vec2 tilt = ( vec2( hh( cell + 3.7 ), hh( cell + 9.1 ) ) - 0.5 ) * SHEET_TILT + ( q - 0.5 ) * SHEET_SWELL;
+  float k = 7.0, fine = 1.0 - smoothstep( 0.02, 0.09, px ); // the hammer's marks, a hand's breadth apart, gone where they are too small to draw
+  vec2 b = uv * k; float b0 = hn( b );
+  tilt += vec2( hn( b + vec2( 0.35, 0.0 ) ) - b0, hn( b + vec2( 0.0, 0.35 ) ) - b0 ) * SHEET_BEAT * fine;
+  float lip = max( 0.009, px * 0.7 ), e = min( m.x, m.y ), seam = ( 1.0 - smoothstep( lip * 0.4, lip * 1.4, e ) ) * min( 1.0, 0.012 / lip );
+  tilt += ( 1.0 - smoothstep( 0.0, 0.045, m ) ) * sign( q - 0.5 ) * 0.5 * SHEET_SEAM * fine;
+  // A small nail near each corner holds the sheet.
+  vec2 pin = ( m - 0.06 ) * - sign( q - 0.5 ) / 0.02; float head = ( 1.0 - smoothstep( 0.8, 1.0, length( pin ) ) ) * SHEET_NAIL * ( 1.0 - smoothstep( 0.006, 0.02, px ) );
+  tilt = mix( tilt, pin * 0.9, head );
+  hallN = normalize( hallN + ( tu * tilt.x + tv * tilt.y ) * keep );
+  diffuseColor.rgb *= ( 1.0 + ( hh( cell ) - 0.5 ) * 0.13 * keep ) * ( 1.0 - SHEET_SEAM * seam );
+  hallShine *= 1.0 - 1.5 * SHEET_SEAM * seam;
+}`,E=(l,t,n)=>{const o=l.onBeforeCompile,a=l.customProgramCacheKey?.()??"";return l.onBeforeCompile=(h,f)=>{o?.call(l,h,f),Object.assign(h.uniforms,HALL),n(h)},l.customProgramCacheKey=()=>`${a}|hall-${t}`,l},w=(l,t)=>{l.fragmentShader=l.fragmentShader.replace("void main() {",`${t}
+void main() {`)};export function hallMaterial(l,{metal:t=0,rough:n=.5,bright:o=1,sheets:a=null}={}){return l.fog=!1,E(l,`in-${t}-${n}-${o}-${a?Object.values(a).join("-"):"plain"}`,h=>{w(h,`${L}${a?`#define SHEET_TILT ${e(a.tilt)}
+#define SHEET_SWELL ${e(a.swell)}
+#define SHEET_BEAT ${e(a.beat)}
+#define SHEET_SEAM ${e(a.seam)}
+#define SHEET_NAIL ${e(a.nail)}
+`:""}`),h.fragmentShader=h.fragmentShader.replace("#include <lights_fragment_begin>","").replace("#include <lights_fragment_maps>","").replace("#include <lights_fragment_end>",`
+        ${g}
+        float hallShine = 1.0;
+        ${a?z:""}
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * hallDiffuse( hallP, hallN ) * ${e((1-.86*t)*o)};
+        ${t>0?`float hallE = pow( 1.0 - clamp( dot( hallN, hallV ), 0.0, 1.0 ), 5.0 );
+        reflectedLight.indirectSpecular += mix( diffuseColor.rgb, vec3( 1.0 ), hallE * 0.6 ) * hallSeen( hallP, reflect( - hallV, hallN ), ${e(n)} ) * ${e(t*o)} * hallShine;`:""}`)})}export const hallAware=l=>E(l,"aware",t=>{w(t,L),t.fragmentShader=t.fragmentShader.replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
     {
-      ${B}
+      ${g}
       if ( all( greaterThan( hallP, HB0 - 0.1 ) ) && all( lessThan( hallP, HB1 ) ) ) {
         reflectedLight.directDiffuse = reflectedLight.directSpecular = reflectedLight.indirectSpecular = vec3( 0.0 );
         reflectedLight.indirectDiffuse = material.diffuseColor * hallDiffuse( hallP, hallN );
       }
-    }`)});const T=new m.Color;export function aimHall({lamps:l,at:a,gate:r,day:o,sun:t,dir:h,exposure:c}){let n=0,x=0,y=0,g=0,u=1/0,v=-1/0;l.forEach((s,z)=>{if(s>.01){const f=a[z];n+=s,x+=f.x*s,y+=f.y*s,g+=f.z*s,u=Math.min(u,f.x),v=Math.max(v,f.x)}}),n>0&&HALL.hallLamp.value.set(x/n,y/n+.03,g/n,.42*n**.8*(1-.35*o*r)/c),HALL.hallSpan.value=n>0?(v-u)/2:0,HALL.hallDay.value.setRGB(.86,.87,.9).lerp(T.copy(t.color),.25*o).multiplyScalar(r*(.015+.9*o)/c),HALL.hallSunDir.value.copy(h);const D=Math.min(1,Math.max(0,(h.y-.25)/.09));HALL.hallSun.value.copy(t.color).multiplyScalar(t.intensity*.55*r*D*o/c)}
+    }`)});const T=new p.Color;export function aimHall({lamps:l,at:t,gate:n,day:o,sun:a,dir:h,exposure:f}){let r=0,d=0,y=0,S=0,u=1/0,v=-1/0;l.forEach((s,$)=>{if(s>.01){const m=t[$];r+=s,d+=m.x*s,y+=m.y*s,S+=m.z*s,u=Math.min(u,m.x),v=Math.max(v,m.x)}}),r>0&&HALL.hallLamp.value.set(d/r,y/r+.03,S/r,.42*r**.8*(1-.35*o*n)/f),HALL.hallSpan.value=r>0?(v-u)/2:0,HALL.hallDay.value.setRGB(.86,.87,.9).lerp(T.copy(a.color),.25*o).multiplyScalar(n*(.015+.9*o)/f),HALL.hallSunDir.value.copy(h);const D=Math.min(1,Math.max(0,(h.y-.25)/.09));HALL.hallSun.value.copy(a.color).multiplyScalar(a.intensity*.55*n*D*o/f)}
