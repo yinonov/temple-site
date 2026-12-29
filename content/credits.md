@@ -40,8 +40,8 @@ The singers and the crowd's talk are made from this project's first voice clips 
 
 | Sound | Recording | Author, source | Licence |
 | --- | --- | --- | --- |
-| Wind | Bed-Wind; Wind-Gust-Corridor | keweldog (Freesound 181801); joseph.larralde (Freesound 352421), via the `com.mavrodiev.asset-library` 1.4.0 package | CC0 1.0 |
-| Wind | "Strong Wind in a Village", "Wind in a cornfield" | Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` 1.6.1 | CC0 1.0 |
+| Wind | Wind-Gust-Corridor | joseph.larralde (Freesound 352421), via the `com.mavrodiev.asset-library` 1.4.0 package | CC0 1.0 |
+| Wind | "Strong Wind in a Village" | Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` 1.6.1 | CC0 1.0 |
 | Crickets at night | Bed-Crickets-Night; "Campaign at Night #4" | sengjinn (Freesound 175020), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` | CC0 1.0 |
 | Water (the laver, Siloam, Bethesda) | Bed-Stream; "Small Stream" | Nox_Sound (Freesound 548373), via `com.mavrodiev.asset-library`; Joseph Sardin (BigSoundBank), via `@storytype/sounds-earshot` | CC0 1.0 |
 | Birds | Bed-Forest-Birds-Wind | Nox_Sound (Freesound 570492), via `com.mavrodiev.asset-library` | CC0 1.0 |
