@@ -1,0 +1,1 @@
+const r=t=>new Promise(e=>{setTimeout(e,t*1e3)});export function persist(t,{what:e="files",wait:i=r}={}){let n;const a=new Promise(s=>{n=s});return{got:(async()=>{for(let s=2;;s=Math.min(30,s*2)){try{return await t()}catch(o){console.warn(`${e} failed, asking again in ${s} s`,o),n()}await i(s)}})(),missed:a}}
