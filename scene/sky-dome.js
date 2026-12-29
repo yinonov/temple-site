@@ -32,4 +32,7 @@ vec3 oldDome( vec3 n ) {
 			c += vec3( 0.92, 0.86, 0.72 ) * pow( max( dot( direction, moonDir ), 0.0 ), 28.0 ) * 0.9 * moonUp;
 			// Only when baking the light the world receives: less blue, as the sun-warmed stone bounces light into the shade
 			c = mix( c, vec3( dot( c, vec3( 0.299, 0.587, 0.114 ) ) ) * vec3( 1.08, 1.0, 0.86 ), envDesat );
-			gl_FragColor = vec4( c, 1.0 );`);return new a.ShaderMaterial({uniforms:e,vertexShader:t.vertexShader,fragmentShader:n,side:a.BackSide,depthWrite:!1,fog:!1})}export function setSkySun(e,n,c,s,r=null){const o=e.uniforms;o.sunDir.value.copy(n),o.sunPosition.value.copy(n).multiplyScalar(45e4),o.dawn.value=s,r&&o.moonDir.value.copy(r);const i=Math.min(1,Math.max(0,(c+1)/6));o.skyMix.value=i*i*(3-2*i)}
+			gl_FragColor = vec4( c, 1.0 );
+
+			#include <tonemapping_fragment>
+			#include <colorspace_fragment>`);return new a.ShaderMaterial({uniforms:e,vertexShader:t.vertexShader,fragmentShader:n,side:a.BackSide,depthWrite:!1,fog:!1})}export function setSkySun(e,n,c,s,r=null){const o=e.uniforms;o.sunDir.value.copy(n),o.sunPosition.value.copy(n).multiplyScalar(45e4),o.dawn.value=s,r&&o.moonDir.value.copy(r);const i=Math.min(1,Math.max(0,(c+1)/6));o.skyMix.value=i*i*(3-2*i)}
