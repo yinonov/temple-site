@@ -130,6 +130,14 @@ The walls' form (drafted margins, pilasters, cornice, merlons) is imagination. B
 | `lamb/lamb.glb` (two meshes on one skin of 21 bones, no texture and no stored motion) | Made for this project by script, `app/scripts/blender/build_lamb.py` with `vessel_lib.py` (python3, numpy, and Blender's own mesh reduction, 2026-12-27) | Project's own work, no third-party model, texture, scan or generator | A lamb of the first year (Numbers 28:3), horned and broad-tailed (Tamid 4:3). Its breed, colour, fleece, build and walk are imagination; the curls of the wool are worked out in code (`app/scene/lamb.js`). |
 | `tamid/tamid.glb` (the nine loads, the golden cup, the salt, the trumpet, the libation bowl; no texture) | Made for this project by script, `app/scripts/blender/build_tamid.py` with `vessel_lib.py` (python3 and numpy, 2026-12-27) | Project's own work, no third-party model, texture or generator | Who holds what follows Tamid 4:3; the trumpet's length and bell after Josephus, Antiquities 3.12.6 (paraphrased). Every shape is ours; choices in `docs/assets/tamid-loads.md` and `docs/decisions-log.md` (2026-12-27). |
 
+## The goats of Har Mikhvar (`app/assets/props/goat/`)
+
+| Files | Source | Licence | What we changed |
+| --- | --- | --- | --- |
+| `goat.glb` (one mesh on a skin of 21 bones, no texture and no stored motion) | Made for this project by script, `app/scripts/blender/build_goat.py` with `build_lamb.py` and `vessel_lib.py` (python3, numpy, and Blender's own mesh reduction, 2026-12-29) | Project's own work, no third-party model, texture, scan or generator | The goats, their hill and their sneeze are Mishnah Tamid 3:8. Their breed (long hair, hanging ears, swept horns, as the land's goats have), colours, build and movements are imagination. |
+
+The rest of the country the sound crosses (the hills, Jericho, its palms and people, the lake, the fortress, the light of the sound and the streamers of incense) is made in code (`app/scene/east*.js`, `app/world/east-land.js`), with no file of anyone's. What it rests on is in `docs/decisions-log.md` (2026-12-29).
+
 ## The laver and its wheel (`app/assets/props/laver/`)
 
 | Files | Source | Licence | What we changed |
