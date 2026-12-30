@@ -24,7 +24,7 @@
    0.1643
   ]
  },
- "frames": 170,
+ "frames": 184,
  "rows": {
   "walk": {
    "row": 0,
@@ -60,6 +60,11 @@
    "row": 140,
    "count": 30,
    "duration": 5.0
+  },
+  "stroll": {
+   "row": 170,
+   "count": 14,
+   "duration": 1.3333
   }
  },
  "format": "a skinned rest mesh; COLOR_0 says which part a vertex is; the browser fills a texture of bone matrices, one row for each of \"rows\", from motions.glb"

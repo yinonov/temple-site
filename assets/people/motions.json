@@ -35,6 +35,21 @@
    }
   ]
  },
+ "stroll": {
+  "duration": 1.3333333333333333,
+  "speed": 0.5,
+  "loop": true,
+  "contacts": [
+   {
+    "t": 0.0,
+    "foot": "L"
+   },
+   {
+    "t": 0.6667,
+    "foot": "R"
+   }
+  ]
+ },
  "work-a": {
   "duration": 3.2,
   "speed": 0.0,
