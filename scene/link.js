@@ -1,0 +1,1 @@
+const u=e=>new Promise(r=>{setTimeout(r,e)}),c=2e4;export async function linkPrograms(e,r,{lost:s=()=>!1,limit:a=2e4,wait:f=u,clock:o=()=>performance.now()}={}){r();const i=o()+a,n=new Set(e.info.programs??[]);for(;!s();){for(const t of n)(!t.program||t.isReady())&&n.delete(t);if(!n.size)return!0;if(o()>=i)return!1;await f(10)}return!1}
